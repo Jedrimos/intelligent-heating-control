@@ -73,6 +73,19 @@ Siehe [ROADMAP.md](ROADMAP.md) für alle geplanten Funktionen (Konfigurations-As
 - Zimmerkachel zeigt „🪟 gekippt“, „💧 bitte lüften“, „💧 heizt nach, damit die Fenster trocken
   bleiben“, „🚿 trocknet“; „Warum dieser Sollwert“ kennt Kippen, Taupunkt und Trocknen.
 
+### Aus Heizungsbauer-Sicht (Beta, Rückmeldung über Issues)
+- **Durchfluss-Zimmer** (Experte → Einstellungen): Wärmepumpen (Abtauen) und viele Kessel brauchen
+  immer etwas Wasserdurchfluss. Heizt kein anderes Zimmer, hält IHC das Ventil im gewählten Zimmer
+  leicht offen (Ist + 1 °C), und dieses Zimmer wird nie ganz geschlossen. Standard: aus.
+- **Gestaffeltes Schließen:** schließen viele Ventile in derselben Minute (z. B. Abwesend), taktet
+  der Wärmeerzeuger. IHC senkt höchstens 2 Zimmer pro Zyklus deutlich ab, der Rest folgt eine
+  Minute später.
+- **Raumtemperatur-Kurve:** heißt jetzt so (vorher „Heizkurve“) – sie legt Raum-Sollwerte fest,
+  nicht die Vorlauftemperatur des Kessels. Neue Installationen bekommen eine flache Kurve
+  (22 → 20 °C), weil die Heizungsanlage die Außentemperatur über ihre eigene Heizkurve schon
+  ausgleicht. Bestehende Kurven bleiben unverändert.
+- Issue-Vorlagen für Fehler, Beta-Rückmeldungen und Ideen.
+
 ### Behoben
 - Fenstersensoren, die „open“/„tilted“ statt „on“ melden (z. B. Fenstergriffe), wurden nie als
   offen erkannt – IHC heizte bei offenem Fenster weiter.

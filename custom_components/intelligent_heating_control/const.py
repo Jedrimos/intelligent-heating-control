@@ -736,3 +736,15 @@ CONF_OUTDOOR_RUNNING_MEAN_ENABLED: Final = "outdoor_running_mean_enabled"
 DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED: Final = False
 CONF_SETBACK_LIMIT_ENABLED: Final = "setback_limit_enabled"
 DEFAULT_SETBACK_LIMIT_ENABLED: Final = False
+# v2.8 – heating-engineer review: minimum-flow room, staggered closing, flatter default curve
+CONF_MIN_FLOW_ROOM: Final = "min_flow_room"          # room id that is never closed while heating runs
+MAX_CLOSES_PER_CYCLE: Final = 2                      # valve "close" moves per 60 s cycle (no boiler cycling)
+# Room-temperature curve for NEW installs: the heat source's own flow curve already compensates
+# outdoor temperature; the room target only needs ~0.5 K per 10 K for colder walls.
+DEFAULT_HEATING_CURVE_FLAT: Final = [
+    {"outdoor_temp": -20.0, "target_temp": 22.0},
+    {"outdoor_temp": -10.0, "target_temp": 21.5},
+    {"outdoor_temp":   0.0, "target_temp": 21.0},
+    {"outdoor_temp":  10.0, "target_temp": 20.5},
+    {"outdoor_temp":  20.0, "target_temp": 20.0},
+]

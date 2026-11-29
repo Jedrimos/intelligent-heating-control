@@ -89,7 +89,7 @@
               <input type="checkbox" id="outdoor-running-mean" ${a.outdoor_running_mean_enabled ? "checked" : ""}>
               🌡 Gedämpfte Außentemperatur (EN 16798)
             </label>
-            <span class="form-hint">Heizkurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel${a.outdoor_running_mean != null ? ` (gerade ${ihcEsc(a.outdoor_running_mean)} °C)` : ""} – ein kalter Abend dreht nicht gleich alles hoch.</span>
+            <span class="form-hint">Raumtemperatur-Kurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel${a.outdoor_running_mean != null ? ` (gerade ${ihcEsc(a.outdoor_running_mean)} °C)` : ""} – ein kalter Abend dreht nicht gleich alles hoch.</span>
           </div>
           <div class="settings-item expert-only">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
@@ -126,6 +126,20 @@
           </div>
         </div>
         <div class="btn-row"><button class="btn btn-primary" id="save-load-shed">💾 Speichern</button></div>
+      </div>
+      <div class="card expert-only${a.min_flow_room ? " in-use" : ""}">
+        <div class="card-title">🔧 Durchfluss-Zimmer (Wärmepumpe)</div>
+        <div class="form-hint" style="margin-bottom:8px">Wärmepumpen (Abtauen) und viele Kessel brauchen immer etwas Wasserdurchfluss. Heizt gerade kein Zimmer, hält IHC das Ventil in diesem Zimmer leicht offen – am besten ein Raum, in dem etwas mehr Wärme nicht stört (Flur, Bad). Hat die Anlage einen Pufferspeicher oder ein Überströmventil, ist das nicht nötig.</div>
+        <div class="settings-grid">
+          <div class="settings-item">
+            <label>Zimmer</label>
+            <select class="form-select" id="min-flow-room">
+              <option value="">– aus –</option>
+              ${Object.values(this._getRoomData()).map(r => `<option value="${ihcEsc(r.room_id)}" ${a.min_flow_room === r.room_id ? "selected" : ""}>${ihcEsc(r.name)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" id="save-min-flow">💾 Speichern</button></div>
       </div>`;
 
     // v2.6 – Komfort
@@ -231,12 +245,12 @@
               <input type="text" class="form-input" id="outdoor-sensor"
                 placeholder="sensor.aussensensor"
                 value="${ihcEsc(a.outdoor_temp_sensor ?? '')}" data-ep-domains="sensor" autocomplete="off">
-              <span class="form-hint">Für Heizkurve, Sommerautomatik und Heizperiode. <b>Leer lassen geht auch:</b> dann nimmt IHC automatisch die Temperatur aus der Wettervorhersage.</span>
+              <span class="form-hint">Für Raumtemperatur-Kurve, Sommerautomatik und Heizperiode. <b>Leer lassen geht auch:</b> dann nimmt IHC automatisch die Temperatur aus der Wettervorhersage.</span>
             </div>
             <div class="settings-item expert-only">
               <label>Außentemperatur-Glättung (Minuten)</label>
               <input type="number" class="form-input" id="outdoor-smoothing" min="0" max="60" step="5" value="${ihcEsc(a.outdoor_temp_smoothing_minutes ?? 30)}">
-              <span class="form-hint">Gleitender Mittelwert über die letzten N Minuten (0 = aus). Verhindert dass schnelle Sonne/Wolken-Wechsel die Heizkurve und die TRVs oszillieren lassen. Empfohlen: 20–30 Minuten.</span>
+              <span class="form-hint">Gleitender Mittelwert über die letzten N Minuten (0 = aus). Verhindert dass schnelle Sonne/Wolken-Wechsel die Raumtemperatur-Kurve und die TRVs oszillieren lassen. Empfohlen: 20–30 Minuten.</span>
             </div>
             <div class="settings-item">
               <label>Wettervorhersage-Entität</label>
@@ -1408,6 +1422,10 @@
         setback_limit_enabled: content.querySelector("#setback-limit")?.checked === true,
       });
       this._toast("✓ Spar-Einstellungen gespeichert");
+    });
+    content.querySelector("#save-min-flow")?.addEventListener("click", () => {
+      this._callService("update_global_settings", { min_flow_room: content.querySelector("#min-flow-room")?.value || "" });
+      this._toast("✓ Durchfluss-Zimmer gespeichert");
     });
     content.querySelector("#save-load-shed")?.addEventListener("click", () => {
       this._callService("update_global_settings", {

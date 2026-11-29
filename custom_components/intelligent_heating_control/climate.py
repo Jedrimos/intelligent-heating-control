@@ -516,6 +516,7 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
             "thermal_model": d.get("thermal_model"),
             "model_warmup_minutes": d.get("model_warmup_minutes"),
             "setback_advice": d.get("setback_advice"),
+            "min_flow_active": bool(d.get("min_flow_active")),
             "dewpoint_guard": d.get("dewpoint_guard"),
             # Room temperature threshold
             "room_temp_threshold": room_cfg.get(CONF_ROOM_TEMP_THRESHOLD, DEFAULT_ROOM_TEMP_THRESHOLD),

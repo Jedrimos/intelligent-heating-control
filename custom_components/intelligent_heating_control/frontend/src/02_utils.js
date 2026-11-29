@@ -282,7 +282,7 @@
                     : (autoWindow ? "IHC erkennt offene Fenster an einem plötzlichen Temperatursturz. 💡 Ein Fensterkontakt reagiert schneller."
                                   : "💡 In den Einstellungen die sensorlose Fenstererkennung einschalten oder einen Fensterkontakt hinzufügen."))}
         ${row(hasSchedule ? true : "auto", "📅", hasSchedule ? "Zeitplan aktiv" : "Kein Zeitplan",
-          hasSchedule ? "Heizt nach deinem Wochenplan." : "Heizt nach Heizkurve/Wohlfühltemperatur. 💡 Unter „📅 Zeitplan“ Heizzeiten festlegen und Energie sparen.")}
+          hasSchedule ? "Heizt nach deinem Wochenplan." : "Heizt nach Raumtemperatur-Kurve/Wohlfühltemperatur. 💡 Unter „📅 Zeitplan“ Heizzeiten festlegen und Energie sparen.")}
         ${row(hasHumidity ? true : false, "💧", hasHumidity ? "Luftfeuchte bekannt" : "Keine Luftfeuchte",
           hasHumidity ? "Schimmelschutz und Lüftungsempfehlung sind aktiv." : "💡 Ein Feuchtesensor aktiviert Schimmelschutz und Lüftungsempfehlung.")}
         ${(() => {
@@ -523,6 +523,7 @@
         thermal_model:        state.attributes.thermal_model || null,
         model_warmup_minutes: state.attributes.model_warmup_minutes ?? null,
         setback_advice:       state.attributes.setback_advice || null,
+        min_flow_active:      state.attributes.min_flow_active === true,
         // Temperature threshold & dynamic entities
         room_temp_threshold:  state.attributes.room_temp_threshold ?? 0,
         comfort_temp_entity:  state.attributes.comfort_temp_entity || "",

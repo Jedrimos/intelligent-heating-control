@@ -59,6 +59,8 @@ from .solar_cover_manager import SolarCoverManagerMixin
 
 from .const import (
     DISPLAY_TARGET_HOLD_FACTOR,
+    CONF_MIN_FLOW_ROOM,
+    MAX_CLOSES_PER_CYCLE,
     CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
     DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED,
     CONF_SETBACK_LIMIT_ENABLED,
@@ -550,6 +552,7 @@ class IHCCoordinator(
 
         # TRV battery save: track last sent temperature per entity to avoid unnecessary updates
         self._last_sent_temps: Dict[str, float] = {}  # entity_id → last sent temperature
+        self._stagger_last_target: Dict[str, float] = {}  # room_id → last normal-branch setpoint (staggered closing)
         # TRV battery save: track timestamp of last actual send per entity (for time throttle)
         self._last_sent_times: Dict[str, float] = {}  # entity_id → monotonic time of last send
         # Manual override detection: track timestamp of last send per entity (for fallback timeout)
@@ -3546,6 +3549,14 @@ class IHCCoordinator(
         # protection to every thermostat and the real target a minute later - every
         # restart/update meant two radio commands and a full close/open of each valve,
         # and the thermostats hold their last value on their own anyway.
+        # v2.8 – minimum flow: heat pumps (defrost!) and many boilers need water flowing.
+        # If no other room is heating, the chosen room keeps its valve slightly open.
+        min_flow_room = cfg.get(CONF_MIN_FLOW_ROOM) or ""
+        heating_allowed = not summer_mode and heating_period_active and not system_is_off
+        others_heating = any(
+            rd.get("demand", 0) > 0 and not rd.get("window_open") and rd.get("room_mode") != ROOM_MODE_OFF
+            for rid, rd in room_data.items() if rid != min_flow_room)
+        closes_this_cycle = 0
         for room in self.get_rooms():
             room_id = room.get(CONF_ROOM_ID, "")
             if not room_id or room_id not in room_data:
@@ -3555,6 +3566,7 @@ class IHCCoordinator(
             if startup_grace_active:
                 continue  # already handled above
             rdata = room_data[room_id]
+            is_flow_room = room_id == min_flow_room and heating_allowed
             self._sync_external_sensor(room, rdata.get("room_sensor_temp"))
             room_mode = rdata.get("room_mode", ROOM_MODE_AUTO)
             window_open = rdata.get("window_open", False)
@@ -3562,6 +3574,8 @@ class IHCCoordinator(
             frost_temp = self._get_frost_protection_temp()
             heating_gated = summer_mode or (not heating_period_active and not rdata.get("ignore_heating_period"))
             should_be_off = (room_mode == ROOM_MODE_OFF and not system_override_active) or (system_is_off and not off_use_frost)
+            if is_flow_room and not window_open:
+                should_be_off = False          # the minimum-flow room is never switched off
             # v2.7 – Restwärme nutzen (learn always, coast only in the normal branch below)
             coast_target = self._update_afterheat(
                 room_id, rdata, frost_temp,
@@ -3629,10 +3643,23 @@ class IHCCoordinator(
                     current_temp = rdata.get("current_temp")
                     if current_temp is not None:
                         trv_target = min(trv_target, current_temp + PEAK_SHAVING_HOLD_MARGIN_C)
-                if coast_target is not None:
+                if coast_target is not None and not is_flow_room:
                     # Restwärme nutzen: close the valve now, the radiator's residual heat
                     # brings the room to its target (Kapitel 15, Phase D 40a)
                     trv_target = min(trv_target, coast_target)
+                if is_flow_room and not others_heating and rdata.get("current_temp") is not None:
+                    # keep this valve a little open so water keeps flowing
+                    trv_target = max(trv_target, round((rdata["current_temp"] + 1.0) * 2) / 2)
+                    rdata["min_flow_active"] = True
+                # v2.8 – staggered closing: several valves closing in the same minute make the
+                # boiler/heat pump short-cycle; at most MAX_CLOSES_PER_CYCLE close per cycle
+                _last = self._stagger_last_target.get(room_id)
+                if _last is not None and trv_target <= _last - 1.0:
+                    if closes_this_cycle >= MAX_CLOSES_PER_CYCLE:
+                        rdata["close_deferred"] = True
+                        continue
+                    closes_this_cycle += 1
+                self._stagger_last_target[room_id] = trv_target
                 self._set_valve_entities(room, trv_target)
                 self._apply_direct_valve(room, rdata)
 

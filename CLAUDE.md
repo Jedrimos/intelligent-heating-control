@@ -374,6 +374,7 @@ _callService("reload",                 {})
 | `CONF_HEATING_PERIOD_AUTO_HIGH_TEMP` | float | 16.0 | Ø-Außentemp. °C, darüber Heizperiode automatisch deaktiviert wird |
 | `CONF_HEATING_PERIOD_AUTO_DAYS` | int | 3 | Fenstergröße des gleitenden Mittels (Tage) |
 | `CONF_HEATING_PERIOD_NOTIFY_ENABLED` | bool | True | Persistent-Notification statt stillem Sperren, wenn ein Zimmer bei inaktiver Heizperiode eigentlich heizen würde |
+| `CONF_MIN_FLOW_ROOM` | str | "" | Durchfluss-Zimmer (room_id) für Wärmepumpen/Mindestdurchfluss, Beta |
 | `CONF_PRESENCE_AWAY_DELAY_MINUTES` | int | 0 | Minuten Verzögerung vor Auto-Away (Blueprint: `input_presence_reaction_off_time`) |
 
 ### Systemmodi (`SYSTEM_MODES`)
@@ -1382,6 +1383,11 @@ Fenster-Auswertungen (Zyklus, Start-Prefill, Event-Listener) laufen darüber –
 `state == "on"` prüfen. **Nebenraum-Modus (2.8.0):** `dewpoint_guard.py` (Magnus-Taupunkt,
 fRsi-Faktoren je Fensterart, `step()` = Lüften-vor-Heizen/Schlafenszeit-Zustandsautomat,
 `detect_shower()`).
+**Heizungsbauer-Punkte (2.8.0, Beta):** Durchfluss-Zimmer + gestaffeltes Schließen (Phase D
+40b/40c), „Heizkurve“ heißt in der Oberfläche „Raumtemperatur-Kurve“ (Konstanten/Keys bleiben
+`heating_curve`), neue Installationen `DEFAULT_HEATING_CURVE_FLAT`. Rückmeldungen kommen über
+`.github/ISSUE_TEMPLATE/beta_feedback.yml` – der Entwickler kann Anlagen-Funktionen nicht selbst
+testen. 3.0-Plan (inkl. Fußbodenheizung) steht in ROADMAP.md.
 **Weitere 2.8.0-Module (HA-frei):** `solar_forecast.py`, `occupancy.py` (7×24-Belegungsraster →
 Zeitplan-Vorschlag, `coordinator._update_occupancy` faltet pro Stunde, persistiert),
 `valve_control.py` (Rolle `valve_limit` in `trv_capabilities` = Sonoff `valve_opening_degree`,
@@ -1521,6 +1527,13 @@ gesendet wird, unabhängig von A-C, kann deren Ergebnis komplett verwerfen)
 39. **Sommerautomatik** ODER **Heizperiode inaktiv** (außer `CONF_ROOM_IGNORE_HEATING_PERIOD`)
     – TRV aus
 40. Sonst: normaler Sollwert-Versand (inkl. `_apply_aggressive_mode` + Peak-Shaving-Clamp)
+40b. **Durchfluss-Zimmer** (seit 2.8.0, `CONF_MIN_FLOW_ROOM`, global, Standard leer): dieses
+    Zimmer wird bei erlaubter Heizung nie ausgeschaltet (Zimmermodus Aus wirkt nicht), kein
+    Coasting; heizt kein anderes Zimmer, Sollwert ≥ Ist + 1 °C (`rdata["min_flow_active"]`).
+    Fenster offen schließt es trotzdem
+40c. **Gestaffeltes Schließen** (seit 2.8.0): pro Zyklus höchstens `MAX_CLOSES_PER_CYCLE` (2)
+    Zimmer mit Sollwert ≥ 1 °C unter dem zuletzt gesendeten (`_stagger_last_target`, nur Zweig 40);
+    der Rest wartet einen Zyklus (`rdata["close_deferred"]`) – verhindert Takten des Erzeugers
 40a. **Restwärme nutzen** (seit 2.7.0, `afterheat.py` + `coordinator._update_afterheat()`): nur in
     Zweig 40 – heizt das Zimmer und liegt es weniger als den gelernten Nachlauf unter Soll, wird
     der gesendete Sollwert auf `coast_setpoint()` gesenkt (Ventil früher zu). Gelernt wird immer

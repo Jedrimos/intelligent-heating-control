@@ -10,6 +10,17 @@ entries show up as mixed German/English for English-speaking users.
 """
 
 EXACT = {
+    '🔧 Durchfluss-Zimmer (Wärmepumpe)': '🔧 Minimum-flow room (heat pump)',
+    'Wärmepumpen (Abtauen) und viele Kessel brauchen immer etwas Wasserdurchfluss. Heizt gerade kein Zimmer, hält IHC das Ventil in diesem Zimmer leicht offen – am besten ein Raum, in dem etwas mehr Wärme nicht stört (Flur, Bad). Hat die Anlage einen Pufferspeicher oder ein Überströmventil, ist das nicht nötig.': 'Heat pumps (defrosting) and many boilers always need some water flow. When no room is heating, IHC keeps the valve in this room slightly open – best a room where a little extra warmth does no harm (hallway, bathroom). Not needed with a buffer tank or a bypass valve.',
+    '– aus –': '– off –',
+    '✓ Durchfluss-Zimmer gespeichert': '✓ Minimum-flow room saved',
+    '🔧 Durchfluss-Zimmer – Ventil leicht offen': '🔧 Minimum-flow room – valve slightly open',
+    'Raumtemperatur-Kurve': 'Room temperature curve',
+    '📈 Raumtemperatur-Kurve': '📈 Room temperature curve',
+    'Raumtemperatur-Kurve speichern': 'Save room temperature curve',
+    '💾 Raumtemperatur-Kurve speichern': '💾 Save room temperature curve',
+    'Raumtemperatur-Kurve Zieltemperatur': 'Room temperature curve target',
+    '✓ Raumtemperatur-Kurve gespeichert': '✓ Room temperature curve saved',
     '🔬 Raumphysik': '🔬 Room physics',
     'Zeitkonstante': 'Time constant',
     'Aufheizen auf Komfort': 'Warm-up to comfort',
@@ -261,7 +272,7 @@ EXACT = {
     "(lernbasiert)": "(learned)", "Optimum Start – Lernkurve": "Optimum start – learning curve",
     "Simulation – Was-Wenn?": "Simulation – what if?", "Ziel-Temperatur": "Target temperature", "Ziel-Temperatur:": "Target temperature:",
     "Außentemp:": "Outdoor temp:", "→ Ziel": "→ target",
-    "Schieberegler für Außentemperatur → zeigt die berechnete Ziel-Temperatur laut aktueller Heizkurve.":
+    "Schieberegler für Außentemperatur → zeigt die berechnete Ziel-Temperatur laut aktueller Raumtemperatur-Kurve.":
         "Slider for outdoor temperature → shows the calculated target according to the current heating curve.",
     "Gleitender Durchschnitt (EMA) der Heizanforderung nach Wochentag und Uhrzeit. Wird über mehrere Wochen gelernt. Blau = niedrige, Rot = hohe Anforderung.":
         "Moving average (EMA) of heating demand by weekday and hour. Learned over several weeks. Blue = low, red = high demand.",
@@ -346,7 +357,7 @@ EXACT = {
     "Schlafzimmer (kurz morgens + abends)": "Bedroom (short mornings + evenings)", "Bad (morgens + abends warm)": "Bathroom (warm mornings + evenings)",
     "Modus wählt die Zimmer-Preset-Temperatur (Komfort / Eco / Schlaf / Abwesend).": "The mode picks the room preset temperature (comfort / eco / sleep / away).",
     "= eigene Temperatur eingeben.": "= enter your own temperature.", "Außerhalb des Zeitplans:": "Outside the schedule:",
-    "Heizkurven-Temp + Zimmer-Offset": "heating curve temp + room offset", "+ Gruppe hinzufügen": "+ Add group",
+    "Raumtemperatur-Kurve + Zimmer-Offset": "heating curve temp + room offset", "+ Gruppe hinzufügen": "+ Add group",
     "Zeitpläne speichern": "Save schedules", "Noch keine Gruppen.": "No groups yet.", "Gruppe löschen": "Delete group",
     "Aktive Tage:": "Active days:", "+ Zeitraum": "+ Period", "Name (optional)": "Name (optional)", "z.B. Winter, Gäste, Sommer…": "e.g. winter, guests, summer…",
     "Bedingung (optional) — Gruppe nur aktiv wenn:": "Condition (optional) — group only active if:", "Zustand =": "State =",
@@ -362,7 +373,7 @@ EXACT = {
     "Verbindet": "Links", "Wenn kein Zeitplan aktiv": "When no schedule is active",
     # ── Settings ───────────────────────────────────────────────────────────
     "Hardware & Steuerung": "Hardware & control", "Außentemperatur-Sensor": "Outdoor temperature sensor",
-    "Für Heizkurve, Sommerautomatik und Heizperiode.": "For heating curve, summer mode and heating season.",
+    "Für Raumtemperatur-Kurve, Sommerautomatik und Heizperiode.": "For heating curve, summer mode and heating season.",
     "Leer lassen geht auch:": "Leaving it empty works too:", "dann nimmt IHC automatisch die Temperatur aus der Wettervorhersage.": "IHC then uses the temperature from the weather forecast automatically.",
     "Außentemperatur-Glättung (Minuten)": "Outdoor temperature smoothing (minutes)", "Wettervorhersage-Entität": "Weather forecast entity",
     "leer = automatisch erste Wetter-Entität": "empty = first weather entity automatically", "Wetter-Entität aus HA (z.B.": "Weather entity from HA (e.g.",
@@ -371,7 +382,7 @@ EXACT = {
     "Kältewarnung ab (°C)": "Cold warning from (°C)", "Kälteboost (°C)": "Cold boost (°C)",
     "Banner erscheint wenn die vorhergesagte Tiefsttemperatur diesen Wert unterschreitet (0 = deaktiviert).": "Banner appears when the forecast low falls below this value (0 = disabled).",
     "Bei Kältewarnung werden alle Zimmer um diesen Wert zusätzlich aufgeheizt (0 = kein Boost).": "During a cold warning all rooms are heated this much more (0 = no boost).",
-    "Gleitender Mittelwert über die letzten N Minuten (0 = aus). Verhindert dass schnelle Sonne/Wolken-Wechsel die Heizkurve und die TRVs oszillieren lassen. Empfohlen: 20–30 Minuten.":
+    "Gleitender Mittelwert über die letzten N Minuten (0 = aus). Verhindert dass schnelle Sonne/Wolken-Wechsel die Raumtemperatur-Kurve und die TRVs oszillieren lassen. Empfohlen: 20–30 Minuten.":
         "Moving average over the last N minutes (0 = off). Prevents quick sun/cloud changes from making the heating curve and TRVs oscillate. Recommended: 20–30 minutes.",
     "Hardware speichern": "Save hardware", "Temperaturen & Sommerautomatik": "Temperatures & summer mode",
     "Abwesend-Temperatur (°C)": "Away temperature (°C)", "Urlaubs-Temperatur (°C)": "Vacation temperature (°C)",
@@ -638,7 +649,7 @@ EXACT = {
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
     (r"^🍄 Schimmelgefahr – öfter lüften \(Index (.+)\)$", r"🍄 Mould risk – air more often (index $1)"),
-    (r"^Heizkurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel(.*) – ein kalter Abend dreht nicht gleich alles hoch\.$", r"The heating curve uses the mean of the current temperature and the multi-day mean$1 – one cold evening does not turn everything up."),
+    (r"^Raumtemperatur-Kurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel(.*) – ein kalter Abend dreht nicht gleich alles hoch\.$", r"The heating curve uses the mean of the current temperature and the multi-day mean$1 – one cold evening does not turn everything up."),
     (r"^Für elektrische Heizung \(Wärmepumpe, Heizstab, Infrarot\): (.+)$", r"For electric heating (heat pump, heating rod, infrared): when the house power exceeds the limit, IHC lowers all rooms a little until the power is back below 90 %."),
     (r"^IHC gibt die Ventilöffnung aus der Regelabweichung vor (.*)$", r"IHC sets the valve opening from the control error $1"),
     (r"^🪟 Fenster gekippt – (.+) °C abgesenkt$", r"🪟 Window tilted – lowered by $1 °C"),

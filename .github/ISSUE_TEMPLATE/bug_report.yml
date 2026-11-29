@@ -1,0 +1,48 @@
+name: 🐞 Fehler melden / Bug report
+description: Etwas funktioniert nicht wie erwartet. / Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke! Am meisten hilft der **Diagnose-Download**: Einstellungen → Geräte & Dienste → Intelligent Heating Control → ⋮ → *Diagnose herunterladen* (persönliche Daten sind geschwärzt).
+        Thanks! The **diagnostics download** helps most: Settings → Devices & services → Intelligent Heating Control → ⋮ → *Download diagnostics* (personal data is redacted).
+  - type: input
+    id: ihc_version
+    attributes:
+      label: IHC-Version
+      placeholder: "2.8.0"
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home-Assistant-Version
+      placeholder: "2026.11.3"
+    validations:
+      required: true
+  - type: input
+    id: thermostats
+    attributes:
+      label: Thermostate / thermostats
+      description: Hersteller, Modell, Integration (z. B. "Sonoff TRVZB über Zigbee2MQTT")
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert? / What happened?
+      description: Und was hättest du erwartet? Welches Zimmer, wann ungefähr? / What did you expect? Which room, roughly when?
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnose-Datei / diagnostics file
+      description: Datei hier hineinziehen. / Drag the file here.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log-Auszug / log excerpt
+      description: Zeilen mit `intelligent_heating_control` aus Einstellungen → System → Protokolle.
+      render: text

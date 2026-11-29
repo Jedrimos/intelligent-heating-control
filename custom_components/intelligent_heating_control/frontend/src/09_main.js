@@ -181,7 +181,7 @@ class IHCPanel extends HTMLElement {
         <div class="tab" data-tab="settings">⚙️ Einstellungen</div>
         <div class="tab" data-tab="diagnose">📊 Status</div>
         <div class="tab expert-only" data-tab="analyse">🔥 Analyse</div>
-        <div class="tab expert-only" data-tab="curve">📈 Heizkurve</div>
+        <div class="tab expert-only" data-tab="curve">📈 Raumtemperatur-Kurve</div>
       </div>
       <div id="tab-content"></div>
     `;

@@ -16,6 +16,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    CONF_MIN_FLOW_ROOM,
     CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
     DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED,
     CONF_SETBACK_LIMIT_ENABLED,
@@ -420,6 +421,7 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "load_shed_offset":                cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET),
             "outdoor_running_mean_enabled":    cfg.get(CONF_OUTDOOR_RUNNING_MEAN_ENABLED, DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED),
             "setback_limit_enabled":           cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED),
+            "min_flow_room":                   cfg.get(CONF_MIN_FLOW_ROOM, ""),
             "outdoor_running_mean":            (self.coordinator.data or {}).get("outdoor_running_mean"),
             "window_auto_detect_drop":         cfg.get(CONF_WINDOW_AUTO_DETECT_DROP, DEFAULT_WINDOW_AUTO_DETECT_DROP),
             "window_auto_detect_minutes":      cfg.get(CONF_WINDOW_AUTO_DETECT_MINUTES, DEFAULT_WINDOW_AUTO_DETECT_MINUTES),

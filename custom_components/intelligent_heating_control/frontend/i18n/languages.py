@@ -15,6 +15,7 @@ T = {
     "Status": ("État", "Status", "Estado", "Stato", "Stan", "Stav", "Status", "Status"),
     "Analyse": ("Analyse", "Analyse", "Análisis", "Analisi", "Analiza", "Analýza", "Analyse", "Analys"),
     "Heizkurve": ("Courbe de chauffe", "Stooklijn", "Curva de calefacción", "Curva di riscaldamento", "Krzywa grzewcza", "Topná křivka", "Varmekurve", "Värmekurva"),
+    "Raumtemperatur-Kurve": ("Courbe de température ambiante", "Kamertemperatuurcurve", "Curva de temperatura ambiente", "Curva temperatura ambiente", "Krzywa temperatury pokojowej", "Křivka teploty místnosti", "Rumtemperaturkurve", "Rumstemperaturkurva"),
     "Einfach": ("Simple", "Eenvoudig", "Sencillo", "Semplice", "Prosty", "Jednoduchý", "Enkel", "Enkel"),
     "Experte": ("Expert", "Expert", "Experto", "Esperto", "Ekspert", "Expert", "Ekspert", "Expert"),
     "Abbrechen": ("Annuler", "Annuleren", "Cancelar", "Annulla", "Anuluj", "Zrušit", "Annuller", "Avbryt"),

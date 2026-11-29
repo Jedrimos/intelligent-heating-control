@@ -1607,6 +1607,12 @@ update_global_settings:
       required: false
       selector:
         boolean:
+    min_flow_room:
+      name: Durchfluss-Zimmer
+      description: "Zimmer-ID, dessen Ventil nie ganz zugeht, solange geheizt wird – Wärmepumpen (Abtauen) und viele Kessel brauchen Mindestdurchfluss. Leer = aus."
+      required: false
+      selector:
+        text:
     outdoor_running_mean_enabled:
       name: Gedämpfte Außentemperatur (EN 16798)
       description: "Heizkurve rechnet mit dem Mittel aus aktueller Außentemperatur und dem gleitenden Mehrtagesmittel nach EN 16798 – so träge wie das Gebäude selbst."

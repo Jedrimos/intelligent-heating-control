@@ -1,0 +1,69 @@
+name: 🧪 Beta-Rückmeldung / Beta feedback
+description: Erfahrungen mit Beta-Funktionen (Durchfluss-Zimmer, Heizkessel-/Wärmepumpen-Anbindung, Vorlauf, Fußbodenheizung …). / Experience with beta features.
+labels: ["beta-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Diese Funktionen konnten wir nicht an echten Anlagen jeder Art testen – deine Rückmeldung entscheidet, ob sie aus der Beta kommen. Auch „läuft problemlos“ hilft!
+        We could not test these features on every kind of real system – your feedback decides whether they leave beta. "Works fine" helps too!
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Funktion / feature
+      options:
+        - Durchfluss-Zimmer / minimum-flow room
+        - Gestaffeltes Schließen / staggered closing
+        - Flache Raumtemperatur-Kurve / flat room curve
+        - Heizlast- / Heizkörper-Check
+        - Vorlauftemperatur-Steuerung / flow temperature control
+        - Fußbodenheizung / underfloor heating
+        - Rücklauf-/Vorlauffühler am Heizkörper / radiator ΔT sensors
+        - Andere / other
+    validations:
+      required: true
+  - type: dropdown
+    id: generator
+    attributes:
+      label: Wärmeerzeuger / heat source
+      options:
+        - Gas-/Öl-Brennwert / gas or oil condensing boiler
+        - Wärmepumpe Luft / air-source heat pump
+        - Wärmepumpe Sole/Wasser / ground-source heat pump
+        - Fernwärme / district heating
+        - Etagenheizung (Gastherme) / combi boiler per flat
+        - Zentralheizung Mehrfamilienhaus (kein Zugriff) / central heating, no access
+        - Andere / other
+    validations:
+      required: true
+  - type: dropdown
+    id: emitters
+    attributes:
+      label: Heizflächen / emitters
+      multiple: true
+      options:
+        - Heizkörper / radiators
+        - Fußbodenheizung / underfloor heating
+        - Wandheizung / wall heating
+  - type: input
+    id: integration
+    attributes:
+      label: Kessel-/WP-Anbindung in HA / boiler or heat-pump integration
+      placeholder: "z. B. OpenTherm Gateway, EMS-ESP, ebusd, Viessmann, Daikin, keine"
+  - type: input
+    id: buffer
+    attributes:
+      label: Pufferspeicher / Überströmventil? / buffer tank or bypass valve?
+      placeholder: "ja / nein / weiß nicht"
+  - type: textarea
+    id: experience
+    attributes:
+      label: Wie lief es? / How did it go?
+      description: Was ist gut, was nicht? Takten, Geräusche, zu warm/kalt, Fehlermeldungen der Anlage …
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnose-Datei / diagnostics file
+      description: Einstellungen → Geräte & Dienste → IHC → ⋮ → Diagnose herunterladen

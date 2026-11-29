@@ -240,7 +240,7 @@
             </div>
             ${g.curve_target != null ? `
             <div class="settings-item">
-              <label>Heizkurve Zieltemperatur</label>
+              <label>Raumtemperatur-Kurve Zieltemperatur</label>
               <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${g.curve_target.toFixed(1)} °C</div>
             </div>` : ""}
             ${g.solar_power != null ? `

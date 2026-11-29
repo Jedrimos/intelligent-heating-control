@@ -12,6 +12,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_MIN_FLOW_ROOM,
     CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
     DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED,
     CONF_SETBACK_LIMIT_ENABLED,
@@ -329,6 +330,7 @@ from .const import (
     DEFAULT_MIN_TEMP,
     DEFAULT_MAX_TEMP,
     DEFAULT_HEATING_CURVE,
+    DEFAULT_HEATING_CURVE_FLAT,
     DEFAULT_WINDOW_REACTION_TIME,
     DEFAULT_WINDOW_CLOSE_DELAY,
     DEFAULT_ABSOLUTE_MIN_TEMP,
@@ -438,7 +440,8 @@ class IHCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             self._data.update(user_input)
             # Add default heating curve and empty rooms list
-            self._data[CONF_HEATING_CURVE] = {CONF_CURVE_POINTS: DEFAULT_HEATING_CURVE}
+            # new installs: flat room-temperature curve (v2.8, heating-engineer review)
+            self._data[CONF_HEATING_CURVE] = {CONF_CURVE_POINTS: DEFAULT_HEATING_CURVE_FLAT}
             self._data[CONF_ROOMS] = []
             return self.async_create_entry(
                 title="Intelligent Heating Control",
@@ -617,6 +620,12 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 default=bool(cfg.get(CONF_MONTHLY_REPORT_ENABLED, DEFAULT_MONTHLY_REPORT_ENABLED))
             ): selector.selector({"boolean": {}}),
             # --- v2.8: Wochenbericht, Sonnenprognose, Lastabwurf ---
+            vol.Optional(
+                CONF_MIN_FLOW_ROOM,
+                default=str(cfg.get(CONF_MIN_FLOW_ROOM, "") or "")
+            ): selector.selector({"select": {"options": [{"value": "", "label": "—"}] + [
+                {"value": r.get(CONF_ROOM_ID, ""), "label": r.get(CONF_ROOM_NAME, r.get(CONF_ROOM_ID, ""))}
+                for r in cfg.get(CONF_ROOMS, [])], "mode": "dropdown"}}),
             vol.Optional(
                 CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
                 default=bool(cfg.get(CONF_OUTDOOR_RUNNING_MEAN_ENABLED, DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED))

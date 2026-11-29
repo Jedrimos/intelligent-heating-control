@@ -1156,7 +1156,7 @@
         <div class="info-box">
           Modus wählt die Zimmer-Preset-Temperatur (Komfort / Eco / Schlaf / Abwesend).<br>
           <strong>Manuell</strong> = eigene Temperatur eingeben.<br>
-          Außerhalb des Zeitplans: <strong>Heizkurven-Temp + Zimmer-Offset</strong>
+          Außerhalb des Zeitplans: <strong>Raumtemperatur-Kurve + Zimmer-Offset</strong>
         </div>
         <div class="form-group" style="margin-top:10px">
           <label class="form-label">⚡ Vorlage übernehmen</label>

@@ -17,6 +17,10 @@ async def test_setup_with_empty_outdoor_sensor(hass):
     assert result["type"] == FlowResultType.FORM and result["step_id"] == "temperatures", result
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] == FlowResultType.CREATE_ENTRY, result
+    # v2.8: new installs get the flat room-temperature curve (radiator heat already rises
+    # with the boiler's own outdoor curve - a steep room curve would compensate twice)
+    pts = result["data"]["heating_curve"]["points"]
+    assert max(p["target_temp"] for p in pts) - min(p["target_temp"] for p in pts) <= 2.0
 
 
 async def test_global_settings_save_with_empty_entities_and_clearing(hass, setup_ihc):

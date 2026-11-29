@@ -26,7 +26,7 @@
 
     content.innerHTML = `
       <div class="card">
-        <div class="card-title">📈 Heizkurve</div>
+        <div class="card-title">📈 Raumtemperatur-Kurve</div>
         <div class="info-box">
           Basis-Solltemperatur in Abhängigkeit der Außentemperatur.
           Jetzt: Außen <strong>${ot ? ihcEsc(ot.state) + " °C" : "—"}</strong>
@@ -40,7 +40,7 @@
         </table>
         <div class="btn-row">
           <button class="btn btn-secondary" id="add-curve-row">+ Punkt</button>
-          <button class="btn btn-primary" id="save-curve">💾 Heizkurve speichern</button>
+          <button class="btn btn-primary" id="save-curve">💾 Raumtemperatur-Kurve speichern</button>
         </div>
       </div>
       <div class="card">
@@ -73,7 +73,7 @@
       const pts = this._collectCurvePoints(content);
       if (pts.length < 2) { this._toast("❌ Mindestens 2 Punkte erforderlich"); return; }
       this._callService("update_global_settings", { heating_curve: { points: pts } });
-      this._toast("✓ Heizkurve gespeichert");
+      this._toast("✓ Raumtemperatur-Kurve gespeichert");
     });
 
     this._drawCurve(content);
@@ -85,7 +85,7 @@
     simCard.innerHTML = `
       <div class="card-title">🔬 Simulation – Was-Wenn?</div>
       <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 12px">
-        Schieberegler für Außentemperatur → zeigt die berechnete Ziel-Temperatur laut aktueller Heizkurve.
+        Schieberegler für Außentemperatur → zeigt die berechnete Ziel-Temperatur laut aktueller Raumtemperatur-Kurve.
       </p>
       <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px">
         <label style="font-size:13px;font-weight:600;min-width:120px">Außentemp:</label>
