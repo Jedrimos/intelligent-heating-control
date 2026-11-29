@@ -11,6 +11,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import UnitOfTemperature, PERCENTAGE, UnitOfPower
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import MATCH_ALL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -196,6 +197,11 @@ async def async_setup_entry(
 
 
 class _IHCBase(CoordinatorEntity):
+    # Recorder: only the state (plus unit/device class/friendly name). The attributes are a
+    # live mirror for the panel, which never reads them from history - recording them wrote
+    # several KB per minute into the database (v2.9).
+    _unrecorded_attributes = frozenset({MATCH_ALL})
+
     # Some HA versions combine the device name into the friendly_name (and the
     # auto-generated entity_id) unless has_entity_name is explicitly pinned.
     # The frontend relies on the short "sensor.ihc_*" entity_ids, so keep this
@@ -238,18 +244,6 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_icon = "mdi:thermometer-lines"
-    # Exclude large/static attributes from recorder – only scalar state values needed historically
-    _attr_extra_state_attributes_excluded_from_recorder = frozenset({
-        "groups",
-        "presence_entities",
-        "vacation_range",
-        "weather_forecast",
-        # All global config mirrors (never need historical recording – only current value matters)
-        "outdoor_temp_sensor",
-        "solar_entity", "energy_price_entity",
-        "vacation_calendar", "weather_entity", "sun_entity",
-        "outdoor_humidity_sensor", "summer_mode_entity",
-    })
 
     def __init__(self, coordinator: IHCCoordinator, entry: ConfigEntry) -> None:
         super().__init__(coordinator, entry)
@@ -526,20 +520,6 @@ class IHCRoomDemandSensor(_IHCBase, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_icon = "mdi:thermometer-alert"
-    # Exclude large/transient/learning data from recorder – only scalar operational
-    # values (demand %, temps, mode) are useful as time-series history.
-    _attr_extra_state_attributes_excluded_from_recorder = frozenset({
-        "temp_history",         # 168-entry ring buffer, IHC manages its own history
-        "target_history",       # same
-        "warmup_curve",         # large learning list, no time-series value
-        "mold",                 # structured dict, details not useful in history
-        "ventilation",          # structured dict
-        "anomaly",              # transient
-        # Learning scalars – rarely change, authoritative copy is in climate entity
-        "avg_warmup_minutes",
-        "learned_preheat_minutes",
-        "avg_cooling_rate",
-    })
 
     def __init__(self, coordinator: IHCCoordinator, entry: ConfigEntry, room: dict) -> None:
         super().__init__(coordinator, entry)
@@ -807,7 +787,8 @@ class IHCRoomEnergySensor(_IHCBase, SensorEntity):
         if self.coordinator.data:
             room = self.coordinator.data.get("rooms", {}).get(self._room_id)
             if room:
-                return room.get("energy_today_kwh", 0.0)
+                # 0.01 kWh steps: a new database row every ~minute of heating is plenty (v2.9)
+                return round(room.get("energy_today_kwh", 0.0) or 0.0, 2)
         return None
 
     @property
@@ -844,7 +825,7 @@ class IHCRoomPowerSensor(_IHCBase, SensorEntity):
         if self.coordinator.data:
             room = self.coordinator.data.get("rooms", {}).get(self._room_id)
             if room:
-                return room.get("instant_power_w", 0.0)
+                return round(room.get("instant_power_w", 0.0) or 0.0)
         return None
 
 

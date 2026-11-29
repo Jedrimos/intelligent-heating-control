@@ -581,7 +581,6 @@ class IHCCoordinator(
 
         # Save debounce: avoid hammering the .storage/ file on bursts of rapid mode changes.
         # All save requests are coalesced into a single write after _SAVE_DEBOUNCE_SECONDS.
-        self._save_debounce_handle: Optional[Any] = None
         self._SAVE_DEBOUNCE_SECONDS: int = 30
 
         # Reconnect guard: entities that were unavailable/unknown last cycle → skip override detection
@@ -765,14 +764,12 @@ class IHCCoordinator(
         pending_str = data.get("presence_away_pending_since")
         if pending_str:
             try:
-                from datetime import datetime
                 self._presence_away_pending_since = datetime.fromisoformat(pending_str)
             except (ValueError, TypeError):
                 self._presence_away_pending_since = None
         arrive_str = data.get("presence_arrive_pending_since")
         if arrive_str:
             try:
-                from datetime import datetime
                 self._presence_arrive_pending_since = datetime.fromisoformat(arrive_str)
             except (ValueError, TypeError):
                 self._presence_arrive_pending_since = None
@@ -868,18 +865,42 @@ class IHCCoordinator(
         self._summer_mode_auto_active = bool(data.get("summer_mode_auto_active", False))
 
     def _schedule_save(self) -> None:
-        """Request a debounced save – coalesces rapid successive calls into one write."""
-        if self._save_debounce_handle is not None:
-            self._save_debounce_handle.cancel()
-        self._save_debounce_handle = self.hass.loop.call_later(
-            self._SAVE_DEBOUNCE_SECONDS,
-            lambda: self.hass.async_create_task(self._async_save_runtime_state()),
-        )
+        """Request a debounced save – coalesces rapid successive calls into one write.
+
+        v2.9: HA's own delayed save. It also writes on Home Assistant shutdown (final write),
+        which the old loop.call_later timer did not - a restart could lose up to an hour of
+        learned data (thermal model, occupancy, mould index, ...)."""
+        self._store.async_delay_save(self._runtime_state_data, self._SAVE_DEBOUNCE_SECONDS)
 
     async def _async_save_runtime_state(self) -> None:
-        """Persist current runtime state to Store."""
-        self._save_debounce_handle = None
-        await self._store.async_save({
+        """Persist current runtime state to Store right now."""
+        await self._store.async_save(self._runtime_state_data())
+
+    # runtime-state keys that hold one entry per room - pruned to existing rooms on save (v2.8.1)
+    _PER_ROOM_STATE_KEYS = (
+        "room_modes", "room_manual_temps", "room_child_locks", "feel_temp", "feel_presses",
+        "room_heat_kwh_today", "room_final_kwh_yesterday", "room_runtime_today",
+        "room_runtime_yesterday", "boost_until", "room_pre_boost_mode", "temp_history",
+        "target_history", "warmup_history", "warmup_history_by_temp", "demand_heatmap",
+        "cooling_rate_history", "trv_offset_samples", "afterheat_samples", "hydraulic_stats",
+        "occupancy", "mould_index", "thermal_models",
+    )
+
+    def _runtime_state_data(self) -> dict:
+        """Everything IHC learns or must survive a restart (.storage, not the recorder).
+
+        Every list is capped (7-day history, last N samples, 30-day presses …), so the file
+        stays at roughly 20 KB per room at most; data of deleted rooms is dropped here."""
+        data = self._runtime_state_raw()
+        room_ids = {r.get(CONF_ROOM_ID) for r in self.get_rooms()}
+        for key in self._PER_ROOM_STATE_KEYS:
+            val = data.get(key)
+            if isinstance(val, dict):
+                data[key] = {k: v for k, v in val.items() if k in room_ids}
+        return data
+
+    def _runtime_state_raw(self) -> dict:
+        return {
             "system_mode": self._system_mode,
             "room_modes": self._room_modes,
             "room_manual_temps": self._room_manual_temps,
@@ -944,7 +965,7 @@ class IHCCoordinator(
             "boiler_state": self._boiler_state,
             "boiler_last_change": self._boiler_last_change.isoformat() if self._boiler_last_change else None,
             "summer_mode_auto_active": self._summer_mode_auto_active,
-        })
+        }
 
     def get_config(self) -> dict:
         """Return merged config (data + options)."""

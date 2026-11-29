@@ -270,6 +270,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         coord = hass.data[DOMAIN].pop(entry.entry_id, None)
+        # v2.9 – a reload (settings change, update) must not lose what was learned since the
+        # last save
+        if coord is not None:
+            await coord._async_save_runtime_state()
         # v2.7.1 – drop state listeners so a reload doesn't leave the old coordinator
         # reacting to window/schedule/thermostat changes
         for attr in ("_window_listener_unsub", "_ha_sched_listener_unsub", "_trv_listener_unsub"):
@@ -323,7 +327,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         config={
             "_panel_custom": {
                 "name": "ihc-panel",
-                "js_url": "/ihc_static/ihc-panel.js?v=2.8.0",
+                "js_url": "/ihc_static/ihc-panel.js?v=2.8.1",
                 "embed_iframe": False,
                 "trust_external_script": True,
             }

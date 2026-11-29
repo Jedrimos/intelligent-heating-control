@@ -11,7 +11,7 @@
 die eine intelligente, raumbasierte Heizungssteuerung realisiert.
 
 - **Domain:** `intelligent_heating_control`
-- **Version:** `2.8.0`
+- **Version:** `2.8.1`
 - **Repository:** https://github.com/Jedrimos/intelligent-heating-control
 - **Aktiver Entwicklungs-Branch:** `claude/fix-ihc-climate-heating-l9eLh`
 - **Dateipfad:** `/home/user/intelligent-heating-control/`
@@ -1310,6 +1310,12 @@ regeln weiterhin jedes Zimmer einzeln, siehe Kapitel 1/14).
   basiert, prüft Panel-`src/` und beide Lovelace-Karten; `node tests/tools/check_html_escape.js
   <src> --fix` wrappt automatisch). Toasts sind reiner Text (`textContent`), nie HTML übergeben.
   `localStorage` nur über `this._lsGet()/_lsSet()`.
+- **Recorder-Regel (seit 2.9.0):** Neue Attribute an `climate.py` müssen entweder in
+  `RECORDED_ATTRS` (bewusst im HA-Verlauf) oder in `IHCRoomClimate._unrecorded_attributes`
+  stehen – `tests_ha/test_recorder.py` schlägt sonst an. Sensoren/Binärsensoren speichern per
+  `_unrecorded_attributes = frozenset({MATCH_ALL})` nur ihren Zustand. Nie wieder eigene
+  Attributnamen wie `_attr_..._excluded_from_recorder` erfinden – HA kennt nur
+  `_unrecorded_attributes`.
 - **Config-Flow-Regel (seit 2.7.0):** Einzel-Entitätsfelder NIE mit `default=` – immer
   `_opt_entity(KEY, aktueller_wert)` (suggested_value) und den Key in `_ENTITY_KEYS_GLOBAL`/
   `_ENTITY_KEYS_ROOM` eintragen (geleertes Feld = fehlender Key → ""). Erzwungen durch

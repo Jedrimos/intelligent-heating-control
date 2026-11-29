@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import MATCH_ALL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -67,6 +68,7 @@ async def async_setup_entry(
 
 class IHCVentilationAdviceSensor(CoordinatorEntity, BinarySensorEntity):
     """Binary sensor: True when ventilation is recommended (CO2 or humidity)."""
+    _unrecorded_attributes = frozenset({MATCH_ALL})  # state only in the recorder (v2.9)
 
     _attr_has_entity_name = False
 
@@ -119,6 +121,7 @@ class IHCVentilationAdviceSensor(CoordinatorEntity, BinarySensorEntity):
 
 class IHCCO2WarningSensor(CoordinatorEntity, BinarySensorEntity):
     """Binary sensor: True when CO2 level exceeds the bad threshold."""
+    _unrecorded_attributes = frozenset({MATCH_ALL})  # state only in the recorder (v2.9)
 
     _attr_device_class = BinarySensorDeviceClass.GAS
     _attr_has_entity_name = False
@@ -180,6 +183,7 @@ class IHCCO2WarningSensor(CoordinatorEntity, BinarySensorEntity):
 
 class IHCStuckValveSensor(CoordinatorEntity, BinarySensorEntity):
     """Binary sensor: True when at least one TRV valve appears stuck (calcified/jammed)."""
+    _unrecorded_attributes = frozenset({MATCH_ALL})  # state only in the recorder (v2.9)
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_has_entity_name = False
