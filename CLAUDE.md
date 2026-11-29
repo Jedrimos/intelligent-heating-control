@@ -11,7 +11,7 @@
 die eine intelligente, raumbasierte Heizungssteuerung realisiert.
 
 - **Domain:** `intelligent_heating_control`
-- **Version:** `2.7.3`
+- **Version:** `2.8.0`
 - **Repository:** https://github.com/Jedrimos/intelligent-heating-control
 - **Aktiver Entwicklungs-Branch:** `claude/fix-ihc-climate-heating-l9eLh`
 - **Dateipfad:** `/home/user/intelligent-heating-control/`
@@ -374,6 +374,7 @@ _callService("reload",                 {})
 | `CONF_HEATING_PERIOD_AUTO_HIGH_TEMP` | float | 16.0 | Ø-Außentemp. °C, darüber Heizperiode automatisch deaktiviert wird |
 | `CONF_HEATING_PERIOD_AUTO_DAYS` | int | 3 | Fenstergröße des gleitenden Mittels (Tage) |
 | `CONF_HEATING_PERIOD_NOTIFY_ENABLED` | bool | True | Persistent-Notification statt stillem Sperren, wenn ein Zimmer bei inaktiver Heizperiode eigentlich heizen würde |
+| `CONF_MIN_FLOW_ROOM` | str | "" | Durchfluss-Zimmer (room_id) für Wärmepumpen/Mindestdurchfluss, Beta |
 | `CONF_PRESENCE_AWAY_DELAY_MINUTES` | int | 0 | Minuten Verzögerung vor Auto-Away (Blueprint: `input_presence_reaction_off_time`) |
 
 ### Systemmodi (`SYSTEM_MODES`)
@@ -1376,6 +1377,27 @@ Lernen), `heat_output.py` (EN-442-Verbrauchsmodell, Heizkörper-Rechner, Zähler
 Eigenheiten-Tabelle `QUIRKS`), seit 2.7.0 `afterheat.py` (Restwärme lernen + Ventil früher schließen), `hydraulics.py`
 (Abgleich-Hinweise + Vorlauf-Empfehlung aus Ventilstatistik), `savings.py` (Spar-Bilanz +
 Monatsbericht-Text); `solar_cover_manager.weather_protection_step()` (Sturmschutz zweistufig).
+**Fenster-Zustände (2.8.0):** `window_state.py` – `classify()` (on/off, open/tilted/closed, de/en,
+Homematic-Attribut `window_state`, eigene Kipp-Kontakte), `combine()`, `effective_open()`. Alle
+Fenster-Auswertungen (Zyklus, Start-Prefill, Event-Listener) laufen darüber – nie mehr nur
+`state == "on"` prüfen. **Nebenraum-Modus (2.8.0):** `dewpoint_guard.py` (Magnus-Taupunkt,
+fRsi-Faktoren je Fensterart, `step()` = Lüften-vor-Heizen/Schlafenszeit-Zustandsautomat,
+`detect_shower()`).
+**Heizungsbauer-Punkte (2.8.0, Beta):** Durchfluss-Zimmer + gestaffeltes Schließen (Phase D
+40b/40c), „Heizkurve“ heißt in der Oberfläche „Raumtemperatur-Kurve“ (Konstanten/Keys bleiben
+`heating_curve`), neue Installationen `DEFAULT_HEATING_CURVE_FLAT`. Rückmeldungen kommen über
+`.github/ISSUE_TEMPLATE/beta_feedback.yml` – der Entwickler kann Anlagen-Funktionen nicht selbst
+testen. 3.0-Plan (inkl. Fußbodenheizung) steht in ROADMAP.md.
+**Weitere 2.8.0-Module (HA-frei):** `solar_forecast.py`, `occupancy.py` (7×24-Belegungsraster →
+Zeitplan-Vorschlag, `coordinator._update_occupancy` faltet pro Stunde, persistiert),
+`valve_control.py` (Rolle `valve_limit` in `trv_capabilities` = Sonoff `valve_opening_degree`,
+gesetzt in Phase D Zweig 40 `_apply_direct_valve`), `load_shedding.py`, `weekly_report.py`.
+**Wissenschaft (2.8.0):** `comfort_physics.py` (operative Temperatur ISO 7730, Oberflächen-rF
+DIN 4108-2, Schimmel-Index VTT-ähnlich, EN-16798-Gleitmittel), `thermal_model.py` (RLS-1R1C,
+`coordinator._update_room_science` sammelt alle 10 min, persistiert `thermal_models`,
+`_model_warmup` fließt in Optimum-Start in `room_logic`), `setback.py`. Repair `mould_risk`.
+`coordinator.resolve_room_id()` macht Services namensfähig (Sprachbefehle, Blueprint unter
+`blueprints/automation/intelligent_heating_control/ihc_voice.yaml`).
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
 mit `context=self._ihc_context()` (trv_controller) – **neue climate-Aufrufe immer mit diesem
 Context**, sonst hält IHC das Echo für eine Bedienung von Hand. `_setup_trv_listeners()` zählt
@@ -1457,7 +1479,22 @@ erst ausgewertet:
     Schwellen-/Aus-Regeln
 26. **Fenster-Kaskade** (Nachbarraum lüftet zu lange) – senkt ab, übersprungen bei eigenem
     offenem Fenster oder Zimmermodus Aus
-27. (seit 2.7.1 nach 24a verschoben: Gefühlte-Temperatur-Anpassung)
+26a. **Fenster gekippt, Modus „reduce“** (seit 2.8.0, `window_state.py`) – senkt um
+    `CONF_WINDOW_TILT_OFFSET` ab. Modus „open“ (Standard) macht gekippt zu „Fenster offen“ (Stufe 35),
+    „ignore“ zu zu; `CONF_WINDOW_TILT_OPEN_AFTER_MINUTES` > 0 lässt langes Kippen als offen zählen
+26b. **Taupunkt-Wächter / Duschtrocknung** (seit 2.8.0, `dewpoint_guard.py`,
+    `coordinator._apply_dewpoint_guard`) – hebt nur an (`guard_target`, max. +2,5 K bzw. +1,5 K
+    beim Trocknen), nicht bei Manuell/Frost/Aus/Boost, aber bewusst auch bei Abwesend/Urlaub.
+    Liegt nach dem Preset-Maximum (darf es überschreiten – Sicherheit), außer während der
+    Schlafenszeit (`dewpoint_guard_skip_sleep`). Ist er aktiv, entfällt Stufe 22 (Schimmel +1 °C)
+26c. **Sonnenprognose** (seit 2.8.0, `solar_forecast.py`, global opt-in) und **Lastabwurf**
+    (`load_shedding.py`, Zustand pro Zyklus in Phase 2 `_update_load_shedding`) – beide
+    subtraktiv, nicht bei Manuell/Frost/Aus/Boost/Schwelle/Abwesend/Urlaub; liegen vor 26b
+26d. **Absenkung begrenzen** (seit 2.8.0, opt-in, `setback.py`) – hebt Eco/Schlafen auf
+    `comfort − recommended_k` an (Zeitkonstante aus RC-Modell, sonst Abkühlrate; Wärmepumpe max 2 K)
+27. (seit 2.7.1 nach 24a verschoben: Gefühlte-Temperatur-Anpassung – seit 2.8.0 operative
+    Temperatur aus `comfort_physics.py`, abzüglich dessen, was die Heizkurve ggü. 10 °C draußen
+    schon anhebt `CURVE_REFERENCE_OUTDOOR` → keine Doppelkompensation)
 28. Quantisierung auf 0.5°C-Schritte (`display_target` – das was TRVs tatsächlich bekommen),
     seit 2.7.3 mit Hysterese: der vorige Schritt bleibt, bis |Rohwert − Schritt| ≥ 0,75 Schritt
     (`DISPLAY_TARGET_HOLD_FACTOR`, `_display_target_prev`) – sonst Pendeln 20,5/21/20,5
@@ -1490,6 +1527,13 @@ gesendet wird, unabhängig von A-C, kann deren Ergebnis komplett verwerfen)
 39. **Sommerautomatik** ODER **Heizperiode inaktiv** (außer `CONF_ROOM_IGNORE_HEATING_PERIOD`)
     – TRV aus
 40. Sonst: normaler Sollwert-Versand (inkl. `_apply_aggressive_mode` + Peak-Shaving-Clamp)
+40b. **Durchfluss-Zimmer** (seit 2.8.0, `CONF_MIN_FLOW_ROOM`, global, Standard leer): dieses
+    Zimmer wird bei erlaubter Heizung nie ausgeschaltet (Zimmermodus Aus wirkt nicht), kein
+    Coasting; heizt kein anderes Zimmer, Sollwert ≥ Ist + 1 °C (`rdata["min_flow_active"]`).
+    Fenster offen schließt es trotzdem
+40c. **Gestaffeltes Schließen** (seit 2.8.0): pro Zyklus höchstens `MAX_CLOSES_PER_CYCLE` (2)
+    Zimmer mit Sollwert ≥ 1 °C unter dem zuletzt gesendeten (`_stagger_last_target`, nur Zweig 40);
+    der Rest wartet einen Zyklus (`rdata["close_deferred"]`) – verhindert Takten des Erzeugers
 40a. **Restwärme nutzen** (seit 2.7.0, `afterheat.py` + `coordinator._update_afterheat()`): nur in
     Zweig 40 – heizt das Zimmer und liegt es weniger als den gelernten Nachlauf unter Soll, wird
     der gesendete Sollwert auf `coast_setpoint()` gesenkt (Ventil früher zu). Gelernt wird immer

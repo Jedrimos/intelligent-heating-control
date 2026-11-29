@@ -282,7 +282,7 @@
                     : (autoWindow ? "IHC erkennt offene Fenster an einem plötzlichen Temperatursturz. 💡 Ein Fensterkontakt reagiert schneller."
                                   : "💡 In den Einstellungen die sensorlose Fenstererkennung einschalten oder einen Fensterkontakt hinzufügen."))}
         ${row(hasSchedule ? true : "auto", "📅", hasSchedule ? "Zeitplan aktiv" : "Kein Zeitplan",
-          hasSchedule ? "Heizt nach deinem Wochenplan." : "Heizt nach Heizkurve/Wohlfühltemperatur. 💡 Unter „📅 Zeitplan“ Heizzeiten festlegen und Energie sparen.")}
+          hasSchedule ? "Heizt nach deinem Wochenplan." : "Heizt nach Raumtemperatur-Kurve/Wohlfühltemperatur. 💡 Unter „📅 Zeitplan“ Heizzeiten festlegen und Energie sparen.")}
         ${row(hasHumidity ? true : false, "💧", hasHumidity ? "Luftfeuchte bekannt" : "Keine Luftfeuchte",
           hasHumidity ? "Schimmelschutz und Lüftungsempfehlung sind aktiv." : "💡 Ein Feuchtesensor aktiviert Schimmelschutz und Lüftungsempfehlung.")}
         ${(() => {
@@ -330,10 +330,14 @@
       solar: "Sonnenstrom", price: "Strompreis", mold: "Schimmelschutz", cold: "Kälteprognose",
       co2: "CO₂-Vorheizen", felt: "gefühlt", preset_max: "Maximum", saving: "Spar-Regler",
       feel: "Wärmeempfinden", window_restore: "Fenster-Wiederherstellung", cascade: "Fenster-Kaskade",
+      tilt: "Fenster gekippt", dewpoint: "Taupunkt-Wächter", drying: "Trocknen",
+      solar_forecast: "Sonnenprognose", load_shed: "Lastabwurf", setback_limit: "Absenkung begrenzt",
     } : {
       solar: "solar", price: "energy price", mold: "mould protection", cold: "cold forecast",
       co2: "CO₂ pre-heat", felt: "felt", preset_max: "maximum", saving: "saving dial",
       feel: "comfort feedback", window_restore: "window restore", cascade: "window cascade",
+      tilt: "window tilted", dewpoint: "dew-point guard", drying: "drying",
+      solar_forecast: "sun forecast", load_shed: "load shedding", setback_limit: "setback limited",
     };
     const parts = adj.map(x => {
       const d = Number(x.delta) || 0;
@@ -500,6 +504,26 @@
         // Window settings
         window_open_temp:     state.attributes.window_open_temp ?? 0,
         window_restore_mode:  state.attributes.window_restore_mode || "schedule",
+        window_state:         state.attributes.window_state || "closed",
+        window_tilt_mode:     state.attributes.window_tilt_mode || "open",
+        window_tilt_offset:   state.attributes.window_tilt_offset ?? 3,
+        window_tilt_open_after_minutes: state.attributes.window_tilt_open_after_minutes ?? 0,
+        dewpoint_guard_enabled: state.attributes.dewpoint_guard_enabled === true,
+        window_glazing:       state.attributes.window_glazing || "double",
+        dewpoint_guard_skip_sleep: state.attributes.dewpoint_guard_skip_sleep !== false,
+        dewpoint_guard_ventilate_first: state.attributes.dewpoint_guard_ventilate_first !== false,
+        shower_detection_enabled: state.attributes.shower_detection_enabled === true,
+        dewpoint_guard:       state.attributes.dewpoint_guard || null,
+        direct_valve_control: state.attributes.direct_valve_control === true,
+        valve_limit:          state.attributes.valve_limit ?? null,
+        schedule_suggestion:  state.attributes.schedule_suggestion || null,
+        surface_rh:           state.attributes.surface_rh ?? null,
+        mould_index:          state.attributes.mould_index ?? null,
+        mould_level:          state.attributes.mould_level || null,
+        thermal_model:        state.attributes.thermal_model || null,
+        model_warmup_minutes: state.attributes.model_warmup_minutes ?? null,
+        setback_advice:       state.attributes.setback_advice || null,
+        min_flow_active:      state.attributes.min_flow_active === true,
         // Temperature threshold & dynamic entities
         room_temp_threshold:  state.attributes.room_temp_threshold ?? 0,
         comfort_temp_entity:  state.attributes.comfort_temp_entity || "",
@@ -614,6 +638,7 @@
       heating_system:            a.heating_system || "gas",
       savings:                   a.savings || null,
       manual_log:                a.manual_log || [],
+      load_shed_active:          a.load_shed_active === true,
       weather_entity_effective:  a.weather_entity_effective || null,
       presence_entities:         a.presence_entities || [],
       heating_active:            sw  ? sw.state === "on" : (a.heating_active || false),

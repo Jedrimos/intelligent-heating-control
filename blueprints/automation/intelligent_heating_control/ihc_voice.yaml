@@ -1,0 +1,112 @@
+blueprint:
+  name: IHC – Sprachbefehle (Assist)
+  description: >-
+    Sprachbefehle für Intelligent Heating Control über den Home-Assistant-Sprachassistenten.
+    Beispiele: „Mir ist kalt im Bad“, „Mir ist warm im Wohnzimmer“, „Bad aufheizen“,
+    „Schlafzimmer auf Eco“, „Heizung Urlaub“, „Heizung auf Automatik“.
+    Zimmer werden über ihren Namen in IHC gefunden.
+  domain: automation
+  source_url: https://github.com/Jedrimos/intelligent-heating-control/blob/main/blueprints/automation/intelligent_heating_control/ihc_voice.yaml
+  input:
+    boost_minutes:
+      name: Aufheizen – Dauer
+      default: 60
+      selector:
+        number:
+          min: 15
+          max: 240
+          step: 15
+          unit_of_measurement: min
+
+mode: queued
+
+trigger:
+  - platform: conversation
+    id: cold
+    command:
+      - "mir ist (kalt|zu kalt) [im|in der|in dem|in] {raum}"
+      - "(es ist|ist) [es] (kalt|zu kalt) [im|in der|in dem|in] {raum}"
+      - "I'm cold in [the] {raum}"
+  - platform: conversation
+    id: warm
+    command:
+      - "mir ist (warm|zu warm) [im|in der|in dem|in] {raum}"
+      - "(es ist|ist) [es] (warm|zu warm) [im|in der|in dem|in] {raum}"
+      - "I'm (warm|hot) in [the] {raum}"
+  - platform: conversation
+    id: boost
+    command:
+      - "{raum} (aufheizen|schnell warm machen|boosten)"
+      - "boost [the] {raum}"
+  - platform: conversation
+    id: room_mode
+    command:
+      - "[heizung] [im|in der|in dem] {raum} auf {modus}"
+      - "set [the] {raum} to {modus}"
+  - platform: conversation
+    id: system_mode
+    command:
+      - "heizung [auf] {systemmodus}"
+      - "heating [to] {systemmodus}"
+
+variables:
+  modes:
+    komfort: comfort
+    comfort: comfort
+    eco: eco
+    sparen: eco
+    schlafen: sleep
+    sleep: sleep
+    aus: "off"
+    "off": "off"
+    automatik: auto
+    auto: auto
+    abwesend: away
+    away: away
+  system_modes:
+    automatik: auto
+    auto: auto
+    aus: "off"
+    "off": "off"
+    abwesend: away
+    away: away
+    urlaub: vacation
+    vacation: vacation
+    gäste: guest
+    gaeste: guest
+    guests: guest
+    heizen: heat
+    heat: heat
+
+action:
+  - choose:
+      - conditions: "{{ trigger.id in ['cold', 'warm'] }}"
+        sequence:
+          - service: intelligent_heating_control.feel
+            data:
+              name: "{{ trigger.slots.raum }}"
+              feeling: "{{ trigger.id }}"
+          - set_conversation_response: >-
+              {{ 'Okay, im ' ~ trigger.slots.raum ~ (' wird es etwas wärmer.' if trigger.id == 'cold' else ' wird es etwas kühler.') }}
+      - conditions: "{{ trigger.id == 'boost' }}"
+        sequence:
+          - service: intelligent_heating_control.boost_room
+            data:
+              name: "{{ trigger.slots.raum }}"
+              duration_minutes: !input boost_minutes
+          - set_conversation_response: "{{ trigger.slots.raum ~ ' wird aufgeheizt.' }}"
+      - conditions: "{{ trigger.id == 'room_mode' and (trigger.slots.modus | lower) in modes }}"
+        sequence:
+          - service: intelligent_heating_control.set_room_mode
+            data:
+              name: "{{ trigger.slots.raum }}"
+              mode: "{{ modes[trigger.slots.modus | lower] }}"
+          - set_conversation_response: "{{ trigger.slots.raum ~ ' steht auf ' ~ trigger.slots.modus ~ '.' }}"
+      - conditions: "{{ trigger.id == 'system_mode' and (trigger.slots.systemmodus | lower) in system_modes }}"
+        sequence:
+          - service: intelligent_heating_control.set_system_mode
+            data:
+              mode: "{{ system_modes[trigger.slots.systemmodus | lower] }}"
+          - set_conversation_response: "{{ 'Heizung steht auf ' ~ trigger.slots.systemmodus ~ '.' }}"
+    default:
+      - set_conversation_response: "Das habe ich nicht verstanden."

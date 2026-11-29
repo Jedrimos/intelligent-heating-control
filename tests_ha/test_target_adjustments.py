@@ -45,9 +45,15 @@ async def test_felt_temperature_respects_the_sleep_maximum(hass, setup_ihc, free
 
 
 async def test_adjustments_explain_the_target(hass, setup_ihc, freezer):
+    # v2.8: felt = operative temperature (cold walls/windows) - fixed comfort target (not from
+    # the heating curve) with old windows on a cold day -> the room feels colder -> +0.5 (capped)
     setup_room(hass, freezer, 18.0, 25)
+    temp_sensor(hass, "sensor.out", -10.0)
+    hass.states.async_set("input_number.komfort", "20.5")
     coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz", humidity_sensor="sensor.h_wz",
-                                      comfort_temp=20.5, mold_protection_enabled=False)],
+                                      comfort_temp_entity="input_number.komfort", window_glazing="old_double",
+                                      mold_protection_enabled=False)],
+                                outdoor_temp_sensor="sensor.out", outdoor_temp_smoothing_minutes=0,
                                 felt_temp_adjustment_enabled=True, felt_temp_adjustment_max=0.5)
     coord.set_room_mode("wz", "comfort")
     await cycle(hass, coord, 2)

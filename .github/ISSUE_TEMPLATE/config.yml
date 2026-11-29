@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Anleitung / documentation
+    url: https://github.com/Jedrimos/intelligent-heating-control#readme
+    about: Erst in die Anleitung schauen – Fehler und Beta-Rückmeldungen über die Vorlagen. / Check the docs first – bugs and beta feedback via the templates.

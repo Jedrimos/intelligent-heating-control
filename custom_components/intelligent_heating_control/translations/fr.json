@@ -245,6 +245,10 @@
     "warmup_stall": {
       "title": "IHC : {room} ne se réchauffe pas",
       "description": "**{room}** chauffe depuis {minutes} min sans se réchauffer (attendu : environ {expected} min). Causes possibles : air dans le radiateur, porte fermée, pas de chaleur de la chaudière ou vanne mal calibrée."
+    },
+    "mould_risk": {
+      "title": "IHC : risque de moisissure – {room}",
+      "description": "Depuis longtemps, l'air de **{room}** est si humide que les angles froids dépassent 80 % d'humidité en surface (indice de moisissure {index} sur 6). Aérez plusieurs fois par jour 5 à 10 minutes, gardez la porte fermée, écartez les meubles des murs extérieurs."
     }
   }
 }

@@ -9,12 +9,37 @@ auf dem Tisch liegen.
 > erschienene Release **2.0.0** (TRV-only – Heizungsschalter-/Switch-Modus, Wärmeerzeuger-Modus
 > und aktive Kühlung entfernt, erster Release seit v1.9.2) hatte mit den damals so benannten
 > Meilensteinen nichts zu tun. Diese Roadmap arbeitet deshalb mit Prioritäts-Buckets statt mit
-> Versionsversprechen. Aktueller Stand des Codes: **2.7.3**.
+> Versionsversprechen. Aktueller Stand des Codes: **2.8.0**.
 
 > **Architektur-Kontext:** IHC steuert ausschließlich **Thermostatventile (TRVs)** direkt.
 > Es gibt keinen zentralen Heizungsschalter-Modus, keine Vorlauftemperatur-PID-Regelung,
 > keinen Wärmeerzeuger-/Heizkreis-Modus und keine aktive Kühlung mehr. Alle Ideen unten sind
 > mit dieser TRV-only-Architektur verträglich.
+
+---
+
+## 🚀 3.0 – Heizkörper- & Anlagen-Manager (geplant, Beta/opt-in)
+
+Ergebnis der Heizungsbauer-Durchsicht (2026-11-29). Alles, was in die Anlage eingreift, kommt als
+**Beta** mit harten Grenzen und ist standardmäßig aus. Der Entwickler kann es in einer
+Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen über die Issue-Vorlage
+„🧪 Beta-Rückmeldung“** entscheiden, wann etwas aus der Beta kommt. Reihenfolge = Priorität:
+
+1. **Heizlast- und Heizkörper-Check** (nur Hinweise): Heizkörper-Leistung bei der aktuellen
+   Vorlauftemperatur vs. gemessener Wärmebedarf des Zimmers → „Wärmepumpen-tauglich?“, „dieser
+   Heizkörper ist zu klein“, Bericht für den Heizungsbauer (PDF/Markdown).
+2. **Bedarfsgeführte Vorlauftemperatur** über OpenTherm Gateway, EMS-ESP, ebusd oder
+   Wärmepumpen-Integrationen: das am meisten fordernde Zimmer bestimmt den Vorlauf, mit festen
+   Ober-/Untergrenzen und Rückfall auf die Kesselkurve.
+3. **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells.
+4. **Vor-/Rücklauffühler am Heizkörper** (Anlegefühler): gemessene Spreizung → echter
+   hydraulischer Abgleich statt Schätzung aus der Ventilstellung.
+5. **Fußbodenheizung** (wieder aufgenommen): eigener Regeltyp pro Zimmer für Stellantriebe
+   (`switch.*`/`valve.*`) und FBH-Thermostate – träge Regelung (lange Mindestlaufzeiten,
+   Vorausschau über das RC-Modell statt Zweipunkt), Estrich-Schutz (Vorlauf-/Bodentemperatur-
+   Grenze), Taupunkt bleibt unberührt (keine Kühlung). Einsatz auch gemischt: Bad FBH,
+   Rest Heizkörper.
+6. **„Frag deine Heizung“** – Assistent, der Entscheidungen und Verbrauch in Alltagssprache erklärt.
 
 ---
 

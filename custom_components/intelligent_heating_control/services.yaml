@@ -239,6 +239,71 @@ add_room:
           min: 0
           max: 18
           step: 0.5
+    direct_valve_control:
+      name: Direkte Ventilsteuerung
+      description: "Für Thermostate mit einstellbarer Ventilöffnung (z. B. Sonoff TRVZB): IHC gibt die Öffnung aus der Regelabweichung vor."
+      required: false
+      selector:
+        boolean:
+    window_tilt_mode:
+      name: Fenster gekippt
+      description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."
+      required: false
+      selector:
+        select:
+          options:
+            - "open"
+            - "reduce"
+            - "ignore"
+    window_tilt_offset:
+      name: Absenkung bei gekipptem Fenster
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 8
+          step: 0.5
+          unit_of_measurement: "°C"
+    window_tilt_open_after_minutes:
+      name: Länger gekippt zählt als offen
+      description: "Minuten, 0 = aus"
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 240
+          step: 5
+    dewpoint_guard_enabled:
+      name: Nebenraum-Modus (Taupunkt-Wächter)
+      description: "Heizt nur so viel, dass Fenster und Ecken trocken bleiben (braucht Feuchtigkeitssensor)"
+      required: false
+      selector:
+        boolean:
+    window_glazing:
+      name: Fensterart
+      required: false
+      selector:
+        select:
+          options:
+            - "triple"
+            - "double"
+            - "old_double"
+            - "single"
+    dewpoint_guard_skip_sleep:
+      name: Nicht nachheizen während der Schlafenszeit
+      required: false
+      selector:
+        boolean:
+    dewpoint_guard_ventilate_first:
+      name: Erst ans Lüften erinnern, dann heizen
+      required: false
+      selector:
+        boolean:
+    shower_detection_enabled:
+      name: Duscherkennung
+      required: false
+      selector:
+        boolean:
     window_restore_mode:
       name: Sollwert nach Fenster schließen
       description: "schedule = Zeitplan neu berechnen, previous = letzten Wert vor Öffnung wiederherstellen"
@@ -856,6 +921,71 @@ update_room:
           min: 0
           max: 18
           step: 0.5
+    direct_valve_control:
+      name: Direkte Ventilsteuerung
+      description: "Für Thermostate mit einstellbarer Ventilöffnung (z. B. Sonoff TRVZB): IHC gibt die Öffnung aus der Regelabweichung vor."
+      required: false
+      selector:
+        boolean:
+    window_tilt_mode:
+      name: Fenster gekippt
+      description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."
+      required: false
+      selector:
+        select:
+          options:
+            - "open"
+            - "reduce"
+            - "ignore"
+    window_tilt_offset:
+      name: Absenkung bei gekipptem Fenster
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 8
+          step: 0.5
+          unit_of_measurement: "°C"
+    window_tilt_open_after_minutes:
+      name: Länger gekippt zählt als offen
+      description: "Minuten, 0 = aus"
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 240
+          step: 5
+    dewpoint_guard_enabled:
+      name: Nebenraum-Modus (Taupunkt-Wächter)
+      description: "Heizt nur so viel, dass Fenster und Ecken trocken bleiben (braucht Feuchtigkeitssensor)"
+      required: false
+      selector:
+        boolean:
+    window_glazing:
+      name: Fensterart
+      required: false
+      selector:
+        select:
+          options:
+            - "triple"
+            - "double"
+            - "old_double"
+            - "single"
+    dewpoint_guard_skip_sleep:
+      name: Nicht nachheizen während der Schlafenszeit
+      required: false
+      selector:
+        boolean:
+    dewpoint_guard_ventilate_first:
+      name: Erst ans Lüften erinnern, dann heizen
+      required: false
+      selector:
+        boolean:
+    shower_detection_enabled:
+      name: Duscherkennung
+      required: false
+      selector:
+        boolean:
     window_restore_mode:
       name: Sollwert nach Fenster schließen
       description: "schedule = Zeitplan neu berechnen, previous = letzten Wert vor Öffnung wiederherstellen"
@@ -1121,6 +1251,12 @@ set_room_mode:
   name: Zimmermodus setzen
   description: Setzt den Betriebsmodus für ein Zimmer.
   fields:
+    name:
+      name: Zimmername
+      description: "Statt der ID auch der Name (z. B. \"Bad\") – praktisch für Sprachbefehle und Automationen"
+      required: false
+      selector:
+        text:
     id:
       name: Zimmer-ID
       required: true
@@ -1163,6 +1299,12 @@ boost_room:
   name: Zimmer boosten
   description: Aktiviert den Boost-Modus für ein Zimmer für eine bestimmte Dauer.
   fields:
+    name:
+      name: Zimmername
+      description: "Statt der ID auch der Name (z. B. \"Bad\") – praktisch für Sprachbefehle und Automationen"
+      required: false
+      selector:
+        text:
     id:
       name: Zimmer-ID
       description: Interne ID des Zimmers
@@ -1465,6 +1607,76 @@ update_global_settings:
       required: false
       selector:
         boolean:
+    min_flow_room:
+      name: Durchfluss-Zimmer
+      description: "Zimmer-ID, dessen Ventil nie ganz zugeht, solange geheizt wird – Wärmepumpen (Abtauen) und viele Kessel brauchen Mindestdurchfluss. Leer = aus."
+      required: false
+      selector:
+        text:
+    outdoor_running_mean_enabled:
+      name: Gedämpfte Außentemperatur (EN 16798)
+      description: "Heizkurve rechnet mit dem Mittel aus aktueller Außentemperatur und dem gleitenden Mehrtagesmittel nach EN 16798 – so träge wie das Gebäude selbst."
+      required: false
+      selector:
+        boolean:
+    setback_limit_enabled:
+      name: Absenkung automatisch begrenzen
+      description: "Eco/Schlafen nie tiefer als das Zimmer in 8 h sinnvoll abkühlt (bei Wärmepumpe höchstens 2 °C)."
+      required: false
+      selector:
+        boolean:
+    weekly_report_enabled:
+      name: Wochenbericht
+      description: "Montags eine kurze Benachrichtigung: Verbrauch, gespart, feuchte Zimmer, Eingriffe von Hand. Event intelligent_heating_control_weekly_report."
+      required: false
+      selector:
+        boolean:
+    solar_gain_forecast_enabled:
+      name: Sonnenprognose
+      description: "An sonnigen Tagen Zimmer mit Fensterausrichtung kurz vor und während der Sonne etwas weniger heizen."
+      required: false
+      selector:
+        boolean:
+    solar_gain_offset:
+      name: Sonnenprognose – Absenkung
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 4
+          step: 0.5
+          unit_of_measurement: "°C"
+    solar_gain_include_partly:
+      name: Sonnenprognose auch bei teils bewölkt
+      required: false
+      selector:
+        boolean:
+    load_shed_power_entity:
+      name: Lastabwurf – Leistungssensor
+      description: "Hausleistung (W oder kW)"
+      required: false
+      selector:
+        entity:
+          domain: sensor
+    load_shed_limit_w:
+      name: Lastabwurf – Grenze
+      description: "0 = aus. Darüber nimmt IHC alle Zimmer etwas zurück."
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 50000
+          step: 100
+          unit_of_measurement: "W"
+    load_shed_offset:
+      name: Lastabwurf – Absenkung
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 5
+          step: 0.5
+          unit_of_measurement: "°C"
     monthly_report_enabled:
       name: Monatsbericht
       description: >-
@@ -2176,6 +2388,12 @@ feel:
     Hebt (kalt) oder senkt (warm) die Temperatur eines Zimmers für eine Weile um 1 °C (bis ±2 °C).
     IHC lernt daraus: wer oft zur gleichen Tageszeit friert, bekommt dauerhaft etwas mehr Wärme.
   fields:
+    name:
+      name: Zimmername
+      description: "Statt der ID auch der Name (z. B. \"Bad\") – praktisch für Sprachbefehle und Automationen"
+      required: false
+      selector:
+        text:
     id:
       name: Zimmer-ID
       description: Leer = alle Zimmer
@@ -2278,3 +2496,42 @@ set_group_mode:
             - sleep
             - away
             - "off"
+
+copy_schedule:
+  name: Zeitplan kopieren
+  description: Überträgt den Zeitplan eines Zimmers auf andere Zimmer oder eine ganze Heizgruppe.
+  fields:
+    source:
+      name: Von Zimmer
+      description: ID oder Name
+      required: true
+      selector:
+        text:
+    targets:
+      name: Auf Zimmer
+      description: Liste von IDs oder Namen
+      required: false
+      selector:
+        object:
+    group_id:
+      name: Auf Gruppe
+      required: false
+      selector:
+        text:
+
+apply_schedule_suggestion:
+  name: Zeitplan-Vorschlag übernehmen
+  description: >-
+    Übernimmt den Zeitplan, den IHC aus der gelernten Belegung des Zimmers vorschlägt
+    (Bewegungsmelder oder Zimmer-Anwesenheit, ab 2 Wochen Daten).
+  fields:
+    id:
+      name: Zimmer-ID
+      required: false
+      selector:
+        text:
+    name:
+      name: Zimmername
+      required: false
+      selector:
+        text:

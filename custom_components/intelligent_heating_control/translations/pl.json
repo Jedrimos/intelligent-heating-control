@@ -67,6 +67,10 @@
     "warmup_stall": {
       "title": "IHC: {room} się nie nagrzewa",
       "description": "**{room}** grzeje od {minutes} min i nie robi się cieplej (oczekiwano ok. {expected} min). Możliwe przyczyny: powietrze w grzejniku, zamknięte drzwi, brak ciepła ze źródła lub źle skalibrowany zawór."
+    },
+    "mould_risk": {
+      "title": "IHC: ryzyko pleśni – {room}",
+      "description": "Od dłuższego czasu powietrze w **{room}** jest tak wilgotne, że zimne narożniki przekraczają 80 % wilgotności powierzchniowej (indeks pleśni {index} z 6). Wietrz kilka razy dziennie przez 5–10 minut, trzymaj drzwi zamknięte, odsuń meble od ścian zewnętrznych."
     }
   }
 }

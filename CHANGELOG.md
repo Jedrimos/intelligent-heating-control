@@ -14,6 +14,82 @@ Siehe [ROADMAP.md](ROADMAP.md) für alle geplanten Funktionen (Konfigurations-As
 
 ---
 
+## [2.8.0] - 2026-11-29
+
+### Neu
+- **Nebenraum-Modus mit Taupunkt-Wächter** (pro Zimmer, opt-in – gedacht für Bad, WC, Küche,
+  Schlafzimmer): Statt pauschal warm zu halten berechnet IHC aus Innen-/Außentemperatur,
+  Luftfeuchte und Fensterart (3-fach / 2-fach / alt 2-fach / einfach) die Temperatur am kältesten
+  Punkt des Fensters und heizt **genau so viel**, dass er 1 °C über dem Taupunkt bleibt
+  (höchstens 2,5 °C über dem normalen Sollwert). An trockenen Tagen darf das Zimmer kühler sein.
+  - **Erst lüften, dann heizen:** wird es knapp, kommt zuerst eine Lüften-Benachrichtigung;
+    nachgeheizt wird erst nach 30 min (sofort, wenn das Fenster schon nass wäre oder niemand
+    zu Hause ist).
+  - **Nicht während der Schlafenszeit** (Standard an): nachts nur merken, morgens erinnern.
+  - Läuft auch bei Abwesend/Urlaub als Sicherheitsnetz mit.
+  - Ersetzt im Zimmer den pauschalen Schimmelschutz (+1 °C ab Feuchte-Schwelle).
+- **Duscherkennung** (pro Zimmer): steigt die Luftfeuchte schnell an, kommt ein Lüften-Hinweis,
+  danach wird 30 min lang trocken geheizt (+1,5 °C, höchstens bis Wohlfühltemperatur).
+- **Gekippte Fenster:** IHC versteht Sensoren mit drei Zuständen (offen / gekippt / zu –
+  Fenstergriff-Sensoren über Zigbee2MQTT/ZHA, Homematic IP mit `window_state`-Attribut, eigene
+  Kipp-Kontakte). Pro Zimmer: gekippt **wie offen** (Standard, wie bisher), **absenken**
+  (Standard 3 °C) oder **ignorieren**; optional zählt „länger als X min gekippt“ als offen.
+- **☀️ Sonnenprognose** (global, opt-in): an laut Vorhersage sonnigen Tagen heizen Zimmer mit
+  Fensterausrichtung kurz bevor und während die Sonne aufs Fenster scheint etwas weniger
+  (Standard 1 °C) – die Sonne heizt gratis, der Raum überhitzt nicht.
+- **💡 Zeitplan-Vorschlag aus der Belegung:** Zimmer mit Bewegungsmelder oder Zimmer-Anwesenheit
+  lernen pro Wochentag und Stunde, wann sie genutzt werden. Nach 2 Wochen schlägt IHC im
+  Zeitplan-Tab einen Zeitplan vor – ein Klick übernimmt ihn (Service `apply_schedule_suggestion`).
+- **🎚 Direkte Ventilsteuerung** (pro Zimmer): für Thermostate mit einstellbarer Ventilöffnung
+  (z. B. Sonoff TRVZB) gibt IHC die maximale Öffnung aus der Regelabweichung vor – nur in
+  10-%-Schritten (Funk/Batterie). Wird automatisch erkannt.
+- **⚡ Lastabwurf** (global, opt-in): Hausleistung über der Grenze → alle Zimmer kurz 2 °C zurück,
+  Freigabe erst nach 2 min unter 90 % der Grenze. Banner auf dem Dashboard.
+- **🗣 Sprachbefehle:** Blueprint `blueprints/automation/intelligent_heating_control/ihc_voice.yaml`
+  für den HA-Sprachassistenten („Mir ist kalt im Bad“, „Bad aufheizen“, „Schlafzimmer auf Eco“,
+  „Heizung Urlaub“). Services nehmen dafür jetzt auch Zimmernamen statt IDs (`name`).
+- **📋 Zeitplan übertragen:** Zeitplan eines Zimmers auf andere Zimmer oder eine ganze Heizgruppe
+  kopieren (Zeitplan-Tab, Service `copy_schedule`).
+- **🗓 Wochenbericht** (opt-in): montags kurz Verbrauch, gespart, feuchte Zimmer, Eingriffe von
+  Hand; Event `intelligent_heating_control_weekly_report`.
+- **🔬 Wissenschaftlich überarbeitet** (Normen & Studien, siehe README):
+  - **Gefühlte Temperatur = operative Temperatur** (ISO 7730 / EN 16798): Mittel aus Luft- und
+    Strahlungstemperatur (kalte Wände/Fenster aus Außentemperatur und Fensterart) plus kleiner
+    Trockenluft-Term. Ersetzt die Steadman-Formel (für draußen bei Hitze gemacht, übertrieb die
+    Luftfeuchte drinnen). Die Anpassung rechnet nur auf, was die Heizkurve nicht schon ausgleicht –
+    keine doppelte Kompensation.
+  - **Gedämpfte Außentemperatur** (opt-in): Heizkurve mit dem Mittel aus aktueller Temperatur und
+    dem gleitenden Mehrtagesmittel nach EN 16798 (α = 0,8) – so träge wie das Gebäude.
+  - **Schimmel-Index nach Dauer** (VTT-ähnlich): Oberflächenfeuchte an der kältesten Wandstelle
+    (DIN 4108-2, fRsi 0,70) wird über die Zeit aufsummiert (Index 0–6, wächst über 80 %, klingt
+    langsam ab). Reparatur-Hinweis „Schimmelgefahr“ ab 1, Kachel-Hinweis. Der Taupunkt-Wächter heizt
+    bei bloß knappem Abstand erst, wenn sich Feuchte aufsummiert hat (sonst nur Lüften-Hinweis).
+  - **RC-Wärmemodell pro Zimmer:** lernt online (rekursive kleinste Quadrate) Zeitkonstante,
+    Heizleistung und Sonnengewinn; sagt die Raumtemperatur in 3 h und die Aufheizzeit voraus und
+    verbessert damit Optimum-Start.
+  - **Absenkungs-Berater:** aus der Zeitkonstante, wie tief Eco/Schlafen in 8 h sinnvoll ist und
+    was es spart; bei Wärmepumpe höchstens 2 °C. Optional „Absenkung automatisch begrenzen“.
+  - Neue Karte „🔬 Raumphysik“ im Status-Tab.
+- Zimmerkachel zeigt „🪟 gekippt“, „💧 bitte lüften“, „💧 heizt nach, damit die Fenster trocken
+  bleiben“, „🚿 trocknet“; „Warum dieser Sollwert“ kennt Kippen, Taupunkt und Trocknen.
+
+### Aus Heizungsbauer-Sicht (Beta, Rückmeldung über Issues)
+- **Durchfluss-Zimmer** (Experte → Einstellungen): Wärmepumpen (Abtauen) und viele Kessel brauchen
+  immer etwas Wasserdurchfluss. Heizt kein anderes Zimmer, hält IHC das Ventil im gewählten Zimmer
+  leicht offen (Ist + 1 °C), und dieses Zimmer wird nie ganz geschlossen. Standard: aus.
+- **Gestaffeltes Schließen:** schließen viele Ventile in derselben Minute (z. B. Abwesend), taktet
+  der Wärmeerzeuger. IHC senkt höchstens 2 Zimmer pro Zyklus deutlich ab, der Rest folgt eine
+  Minute später.
+- **Raumtemperatur-Kurve:** heißt jetzt so (vorher „Heizkurve“) – sie legt Raum-Sollwerte fest,
+  nicht die Vorlauftemperatur des Kessels. Neue Installationen bekommen eine flache Kurve
+  (22 → 20 °C), weil die Heizungsanlage die Außentemperatur über ihre eigene Heizkurve schon
+  ausgleicht. Bestehende Kurven bleiben unverändert.
+- Issue-Vorlagen für Fehler, Beta-Rückmeldungen und Ideen.
+
+### Behoben
+- Fenstersensoren, die „open“/„tilted“ statt „on“ melden (z. B. Fenstergriffe), wurden nie als
+  offen erkannt – IHC heizte bei offenem Fenster weiter.
+
 ## [2.7.3] - 2026-11-28
 
 ### Geändert (weniger Funk, weniger Ventilbewegung)
@@ -60,7 +136,7 @@ Siehe [ROADMAP.md](ROADMAP.md) für alle geplanten Funktionen (Konfigurations-As
   gedreht* (mehrere kleine Schritte), *am Thermostat oder in der Hersteller-App* (einzelner Sprung
   ohne Home Assistant), *in Home Assistant (Person)*, *durch Automation „…“* oder *in IHC
   eingestellt*. Steht in der Zimmerkachel, im Zimmer-Detail und in der Benachrichtigung; die
-  letzten Eingriffe aller Zimmer zeigt die Karte „✋ Manuelle Eingriffe“ im Analyse-Tab.
+  letzten Eingriffe aller Zimmer zeigt die Karte „✋ Manuelle Eingriffe“ im Status-Tab.
   Attribute `manual_trigger` (Zimmer) und `manual_log` (Gesamtanforderung).
 - **Warum dieser Sollwert?** Unter dem Soll in der Zimmerkachel und im Zimmer-Detail steht, wie er
   zustande kommt, z. B. „20.5 + 0.5 gefühlt“ oder „17.0 − 1.0 Maximum“. Neue Attribute

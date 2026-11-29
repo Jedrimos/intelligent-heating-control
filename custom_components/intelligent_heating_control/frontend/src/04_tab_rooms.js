@@ -209,6 +209,26 @@
               </select>
               <span class="form-hint">„Vorherig" merkt sich den Sollwert vor dem Öffnen</span>
             </div>
+            <div class="settings-item">
+              <label>Fenster gekippt</label>
+              <select class="form-select" id="rs-window-tilt-mode">
+                <option value="open" ${(room.window_tilt_mode || "open") === "open" ? "selected" : ""}>Wie offen (Heizung aus)</option>
+                <option value="reduce" ${room.window_tilt_mode === "reduce" ? "selected" : ""}>Temperatur absenken</option>
+                <option value="ignore" ${room.window_tilt_mode === "ignore" ? "selected" : ""}>Ignorieren (wie zu)</option>
+              </select>
+              <span class="form-hint">Nur für Sensoren, die Kippen melden (z. B. Fenstergriff-Sensoren)</span>
+            </div>
+            <div class="settings-item">
+              <label>Absenkung bei gekipptem Fenster (°C)</label>
+              <input type="number" class="form-input" id="rs-window-tilt-offset"
+                value="${ihcEsc(room.window_tilt_offset ?? 3)}" step="0.5" min="0.5" max="8">
+            </div>
+            <div class="settings-item">
+              <label>Länger gekippt zählt als offen (min)</label>
+              <input type="number" class="form-input" id="rs-window-tilt-open-after"
+                value="${ihcEsc(room.window_tilt_open_after_minutes ?? 0)}" step="5" min="0" max="240">
+              <span class="form-hint">0 = aus. Dauerkippen ist der größte Energiefresser</span>
+            </div>
           </div>
         </details>
 
@@ -410,6 +430,37 @@
           </div>
         </details>
 
+        <details class="modal-collapsible" ${room.dewpoint_guard_enabled || room.shower_detection_enabled ? "open" : ""}>
+          <summary class="modal-section-title">🏠 Nebenraum-Modus (Bad, WC, Küche, Schlafzimmer)</summary>
+          <div class="form-hint" style="margin-bottom:8px">Statt pauschal warm zu halten heizt IHC nur so viel, dass Fenster und Ecken trocken bleiben – an trockenen Tagen darf das Zimmer kühler sein. Braucht einen Feuchtigkeitssensor. „Nie kälter als“ ist die absolute Mindesttemperatur unter „Erweitert &amp; Grenzen“.</div>
+          <div class="settings-grid">
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-dewpoint-guard" ${room.dewpoint_guard_enabled ? "checked" : ""}> Taupunkt-Wächter</label>
+              <span class="form-hint">Ersetzt im Zimmer den pauschalen Schimmelschutz (+1 °C)</span>
+            </div>
+            <div class="settings-item">
+              <label>Fensterart</label>
+              <select class="form-select" id="rs-window-glazing">
+                <option value="triple" ${room.window_glazing === "triple" ? "selected" : ""}>3-fach-Verglasung</option>
+                <option value="double" ${(room.window_glazing || "double") === "double" ? "selected" : ""}>2-fach-Wärmeschutzglas (ab ca. 1995)</option>
+                <option value="old_double" ${room.window_glazing === "old_double" ? "selected" : ""}>Alte 2-fach-Verglasung</option>
+                <option value="single" ${room.window_glazing === "single" ? "selected" : ""}>Einfachglas</option>
+              </select>
+            </div>
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-dewpoint-skip-sleep" ${room.dewpoint_guard_skip_sleep !== false ? "checked" : ""}> Nicht nachheizen während der Schlafenszeit</label>
+              <span class="form-hint">Nachts nur merken, morgens ans Lüften erinnern</span>
+            </div>
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-dewpoint-ventilate-first" ${room.dewpoint_guard_ventilate_first !== false ? "checked" : ""}> Erst ans Lüften erinnern, dann heizen</label>
+            </div>
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-shower-detection" ${room.shower_detection_enabled ? "checked" : ""}> Duscherkennung</label>
+              <span class="form-hint">Steigt die Luftfeuchte schnell: Lüften-Hinweis, danach 30 min trocken heizen</span>
+            </div>
+          </div>
+        </details>
+
         <details class="modal-collapsible" ${room.hkv_sensor || (room.radiator_kw && room.radiator_kw !== 1.0) ? "open" : ""}>
           <summary class="modal-section-title">⚡ Heizkörper &amp; Verbrauch</summary>
           <div class="settings-grid">
@@ -500,6 +551,11 @@
               <input type="number" class="form-input" id="rs-trv-min-send-interval"
                 value="${ihcEsc(room.trv_min_send_interval ?? 0)}" min="0" max="1800" step="60">
             </div>
+            ${(room.direct_valve_control || (room.trv_capabilities || []).some(c => c.valve_limit)) ? `
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-direct-valve" ${room.direct_valve_control ? "checked" : ""}> 🎚 Direkte Ventilsteuerung</label>
+              <span class="form-hint">IHC gibt die Ventilöffnung aus der Regelabweichung vor (Thermostate mit einstellbarer Öffnung, z. B. Sonoff TRVZB)${room.valve_limit != null ? ` – gerade ${ihcEsc(room.valve_limit)} %` : ""}</span>
+            </div>` : ""}
             <div class="settings-item" style="grid-column:1/-1">
               <label>Per-TRV-Kalibrierung (JSON)</label>
               <textarea class="form-input" id="rs-trv-calibrations" rows="3"
@@ -904,6 +960,15 @@
         presence_sensor_off_delay: parseInt(container.querySelector("#rs-presence-sensor-off-delay")?.value, 10) || 0,
         window_open_temp:         parseFloat(container.querySelector("#rs-window-open-temp")?.value) || 0,
         window_restore_mode:      container.querySelector("#rs-window-restore-mode")?.value || "schedule",
+        window_tilt_mode:         container.querySelector("#rs-window-tilt-mode")?.value || "open",
+        window_tilt_offset:       parseFloat(container.querySelector("#rs-window-tilt-offset")?.value) || 3,
+        window_tilt_open_after_minutes: parseInt(container.querySelector("#rs-window-tilt-open-after")?.value, 10) || 0,
+        dewpoint_guard_enabled:   !!container.querySelector("#rs-dewpoint-guard")?.checked,
+        window_glazing:           container.querySelector("#rs-window-glazing")?.value || "double",
+        dewpoint_guard_skip_sleep: container.querySelector("#rs-dewpoint-skip-sleep")?.checked !== false,
+        dewpoint_guard_ventilate_first: container.querySelector("#rs-dewpoint-ventilate-first")?.checked !== false,
+        shower_detection_enabled: !!container.querySelector("#rs-shower-detection")?.checked,
+        ...(container.querySelector("#rs-direct-valve") ? { direct_valve_control: !!container.querySelector("#rs-direct-valve").checked } : {}),
         room_temp_threshold:      parseFloat(container.querySelector("#rs-room-temp-threshold")?.value) || 0,
         comfort_temp_entity:      container.querySelector("#rs-comfort-temp-entity")?.value.trim() || "",
         eco_temp_entity:          container.querySelector("#rs-eco-temp-entity")?.value.trim() || "",
@@ -1059,12 +1124,39 @@
         </div>`;
     }).join("");
 
-    container.innerHTML = `
+    // v2.8 – schedule suggestion from learned occupancy + copy schedule to rooms/groups
+    const _sug = Array.isArray(room.schedule_suggestion) ? room.schedule_suggestion : null;
+    const _dayNames = { mon: "Mo", tue: "Di", wed: "Mi", thu: "Do", fri: "Fr", sat: "Sa", sun: "So" };
+    const _sugHtml = _sug ? `
+      <div class="card" style="border-left:3px solid var(--primary-color)">
+        <div class="card-title">💡 Zeitplan-Vorschlag aus der Belegung</div>
+        <div class="form-hint" style="margin-bottom:6px">So wird dieses Zimmer laut Bewegungsmelder/Anwesenheit der letzten Wochen genutzt:</div>
+        ${_sug.map(g => `<div style="font-size:13px;margin:2px 0"><strong>${ihcEsc(g.days.map(d => _dayNames[d] || d).join(", "))}</strong>: ${ihcEsc(g.periods.map(pp => pp.start + "–" + pp.end).join(", "))}</div>`).join("")}
+        <div class="btn-row"><button class="btn btn-primary" id="apply-schedule-suggestion">✓ Vorschlag übernehmen</button></div>
+      </div>` : "";
+    const _otherRooms = Object.values(this._getRoomData()).filter(r => r.room_id && r.room_id !== room.room_id);
+    const _groups = (this._getGlobal().groups || []);
+    const _copyHtml = (_otherRooms.length || _groups.length) ? `
+      <div class="card expert-only">
+        <div class="card-title">📋 Zeitplan übertragen</div>
+        <div class="settings-grid">
+          <div class="settings-item">
+            <label>Auf</label>
+            <select class="form-select" id="copy-schedule-target">
+              ${_groups.map(g => `<option value="group:${ihcEsc(g.group_id || g.id || "")}">👥 ${ihcEsc(g.group_name || g.name || "")}</option>`).join("")}
+              ${_otherRooms.map(r => `<option value="room:${ihcEsc(r.room_id)}">${ihcEsc(r.name)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="form-hint">Überschreibt den Zeitplan des Ziels mit dem gespeicherten Zeitplan dieses Zimmers.</div>
+        <div class="btn-row"><button class="btn btn-secondary" id="copy-schedule-btn">📋 Übertragen</button></div>
+      </div>` : "";
+    container.innerHTML = `${_sugHtml}${_copyHtml}
       <div class="card">
         <div class="info-box">
           Modus wählt die Zimmer-Preset-Temperatur (Komfort / Eco / Schlaf / Abwesend).<br>
           <strong>Manuell</strong> = eigene Temperatur eingeben.<br>
-          Außerhalb des Zeitplans: <strong>Heizkurven-Temp + Zimmer-Offset</strong>
+          Außerhalb des Zeitplans: <strong>Raumtemperatur-Kurve + Zimmer-Offset</strong>
         </div>
         <div class="form-group" style="margin-top:10px">
           <label class="form-label">⚡ Vorlage übernehmen</label>
@@ -1080,6 +1172,19 @@
           <button class="btn btn-primary" id="save-sched-btn">💾 Zeitpläne speichern</button>
         </div>
       </div>`;
+
+    container.querySelector("#apply-schedule-suggestion")?.addEventListener("click", async () => {
+      await this._callService("apply_schedule_suggestion", { id: room.room_id });
+      delete this._editingSchedules[room.entity_id];
+      this._toast("✓ Zeitplan-Vorschlag übernommen");
+    });
+    container.querySelector("#copy-schedule-btn")?.addEventListener("click", async () => {
+      const v = container.querySelector("#copy-schedule-target")?.value || "";
+      const data = { source: room.room_id };
+      if (v.startsWith("group:")) data.group_id = v.slice(6); else data.targets = [v.slice(5)];
+      await this._callService("copy_schedule", data);
+      this._toast("✓ Zeitplan übertragen");
+    });
 
     container.querySelectorAll(".day-chip").forEach(chip => {
       chip.addEventListener("click", () => {

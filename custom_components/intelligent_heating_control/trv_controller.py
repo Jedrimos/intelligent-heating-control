@@ -206,7 +206,7 @@ class TRVControllerMixin:
         caps: dict = {"entity": climate_entity_id, "manufacturer": None, "model": None,
                       "valve_entity": None, "external_temp_entity": None, "sensor_select_entity": None,
                       "sensor_select_option": None, "sensor_select_internal": None,
-                      "calibration_entity": None, "quirks": []}
+                      "calibration_entity": None, "valve_limit_entity": None, "quirks": []}
         try:
             reg = er.async_get(self.hass)
             entry = reg.async_get(climate_entity_id)
@@ -234,6 +234,8 @@ class TRVControllerMixin:
                         caps["sensor_select_internal"] = internal_option(attrs.get("options"))
                     elif role == "calibration" and not caps["calibration_entity"]:
                         caps["calibration_entity"] = sib.entity_id
+                    elif role == "valve_limit" and not caps["valve_limit_entity"]:
+                        caps["valve_limit_entity"] = sib.entity_id
         except Exception:  # noqa: BLE001 - registry lookup must never break the update cycle
             _LOGGER.debug("IHC: capability detection failed for %s", climate_entity_id, exc_info=True)
         caps["quirks"] = [
@@ -266,6 +268,7 @@ class TRVControllerMixin:
                                  else ("sensor" if caps.get("valve_entity") else None)),
                 "valve_entity": caps.get("valve_entity"),
                 "external_sensor": bool(caps.get("external_temp_entity")),
+                "valve_limit": bool(caps.get("valve_limit_entity")),
                 "calibration": bool(caps.get("calibration_entity")),
                 "step": attrs.get("target_temp_step"),
                 "supports_off": "off" in (attrs.get("hvac_modes") or []),

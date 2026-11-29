@@ -601,6 +601,24 @@ DEFAULT_WINDOW_OPEN_TEMP: Final = 0.0  # 0 = Frostschutz-Temp verwenden (Legacy-
 # Sollwert-Wiederherstellung nach Fenster schließen
 CONF_WINDOW_RESTORE_MODE: Final = "window_restore_mode"
 DEFAULT_WINDOW_RESTORE_MODE: Final = "schedule"   # "schedule" = Zeitplan neu berechnen | "previous" = letzten Sollwert vor Öffnung wiederherstellen
+# v2.8 – tilt-capable window sensors (window_state.py)
+CONF_WINDOW_TILT_MODE: Final = "window_tilt_mode"            # open | reduce | ignore
+DEFAULT_WINDOW_TILT_MODE: Final = "open"                     # behaves like before: tilted = open
+CONF_WINDOW_TILT_OFFSET: Final = "window_tilt_offset"
+DEFAULT_WINDOW_TILT_OFFSET: Final = 3.0                      # °C less while tilted ("reduce")
+CONF_WINDOW_TILT_OPEN_AFTER_MINUTES: Final = "window_tilt_open_after_minutes"
+DEFAULT_WINDOW_TILT_OPEN_AFTER_MINUTES: Final = 0            # 0 = off; else long tilt counts as open
+# v2.8 – Nebenraum-Modus / dew-point guard (dewpoint_guard.py)
+CONF_DEWPOINT_GUARD_ENABLED: Final = "dewpoint_guard_enabled"
+DEFAULT_DEWPOINT_GUARD_ENABLED: Final = False
+CONF_WINDOW_GLAZING: Final = "window_glazing"                # triple | double | old_double | single
+DEFAULT_WINDOW_GLAZING: Final = "double"
+CONF_DEWPOINT_GUARD_SKIP_SLEEP: Final = "dewpoint_guard_skip_sleep"
+DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP: Final = True
+CONF_DEWPOINT_GUARD_VENTILATE_FIRST: Final = "dewpoint_guard_ventilate_first"
+DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST: Final = True
+CONF_SHOWER_DETECTION_ENABLED: Final = "shower_detection_enabled"
+DEFAULT_SHOWER_DETECTION_ENABLED: Final = False
 
 # Aggressiver Modus: Überhitzt TRV-Sollwert wenn Raum weit unter Soll (für träge TRVs)
 CONF_AGGRESSIVE_MODE_ENABLED: Final = "aggressive_mode_enabled"
@@ -693,3 +711,40 @@ CONF_WINDOW_CASCADE_DELAY_MINUTES: Final = "window_cascade_delay_minutes"  # int
 CONF_WINDOW_CASCADE_OFFSET: Final = "window_cascade_offset"           # float, °C Absenkung in Zielräumen
 DEFAULT_WINDOW_CASCADE_DELAY_MINUTES: Final = 30
 DEFAULT_WINDOW_CASCADE_OFFSET: Final = 3.0
+
+# v2.8 – solar-gain forecast, load shedding, weekly report (global); direct valve control (room)
+CONF_SOLAR_GAIN_FORECAST_ENABLED: Final = "solar_gain_forecast_enabled"
+DEFAULT_SOLAR_GAIN_FORECAST_ENABLED: Final = False
+CONF_SOLAR_GAIN_OFFSET: Final = "solar_gain_offset"
+DEFAULT_SOLAR_GAIN_OFFSET: Final = 1.0
+CONF_SOLAR_GAIN_INCLUDE_PARTLY: Final = "solar_gain_include_partly"
+DEFAULT_SOLAR_GAIN_INCLUDE_PARTLY: Final = False
+CONF_LOAD_SHED_POWER_ENTITY: Final = "load_shed_power_entity"
+CONF_LOAD_SHED_LIMIT_W: Final = "load_shed_limit_w"
+DEFAULT_LOAD_SHED_LIMIT_W: Final = 0                 # 0 = off
+CONF_LOAD_SHED_OFFSET: Final = "load_shed_offset"
+DEFAULT_LOAD_SHED_OFFSET: Final = 2.0
+CONF_WEEKLY_REPORT_ENABLED: Final = "weekly_report_enabled"
+DEFAULT_WEEKLY_REPORT_ENABLED: Final = False
+EVENT_WEEKLY_REPORT: Final = "intelligent_heating_control_weekly_report"
+CONF_DIRECT_VALVE_CONTROL: Final = "direct_valve_control"
+DEFAULT_DIRECT_VALVE_CONTROL: Final = False
+SERVICE_COPY_SCHEDULE: Final = "copy_schedule"
+SERVICE_APPLY_SCHEDULE_SUGGESTION: Final = "apply_schedule_suggestion"
+# v2.8 – science: EN 16798 running mean for the heating curve, setback limiter
+CONF_OUTDOOR_RUNNING_MEAN_ENABLED: Final = "outdoor_running_mean_enabled"
+DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED: Final = False
+CONF_SETBACK_LIMIT_ENABLED: Final = "setback_limit_enabled"
+DEFAULT_SETBACK_LIMIT_ENABLED: Final = False
+# v2.8 – heating-engineer review: minimum-flow room, staggered closing, flatter default curve
+CONF_MIN_FLOW_ROOM: Final = "min_flow_room"          # room id that is never closed while heating runs
+MAX_CLOSES_PER_CYCLE: Final = 2                      # valve "close" moves per 60 s cycle (no boiler cycling)
+# Room-temperature curve for NEW installs: the heat source's own flow curve already compensates
+# outdoor temperature; the room target only needs ~0.5 K per 10 K for colder walls.
+DEFAULT_HEATING_CURVE_FLAT: Final = [
+    {"outdoor_temp": -20.0, "target_temp": 22.0},
+    {"outdoor_temp": -10.0, "target_temp": 21.5},
+    {"outdoor_temp":   0.0, "target_temp": 21.0},
+    {"outdoor_temp":  10.0, "target_temp": 20.5},
+    {"outdoor_temp":  20.0, "target_temp": 20.0},
+]

@@ -1,0 +1,19 @@
+name: 💡 Idee / Feature request
+description: Vorschlag für eine neue Funktion. / Suggest a new feature.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden? / What problem should it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Wie stellst du es dir vor? / How do you imagine it?
+  - type: input
+    id: hardware
+    attributes:
+      label: Deine Hardware / your hardware
+      placeholder: "Thermostate, Sensoren, Heizungsart"

@@ -500,7 +500,8 @@ class RoomLogicMixin:
         effective_floor = max(min_temp, abs_min_temp)
 
         if outdoor_temp is not None:
-            comfort_base = self._heating_curve.get_target_temp(outdoor_temp)
+            comfort_base = self._heating_curve.get_target_temp(
+                self._curve_outdoor(outdoor_temp) if hasattr(self, "_curve_outdoor") else outdoor_temp)
         else:
             # No outdoor sensor: fall back to the room's stored comfort_temp
             comfort_base = float(room.get(CONF_COMFORT_TEMP, DEFAULT_COMFORT_TEMP))
@@ -771,6 +772,11 @@ class RoomLogicMixin:
             if _outdoor is None:
                 _outdoor = self._get_outdoor_temp()
             learned = self.get_learned_preheat_minutes(room_id, _outdoor) if _outdoor is not None else None
+            # v2.8 – the room's RC model (thermal_model.py) predicts the warm-up for the
+            # actual start temperature; blended with the bucketed history when both exist
+            _model = getattr(self, "_model_warmup", {}).get(room_id)
+            if _model is not None:
+                learned = round((learned + _model) / 2) if learned is not None else round(_model * 1.1)
             if learned is not None:
                 preheat_minutes = max(static_preheat, int(learned))
             elif static_preheat > 0 and cfg.get(CONF_ADAPTIVE_PREHEAT_ENABLED, DEFAULT_ADAPTIVE_PREHEAT_ENABLED):

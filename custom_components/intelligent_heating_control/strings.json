@@ -154,7 +154,15 @@
           "sleep_temp": "Sleep Temperature (°C)",
           "away_temp_room": "Away Temperature (°C)",
           "min_temp": "Minimum Temperature (°C)",
-          "max_temp": "Maximum Temperature (°C)"
+          "max_temp": "Maximum Temperature (°C)",
+          "window_tilt_mode": "Window tilted",
+          "window_tilt_offset": "Lower by when tilted (°C)",
+          "window_tilt_open_after_minutes": "Tilted longer than this counts as open (min, 0 = off)",
+          "dewpoint_guard_enabled": "Side-room mode: dew-point guard",
+          "window_glazing": "Window glazing",
+          "dewpoint_guard_skip_sleep": "No extra heat while sleeping",
+          "dewpoint_guard_ventilate_first": "Remind to air before heating",
+          "shower_detection_enabled": "Shower detection (dry after showering)"
         },
         "data_description": {
           "name": "A unique name for this room, e.g. 'Living Room' or 'Bedroom'.",
@@ -191,7 +199,15 @@
           "sleep_temp": "Sleep Temperature (°C)",
           "away_temp_room": "Away Temperature (°C)",
           "min_temp": "Minimum Temperature (°C)",
-          "max_temp": "Maximum Temperature (°C)"
+          "max_temp": "Maximum Temperature (°C)",
+          "window_tilt_mode": "Window tilted",
+          "window_tilt_offset": "Lower by when tilted (°C)",
+          "window_tilt_open_after_minutes": "Tilted longer than this counts as open (min, 0 = off)",
+          "dewpoint_guard_enabled": "Side-room mode: dew-point guard",
+          "window_glazing": "Window glazing",
+          "dewpoint_guard_skip_sleep": "No extra heat while sleeping",
+          "dewpoint_guard_ventilate_first": "Remind to air before heating",
+          "shower_detection_enabled": "Shower detection (dry after showering)"
         },
         "data_description": {
           "name": "A unique name for this room, e.g. 'Living Room' or 'Bedroom'.",
@@ -245,6 +261,27 @@
     "warmup_stall": {
       "title": "IHC: {room} is not warming up",
       "description": "**{room}** has been heating for {minutes} min without getting noticeably warmer (expected: about {expected} min). Possible causes: air in the radiator, door closed, the heat source isn't delivering heat or the valve is miscalibrated. Please check the radiator. The message clears once the room warms up."
+    },
+    "mould_risk": {
+      "title": "IHC: risk of mould in {room}",
+      "description": "For a long time the air in **{room}** has been so humid that cold corners and thermal bridges stay above 80 % surface humidity (mould index {index} of 6). Air the room several times a day for 5–10 minutes, keep the door closed, keep furniture a few centimetres away from outer walls. The dew-point guard in the side-room settings heats exactly as much as needed."
+    }
+  },
+  "selector": {
+    "window_tilt_mode": {
+      "options": {
+        "open": "Like open (heating off)",
+        "reduce": "Lower the temperature",
+        "ignore": "Ignore (like closed)"
+      }
+    },
+    "window_glazing": {
+      "options": {
+        "triple": "Triple glazing",
+        "double": "Double glazing (since ~1995)",
+        "old_double": "Old double glazing",
+        "single": "Single glazing"
+      }
     }
   }
 }

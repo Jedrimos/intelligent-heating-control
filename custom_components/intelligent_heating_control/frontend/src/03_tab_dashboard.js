@@ -23,7 +23,7 @@
     });
 
     const srcMap = {
-      "heating_curve": "Heizkurve", "schedule": "Zeitplan",
+      "heating_curve": "Raumtemperatur-Kurve", "schedule": "Zeitplan",
       "preheat": "⏱ Vorheizen", "comfort": "Komfort",
       "eco": "Eco", "sleep": "Schlafen",
       "system_away": "Sys. Abwesend", "system_vacation": "Urlaub",
@@ -64,7 +64,8 @@
 
       // Compact status badge (top right)
       const statusBadge = (() => {
-        if (isWindow) return `<span class="badge badge-window">🪟 offen</span>`;
+        if (isWindow) return `<span class="badge badge-window">${room.window_state === "tilted" ? "🪟 gekippt" : "🪟 offen"}</span>`;
+        if (room.window_state === "tilted") return `<span class="badge badge-window">🪟 gekippt</span>`;
         if (isOff)    return `<span class="badge badge-off">⛔ Aus</span>`;
         if (room.boost_remaining > 0)  return `<span class="badge badge-boost">⚡ ${ihcEsc(room.boost_remaining)}min</span>`;
         if (isHeating) return `<span class="badge badge-heat">🔥 Heizt</span>`;
@@ -114,6 +115,17 @@
       if (room.trv_low_battery)            alerts.push(`<div class="room-alert alert-danger">🔋 TRV-Batterie schwach (${ihcEsc(room.trv_min_battery ?? '?')}%) – bitte tauschen</div>`);
       if (room.sensor_failed)              alerts.push(`<div class="room-alert alert-warn" title="Kein aktueller Wert vom Raumthermometer (Batterie? Funk?) – das Thermostat regelt mit seinem eigenen Fühler weiter">⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst</div>`);
       if (room.afterheat_coasting)         alerts.push(`<div class="room-alert alert-info" title="Ventil früher zu – die Restwärme des Heizkörpers bringt den Raum auf Soll">♨️ Restwärme – Heizkörper heizt nach</div>`);
+      if (room.window_state === "tilted" && !room.window_open && room.window_tilt_mode === "reduce")
+        alerts.push(`<div class="room-alert alert-info">🪟 Fenster gekippt – ${ihcEsc(Number(room.window_tilt_offset ?? 3).toFixed(1))} °C abgesenkt</div>`);
+      {
+        const dg = room.dewpoint_guard;
+        if (dg && dg.action === "ventilate") alerts.push(`<div class="room-alert alert-warn" title="Taupunkt-Wächter">💧 Feuchte Luft – bitte 5–10 min lüften</div>`);
+        else if (dg && dg.action === "heat") alerts.push(`<div class="room-alert alert-info" title="Fensterrand ${ihcEsc(dg.surface_temp)} °C, Taupunkt ${ihcEsc(dg.dew_point)} °C">💧 Heizt etwas nach, damit die Fenster trocken bleiben</div>`);
+        else if (dg && dg.action === "drying") alerts.push(`<div class="room-alert alert-info">🚿 Trocknet nach dem Duschen</div>`);
+        else if (dg && dg.action === "sleep_wait") alerts.push(`<div class="room-alert alert-info">💧 Feucht – morgens lüften (nachts kein Nachheizen)</div>`);
+      }
+      if (room.min_flow_active)            alerts.push(`<div class="room-alert alert-info" title="Kein anderes Zimmer heizt – dieses Ventil bleibt für den Mindestdurchfluss leicht offen">🔧 Durchfluss-Zimmer – Ventil leicht offen</div>`);
+      if (room.mould_level === "risk")     alerts.push(`<div class="room-alert alert-warn" title="Ecken/Wärmebrücken seit längerem über 80 % Oberflächenfeuchte">🍄 Schimmelgefahr – öfter lüften (Index ${ihcEsc(room.mould_index)})</div>`);
       if (room.window_auto_detected)       alerts.push(`<div class="room-alert alert-info" title="Kein Fenstersensor - erkannt an einem plötzlichen Temperatursturz">🪟 Fenster offen erkannt (Temperatursturz) – Heizung pausiert</div>`);
       // Fenster-Kaskade: zeigt welches Zimmer diese Absenkung verursacht
       if (room.window_cascade_active) {
@@ -251,6 +263,7 @@
     // Build system banners (compact new style)
     const _demA = (this._stSuffix("sensor", "ihc_gesamtanforderung") || { attributes: {} }).attributes;
     const banners = [
+      g.load_shed_active ? `<div class="system-banner warn">⚡ <strong>Lastabwurf aktiv</strong> – Hausleistung über der Grenze, alle Zimmer kurz etwas zurückgenommen</div>` : "",
       _demA.startup_grace_active ? `<div class="system-banner warn">⏳ <strong>Startup-Gnadenfrist aktiv</strong> – Heizung gesperrt bis alle Sensoren geladen sind</div>` : "",
       // Sommermodus: mit zugeordnetem Schalter IMMER den aktuellen Status zeigen (an oder aus),
       // ohne Schalter nur wenn die Automatik gerade tatsächlich sperrt.
