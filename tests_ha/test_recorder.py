@@ -50,3 +50,30 @@ async def test_recorder_stays_small(hass, setup_ihc, freezer):
     rec = StateAttributes.shared_attrs_bytes_from_event(climate[-1], None).decode()
     assert '"current_temperature"' in rec and '"temperature"' in rec   # HA thermostat history kept
     assert '"source"' in rec and "demand_heatmap" not in rec
+
+
+async def test_learned_data_survives_a_reload(hass, setup_ihc, freezer):
+    # v2.9: learning lives in .storage, not the recorder; a reload must save it first
+    trv(hass, "climate.trv_wz")
+    coord, hw = await setup_ihc([room()])
+    await cycle(hass, coord)
+    coord._mould_index["wz"] = 1.7                       # changed, no save requested
+    entry = coord.config_entry
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    new = hass.data["intelligent_heating_control"][entry.entry_id]
+    assert new is not coord and new._mould_index.get("wz") == 1.7
+
+
+async def test_restart_with_active_boost_does_not_break_setup(hass, setup_ihc, freezer):
+    # 2.8.0: a local "from datetime import datetime" inside async_load_runtime_state made
+    # `datetime` unbound for the boost/guest restore -> IHC failed to start after a restart
+    trv(hass, "climate.trv_wz")
+    coord, hw = await setup_ihc([room()])
+    await hass.services.async_call("intelligent_heating_control", "boost_room",
+                                   {"id": "wz", "duration_minutes": 30}, blocking=True)
+    entry = coord.config_entry
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    new = hass.data["intelligent_heating_control"][entry.entry_id]
+    assert new.get_boost_remaining_minutes("wz") > 0

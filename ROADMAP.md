@@ -9,7 +9,7 @@ auf dem Tisch liegen.
 > erschienene Release **2.0.0** (TRV-only – Heizungsschalter-/Switch-Modus, Wärmeerzeuger-Modus
 > und aktive Kühlung entfernt, erster Release seit v1.9.2) hatte mit den damals so benannten
 > Meilensteinen nichts zu tun. Diese Roadmap arbeitet deshalb mit Prioritäts-Buckets statt mit
-> Versionsversprechen. Aktueller Stand des Codes: **2.8.0**.
+> Versionsversprechen. Aktueller Stand des Codes: **2.8.1**.
 
 > **Architektur-Kontext:** IHC steuert ausschließlich **Thermostatventile (TRVs)** direkt.
 > Es gibt keinen zentralen Heizungsschalter-Modus, keine Vorlauftemperatur-PID-Regelung,
@@ -19,8 +19,6 @@ auf dem Tisch liegen.
 ---
 
 ## 🧩 2.9.0 – offen
-
-- [x] Datenbank entlasten: nur noch Zustand + wenige Attribute im Recorder (~1,4 KB statt 1 MB/h)
 
 Platz für neue Ideen und Rückmeldungen aus den Issues zu 2.8.0. Die großen Anlagen-Themen
 unten bleiben bewusst für 3.0.0 aufgehoben.

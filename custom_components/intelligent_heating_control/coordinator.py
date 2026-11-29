@@ -581,7 +581,6 @@ class IHCCoordinator(
 
         # Save debounce: avoid hammering the .storage/ file on bursts of rapid mode changes.
         # All save requests are coalesced into a single write after _SAVE_DEBOUNCE_SECONDS.
-        self._save_debounce_handle: Optional[Any] = None
         self._SAVE_DEBOUNCE_SECONDS: int = 30
 
         # Reconnect guard: entities that were unavailable/unknown last cycle → skip override detection
@@ -765,14 +764,12 @@ class IHCCoordinator(
         pending_str = data.get("presence_away_pending_since")
         if pending_str:
             try:
-                from datetime import datetime
                 self._presence_away_pending_since = datetime.fromisoformat(pending_str)
             except (ValueError, TypeError):
                 self._presence_away_pending_since = None
         arrive_str = data.get("presence_arrive_pending_since")
         if arrive_str:
             try:
-                from datetime import datetime
                 self._presence_arrive_pending_since = datetime.fromisoformat(arrive_str)
             except (ValueError, TypeError):
                 self._presence_arrive_pending_since = None
@@ -868,18 +865,20 @@ class IHCCoordinator(
         self._summer_mode_auto_active = bool(data.get("summer_mode_auto_active", False))
 
     def _schedule_save(self) -> None:
-        """Request a debounced save – coalesces rapid successive calls into one write."""
-        if self._save_debounce_handle is not None:
-            self._save_debounce_handle.cancel()
-        self._save_debounce_handle = self.hass.loop.call_later(
-            self._SAVE_DEBOUNCE_SECONDS,
-            lambda: self.hass.async_create_task(self._async_save_runtime_state()),
-        )
+        """Request a debounced save – coalesces rapid successive calls into one write.
+
+        v2.9: HA's own delayed save. It also writes on Home Assistant shutdown (final write),
+        which the old loop.call_later timer did not - a restart could lose up to an hour of
+        learned data (thermal model, occupancy, mould index, ...)."""
+        self._store.async_delay_save(self._runtime_state_data, self._SAVE_DEBOUNCE_SECONDS)
 
     async def _async_save_runtime_state(self) -> None:
-        """Persist current runtime state to Store."""
-        self._save_debounce_handle = None
-        await self._store.async_save({
+        """Persist current runtime state to Store right now."""
+        await self._store.async_save(self._runtime_state_data())
+
+    def _runtime_state_data(self) -> dict:
+        """Everything IHC learns or must survive a restart (.storage, not the recorder)."""
+        return {
             "system_mode": self._system_mode,
             "room_modes": self._room_modes,
             "room_manual_temps": self._room_manual_temps,
@@ -944,7 +943,7 @@ class IHCCoordinator(
             "boiler_state": self._boiler_state,
             "boiler_last_change": self._boiler_last_change.isoformat() if self._boiler_last_change else None,
             "summer_mode_auto_active": self._summer_mode_auto_active,
-        })
+        }
 
     def get_config(self) -> dict:
         """Return merged config (data + options)."""

@@ -9,7 +9,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Geplant
+Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- & Anlagen-Manager.
+
+---
+
+## [2.8.1] - 2026-11-29
+
 ### Behoben
+- **IHC startete nach einem Neustart nicht**, wenn gerade ein Boost oder der Gäste-Modus lief
+  (Fehler beim Wiederherstellen der Ablaufzeit).
 - **Datenbank:** IHC hat jede Minute alle Attribute seiner Klima-Entitäten und Sensoren in die
   HA-Datenbank geschrieben – rund 1 MB pro Stunde schon bei 2 Zimmern (bei 8 Zimmern und
   10 Tagen Aufbewahrung über 1 GB). Die vorhandene Ausschlussliste hatte einen Namen, den Home
@@ -18,9 +27,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   Fenster gespeichert: **rund 1,4 KB statt 1 MB pro Stunde.** Panel und Karten lesen die Werte
   live und sind nicht betroffen. Raum-Energie wird in 0,01-kWh-Schritten, Leistung in ganzen
   Watt gemeldet (weniger Einträge).
-
-### Geplant
-Siehe [ROADMAP.md](ROADMAP.md) für alle geplanten Funktionen (Konfigurations-Assistent, u. v. m.).
+- **Gelerntes geht bei Neustart nicht mehr verloren:** Lernwerte (Wärmemodell, Belegung,
+  Schimmel-Index, Aufheizzeiten …) wurden teils nur stündlich gesichert und nicht beim
+  Herunterfahren von Home Assistant oder beim Neuladen von IHC (z. B. nach dem Ändern einer
+  Einstellung) – bis zu einer Stunde Lernfortschritt ging verloren. IHC nutzt jetzt das
+  verzögerte Speichern von Home Assistant, das beim Herunterfahren automatisch schreibt, und
+  sichert vor jedem Neuladen.
 
 ---
 
