@@ -876,8 +876,30 @@ class IHCCoordinator(
         """Persist current runtime state to Store right now."""
         await self._store.async_save(self._runtime_state_data())
 
+    # runtime-state keys that hold one entry per room - pruned to existing rooms on save (v2.8.1)
+    _PER_ROOM_STATE_KEYS = (
+        "room_modes", "room_manual_temps", "room_child_locks", "feel_temp", "feel_presses",
+        "room_heat_kwh_today", "room_final_kwh_yesterday", "room_runtime_today",
+        "room_runtime_yesterday", "boost_until", "room_pre_boost_mode", "temp_history",
+        "target_history", "warmup_history", "warmup_history_by_temp", "demand_heatmap",
+        "cooling_rate_history", "trv_offset_samples", "afterheat_samples", "hydraulic_stats",
+        "occupancy", "mould_index", "thermal_models",
+    )
+
     def _runtime_state_data(self) -> dict:
-        """Everything IHC learns or must survive a restart (.storage, not the recorder)."""
+        """Everything IHC learns or must survive a restart (.storage, not the recorder).
+
+        Every list is capped (7-day history, last N samples, 30-day presses …), so the file
+        stays at roughly 20 KB per room at most; data of deleted rooms is dropped here."""
+        data = self._runtime_state_raw()
+        room_ids = {r.get(CONF_ROOM_ID) for r in self.get_rooms()}
+        for key in self._PER_ROOM_STATE_KEYS:
+            val = data.get(key)
+            if isinstance(val, dict):
+                data[key] = {k: v for k, v in val.items() if k in room_ids}
+        return data
+
+    def _runtime_state_raw(self) -> dict:
         return {
             "system_mode": self._system_mode,
             "room_modes": self._room_modes,

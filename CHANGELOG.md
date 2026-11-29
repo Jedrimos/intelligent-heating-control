@@ -33,6 +33,9 @@ Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- 
   Einstellung) – bis zu einer Stunde Lernfortschritt ging verloren. IHC nutzt jetzt das
   verzögerte Speichern von Home Assistant, das beim Herunterfahren automatisch schreibt, und
   sichert vor jedem Neuladen.
+- Lernwerte gelöschter Zimmer blieben in der Speicherdatei liegen. Sie werden jetzt beim
+  Speichern entfernt. Die Datei (`.storage/intelligent_heating_control.storage.*`) ist damit fest
+  begrenzt: etwa 10 KB frisch, höchstens rund 20 KB pro Zimmer, wenn alle Lernlisten voll sind.
 
 ---
 

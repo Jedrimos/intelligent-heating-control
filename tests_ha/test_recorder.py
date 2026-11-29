@@ -77,3 +77,15 @@ async def test_restart_with_active_boost_does_not_break_setup(hass, setup_ihc, f
     await hass.async_block_till_done()
     new = hass.data["intelligent_heating_control"][entry.entry_id]
     assert new.get_boost_remaining_minutes("wz") > 0
+
+
+async def test_storage_drops_deleted_rooms_and_stays_bounded(hass, setup_ihc, freezer):
+    import json
+    trv(hass, "climate.trv_wz")
+    coord, hw = await setup_ihc([room()])
+    await cycle(hass, coord)
+    coord._mould_index["gone"] = 3.0                     # learned data of a deleted room
+    coord._temp_history["gone"] = [("x", 1.0)] * 168
+    data = coord._runtime_state_data()
+    assert "gone" not in data["mould_index"] and "gone" not in data["temp_history"]
+    assert len(json.dumps(data, default=str)) < 40_000
