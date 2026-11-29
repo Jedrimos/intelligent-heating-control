@@ -14,6 +14,33 @@ Siehe [ROADMAP.md](ROADMAP.md) für alle geplanten Funktionen (Konfigurations-As
 
 ---
 
+## [2.8.0] - 2026-11-29
+
+### Neu
+- **Nebenraum-Modus mit Taupunkt-Wächter** (pro Zimmer, opt-in – gedacht für Bad, WC, Küche,
+  Schlafzimmer): Statt pauschal warm zu halten berechnet IHC aus Innen-/Außentemperatur,
+  Luftfeuchte und Fensterart (3-fach / 2-fach / alt 2-fach / einfach) die Temperatur am kältesten
+  Punkt des Fensters und heizt **genau so viel**, dass er 1 °C über dem Taupunkt bleibt
+  (höchstens 2,5 °C über dem normalen Sollwert). An trockenen Tagen darf das Zimmer kühler sein.
+  - **Erst lüften, dann heizen:** wird es knapp, kommt zuerst eine Lüften-Benachrichtigung;
+    nachgeheizt wird erst nach 30 min (sofort, wenn das Fenster schon nass wäre oder niemand
+    zu Hause ist).
+  - **Nicht während der Schlafenszeit** (Standard an): nachts nur merken, morgens erinnern.
+  - Läuft auch bei Abwesend/Urlaub als Sicherheitsnetz mit.
+  - Ersetzt im Zimmer den pauschalen Schimmelschutz (+1 °C ab Feuchte-Schwelle).
+- **Duscherkennung** (pro Zimmer): steigt die Luftfeuchte schnell an, kommt ein Lüften-Hinweis,
+  danach wird 30 min lang trocken geheizt (+1,5 °C, höchstens bis Wohlfühltemperatur).
+- **Gekippte Fenster:** IHC versteht Sensoren mit drei Zuständen (offen / gekippt / zu –
+  Fenstergriff-Sensoren über Zigbee2MQTT/ZHA, Homematic IP mit `window_state`-Attribut, eigene
+  Kipp-Kontakte). Pro Zimmer: gekippt **wie offen** (Standard, wie bisher), **absenken**
+  (Standard 3 °C) oder **ignorieren**; optional zählt „länger als X min gekippt“ als offen.
+- Zimmerkachel zeigt „🪟 gekippt“, „💧 bitte lüften“, „💧 heizt nach, damit die Fenster trocken
+  bleiben“, „🚿 trocknet“; „Warum dieser Sollwert“ kennt Kippen, Taupunkt und Trocknen.
+
+### Behoben
+- Fenstersensoren, die „open“/„tilted“ statt „on“ melden (z. B. Fenstergriffe), wurden nie als
+  offen erkannt – IHC heizte bei offenem Fenster weiter.
+
 ## [2.7.3] - 2026-11-28
 
 ### Geändert (weniger Funk, weniger Ventilbewegung)

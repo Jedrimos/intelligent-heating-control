@@ -209,6 +209,26 @@
               </select>
               <span class="form-hint">„Vorherig" merkt sich den Sollwert vor dem Öffnen</span>
             </div>
+            <div class="settings-item">
+              <label>Fenster gekippt</label>
+              <select class="form-select" id="rs-window-tilt-mode">
+                <option value="open" ${(room.window_tilt_mode || "open") === "open" ? "selected" : ""}>Wie offen (Heizung aus)</option>
+                <option value="reduce" ${room.window_tilt_mode === "reduce" ? "selected" : ""}>Temperatur absenken</option>
+                <option value="ignore" ${room.window_tilt_mode === "ignore" ? "selected" : ""}>Ignorieren (wie zu)</option>
+              </select>
+              <span class="form-hint">Nur für Sensoren, die Kippen melden (z. B. Fenstergriff-Sensoren)</span>
+            </div>
+            <div class="settings-item">
+              <label>Absenkung bei gekipptem Fenster (°C)</label>
+              <input type="number" class="form-input" id="rs-window-tilt-offset"
+                value="${ihcEsc(room.window_tilt_offset ?? 3)}" step="0.5" min="0.5" max="8">
+            </div>
+            <div class="settings-item">
+              <label>Länger gekippt zählt als offen (min)</label>
+              <input type="number" class="form-input" id="rs-window-tilt-open-after"
+                value="${ihcEsc(room.window_tilt_open_after_minutes ?? 0)}" step="5" min="0" max="240">
+              <span class="form-hint">0 = aus. Dauerkippen ist der größte Energiefresser</span>
+            </div>
           </div>
         </details>
 
@@ -406,6 +426,37 @@
               <label>CO₂ Lüften-Schwelle (ppm)</label>
               <input type="number" class="form-input" id="rs-co2-threshold-bad"
                 value="${ihcEsc(room.co2_threshold_bad ?? 1200)}" step="50" min="800" max="2000">
+            </div>
+          </div>
+        </details>
+
+        <details class="modal-collapsible" ${room.dewpoint_guard_enabled || room.shower_detection_enabled ? "open" : ""}>
+          <summary class="modal-section-title">🏠 Nebenraum-Modus (Bad, WC, Küche, Schlafzimmer)</summary>
+          <div class="form-hint" style="margin-bottom:8px">Statt pauschal warm zu halten heizt IHC nur so viel, dass Fenster und Ecken trocken bleiben – an trockenen Tagen darf das Zimmer kühler sein. Braucht einen Feuchtigkeitssensor. „Nie kälter als“ ist die absolute Mindesttemperatur unter „Erweitert &amp; Grenzen“.</div>
+          <div class="settings-grid">
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-dewpoint-guard" ${room.dewpoint_guard_enabled ? "checked" : ""}> Taupunkt-Wächter</label>
+              <span class="form-hint">Ersetzt im Zimmer den pauschalen Schimmelschutz (+1 °C)</span>
+            </div>
+            <div class="settings-item">
+              <label>Fensterart</label>
+              <select class="form-select" id="rs-window-glazing">
+                <option value="triple" ${room.window_glazing === "triple" ? "selected" : ""}>3-fach-Verglasung</option>
+                <option value="double" ${(room.window_glazing || "double") === "double" ? "selected" : ""}>2-fach-Wärmeschutzglas (ab ca. 1995)</option>
+                <option value="old_double" ${room.window_glazing === "old_double" ? "selected" : ""}>Alte 2-fach-Verglasung</option>
+                <option value="single" ${room.window_glazing === "single" ? "selected" : ""}>Einfachglas</option>
+              </select>
+            </div>
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-dewpoint-skip-sleep" ${room.dewpoint_guard_skip_sleep !== false ? "checked" : ""}> Nicht nachheizen während der Schlafenszeit</label>
+              <span class="form-hint">Nachts nur merken, morgens ans Lüften erinnern</span>
+            </div>
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-dewpoint-ventilate-first" ${room.dewpoint_guard_ventilate_first !== false ? "checked" : ""}> Erst ans Lüften erinnern, dann heizen</label>
+            </div>
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-shower-detection" ${room.shower_detection_enabled ? "checked" : ""}> Duscherkennung</label>
+              <span class="form-hint">Steigt die Luftfeuchte schnell: Lüften-Hinweis, danach 30 min trocken heizen</span>
             </div>
           </div>
         </details>
@@ -904,6 +955,14 @@
         presence_sensor_off_delay: parseInt(container.querySelector("#rs-presence-sensor-off-delay")?.value, 10) || 0,
         window_open_temp:         parseFloat(container.querySelector("#rs-window-open-temp")?.value) || 0,
         window_restore_mode:      container.querySelector("#rs-window-restore-mode")?.value || "schedule",
+        window_tilt_mode:         container.querySelector("#rs-window-tilt-mode")?.value || "open",
+        window_tilt_offset:       parseFloat(container.querySelector("#rs-window-tilt-offset")?.value) || 3,
+        window_tilt_open_after_minutes: parseInt(container.querySelector("#rs-window-tilt-open-after")?.value, 10) || 0,
+        dewpoint_guard_enabled:   !!container.querySelector("#rs-dewpoint-guard")?.checked,
+        window_glazing:           container.querySelector("#rs-window-glazing")?.value || "double",
+        dewpoint_guard_skip_sleep: container.querySelector("#rs-dewpoint-skip-sleep")?.checked !== false,
+        dewpoint_guard_ventilate_first: container.querySelector("#rs-dewpoint-ventilate-first")?.checked !== false,
+        shower_detection_enabled: !!container.querySelector("#rs-shower-detection")?.checked,
         room_temp_threshold:      parseFloat(container.querySelector("#rs-room-temp-threshold")?.value) || 0,
         comfort_temp_entity:      container.querySelector("#rs-comfort-temp-entity")?.value.trim() || "",
         eco_temp_entity:          container.querySelector("#rs-eco-temp-entity")?.value.trim() || "",

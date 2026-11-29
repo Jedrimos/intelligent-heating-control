@@ -25,6 +25,10 @@ from homeassistant.core import HomeAssistant, callback, Event
 from . import savings as savings_mod
 from .hydraulics import balance_hints, flow_recommendation, update_stats as hydraulic_update_stats
 from .manual_cause import LOG_MAXLEN
+from .dewpoint_guard import (
+    DRYING_MINUTES, DRYING_RAISE_K, SHOWER_WINDOW_MIN, detect_shower,
+    evaluate as dewpoint_evaluate, guard_target as dewpoint_guard_target, step as dewpoint_step,
+)
 from .afterheat import add_sample as afterheat_add_sample, coast_setpoint, coast_step, learned as afterheat_learned, update_tracker as afterheat_update_tracker
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.helpers import entity_registry as er
@@ -48,6 +52,18 @@ from .solar_cover_manager import SolarCoverManagerMixin
 
 from .const import (
     DISPLAY_TARGET_HOLD_FACTOR,
+    CONF_WINDOW_TILT_OFFSET,
+    DEFAULT_WINDOW_TILT_OFFSET,
+    CONF_DEWPOINT_GUARD_ENABLED,
+    DEFAULT_DEWPOINT_GUARD_ENABLED,
+    CONF_WINDOW_GLAZING,
+    DEFAULT_WINDOW_GLAZING,
+    CONF_DEWPOINT_GUARD_SKIP_SLEEP,
+    DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP,
+    CONF_DEWPOINT_GUARD_VENTILATE_FIRST,
+    DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST,
+    CONF_SHOWER_DETECTION_ENABLED,
+    DEFAULT_SHOWER_DETECTION_ENABLED,
     DOMAIN,
     UPDATE_INTERVAL,
     CONF_OUTDOOR_TEMP_SENSOR,
@@ -384,6 +400,14 @@ class IHCCoordinator(
         # a short persisted log, IHC's own command contexts and recent TRV setpoint steps
         self._manual_trigger: Dict[str, dict] = {}
         self._display_target_prev: Dict[str, float] = {}   # v2.7.3 rounding hysteresis
+        # v2.8 – tilted windows + dew-point guard
+        self._window_tilted_since: Dict[str, float] = {}
+        self._window_tilt_reduce: Dict[str, bool] = {}
+        self._window_level: Dict[str, str] = {}
+        self._dewpoint_state: Dict[str, dict] = {}
+        self._humidity_samples: Dict[str, deque] = {}
+        self._drying_until: Dict[str, float] = {}
+        self._ventilate_notified: set = set()
         self._manual_log: list = []
         self._ihc_context_ids: deque = deque(maxlen=400)
         self._trv_setpoint_changes: Dict[str, deque] = {}
@@ -2378,8 +2402,9 @@ class IHCCoordinator(
 
         # Mold protection boost (Roadmap 2.0) – raise target to reduce humidity risk
         mold_boost = self._get_mold_temp_boost(room, current_temp)
-        if _manual_target:
-            mold_boost = 0.0   # ventilation advice still reports the risk
+        if _manual_target or room.get(CONF_DEWPOINT_GUARD_ENABLED, DEFAULT_DEWPOINT_GUARD_ENABLED):
+            mold_boost = 0.0   # ventilation advice still reports the risk; the dew-point guard
+                               # (v2.8) replaces the flat +1 °C where it is switched on
         _t0 = target_temp
         if mold_boost > 0 and meta.get("source") not in ("frost_protection", "system_away", "system_vacation"):
             target_temp = min(float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)), target_temp + mold_boost)
@@ -2525,6 +2550,32 @@ class IHCCoordinator(
             meta["window_cascade_active"] = True
             meta["window_cascade_offset"] = _casc_offset
             meta["window_cascade_source"] = _casc_src
+
+        # v2.8 – tilted window in "reduce" mode: lower the target instead of switching off
+        if self._window_tilt_reduce.get(room_id) and not window_open \
+                and meta.get("source") not in ("frost_protection", "system_off", "room_off"):
+            _t0 = target_temp
+            target_temp = max(self._get_frost_protection_temp(),
+                              target_temp - float(room.get(CONF_WINDOW_TILT_OFFSET, DEFAULT_WINDOW_TILT_OFFSET)))
+            _note("tilt", _t0, target_temp)
+
+        # v2.8 – Nebenraum-Modus: dew-point guard + shower drying (dewpoint_guard.py)
+        dewpoint_info, dewpoint_action = self._apply_dewpoint_guard(
+            room, room_id, room_mode, meta, current_temp, room_humidity, outdoor_temp,
+            window_open or self._window_level.get(room_id) in ("open", "tilted"))
+        if dewpoint_action in ("heat", "drying") and not _manual_target and meta.get("source") not in (
+                "frost_protection", "system_off", "room_off", "boost"):
+            _t0 = target_temp
+            if dewpoint_action == "heat":
+                target_temp = dewpoint_guard_target(target_temp, dewpoint_info)
+            else:
+                target_temp = max(target_temp, min(target_temp + DRYING_RAISE_K,
+                                                   max(target_temp, comfort_eff or target_temp)))
+            target_temp = min(float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)), target_temp)
+            _note("dewpoint" if dewpoint_action == "heat" else "drying", _t0, target_temp)
+        meta["dewpoint_guard"] = dict(dewpoint_info or {}, action=dewpoint_action) if (
+            dewpoint_info or dewpoint_action != "ok") else None
+        meta["window_state"] = self._window_level.get(room_id, "closed")
 
         meta["target_base"] = round(_target_base, 1)
         meta["target_adjustments"] = _adjustments
@@ -3009,6 +3060,66 @@ class IHCCoordinator(
             "prev_month": self._savings_prev.get("month"), "prev_total_kwh": round(sum(prev.values()), 1),
             "prev_consumption_kwh": self._savings_prev.get("consumption"),
         }
+
+    def _apply_dewpoint_guard(self, room: dict, room_id: str, room_mode: str, meta: dict,
+                              temp: Optional[float], rh: Optional[float],
+                              outdoor: Optional[float], airing: bool) -> tuple:
+        """v2.8 – Nebenraum-Modus. Returns (info, action): action is ok | ventilate |
+        heat | sleep_wait | drying. Sends/clears the "please air the room" notification."""
+        enabled = room.get(CONF_DEWPOINT_GUARD_ENABLED, DEFAULT_DEWPOINT_GUARD_ENABLED)
+        shower = room.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED)
+        if not enabled and not shower:
+            self._dewpoint_state.pop(room_id, None)
+            return None, "ok"
+        now = time.time()
+        name = room.get(CONF_ROOM_NAME, room_id)
+        action, info = "ok", None
+        if enabled:
+            info = dewpoint_evaluate(temp, rh, outdoor, room.get(CONF_WINDOW_GLAZING, DEFAULT_WINDOW_GLAZING))
+            src = meta.get("source", "")
+            sleeping = bool(room.get(CONF_DEWPOINT_GUARD_SKIP_SLEEP, DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP)) and (
+                room_mode == ROOM_MODE_SLEEP or src in ("sleep", "ha_schedule_sleep")
+                or meta.get("schedule_mode") == "sleep" or meta.get("ha_schedule_mode") == "sleep")
+            nobody = src in ("system_away", "system_vacation", "room_presence_away", "pir_absence")
+            state, action = dewpoint_step(
+                self._dewpoint_state.get(room_id), info, now, can_ventilate=not nobody,
+                sleeping=sleeping, window_open=airing,
+                ventilate_first=bool(room.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST,
+                                              DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)))
+            self._dewpoint_state[room_id] = state
+        if shower and rh is not None:
+            buf = self._humidity_samples.setdefault(room_id, deque(maxlen=40))
+            buf.append((now, float(rh)))
+            while buf and now - buf[0][0] > SHOWER_WINDOW_MIN * 60 * 2:
+                buf.popleft()
+            if detect_shower(list(buf), now) and now >= self._drying_until.get(room_id, 0):
+                # air first, then dry: the drying heat starts after a short airing window
+                self._drying_until[room_id] = now + (15 + DRYING_MINUTES) * 60
+                buf.clear()
+                _LOGGER.info("IHC: %s – Duschen erkannt (Luftfeuchte steigt schnell)", name)
+            until = self._drying_until.get(room_id, 0)
+            if now < until and action == "ok":
+                action = "ventilate" if until - now > DRYING_MINUTES * 60 else "drying"
+                if airing:
+                    action = "ok"
+        nid = f"ihc_ventilate_{room_id}"
+        if action == "ventilate" and room_id not in self._ventilate_notified:
+            self._ventilate_notified.add(room_id)
+            hum = f"{rh:.0f} %" if rh is not None else "?"
+            self.hass.async_create_task(self.hass.services.async_call(
+                "persistent_notification", "create", {
+                    "title": self._t(f"IHC: {name} lüften", f"IHC: air {name}"),
+                    "message": self._t(
+                        f"In **{name}** ist die Luft feucht ({hum}). 5–10 Minuten Stoßlüften – sonst "
+                        "wird es an Fenster und Ecken nass. Danach heizt IHC wenn nötig kurz nach.",
+                        f"The air in **{name}** is humid ({hum}). Air the room for 5–10 minutes, "
+                        "otherwise windows and corners get wet. IHC heats a little afterwards if needed."),
+                    "notification_id": nid}))
+        elif action != "ventilate" and room_id in self._ventilate_notified:
+            self._ventilate_notified.discard(room_id)
+            self.hass.async_create_task(self.hass.services.async_call(
+                "persistent_notification", "dismiss", {"notification_id": nid}))
+        return info, action
 
     def _update_afterheat(self, room_id: str, rdata: dict, frost_temp: float,
                           disturbed: bool, enabled: bool) -> Optional[float]:

@@ -154,7 +154,15 @@
           "sleep_temp": "Schlaf-Temperatur (°C)",
           "away_temp_room": "Abwesend-Temperatur (°C)",
           "min_temp": "Minimal-Temperatur (°C)",
-          "max_temp": "Maximal-Temperatur (°C)"
+          "max_temp": "Maximal-Temperatur (°C)",
+          "window_tilt_mode": "Fenster gekippt",
+          "window_tilt_offset": "Absenkung bei gekipptem Fenster (°C)",
+          "window_tilt_open_after_minutes": "Länger gekippt zählt als offen (min, 0 = aus)",
+          "dewpoint_guard_enabled": "Nebenraum-Modus: Taupunkt-Wächter",
+          "window_glazing": "Fensterart",
+          "dewpoint_guard_skip_sleep": "Nicht nachheizen während der Schlafenszeit",
+          "dewpoint_guard_ventilate_first": "Erst ans Lüften erinnern, dann heizen",
+          "shower_detection_enabled": "Duscherkennung (danach trocken heizen)"
         },
         "data_description": {
           "name": "Ein eindeutiger Name für diesen Raum, z.B. 'Wohnzimmer' oder 'Schlafzimmer'.",
@@ -191,7 +199,15 @@
           "sleep_temp": "Schlaf-Temperatur (°C)",
           "away_temp_room": "Abwesend-Temperatur (°C)",
           "min_temp": "Minimal-Temperatur (°C)",
-          "max_temp": "Maximal-Temperatur (°C)"
+          "max_temp": "Maximal-Temperatur (°C)",
+          "window_tilt_mode": "Fenster gekippt",
+          "window_tilt_offset": "Absenkung bei gekipptem Fenster (°C)",
+          "window_tilt_open_after_minutes": "Länger gekippt zählt als offen (min, 0 = aus)",
+          "dewpoint_guard_enabled": "Nebenraum-Modus: Taupunkt-Wächter",
+          "window_glazing": "Fensterart",
+          "dewpoint_guard_skip_sleep": "Nicht nachheizen während der Schlafenszeit",
+          "dewpoint_guard_ventilate_first": "Erst ans Lüften erinnern, dann heizen",
+          "shower_detection_enabled": "Duscherkennung (danach trocken heizen)"
         },
         "data_description": {
           "name": "Ein eindeutiger Name für diesen Raum, z.B. 'Wohnzimmer' oder 'Schlafzimmer'.",
@@ -245,6 +261,23 @@
     "warmup_stall": {
       "title": "IHC: {room} wird nicht wärmer",
       "description": "**{room}** heizt seit {minutes} min, ohne spürbar wärmer zu werden (erwartet: etwa {expected} min). Mögliche Ursachen: Luft im Heizkörper, Tür zu, der Wärmeerzeuger liefert keine Wärme oder das Ventil ist falsch kalibriert. Bitte den Heizkörper prüfen. Die Meldung verschwindet, sobald das Zimmer warm wird."
+    }
+  },
+  "selector": {
+    "window_tilt_mode": {
+      "options": {
+        "open": "Wie offen (Heizung aus)",
+        "reduce": "Temperatur absenken",
+        "ignore": "Ignorieren (wie zu)"
+      }
+    },
+    "window_glazing": {
+      "options": {
+        "triple": "3-fach-Verglasung",
+        "double": "2-fach-Wärmeschutzglas (ab ca. 1995)",
+        "old_double": "Alte 2-fach-Verglasung",
+        "single": "Einfachglas"
+      }
     }
   }
 }

@@ -10,6 +10,33 @@ entries show up as mixed German/English for English-speaking users.
 """
 
 EXACT = {
+    '🏠 Nebenraum-Modus (Bad, WC, Küche, Schlafzimmer)': '🏠 Side-room mode (bathroom, WC, kitchen, bedroom)',
+    'Statt pauschal warm zu halten heizt IHC nur so viel, dass Fenster und Ecken trocken bleiben – an trockenen Tagen darf das Zimmer kühler sein. Braucht einen Feuchtigkeitssensor. „Nie kälter als“ ist die absolute Mindesttemperatur unter „Erweitert & Grenzen“.': 'Instead of keeping the room warm all the time, IHC heats just enough to keep windows and corners dry – on dry days the room may be cooler. Needs a humidity sensor. “Never colder than” is the absolute minimum temperature under “Advanced & limits”.',
+    'Taupunkt-Wächter': 'Dew-point guard',
+    'Ersetzt im Zimmer den pauschalen Schimmelschutz (+1 °C)': 'Replaces the flat mould protection (+1 °C) in this room',
+    'Fensterart': 'Window glazing',
+    '3-fach-Verglasung': 'Triple glazing',
+    '2-fach-Wärmeschutzglas (ab ca. 1995)': 'Double glazing (since ~1995)',
+    'Alte 2-fach-Verglasung': 'Old double glazing',
+    'Einfachglas': 'Single glazing',
+    'Nicht nachheizen während der Schlafenszeit': 'No extra heat while sleeping',
+    'Nachts nur merken, morgens ans Lüften erinnern': 'At night only remember, remind to air in the morning',
+    'Erst ans Lüften erinnern, dann heizen': 'Remind to air first, then heat',
+    'Duscherkennung': 'Shower detection',
+    'Steigt die Luftfeuchte schnell: Lüften-Hinweis, danach 30 min trocken heizen': 'Humidity rises fast: airing reminder, then 30 min of drying heat',
+    'Fenster gekippt': 'Window tilted',
+    'Wie offen (Heizung aus)': 'Like open (heating off)',
+    'Temperatur absenken': 'Lower the temperature',
+    'Ignorieren (wie zu)': 'Ignore (like closed)',
+    'Nur für Sensoren, die Kippen melden (z. B. Fenstergriff-Sensoren)': 'Only for sensors that report tilting (e.g. window handle sensors)',
+    'Absenkung bei gekipptem Fenster (°C)': 'Lower by when tilted (°C)',
+    'Länger gekippt zählt als offen (min)': 'Tilted longer than this counts as open (min)',
+    '0 = aus. Dauerkippen ist der größte Energiefresser': '0 = off. Leaving windows tilted wastes the most energy',
+    '🪟 gekippt': '🪟 tilted',
+    '💧 Feuchte Luft – bitte 5–10 min lüften': '💧 Humid air – please air for 5–10 min',
+    '💧 Heizt etwas nach, damit die Fenster trocken bleiben': '💧 Heating a little so the windows stay dry',
+    '🚿 Trocknet nach dem Duschen': '🚿 Drying after the shower',
+    '💧 Feucht – morgens lüften (nachts kein Nachheizen)': '💧 Humid – air in the morning (no extra heat at night)',
     "Warum Manuell": "Why manual",
     "✋ Manuelle Eingriffe (zuletzt)": "✋ Manual changes (recent)",
     "„Am Thermostat gedreht“ = mehrere Schritte direkt am Gerät. „Am Thermostat oder in der Hersteller-App“ = ein einzelner Sprung ohne Home Assistant – das kann auch der Zeitplan oder die Fenstererkennung des Thermostats selbst sein.": "“Turned on the thermostat” = several steps right on the device. “On the thermostat or in the manufacturer app” = a single jump without Home Assistant – this can also be the thermostat's own schedule or window detection.",
@@ -577,6 +604,7 @@ EXACT = {
 
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
+    (r"^🪟 Fenster gekippt – (.+) °C abgesenkt$", r"🪟 Window tilted – lowered by $1 °C"),
     (r"^(.+) \(zusätzlich\)$", r"$1 (additional)"),
     (r"^Alle Zimmer werden mit halb offenen Ventilen warm – die Heizkurve am (Kessel|Wärmepumpe) kann etwa$", r"All rooms warm up with half-open valves – the heating curve of the $1 can go about"),
     (r"^Mehrere Zimmer bleiben trotz voll offener Ventile kalt – die Heizkurve am (Kessel|Wärmepumpe) etwa$", r"Several rooms stay cold despite fully open valves – raise the heating curve of the $1 by about"),

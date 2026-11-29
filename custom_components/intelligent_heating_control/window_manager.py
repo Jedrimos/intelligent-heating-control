@@ -9,7 +9,6 @@ from typing import Any, Dict, Optional
 _UNKNOWN_STATES = frozenset(("unknown", "unavailable"))
 
 from homeassistant.core import callback, Event
-from homeassistant.const import STATE_ON
 from homeassistant.helpers.event import async_track_state_change_event, async_call_later
 
 from .const import (
@@ -23,7 +22,12 @@ from .const import (
     DEFAULT_WINDOW_REACTION_TIME,
     DEFAULT_WINDOW_CLOSE_DELAY,
     DEFAULT_WINDOW_RESTORE_MODE,
+    CONF_WINDOW_TILT_MODE,
+    DEFAULT_WINDOW_TILT_MODE,
+    CONF_WINDOW_TILT_OPEN_AFTER_MINUTES,
+    DEFAULT_WINDOW_TILT_OPEN_AFTER_MINUTES,
 )
+from .window_state import CLOSED, OPEN, TILTED, classify, combine, effective_open
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -50,52 +54,42 @@ class WindowManagerMixin:
         close_delay   = int(room.get(CONF_WINDOW_CLOSE_DELAY, DEFAULT_WINDOW_CLOSE_DELAY))
         now           = time.monotonic()
 
-        def _sensor_is_open(entity_id: str) -> Optional[bool]:
-            """Return True/False for real states; None for unknown/unavailable."""
-            state = self.hass.states.get(entity_id)
-            if state is None or state.state in _UNKNOWN_STATES:
-                return None  # not yet ready
-            result = state.state == STATE_ON
-            self._window_sensor_last_known[entity_id] = result
-            return result
-
-        # Check raw sensor state — first real "ON" wins
-        sensor_open: Optional[bool] = None
-        for sensor in room.get(CONF_WINDOW_SENSORS, []):
-            if not sensor:
-                continue
-            val = _sensor_is_open(sensor)
-            if val is None:
+        # v2.8 – sensors may report open / tilted / closed (window_state.py)
+        sensors = [x for x in room.get(CONF_WINDOW_SENSORS, []) if x]
+        single = room.get(CONF_WINDOW_SENSOR)
+        if single and single not in sensors:
+            sensors.append(single)
+        levels = []
+        for sensor in sensors:
+            state = self.hass.states.get(sensor)
+            level = classify(sensor, state.state if state else None,
+                             state.attributes if state else None,
+                             state.attributes.get("friendly_name", "") if state else "")
+            if level is None:
                 # Sensor not ready → fall back to last known value (default closed)
-                val = self._window_sensor_last_known.get(sensor, False)
-                _LOGGER.debug(
-                    "IHC: Window sensor %s unknown – using last known state: %s",
-                    sensor, val,
-                )
-            if val:
-                sensor_open = True
-                break
-            elif sensor_open is None:
-                sensor_open = False
+                last = self._window_sensor_last_known.get(sensor, CLOSED)
+                level = (OPEN if last else CLOSED) if isinstance(last, bool) else last
+                _LOGGER.debug("IHC: Window sensor %s unknown – using last known state: %s", sensor, level)
+            else:
+                self._window_sensor_last_known[sensor] = level
+            levels.append(level)
+        level = combine(levels) or CLOSED
 
-        if not sensor_open:
-            single = room.get(CONF_WINDOW_SENSOR)
-            if single:
-                val = _sensor_is_open(single)
-                if val is None:
-                    val = self._window_sensor_last_known.get(single, False)
-                    _LOGGER.debug(
-                        "IHC: Window sensor %s unknown – using last known state: %s",
-                        single, val,
-                    )
-                if val:
-                    sensor_open = True
-                elif sensor_open is None:
-                    sensor_open = False
-
-        # No sensor configured at all → window assumed closed
-        if sensor_open is None:
-            sensor_open = False
+        tilt_mode = room.get(CONF_WINDOW_TILT_MODE, DEFAULT_WINDOW_TILT_MODE)
+        if level == TILTED:
+            if self._window_tilted_since.get(room_id) is None:
+                self._window_tilted_since[room_id] = now
+        else:
+            self._window_tilted_since.pop(room_id, None)
+        tilted_min = (now - self._window_tilted_since[room_id]) / 60.0 if level == TILTED else 0.0
+        sensor_open = effective_open(level, tilt_mode, tilted_min,
+                                     float(room.get(CONF_WINDOW_TILT_OPEN_AFTER_MINUTES,
+                                                    DEFAULT_WINDOW_TILT_OPEN_AFTER_MINUTES) or 0))
+        # "reduce": a tilted window lowers the target instead of switching the heating off
+        self._window_tilt_reduce[room_id] = (
+            level == TILTED and not sensor_open and tilt_mode == "reduce"
+        )
+        self._window_level[room_id] = level
 
         if sensor_open:
             if self._window_open_since.get(room_id) is None:
@@ -152,20 +146,17 @@ class WindowManagerMixin:
 
             reaction_time = int(room.get(CONF_WINDOW_REACTION_TIME, DEFAULT_WINDOW_REACTION_TIME))
 
-            # Check all window sensors
-            sensor_open = False
-            for sensor in room.get(CONF_WINDOW_SENSORS, []):
-                if sensor:
-                    state = self.hass.states.get(sensor)
-                    if state and state.state == STATE_ON:
-                        sensor_open = True
-                        break
-            if not sensor_open:
-                single = room.get(CONF_WINDOW_SENSOR)
-                if single:
-                    state = self.hass.states.get(single)
-                    if state and state.state == STATE_ON:
-                        sensor_open = True
+            # Check all window sensors (open, or tilted when the room treats tilted as open)
+            sensors = [x for x in room.get(CONF_WINDOW_SENSORS, []) if x]
+            if room.get(CONF_WINDOW_SENSOR):
+                sensors.append(room.get(CONF_WINDOW_SENSOR))
+            levels = []
+            for sensor in sensors:
+                state = self.hass.states.get(sensor)
+                if state is not None:
+                    levels.append(classify(sensor, state.state, state.attributes))
+            level = combine(levels)
+            sensor_open = effective_open(level, room.get(CONF_WINDOW_TILT_MODE, DEFAULT_WINDOW_TILT_MODE), 0, 0)
 
             if sensor_open:
                 # Mark window as already open long enough to react immediately
@@ -218,10 +209,13 @@ class WindowManagerMixin:
             # Only refresh on meaningful state transitions (not attribute-only updates)
             new_s = new_state.state if new_state else None
             old_s = old_state.state if old_state else None
-            if new_s == old_s:
+            entity_id = event.data.get("entity_id")
+            # v2.8: compare open/tilted/closed - a Homematic handle stays "on" while its
+            # window_state attribute goes OPEN -> TILTED
+            if classify(entity_id, new_s, new_state.attributes if new_state else None) == classify(
+                    entity_id, old_s, old_state.attributes if old_state else None):
                 return
 
-            entity_id = event.data.get("entity_id")
             _LOGGER.debug(
                 "IHC: Window sensor %s changed %s→%s, requesting immediate refresh",
                 entity_id, old_s, new_s,
@@ -240,7 +234,8 @@ class WindowManagerMixin:
                 if single and single not in room_sensors:
                     room_sensors.append(single)
                 if entity_id in room_sensors:
-                    if new_s == STATE_ON:
+                    _ns = event.data.get("new_state")
+                    if classify(entity_id, new_s, _ns.attributes if _ns else None) in (OPEN, TILTED):
                         delay = int(room.get(CONF_WINDOW_REACTION_TIME, DEFAULT_WINDOW_REACTION_TIME))
                     else:
                         delay = int(room.get(CONF_WINDOW_CLOSE_DELAY, DEFAULT_WINDOW_CLOSE_DELAY))

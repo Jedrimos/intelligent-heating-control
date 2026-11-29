@@ -601,6 +601,24 @@ DEFAULT_WINDOW_OPEN_TEMP: Final = 0.0  # 0 = Frostschutz-Temp verwenden (Legacy-
 # Sollwert-Wiederherstellung nach Fenster schließen
 CONF_WINDOW_RESTORE_MODE: Final = "window_restore_mode"
 DEFAULT_WINDOW_RESTORE_MODE: Final = "schedule"   # "schedule" = Zeitplan neu berechnen | "previous" = letzten Sollwert vor Öffnung wiederherstellen
+# v2.8 – tilt-capable window sensors (window_state.py)
+CONF_WINDOW_TILT_MODE: Final = "window_tilt_mode"            # open | reduce | ignore
+DEFAULT_WINDOW_TILT_MODE: Final = "open"                     # behaves like before: tilted = open
+CONF_WINDOW_TILT_OFFSET: Final = "window_tilt_offset"
+DEFAULT_WINDOW_TILT_OFFSET: Final = 3.0                      # °C less while tilted ("reduce")
+CONF_WINDOW_TILT_OPEN_AFTER_MINUTES: Final = "window_tilt_open_after_minutes"
+DEFAULT_WINDOW_TILT_OPEN_AFTER_MINUTES: Final = 0            # 0 = off; else long tilt counts as open
+# v2.8 – Nebenraum-Modus / dew-point guard (dewpoint_guard.py)
+CONF_DEWPOINT_GUARD_ENABLED: Final = "dewpoint_guard_enabled"
+DEFAULT_DEWPOINT_GUARD_ENABLED: Final = False
+CONF_WINDOW_GLAZING: Final = "window_glazing"                # triple | double | old_double | single
+DEFAULT_WINDOW_GLAZING: Final = "double"
+CONF_DEWPOINT_GUARD_SKIP_SLEEP: Final = "dewpoint_guard_skip_sleep"
+DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP: Final = True
+CONF_DEWPOINT_GUARD_VENTILATE_FIRST: Final = "dewpoint_guard_ventilate_first"
+DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST: Final = True
+CONF_SHOWER_DETECTION_ENABLED: Final = "shower_detection_enabled"
+DEFAULT_SHOWER_DETECTION_ENABLED: Final = False
 
 # Aggressiver Modus: Überhitzt TRV-Sollwert wenn Raum weit unter Soll (für träge TRVs)
 CONF_AGGRESSIVE_MODE_ENABLED: Final = "aggressive_mode_enabled"

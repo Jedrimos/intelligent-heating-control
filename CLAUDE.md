@@ -11,7 +11,7 @@
 die eine intelligente, raumbasierte Heizungssteuerung realisiert.
 
 - **Domain:** `intelligent_heating_control`
-- **Version:** `2.7.3`
+- **Version:** `2.8.0`
 - **Repository:** https://github.com/Jedrimos/intelligent-heating-control
 - **Aktiver Entwicklungs-Branch:** `claude/fix-ihc-climate-heating-l9eLh`
 - **Dateipfad:** `/home/user/intelligent-heating-control/`
@@ -1376,6 +1376,12 @@ Lernen), `heat_output.py` (EN-442-Verbrauchsmodell, Heizkörper-Rechner, Zähler
 Eigenheiten-Tabelle `QUIRKS`), seit 2.7.0 `afterheat.py` (Restwärme lernen + Ventil früher schließen), `hydraulics.py`
 (Abgleich-Hinweise + Vorlauf-Empfehlung aus Ventilstatistik), `savings.py` (Spar-Bilanz +
 Monatsbericht-Text); `solar_cover_manager.weather_protection_step()` (Sturmschutz zweistufig).
+**Fenster-Zustände (2.8.0):** `window_state.py` – `classify()` (on/off, open/tilted/closed, de/en,
+Homematic-Attribut `window_state`, eigene Kipp-Kontakte), `combine()`, `effective_open()`. Alle
+Fenster-Auswertungen (Zyklus, Start-Prefill, Event-Listener) laufen darüber – nie mehr nur
+`state == "on"` prüfen. **Nebenraum-Modus (2.8.0):** `dewpoint_guard.py` (Magnus-Taupunkt,
+fRsi-Faktoren je Fensterart, `step()` = Lüften-vor-Heizen/Schlafenszeit-Zustandsautomat,
+`detect_shower()`).
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
 mit `context=self._ihc_context()` (trv_controller) – **neue climate-Aufrufe immer mit diesem
 Context**, sonst hält IHC das Echo für eine Bedienung von Hand. `_setup_trv_listeners()` zählt
@@ -1457,6 +1463,14 @@ erst ausgewertet:
     Schwellen-/Aus-Regeln
 26. **Fenster-Kaskade** (Nachbarraum lüftet zu lange) – senkt ab, übersprungen bei eigenem
     offenem Fenster oder Zimmermodus Aus
+26a. **Fenster gekippt, Modus „reduce“** (seit 2.8.0, `window_state.py`) – senkt um
+    `CONF_WINDOW_TILT_OFFSET` ab. Modus „open“ (Standard) macht gekippt zu „Fenster offen“ (Stufe 35),
+    „ignore“ zu zu; `CONF_WINDOW_TILT_OPEN_AFTER_MINUTES` > 0 lässt langes Kippen als offen zählen
+26b. **Taupunkt-Wächter / Duschtrocknung** (seit 2.8.0, `dewpoint_guard.py`,
+    `coordinator._apply_dewpoint_guard`) – hebt nur an (`guard_target`, max. +2,5 K bzw. +1,5 K
+    beim Trocknen), nicht bei Manuell/Frost/Aus/Boost, aber bewusst auch bei Abwesend/Urlaub.
+    Liegt nach dem Preset-Maximum (darf es überschreiten – Sicherheit), außer während der
+    Schlafenszeit (`dewpoint_guard_skip_sleep`). Ist er aktiv, entfällt Stufe 22 (Schimmel +1 °C)
 27. (seit 2.7.1 nach 24a verschoben: Gefühlte-Temperatur-Anpassung)
 28. Quantisierung auf 0.5°C-Schritte (`display_target` – das was TRVs tatsächlich bekommen),
     seit 2.7.3 mit Hysterese: der vorige Schritt bleibt, bis |Rohwert − Schritt| ≥ 0,75 Schritt

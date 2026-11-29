@@ -12,6 +12,22 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_WINDOW_TILT_MODE,
+    DEFAULT_WINDOW_TILT_MODE,
+    CONF_WINDOW_TILT_OFFSET,
+    DEFAULT_WINDOW_TILT_OFFSET,
+    CONF_WINDOW_TILT_OPEN_AFTER_MINUTES,
+    DEFAULT_WINDOW_TILT_OPEN_AFTER_MINUTES,
+    CONF_DEWPOINT_GUARD_ENABLED,
+    DEFAULT_DEWPOINT_GUARD_ENABLED,
+    CONF_WINDOW_GLAZING,
+    DEFAULT_WINDOW_GLAZING,
+    CONF_DEWPOINT_GUARD_SKIP_SLEEP,
+    DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP,
+    CONF_DEWPOINT_GUARD_VENTILATE_FIRST,
+    DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST,
+    CONF_SHOWER_DETECTION_ENABLED,
+    DEFAULT_SHOWER_DETECTION_ENABLED,
     DOMAIN,
     CONF_OUTDOOR_TEMP_SENSOR,
     CONF_AWAY_TEMP,
@@ -1106,6 +1122,14 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_TRV_CALIBRATIONS: user_input.get(CONF_TRV_CALIBRATIONS) or {},
                 CONF_WINDOW_OPEN_TEMP: float(user_input.get(CONF_WINDOW_OPEN_TEMP, DEFAULT_WINDOW_OPEN_TEMP)),
                 CONF_WINDOW_RESTORE_MODE: str(user_input.get(CONF_WINDOW_RESTORE_MODE, DEFAULT_WINDOW_RESTORE_MODE)),
+                CONF_WINDOW_TILT_MODE: str(user_input.get(CONF_WINDOW_TILT_MODE, DEFAULT_WINDOW_TILT_MODE)),
+                CONF_WINDOW_TILT_OFFSET: float(user_input.get(CONF_WINDOW_TILT_OFFSET, DEFAULT_WINDOW_TILT_OFFSET)),
+                CONF_WINDOW_TILT_OPEN_AFTER_MINUTES: int(user_input.get(CONF_WINDOW_TILT_OPEN_AFTER_MINUTES, DEFAULT_WINDOW_TILT_OPEN_AFTER_MINUTES)),
+                CONF_DEWPOINT_GUARD_ENABLED: bool(user_input.get(CONF_DEWPOINT_GUARD_ENABLED, DEFAULT_DEWPOINT_GUARD_ENABLED)),
+                CONF_WINDOW_GLAZING: str(user_input.get(CONF_WINDOW_GLAZING, DEFAULT_WINDOW_GLAZING)),
+                CONF_DEWPOINT_GUARD_SKIP_SLEEP: bool(user_input.get(CONF_DEWPOINT_GUARD_SKIP_SLEEP, DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP)),
+                CONF_DEWPOINT_GUARD_VENTILATE_FIRST: bool(user_input.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)),
+                CONF_SHOWER_DETECTION_ENABLED: bool(user_input.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED)),
                 CONF_PRESENCE_SENSOR: user_input.get(CONF_PRESENCE_SENSOR, ""),
                 CONF_PRESENCE_SENSOR_ON_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_ON_DELAY, DEFAULT_PRESENCE_SENSOR_ON_DELAY)),
                 CONF_PRESENCE_SENSOR_OFF_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_OFF_DELAY, DEFAULT_PRESENCE_SENSOR_OFF_DELAY)),
@@ -1204,6 +1228,22 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_WINDOW_RESTORE_MODE, default=DEFAULT_WINDOW_RESTORE_MODE): selector.selector({
                 "select": {"options": ["schedule", "previous"]}
             }),
+            vol.Optional(CONF_WINDOW_TILT_MODE, default=str(DEFAULT_WINDOW_TILT_MODE)): selector.selector({
+                "select": {"options": ["open", "reduce", "ignore"], "translation_key": "window_tilt_mode"}
+            }),
+            vol.Optional(CONF_WINDOW_TILT_OFFSET, default=float(DEFAULT_WINDOW_TILT_OFFSET)): selector.selector({
+                "number": {"min": 0.5, "max": 8, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}
+            }),
+            vol.Optional(CONF_WINDOW_TILT_OPEN_AFTER_MINUTES, default=int(DEFAULT_WINDOW_TILT_OPEN_AFTER_MINUTES)): selector.selector({
+                "number": {"min": 0, "max": 240, "step": 5, "unit_of_measurement": "min", "mode": "box"}
+            }),
+            vol.Optional(CONF_DEWPOINT_GUARD_ENABLED, default=bool(DEFAULT_DEWPOINT_GUARD_ENABLED)): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_WINDOW_GLAZING, default=str(DEFAULT_WINDOW_GLAZING)): selector.selector({
+                "select": {"options": ["triple", "double", "old_double", "single"], "translation_key": "window_glazing"}
+            }),
+            vol.Optional(CONF_DEWPOINT_GUARD_SKIP_SLEEP, default=bool(DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP)): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, default=bool(DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_SHOWER_DETECTION_ENABLED, default=bool(DEFAULT_SHOWER_DETECTION_ENABLED)): selector.selector({"boolean": {}}),
             vol.Optional(CONF_WINDOW_CASCADE_DELAY_MINUTES, default=DEFAULT_WINDOW_CASCADE_DELAY_MINUTES): selector.selector({
                 "number": {"min": 5, "max": 120, "step": 5, "unit_of_measurement": "min", "mode": "box"}
             }),
@@ -1417,6 +1457,22 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_WINDOW_RESTORE_MODE, default=str(room.get(CONF_WINDOW_RESTORE_MODE, DEFAULT_WINDOW_RESTORE_MODE))): selector.selector({
                 "select": {"options": ["schedule", "previous"]}
             }),
+            vol.Optional(CONF_WINDOW_TILT_MODE, default=str(room.get(CONF_WINDOW_TILT_MODE, DEFAULT_WINDOW_TILT_MODE))): selector.selector({
+                "select": {"options": ["open", "reduce", "ignore"], "translation_key": "window_tilt_mode"}
+            }),
+            vol.Optional(CONF_WINDOW_TILT_OFFSET, default=float(room.get(CONF_WINDOW_TILT_OFFSET, DEFAULT_WINDOW_TILT_OFFSET))): selector.selector({
+                "number": {"min": 0.5, "max": 8, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}
+            }),
+            vol.Optional(CONF_WINDOW_TILT_OPEN_AFTER_MINUTES, default=int(room.get(CONF_WINDOW_TILT_OPEN_AFTER_MINUTES, DEFAULT_WINDOW_TILT_OPEN_AFTER_MINUTES))): selector.selector({
+                "number": {"min": 0, "max": 240, "step": 5, "unit_of_measurement": "min", "mode": "box"}
+            }),
+            vol.Optional(CONF_DEWPOINT_GUARD_ENABLED, default=bool(room.get(CONF_DEWPOINT_GUARD_ENABLED, DEFAULT_DEWPOINT_GUARD_ENABLED))): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_WINDOW_GLAZING, default=str(room.get(CONF_WINDOW_GLAZING, DEFAULT_WINDOW_GLAZING))): selector.selector({
+                "select": {"options": ["triple", "double", "old_double", "single"], "translation_key": "window_glazing"}
+            }),
+            vol.Optional(CONF_DEWPOINT_GUARD_SKIP_SLEEP, default=bool(room.get(CONF_DEWPOINT_GUARD_SKIP_SLEEP, DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP))): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, default=bool(room.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST))): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_SHOWER_DETECTION_ENABLED, default=bool(room.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED))): selector.selector({"boolean": {}}),
             vol.Optional(CONF_WINDOW_CASCADE_DELAY_MINUTES, default=int(room.get(CONF_WINDOW_CASCADE_DELAY_MINUTES, DEFAULT_WINDOW_CASCADE_DELAY_MINUTES))): selector.selector({
                 "number": {"min": 5, "max": 120, "step": 5, "unit_of_measurement": "min", "mode": "box"}
             }),

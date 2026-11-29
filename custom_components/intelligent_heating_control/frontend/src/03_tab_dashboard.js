@@ -64,7 +64,8 @@
 
       // Compact status badge (top right)
       const statusBadge = (() => {
-        if (isWindow) return `<span class="badge badge-window">🪟 offen</span>`;
+        if (isWindow) return `<span class="badge badge-window">${room.window_state === "tilted" ? "🪟 gekippt" : "🪟 offen"}</span>`;
+        if (room.window_state === "tilted") return `<span class="badge badge-window">🪟 gekippt</span>`;
         if (isOff)    return `<span class="badge badge-off">⛔ Aus</span>`;
         if (room.boost_remaining > 0)  return `<span class="badge badge-boost">⚡ ${ihcEsc(room.boost_remaining)}min</span>`;
         if (isHeating) return `<span class="badge badge-heat">🔥 Heizt</span>`;
@@ -114,6 +115,15 @@
       if (room.trv_low_battery)            alerts.push(`<div class="room-alert alert-danger">🔋 TRV-Batterie schwach (${ihcEsc(room.trv_min_battery ?? '?')}%) – bitte tauschen</div>`);
       if (room.sensor_failed)              alerts.push(`<div class="room-alert alert-warn" title="Kein aktueller Wert vom Raumthermometer (Batterie? Funk?) – das Thermostat regelt mit seinem eigenen Fühler weiter">⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst</div>`);
       if (room.afterheat_coasting)         alerts.push(`<div class="room-alert alert-info" title="Ventil früher zu – die Restwärme des Heizkörpers bringt den Raum auf Soll">♨️ Restwärme – Heizkörper heizt nach</div>`);
+      if (room.window_state === "tilted" && !room.window_open && room.window_tilt_mode === "reduce")
+        alerts.push(`<div class="room-alert alert-info">🪟 Fenster gekippt – ${ihcEsc(Number(room.window_tilt_offset ?? 3).toFixed(1))} °C abgesenkt</div>`);
+      {
+        const dg = room.dewpoint_guard;
+        if (dg && dg.action === "ventilate") alerts.push(`<div class="room-alert alert-warn" title="Taupunkt-Wächter">💧 Feuchte Luft – bitte 5–10 min lüften</div>`);
+        else if (dg && dg.action === "heat") alerts.push(`<div class="room-alert alert-info" title="Fensterrand ${ihcEsc(dg.surface_temp)} °C, Taupunkt ${ihcEsc(dg.dew_point)} °C">💧 Heizt etwas nach, damit die Fenster trocken bleiben</div>`);
+        else if (dg && dg.action === "drying") alerts.push(`<div class="room-alert alert-info">🚿 Trocknet nach dem Duschen</div>`);
+        else if (dg && dg.action === "sleep_wait") alerts.push(`<div class="room-alert alert-info">💧 Feucht – morgens lüften (nachts kein Nachheizen)</div>`);
+      }
       if (room.window_auto_detected)       alerts.push(`<div class="room-alert alert-info" title="Kein Fenstersensor - erkannt an einem plötzlichen Temperatursturz">🪟 Fenster offen erkannt (Temperatursturz) – Heizung pausiert</div>`);
       // Fenster-Kaskade: zeigt welches Zimmer diese Absenkung verursacht
       if (room.window_cascade_active) {

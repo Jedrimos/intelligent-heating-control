@@ -239,6 +239,65 @@ add_room:
           min: 0
           max: 18
           step: 0.5
+    window_tilt_mode:
+      name: Fenster gekippt
+      description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."
+      required: false
+      selector:
+        select:
+          options:
+            - "open"
+            - "reduce"
+            - "ignore"
+    window_tilt_offset:
+      name: Absenkung bei gekipptem Fenster
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 8
+          step: 0.5
+          unit_of_measurement: "°C"
+    window_tilt_open_after_minutes:
+      name: Länger gekippt zählt als offen
+      description: "Minuten, 0 = aus"
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 240
+          step: 5
+    dewpoint_guard_enabled:
+      name: Nebenraum-Modus (Taupunkt-Wächter)
+      description: "Heizt nur so viel, dass Fenster und Ecken trocken bleiben (braucht Feuchtigkeitssensor)"
+      required: false
+      selector:
+        boolean:
+    window_glazing:
+      name: Fensterart
+      required: false
+      selector:
+        select:
+          options:
+            - "triple"
+            - "double"
+            - "old_double"
+            - "single"
+    dewpoint_guard_skip_sleep:
+      name: Nicht nachheizen während der Schlafenszeit
+      required: false
+      selector:
+        boolean:
+    dewpoint_guard_ventilate_first:
+      name: Erst ans Lüften erinnern, dann heizen
+      required: false
+      selector:
+        boolean:
+    shower_detection_enabled:
+      name: Duscherkennung
+      required: false
+      selector:
+        boolean:
     window_restore_mode:
       name: Sollwert nach Fenster schließen
       description: "schedule = Zeitplan neu berechnen, previous = letzten Wert vor Öffnung wiederherstellen"
@@ -856,6 +915,65 @@ update_room:
           min: 0
           max: 18
           step: 0.5
+    window_tilt_mode:
+      name: Fenster gekippt
+      description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."
+      required: false
+      selector:
+        select:
+          options:
+            - "open"
+            - "reduce"
+            - "ignore"
+    window_tilt_offset:
+      name: Absenkung bei gekipptem Fenster
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 8
+          step: 0.5
+          unit_of_measurement: "°C"
+    window_tilt_open_after_minutes:
+      name: Länger gekippt zählt als offen
+      description: "Minuten, 0 = aus"
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 240
+          step: 5
+    dewpoint_guard_enabled:
+      name: Nebenraum-Modus (Taupunkt-Wächter)
+      description: "Heizt nur so viel, dass Fenster und Ecken trocken bleiben (braucht Feuchtigkeitssensor)"
+      required: false
+      selector:
+        boolean:
+    window_glazing:
+      name: Fensterart
+      required: false
+      selector:
+        select:
+          options:
+            - "triple"
+            - "double"
+            - "old_double"
+            - "single"
+    dewpoint_guard_skip_sleep:
+      name: Nicht nachheizen während der Schlafenszeit
+      required: false
+      selector:
+        boolean:
+    dewpoint_guard_ventilate_first:
+      name: Erst ans Lüften erinnern, dann heizen
+      required: false
+      selector:
+        boolean:
+    shower_detection_enabled:
+      name: Duscherkennung
+      required: false
+      selector:
+        boolean:
     window_restore_mode:
       name: Sollwert nach Fenster schließen
       description: "schedule = Zeitplan neu berechnen, previous = letzten Wert vor Öffnung wiederherstellen"
