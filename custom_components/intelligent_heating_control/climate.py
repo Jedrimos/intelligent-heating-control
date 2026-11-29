@@ -17,6 +17,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    CONF_DIRECT_VALVE_CONTROL,
+    DEFAULT_DIRECT_VALVE_CONTROL,
     CONF_WINDOW_TILT_MODE,
     DEFAULT_WINDOW_TILT_MODE,
     CONF_WINDOW_TILT_OFFSET,
@@ -254,6 +256,7 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
         "dewpoint_guard_skip_sleep",
         "dewpoint_guard_ventilate_first",
         "shower_detection_enabled",
+        "direct_valve_control",
         # Mold / comfort thresholds
         "mold_protection_enabled",
         "mold_humidity_threshold",
@@ -503,6 +506,9 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
             "dewpoint_guard_skip_sleep": room_cfg.get(CONF_DEWPOINT_GUARD_SKIP_SLEEP, DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP),
             "dewpoint_guard_ventilate_first": room_cfg.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST),
             "shower_detection_enabled": room_cfg.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED),
+            "direct_valve_control": room_cfg.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL),
+            "valve_limit": d.get("valve_limit"),
+            "schedule_suggestion": d.get("schedule_suggestion"),
             "dewpoint_guard": d.get("dewpoint_guard"),
             # Room temperature threshold
             "room_temp_threshold": room_cfg.get(CONF_ROOM_TEMP_THRESHOLD, DEFAULT_ROOM_TEMP_THRESHOLD),

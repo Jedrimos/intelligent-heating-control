@@ -41,6 +41,11 @@ Komforttemperatur, jeweils mit einstellbarer Obergrenze. Zusätzlich lernt IHC p
 | ⚡ **Ehrlicher Verbrauch** | Physikalisches Modell (EN 442, Vorlauftemperatur, Ventilöffnung, Wirkungsgrad/JAZ), optional mit echtem Zähler kalibriert |
 | 🏠 **Nebenraum-Modus** | Bad, WC, Küche, Schlafzimmer: heizt nur so viel, dass Fenster und Ecken trocken bleiben (Taupunkt-Wächter), erinnert erst ans Lüften, trocknet nach dem Duschen |
 | 🪟 **Gekippte Fenster** | Fenstergriff-/Kippsensoren: gekippt wie offen, nur absenken oder ignorieren – Dauerkippen zählt nach X Minuten als offen |
+| ☀️ **Sonnenprognose** | An sonnigen Tagen heizen Südzimmer vor der Sonne weniger – die Sonne heizt gratis |
+| 💡 **Zeitplan-Vorschlag** | Lernt aus Bewegungsmelder/Anwesenheit, wann ein Zimmer genutzt wird, und schlägt den passenden Zeitplan vor |
+| 🎚 **Direkte Ventilsteuerung** | Für Thermostate mit einstellbarer Öffnung (Sonoff TRVZB): IHC gibt die Öffnung vor |
+| ⚡ **Lastabwurf** | Elektrische Heizung: über der Leistungsgrenze alle Zimmer kurz zurücknehmen |
+| 🗣 **Sprachbefehle** | Blueprint für den HA-Sprachassistenten: „Mir ist kalt im Bad“, „Bad aufheizen“ |
 | ♨️ **Restwärme nutzen** | Lernt, wie stark jeder Heizkörper nachheizt, und schließt das Ventil entsprechend früher |
 | 💶 **Spar-Bilanz & Monatsbericht** | Was IHC wodurch gespart hat (kWh/€), monatlich als Benachrichtigung |
 | 🔧 **Hydraulik-Check** | Erkennt schlecht versorgte Zimmer und eine zu hohe Vorlauftemperatur |
@@ -107,6 +112,13 @@ IHC ist im offiziellen Katalog – kein Repository-Link nötig.
 
 Updates erscheinen danach automatisch unter **Einstellungen → Updates** (der Katalog wird alle
 paar Stunden aktualisiert – ein neues Release kann also etwas brauchen, bis es auftaucht).
+
+### Sprachbefehle (optional)
+
+[![Blueprint importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FJedrimos%2Fintelligent-heating-control%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fintelligent_heating_control%2Fihc_voice.yaml)
+
+Danach eine Automation aus dem Blueprint anlegen – fertig: „Mir ist kalt im Bad“, „Mir ist warm
+im Wohnzimmer“, „Bad aufheizen“, „Schlafzimmer auf Eco“, „Heizung Urlaub“.
 
 ### Manuell
 

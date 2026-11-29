@@ -14,7 +14,8 @@ def test_valve_sensors_are_found():
 
 
 def test_sonoff_limit_settings_are_not_valve_positions():
-    assert classify_sibling("number.trvzb_valve_opening_degree") is None
+    # v2.8: the max opening is not a live position, but the knob for direct valve control
+    assert classify_sibling("number.trvzb_valve_opening_degree") == "valve_limit"
     assert classify_sibling("sensor.trvzb_valve_opening_degree", unit="%") is None
     assert classify_sibling("number.trvzb_valve_closing_degree") is None
 

@@ -551,6 +551,11 @@
               <input type="number" class="form-input" id="rs-trv-min-send-interval"
                 value="${ihcEsc(room.trv_min_send_interval ?? 0)}" min="0" max="1800" step="60">
             </div>
+            ${(room.direct_valve_control || (room.trv_capabilities || []).some(c => c.valve_limit)) ? `
+            <div class="settings-item">
+              <label class="toggle-label"><input type="checkbox" id="rs-direct-valve" ${room.direct_valve_control ? "checked" : ""}> 🎚 Direkte Ventilsteuerung</label>
+              <span class="form-hint">IHC gibt die Ventilöffnung aus der Regelabweichung vor (Thermostate mit einstellbarer Öffnung, z. B. Sonoff TRVZB)${room.valve_limit != null ? ` – gerade ${ihcEsc(room.valve_limit)} %` : ""}</span>
+            </div>` : ""}
             <div class="settings-item" style="grid-column:1/-1">
               <label>Per-TRV-Kalibrierung (JSON)</label>
               <textarea class="form-input" id="rs-trv-calibrations" rows="3"
@@ -963,6 +968,7 @@
         dewpoint_guard_skip_sleep: container.querySelector("#rs-dewpoint-skip-sleep")?.checked !== false,
         dewpoint_guard_ventilate_first: container.querySelector("#rs-dewpoint-ventilate-first")?.checked !== false,
         shower_detection_enabled: !!container.querySelector("#rs-shower-detection")?.checked,
+        ...(container.querySelector("#rs-direct-valve") ? { direct_valve_control: !!container.querySelector("#rs-direct-valve").checked } : {}),
         room_temp_threshold:      parseFloat(container.querySelector("#rs-room-temp-threshold")?.value) || 0,
         comfort_temp_entity:      container.querySelector("#rs-comfort-temp-entity")?.value.trim() || "",
         eco_temp_entity:          container.querySelector("#rs-eco-temp-entity")?.value.trim() || "",
@@ -1118,7 +1124,34 @@
         </div>`;
     }).join("");
 
-    container.innerHTML = `
+    // v2.8 – schedule suggestion from learned occupancy + copy schedule to rooms/groups
+    const _sug = Array.isArray(room.schedule_suggestion) ? room.schedule_suggestion : null;
+    const _dayNames = { mon: "Mo", tue: "Di", wed: "Mi", thu: "Do", fri: "Fr", sat: "Sa", sun: "So" };
+    const _sugHtml = _sug ? `
+      <div class="card" style="border-left:3px solid var(--primary-color)">
+        <div class="card-title">💡 Zeitplan-Vorschlag aus der Belegung</div>
+        <div class="form-hint" style="margin-bottom:6px">So wird dieses Zimmer laut Bewegungsmelder/Anwesenheit der letzten Wochen genutzt:</div>
+        ${_sug.map(g => `<div style="font-size:13px;margin:2px 0"><strong>${ihcEsc(g.days.map(d => _dayNames[d] || d).join(", "))}</strong>: ${ihcEsc(g.periods.map(pp => pp.start + "–" + pp.end).join(", "))}</div>`).join("")}
+        <div class="btn-row"><button class="btn btn-primary" id="apply-schedule-suggestion">✓ Vorschlag übernehmen</button></div>
+      </div>` : "";
+    const _otherRooms = Object.values(this._getRoomData()).filter(r => r.room_id && r.room_id !== room.room_id);
+    const _groups = (this._getGlobal().groups || []);
+    const _copyHtml = (_otherRooms.length || _groups.length) ? `
+      <div class="card expert-only">
+        <div class="card-title">📋 Zeitplan übertragen</div>
+        <div class="settings-grid">
+          <div class="settings-item">
+            <label>Auf</label>
+            <select class="form-select" id="copy-schedule-target">
+              ${_groups.map(g => `<option value="group:${ihcEsc(g.group_id || g.id || "")}">👥 ${ihcEsc(g.group_name || g.name || "")}</option>`).join("")}
+              ${_otherRooms.map(r => `<option value="room:${ihcEsc(r.room_id)}">${ihcEsc(r.name)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="form-hint">Überschreibt den Zeitplan des Ziels mit dem gespeicherten Zeitplan dieses Zimmers.</div>
+        <div class="btn-row"><button class="btn btn-secondary" id="copy-schedule-btn">📋 Übertragen</button></div>
+      </div>` : "";
+    container.innerHTML = `${_sugHtml}${_copyHtml}
       <div class="card">
         <div class="info-box">
           Modus wählt die Zimmer-Preset-Temperatur (Komfort / Eco / Schlaf / Abwesend).<br>
@@ -1139,6 +1172,19 @@
           <button class="btn btn-primary" id="save-sched-btn">💾 Zeitpläne speichern</button>
         </div>
       </div>`;
+
+    container.querySelector("#apply-schedule-suggestion")?.addEventListener("click", async () => {
+      await this._callService("apply_schedule_suggestion", { id: room.room_id });
+      delete this._editingSchedules[room.entity_id];
+      this._toast("✓ Zeitplan-Vorschlag übernommen");
+    });
+    container.querySelector("#copy-schedule-btn")?.addEventListener("click", async () => {
+      const v = container.querySelector("#copy-schedule-target")?.value || "";
+      const data = { source: room.room_id };
+      if (v.startsWith("group:")) data.group_id = v.slice(6); else data.targets = [v.slice(5)];
+      await this._callService("copy_schedule", data);
+      this._toast("✓ Zeitplan übertragen");
+    });
 
     container.querySelectorAll(".day-chip").forEach(chip => {
       chip.addEventListener("click", () => {

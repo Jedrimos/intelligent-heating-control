@@ -1382,6 +1382,12 @@ Fenster-Auswertungen (Zyklus, Start-Prefill, Event-Listener) laufen darüber –
 `state == "on"` prüfen. **Nebenraum-Modus (2.8.0):** `dewpoint_guard.py` (Magnus-Taupunkt,
 fRsi-Faktoren je Fensterart, `step()` = Lüften-vor-Heizen/Schlafenszeit-Zustandsautomat,
 `detect_shower()`).
+**Weitere 2.8.0-Module (HA-frei):** `solar_forecast.py`, `occupancy.py` (7×24-Belegungsraster →
+Zeitplan-Vorschlag, `coordinator._update_occupancy` faltet pro Stunde, persistiert),
+`valve_control.py` (Rolle `valve_limit` in `trv_capabilities` = Sonoff `valve_opening_degree`,
+gesetzt in Phase D Zweig 40 `_apply_direct_valve`), `load_shedding.py`, `weekly_report.py`.
+`coordinator.resolve_room_id()` macht Services namensfähig (Sprachbefehle, Blueprint unter
+`blueprints/automation/intelligent_heating_control/ihc_voice.yaml`).
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
 mit `context=self._ihc_context()` (trv_controller) – **neue climate-Aufrufe immer mit diesem
 Context**, sonst hält IHC das Echo für eine Bedienung von Hand. `_setup_trv_listeners()` zählt
@@ -1471,6 +1477,9 @@ erst ausgewertet:
     beim Trocknen), nicht bei Manuell/Frost/Aus/Boost, aber bewusst auch bei Abwesend/Urlaub.
     Liegt nach dem Preset-Maximum (darf es überschreiten – Sicherheit), außer während der
     Schlafenszeit (`dewpoint_guard_skip_sleep`). Ist er aktiv, entfällt Stufe 22 (Schimmel +1 °C)
+26c. **Sonnenprognose** (seit 2.8.0, `solar_forecast.py`, global opt-in) und **Lastabwurf**
+    (`load_shedding.py`, Zustand pro Zyklus in Phase 2 `_update_load_shedding`) – beide
+    subtraktiv, nicht bei Manuell/Frost/Aus/Boost/Schwelle/Abwesend/Urlaub; liegen vor 26b
 27. (seit 2.7.1 nach 24a verschoben: Gefühlte-Temperatur-Anpassung)
 28. Quantisierung auf 0.5°C-Schritte (`display_target` – das was TRVs tatsächlich bekommen),
     seit 2.7.3 mit Hysterese: der vorige Schritt bleibt, bis |Rohwert − Schritt| ≥ 0,75 Schritt

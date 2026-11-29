@@ -261,6 +261,7 @@
     // Build system banners (compact new style)
     const _demA = (this._stSuffix("sensor", "ihc_gesamtanforderung") || { attributes: {} }).attributes;
     const banners = [
+      g.load_shed_active ? `<div class="system-banner warn">⚡ <strong>Lastabwurf aktiv</strong> – Hausleistung über der Grenze, alle Zimmer kurz etwas zurückgenommen</div>` : "",
       _demA.startup_grace_active ? `<div class="system-banner warn">⏳ <strong>Startup-Gnadenfrist aktiv</strong> – Heizung gesperrt bis alle Sensoren geladen sind</div>` : "",
       // Sommermodus: mit zugeordnetem Schalter IMMER den aktuellen Status zeigen (an oder aus),
       // ohne Schalter nur wenn die Automatik gerade tatsächlich sperrt.

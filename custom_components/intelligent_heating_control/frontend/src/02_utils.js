@@ -331,11 +331,13 @@
       co2: "CO₂-Vorheizen", felt: "gefühlt", preset_max: "Maximum", saving: "Spar-Regler",
       feel: "Wärmeempfinden", window_restore: "Fenster-Wiederherstellung", cascade: "Fenster-Kaskade",
       tilt: "Fenster gekippt", dewpoint: "Taupunkt-Wächter", drying: "Trocknen",
+      solar_forecast: "Sonnenprognose", load_shed: "Lastabwurf",
     } : {
       solar: "solar", price: "energy price", mold: "mould protection", cold: "cold forecast",
       co2: "CO₂ pre-heat", felt: "felt", preset_max: "maximum", saving: "saving dial",
       feel: "comfort feedback", window_restore: "window restore", cascade: "window cascade",
       tilt: "window tilted", dewpoint: "dew-point guard", drying: "drying",
+      solar_forecast: "sun forecast", load_shed: "load shedding",
     };
     const parts = adj.map(x => {
       const d = Number(x.delta) || 0;
@@ -512,6 +514,9 @@
         dewpoint_guard_ventilate_first: state.attributes.dewpoint_guard_ventilate_first !== false,
         shower_detection_enabled: state.attributes.shower_detection_enabled === true,
         dewpoint_guard:       state.attributes.dewpoint_guard || null,
+        direct_valve_control: state.attributes.direct_valve_control === true,
+        valve_limit:          state.attributes.valve_limit ?? null,
+        schedule_suggestion:  state.attributes.schedule_suggestion || null,
         // Temperature threshold & dynamic entities
         room_temp_threshold:  state.attributes.room_temp_threshold ?? 0,
         comfort_temp_entity:  state.attributes.comfort_temp_entity || "",
@@ -626,6 +631,7 @@
       heating_system:            a.heating_system || "gas",
       savings:                   a.savings || null,
       manual_log:                a.manual_log || [],
+      load_shed_active:          a.load_shed_active === true,
       weather_entity_effective:  a.weather_entity_effective || null,
       presence_entities:         a.presence_entities || [],
       heating_active:            sw  ? sw.state === "on" : (a.heating_active || false),

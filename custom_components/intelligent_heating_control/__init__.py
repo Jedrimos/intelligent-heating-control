@@ -11,6 +11,10 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import Unauthorized
 
 from .const import (
+    SERVICE_COPY_SCHEDULE,
+    SERVICE_APPLY_SCHEDULE_SUGGESTION,
+    CONF_DIRECT_VALVE_CONTROL,
+    DEFAULT_DIRECT_VALVE_CONTROL,
     CONF_WINDOW_TILT_MODE,
     DEFAULT_WINDOW_TILT_MODE,
     CONF_WINDOW_TILT_OFFSET,
@@ -257,6 +261,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         SERVICE_RELOAD, SERVICE_EXPORT_CONFIG, SERVICE_UPDATE_GLOBAL_SETTINGS,
         SERVICE_ACTIVATE_GUEST_MODE, SERVICE_DEACTIVATE_GUEST_MODE, SERVICE_RESET_STATS,
         SERVICE_RESET_ALL_ROOMS, SERVICE_FEEL, SERVICE_RESET_COMFORT_LEARNING,
+        SERVICE_COPY_SCHEDULE, SERVICE_APPLY_SCHEDULE_SUGGESTION,
         # v1.7 – Heizgruppen (must be unregistered here too)
         SERVICE_ADD_GROUP, SERVICE_REMOVE_GROUP, SERVICE_UPDATE_GROUP, SERVICE_SET_GROUP_MODE,
     ]:
@@ -419,6 +424,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             CONF_DEWPOINT_GUARD_SKIP_SLEEP: _coerce_bool(data.get(CONF_DEWPOINT_GUARD_SKIP_SLEEP, DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP)),
             CONF_DEWPOINT_GUARD_VENTILATE_FIRST: _coerce_bool(data.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)),
             CONF_SHOWER_DETECTION_ENABLED: _coerce_bool(data.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED)),
+            CONF_DIRECT_VALVE_CONTROL: _coerce_bool(data.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL)),
             CONF_PRESENCE_SENSOR: data.get(CONF_PRESENCE_SENSOR, ""),
             CONF_PRESENCE_SENSOR_ON_DELAY: int(data.get(CONF_PRESENCE_SENSOR_ON_DELAY, DEFAULT_PRESENCE_SENSOR_ON_DELAY)),
             CONF_PRESENCE_SENSOR_OFF_DELAY: int(data.get(CONF_PRESENCE_SENSOR_OFF_DELAY, DEFAULT_PRESENCE_SENSOR_OFF_DELAY)),
@@ -490,7 +496,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         }
         _BOOL_FIELDS = {
             CONF_DEWPOINT_GUARD_ENABLED, CONF_DEWPOINT_GUARD_SKIP_SLEEP,
-            CONF_DEWPOINT_GUARD_VENTILATE_FIRST, CONF_SHOWER_DETECTION_ENABLED,
+            CONF_DEWPOINT_GUARD_VENTILATE_FIRST, CONF_SHOWER_DETECTION_ENABLED, CONF_DIRECT_VALVE_CONTROL,
             CONF_MOLD_PROTECTION_ENABLED, CONF_AGGRESSIVE_MODE_ENABLED, CONF_ROOM_IGNORE_HEATING_PERIOD,
             CONF_SOLAR_PASSIVE_HEAT, CONF_SOLAR_PASSIVE_COOL,
             CONF_SOLAR_EVENING_PRIVACY_ENABLED, CONF_SOLAR_GLARE_PROTECTION_ENABLED,
@@ -529,8 +535,12 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
                 _LOGGER.warning("IHC update_room: invalid value for %s=%r, skipping", k, v)
         await coordinator.async_update_room(room_id, updates)
 
+    def _rid(call: ServiceCall):
+        """v2.8 – rooms may be given as id, name or climate entity (voice/automations)."""
+        return coordinator.resolve_room_id(call.data.get(CONF_ROOM_ID) or call.data.get("name"))
+
     async def handle_set_room_mode(call: ServiceCall) -> None:
-        room_id = call.data.get(CONF_ROOM_ID)
+        room_id = _rid(call)
         mode = call.data.get("mode", "auto")
         if room_id and mode in ROOM_MODES:
             coordinator.set_room_mode(room_id, mode)
@@ -541,7 +551,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             coordinator.set_system_mode(mode)
 
     async def handle_boost_room(call: ServiceCall) -> None:
-        room_id = call.data.get(CONF_ROOM_ID)
+        room_id = _rid(call)
         duration = int(call.data.get("duration_minutes", 60))
         cancel = _coerce_bool(call.data.get("cancel", False))
         if room_id:
@@ -636,6 +646,9 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             "warmup_stall_notify_enabled",
             # v2.6 – Sensorlose Fenstererkennung
             "window_auto_detect_enabled", "window_auto_detect_drop", "afterheat_enabled", "monthly_report_enabled",
+            # v2.8
+            "weekly_report_enabled", "solar_gain_forecast_enabled", "solar_gain_offset", "solar_gain_include_partly",
+            "load_shed_power_entity", "load_shed_limit_w", "load_shed_offset",
             "window_auto_detect_minutes", "window_auto_detect_hold_minutes",
             # v2.6 – Sparen / virtuelle Anwesenheit
             "saving_offset", "window_reminder_minutes", "presence_auto_persons",
@@ -690,11 +703,33 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         feeling = str(call.data.get("feeling", "cold")).lower()
         if feeling not in ("cold", "warm", "reset"):
             return
-        room_id = call.data.get(CONF_ROOM_ID)
+        given = call.data.get(CONF_ROOM_ID) or call.data.get("name")
+        room_id = coordinator.resolve_room_id(given)
+        if given and not room_id:
+            _LOGGER.warning("IHC feel: unknown room %s", given)
+            return
         ids = [room_id] if room_id else [r.get(CONF_ROOM_ID) for r in coordinator.get_rooms()]
         for rid in ids:
             if rid:
                 await coordinator.async_feel(rid, feeling)
+
+    async def handle_copy_schedule(call: ServiceCall) -> None:
+        """v2.8 – copy one room's schedule to other rooms or a whole heating group."""
+        source = coordinator.resolve_room_id(call.data.get("source"))
+        targets = [coordinator.resolve_room_id(t) for t in (call.data.get("targets") or [])]
+        group_id = call.data.get("group_id")
+        if group_id:
+            grp = next((g for g in coordinator.get_groups() if g.get(CONF_GROUP_ID) == group_id), None)
+            targets += list((grp or {}).get(CONF_GROUP_ROOMS, []))
+        if source:
+            await coordinator.async_copy_schedule(source, [t for t in targets if t])
+
+    async def handle_apply_schedule_suggestion(call: ServiceCall) -> None:
+        """v2.8 – take over the schedule IHC suggests from the learned room occupancy."""
+        room_id = _rid(call)
+        sug = coordinator.get_schedule_suggestion(room_id) if room_id else None
+        if sug:
+            await coordinator.async_update_room(room_id, {CONF_SCHEDULES: sug, CONF_HA_SCHEDULES: []})
 
     async def handle_reset_comfort_learning(call: ServiceCall) -> None:
         await coordinator.async_reset_comfort_learning(call.data.get(CONF_ROOM_ID))
@@ -747,6 +782,8 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
     hass.services.async_register(DOMAIN, SERVICE_DEACTIVATE_GUEST_MODE, handle_deactivate_guest_mode)
     hass.services.async_register(DOMAIN, SERVICE_RESET_ALL_ROOMS, handle_reset_all_rooms)
     hass.services.async_register(DOMAIN, SERVICE_FEEL, handle_feel)
+    hass.services.async_register(DOMAIN, SERVICE_COPY_SCHEDULE, handle_copy_schedule)
+    hass.services.async_register(DOMAIN, SERVICE_APPLY_SCHEDULE_SUGGESTION, handle_apply_schedule_suggestion)
     hass.services.async_register(DOMAIN, SERVICE_RESET_COMFORT_LEARNING, handle_reset_comfort_learning)
 
     # v1.7 – Heizgruppen: add/remove/update are config-changing, set_group_mode is day-to-day

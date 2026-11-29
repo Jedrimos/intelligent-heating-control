@@ -711,3 +711,23 @@ CONF_WINDOW_CASCADE_DELAY_MINUTES: Final = "window_cascade_delay_minutes"  # int
 CONF_WINDOW_CASCADE_OFFSET: Final = "window_cascade_offset"           # float, °C Absenkung in Zielräumen
 DEFAULT_WINDOW_CASCADE_DELAY_MINUTES: Final = 30
 DEFAULT_WINDOW_CASCADE_OFFSET: Final = 3.0
+
+# v2.8 – solar-gain forecast, load shedding, weekly report (global); direct valve control (room)
+CONF_SOLAR_GAIN_FORECAST_ENABLED: Final = "solar_gain_forecast_enabled"
+DEFAULT_SOLAR_GAIN_FORECAST_ENABLED: Final = False
+CONF_SOLAR_GAIN_OFFSET: Final = "solar_gain_offset"
+DEFAULT_SOLAR_GAIN_OFFSET: Final = 1.0
+CONF_SOLAR_GAIN_INCLUDE_PARTLY: Final = "solar_gain_include_partly"
+DEFAULT_SOLAR_GAIN_INCLUDE_PARTLY: Final = False
+CONF_LOAD_SHED_POWER_ENTITY: Final = "load_shed_power_entity"
+CONF_LOAD_SHED_LIMIT_W: Final = "load_shed_limit_w"
+DEFAULT_LOAD_SHED_LIMIT_W: Final = 0                 # 0 = off
+CONF_LOAD_SHED_OFFSET: Final = "load_shed_offset"
+DEFAULT_LOAD_SHED_OFFSET: Final = 2.0
+CONF_WEEKLY_REPORT_ENABLED: Final = "weekly_report_enabled"
+DEFAULT_WEEKLY_REPORT_ENABLED: Final = False
+EVENT_WEEKLY_REPORT: Final = "intelligent_heating_control_weekly_report"
+CONF_DIRECT_VALVE_CONTROL: Final = "direct_valve_control"
+DEFAULT_DIRECT_VALVE_CONTROL: Final = False
+SERVICE_COPY_SCHEDULE: Final = "copy_schedule"
+SERVICE_APPLY_SCHEDULE_SUGGESTION: Final = "apply_schedule_suggestion"

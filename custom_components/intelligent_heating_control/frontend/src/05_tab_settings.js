@@ -70,8 +70,48 @@
             </label>
             <span class="form-hint">Am Monatsanfang eine Benachrichtigung: Verbrauch, Vergleich zum Vormonat, was IHC gespart hat und Hinweise.</span>
           </div>
+          <div class="settings-item">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+              <input type="checkbox" id="weekly-report" ${a.weekly_report_enabled ? "checked" : ""}>
+              🗓 Wochenbericht
+            </label>
+            <span class="form-hint">Montags kurz: Verbrauch, gespart, feuchte Zimmer, wie oft von Hand verstellt.</span>
+          </div>
+          <div class="settings-item">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+              <input type="checkbox" id="solar-gain-forecast" ${a.solar_gain_forecast_enabled ? "checked" : ""}>
+              ☀️ Sonnenprognose
+            </label>
+            <span class="form-hint">An sonnigen Tagen heizen Zimmer mit Fensterausrichtung kurz bevor die Sonne kommt etwas weniger – die Sonne heizt gratis.</span>
+          </div>
+          <div class="settings-item expert-only">
+            <label>Sonnenprognose – Absenkung (°C)</label>
+            <input type="number" class="form-input" id="solar-gain-offset" value="${ihcEsc(a.solar_gain_offset ?? 1)}" step="0.5" min="0.5" max="4">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px">
+              <input type="checkbox" id="solar-gain-partly" ${a.solar_gain_include_partly ? "checked" : ""}> auch bei „teils bewölkt“
+            </label>
+          </div>
         </div>
         <div class="btn-row"><button class="btn btn-primary" id="save-saving">💾 Speichern</button></div>
+      </div>
+      <div class="card expert-only${a.load_shed_limit_w > 0 ? " in-use" : ""}">
+        <div class="card-title">⚡ Lastabwurf</div>
+        <div class="form-hint" style="margin-bottom:8px">Für elektrische Heizung (Wärmepumpe, Heizstab, Infrarot): Überschreitet die Hausleistung die Grenze, nimmt IHC alle Zimmer kurz etwas zurück – bis die Leistung wieder unter 90 % liegt.${a.load_shed_active ? " <strong>Gerade aktiv.</strong>" : ""}</div>
+        <div class="settings-grid">
+          <div class="settings-item">
+            <label>Leistungssensor (W oder kW)</label>
+            <input type="text" class="form-input" id="load-shed-entity" value="${ihcEsc(a.load_shed_power_entity || "")}" placeholder="sensor.hausleistung" data-ep-domains="sensor" autocomplete="off">
+          </div>
+          <div class="settings-item">
+            <label>Grenze (W, 0 = aus)</label>
+            <input type="number" class="form-input" id="load-shed-limit" value="${ihcEsc(a.load_shed_limit_w ?? 0)}" step="100" min="0" max="50000">
+          </div>
+          <div class="settings-item">
+            <label>Absenkung (°C)</label>
+            <input type="number" class="form-input" id="load-shed-offset" value="${ihcEsc(a.load_shed_offset ?? 2)}" step="0.5" min="0.5" max="5">
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" id="save-load-shed">💾 Speichern</button></div>
       </div>`;
 
     // v2.6 – Komfort
@@ -1346,8 +1386,20 @@
         window_reminder_minutes: isNaN(reminder) ? 15 : Math.min(120, Math.max(0, reminder)),
         presence_auto_persons: content.querySelector("#presence-auto-persons")?.checked === true,
         monthly_report_enabled: content.querySelector("#monthly-report")?.checked === true,
+        weekly_report_enabled: content.querySelector("#weekly-report")?.checked === true,
+        solar_gain_forecast_enabled: content.querySelector("#solar-gain-forecast")?.checked === true,
+        solar_gain_offset: Math.min(4, Math.max(0.5, parseFloat(content.querySelector("#solar-gain-offset")?.value) || 1)),
+        solar_gain_include_partly: content.querySelector("#solar-gain-partly")?.checked === true,
       });
       this._toast("✓ Spar-Einstellungen gespeichert");
+    });
+    content.querySelector("#save-load-shed")?.addEventListener("click", () => {
+      this._callService("update_global_settings", {
+        load_shed_power_entity: content.querySelector("#load-shed-entity")?.value.trim() || "",
+        load_shed_limit_w: Math.max(0, parseInt(content.querySelector("#load-shed-limit")?.value, 10) || 0),
+        load_shed_offset: Math.min(5, Math.max(0.5, parseFloat(content.querySelector("#load-shed-offset")?.value) || 2)),
+      });
+      this._toast("✓ Lastabwurf gespeichert");
     });
 
     // Runtime / costs visibility toggles – stored in localStorage (frontend-only)

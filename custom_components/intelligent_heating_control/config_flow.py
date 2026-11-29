@@ -12,6 +12,21 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_DIRECT_VALVE_CONTROL,
+    DEFAULT_DIRECT_VALVE_CONTROL,
+    CONF_SOLAR_GAIN_FORECAST_ENABLED,
+    DEFAULT_SOLAR_GAIN_FORECAST_ENABLED,
+    CONF_SOLAR_GAIN_OFFSET,
+    DEFAULT_SOLAR_GAIN_OFFSET,
+    CONF_SOLAR_GAIN_INCLUDE_PARTLY,
+    DEFAULT_SOLAR_GAIN_INCLUDE_PARTLY,
+    CONF_LOAD_SHED_POWER_ENTITY,
+    CONF_LOAD_SHED_LIMIT_W,
+    DEFAULT_LOAD_SHED_LIMIT_W,
+    CONF_LOAD_SHED_OFFSET,
+    DEFAULT_LOAD_SHED_OFFSET,
+    CONF_WEEKLY_REPORT_ENABLED,
+    DEFAULT_WEEKLY_REPORT_ENABLED,
     CONF_WINDOW_TILT_MODE,
     DEFAULT_WINDOW_TILT_MODE,
     CONF_WINDOW_TILT_OFFSET,
@@ -362,7 +377,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 _ENTITY_KEYS_GLOBAL = (CONF_SUMMER_MODE_ENTITY, CONF_HEATING_PERIOD_ENTITY, CONF_BATTERY_SOC_ENTITY,
-                       CONF_BOILER_SWITCH_ENTITY)
+                       CONF_BOILER_SWITCH_ENTITY, CONF_LOAD_SHED_POWER_ENTITY)
 _ENTITY_KEYS_ROOM = (CONF_LUX_SENSOR, CONF_PRESENCE_SENSOR)
 
 
@@ -597,6 +612,32 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_MONTHLY_REPORT_ENABLED,
                 default=bool(cfg.get(CONF_MONTHLY_REPORT_ENABLED, DEFAULT_MONTHLY_REPORT_ENABLED))
             ): selector.selector({"boolean": {}}),
+            # --- v2.8: Wochenbericht, Sonnenprognose, Lastabwurf ---
+            vol.Optional(
+                CONF_WEEKLY_REPORT_ENABLED,
+                default=bool(cfg.get(CONF_WEEKLY_REPORT_ENABLED, DEFAULT_WEEKLY_REPORT_ENABLED))
+            ): selector.selector({"boolean": {}}),
+            vol.Optional(
+                CONF_SOLAR_GAIN_FORECAST_ENABLED,
+                default=bool(cfg.get(CONF_SOLAR_GAIN_FORECAST_ENABLED, DEFAULT_SOLAR_GAIN_FORECAST_ENABLED))
+            ): selector.selector({"boolean": {}}),
+            vol.Optional(
+                CONF_SOLAR_GAIN_OFFSET,
+                default=float(cfg.get(CONF_SOLAR_GAIN_OFFSET, DEFAULT_SOLAR_GAIN_OFFSET))
+            ): selector.selector({"number": {"min": 0.5, "max": 4, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}}),
+            vol.Optional(
+                CONF_SOLAR_GAIN_INCLUDE_PARTLY,
+                default=bool(cfg.get(CONF_SOLAR_GAIN_INCLUDE_PARTLY, DEFAULT_SOLAR_GAIN_INCLUDE_PARTLY))
+            ): selector.selector({"boolean": {}}),
+            _opt_entity(CONF_LOAD_SHED_POWER_ENTITY, cfg.get(CONF_LOAD_SHED_POWER_ENTITY, "")): selector.selector({"entity": {"domain": "sensor"}}),
+            vol.Optional(
+                CONF_LOAD_SHED_LIMIT_W,
+                default=int(cfg.get(CONF_LOAD_SHED_LIMIT_W, DEFAULT_LOAD_SHED_LIMIT_W) or 0)
+            ): selector.selector({"number": {"min": 0, "max": 50000, "step": 100, "unit_of_measurement": "W", "mode": "box"}}),
+            vol.Optional(
+                CONF_LOAD_SHED_OFFSET,
+                default=float(cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET))
+            ): selector.selector({"number": {"min": 0.5, "max": 5, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}}),
             # --- v2.7: Restwärme nutzen ---
             vol.Optional(
                 CONF_AFTERHEAT_ENABLED,
@@ -1130,6 +1171,7 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_DEWPOINT_GUARD_SKIP_SLEEP: bool(user_input.get(CONF_DEWPOINT_GUARD_SKIP_SLEEP, DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP)),
                 CONF_DEWPOINT_GUARD_VENTILATE_FIRST: bool(user_input.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)),
                 CONF_SHOWER_DETECTION_ENABLED: bool(user_input.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED)),
+                CONF_DIRECT_VALVE_CONTROL: bool(user_input.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL)),
                 CONF_PRESENCE_SENSOR: user_input.get(CONF_PRESENCE_SENSOR, ""),
                 CONF_PRESENCE_SENSOR_ON_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_ON_DELAY, DEFAULT_PRESENCE_SENSOR_ON_DELAY)),
                 CONF_PRESENCE_SENSOR_OFF_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_OFF_DELAY, DEFAULT_PRESENCE_SENSOR_OFF_DELAY)),
@@ -1244,6 +1286,7 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_DEWPOINT_GUARD_SKIP_SLEEP, default=bool(DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP)): selector.selector({"boolean": {}}),
             vol.Optional(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, default=bool(DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)): selector.selector({"boolean": {}}),
             vol.Optional(CONF_SHOWER_DETECTION_ENABLED, default=bool(DEFAULT_SHOWER_DETECTION_ENABLED)): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_DIRECT_VALVE_CONTROL, default=bool(DEFAULT_DIRECT_VALVE_CONTROL)): selector.selector({"boolean": {}}),
             vol.Optional(CONF_WINDOW_CASCADE_DELAY_MINUTES, default=DEFAULT_WINDOW_CASCADE_DELAY_MINUTES): selector.selector({
                 "number": {"min": 5, "max": 120, "step": 5, "unit_of_measurement": "min", "mode": "box"}
             }),
@@ -1473,6 +1516,7 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_DEWPOINT_GUARD_SKIP_SLEEP, default=bool(room.get(CONF_DEWPOINT_GUARD_SKIP_SLEEP, DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP))): selector.selector({"boolean": {}}),
             vol.Optional(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, default=bool(room.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST))): selector.selector({"boolean": {}}),
             vol.Optional(CONF_SHOWER_DETECTION_ENABLED, default=bool(room.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED))): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_DIRECT_VALVE_CONTROL, default=bool(room.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL))): selector.selector({"boolean": {}}),
             vol.Optional(CONF_WINDOW_CASCADE_DELAY_MINUTES, default=int(room.get(CONF_WINDOW_CASCADE_DELAY_MINUTES, DEFAULT_WINDOW_CASCADE_DELAY_MINUTES))): selector.selector({
                 "number": {"min": 5, "max": 120, "step": 5, "unit_of_measurement": "min", "mode": "box"}
             }),

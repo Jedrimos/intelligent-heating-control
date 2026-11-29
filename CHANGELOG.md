@@ -34,6 +34,24 @@ Siehe [ROADMAP.md](ROADMAP.md) für alle geplanten Funktionen (Konfigurations-As
   Fenstergriff-Sensoren über Zigbee2MQTT/ZHA, Homematic IP mit `window_state`-Attribut, eigene
   Kipp-Kontakte). Pro Zimmer: gekippt **wie offen** (Standard, wie bisher), **absenken**
   (Standard 3 °C) oder **ignorieren**; optional zählt „länger als X min gekippt“ als offen.
+- **☀️ Sonnenprognose** (global, opt-in): an laut Vorhersage sonnigen Tagen heizen Zimmer mit
+  Fensterausrichtung kurz bevor und während die Sonne aufs Fenster scheint etwas weniger
+  (Standard 1 °C) – die Sonne heizt gratis, der Raum überhitzt nicht.
+- **💡 Zeitplan-Vorschlag aus der Belegung:** Zimmer mit Bewegungsmelder oder Zimmer-Anwesenheit
+  lernen pro Wochentag und Stunde, wann sie genutzt werden. Nach 2 Wochen schlägt IHC im
+  Zeitplan-Tab einen Zeitplan vor – ein Klick übernimmt ihn (Service `apply_schedule_suggestion`).
+- **🎚 Direkte Ventilsteuerung** (pro Zimmer): für Thermostate mit einstellbarer Ventilöffnung
+  (z. B. Sonoff TRVZB) gibt IHC die maximale Öffnung aus der Regelabweichung vor – nur in
+  10-%-Schritten (Funk/Batterie). Wird automatisch erkannt.
+- **⚡ Lastabwurf** (global, opt-in): Hausleistung über der Grenze → alle Zimmer kurz 2 °C zurück,
+  Freigabe erst nach 2 min unter 90 % der Grenze. Banner auf dem Dashboard.
+- **🗣 Sprachbefehle:** Blueprint `blueprints/automation/intelligent_heating_control/ihc_voice.yaml`
+  für den HA-Sprachassistenten („Mir ist kalt im Bad“, „Bad aufheizen“, „Schlafzimmer auf Eco“,
+  „Heizung Urlaub“). Services nehmen dafür jetzt auch Zimmernamen statt IDs (`name`).
+- **📋 Zeitplan übertragen:** Zeitplan eines Zimmers auf andere Zimmer oder eine ganze Heizgruppe
+  kopieren (Zeitplan-Tab, Service `copy_schedule`).
+- **🗓 Wochenbericht** (opt-in): montags kurz Verbrauch, gespart, feuchte Zimmer, Eingriffe von
+  Hand; Event `intelligent_heating_control_weekly_report`.
 - Zimmerkachel zeigt „🪟 gekippt“, „💧 bitte lüften“, „💧 heizt nach, damit die Fenster trocken
   bleiben“, „🚿 trocknet“; „Warum dieser Sollwert“ kennt Kippen, Taupunkt und Trocknen.
 

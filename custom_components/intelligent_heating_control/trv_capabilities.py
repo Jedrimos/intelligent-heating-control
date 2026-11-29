@@ -47,6 +47,11 @@ def classify_sibling(
     domain, _, object_id = entity_id.partition(".")
     text = _text(object_id, translation_key, original_name)
     if domain == "number":
+        # v2.8 – maximum valve opening (Sonoff TRVZB "valve_opening_degree"): used for
+        # direct valve control; "closing_degree" is the opposite limit, never this one
+        if any(k in text for k in ("opening_degree", "valve_opening_limit", "max_valve_opening")) \
+                and "closing" not in text:
+            return "valve_limit"
         if any(k in text for k in _EXTERNAL_KEYS):
             return "external_temp"
         if any(k in text for k in _CALIBRATION_KEYS) and "external" not in text:

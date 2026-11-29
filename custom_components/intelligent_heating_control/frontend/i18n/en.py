@@ -10,6 +10,28 @@ entries show up as mixed German/English for English-speaking users.
 """
 
 EXACT = {
+    '🗓 Wochenbericht': '🗓 Weekly report',
+    'Montags kurz: Verbrauch, gespart, feuchte Zimmer, wie oft von Hand verstellt.': 'Every Monday: consumption, savings, humid rooms, how often things were changed by hand.',
+    '☀️ Sonnenprognose': '☀️ Sun forecast',
+    'An sonnigen Tagen heizen Zimmer mit Fensterausrichtung kurz bevor die Sonne kommt etwas weniger – die Sonne heizt gratis.': 'On sunny days, rooms with a window orientation heat a little less just before the sun arrives – the sun heats for free.',
+    'Sonnenprognose – Absenkung (°C)': 'Sun forecast – reduction (°C)',
+    'auch bei „teils bewölkt“': 'also when “partly cloudy”',
+    '⚡ Lastabwurf': '⚡ Load shedding',
+    'Leistungssensor (W oder kW)': 'Power sensor (W or kW)',
+    'Grenze (W, 0 = aus)': 'Limit (W, 0 = off)',
+    'Absenkung (°C)': 'Reduction (°C)',
+    '✓ Lastabwurf gespeichert': '✓ Load shedding saved',
+    'Gerade aktiv.': 'Active right now.',
+    '💡 Zeitplan-Vorschlag aus der Belegung': '💡 Schedule suggestion from occupancy',
+    'So wird dieses Zimmer laut Bewegungsmelder/Anwesenheit der letzten Wochen genutzt:': 'This is how the room was used over the last weeks according to motion/presence:',
+    '✓ Vorschlag übernehmen': '✓ Apply suggestion',
+    '📋 Zeitplan übertragen': '📋 Copy schedule',
+    'Auf': 'To',
+    'Überschreibt den Zeitplan des Ziels mit dem gespeicherten Zeitplan dieses Zimmers.': "Replaces the target's schedule with this room's saved schedule.",
+    '📋 Übertragen': '📋 Copy',
+    '✓ Zeitplan-Vorschlag übernommen': '✓ Schedule suggestion applied',
+    '✓ Zeitplan übertragen': '✓ Schedule copied',
+    '🎚 Direkte Ventilsteuerung': '🎚 Direct valve control',
     '🏠 Nebenraum-Modus (Bad, WC, Küche, Schlafzimmer)': '🏠 Side-room mode (bathroom, WC, kitchen, bedroom)',
     'Statt pauschal warm zu halten heizt IHC nur so viel, dass Fenster und Ecken trocken bleiben – an trockenen Tagen darf das Zimmer kühler sein. Braucht einen Feuchtigkeitssensor. „Nie kälter als“ ist die absolute Mindesttemperatur unter „Erweitert & Grenzen“.': 'Instead of keeping the room warm all the time, IHC heats just enough to keep windows and corners dry – on dry days the room may be cooler. Needs a humidity sensor. “Never colder than” is the absolute minimum temperature under “Advanced & limits”.',
     'Taupunkt-Wächter': 'Dew-point guard',
@@ -604,6 +626,8 @@ EXACT = {
 
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
+    (r"^Für elektrische Heizung \(Wärmepumpe, Heizstab, Infrarot\): (.+)$", r"For electric heating (heat pump, heating rod, infrared): when the house power exceeds the limit, IHC lowers all rooms a little until the power is back below 90 %."),
+    (r"^IHC gibt die Ventilöffnung aus der Regelabweichung vor (.*)$", r"IHC sets the valve opening from the control error $1"),
     (r"^🪟 Fenster gekippt – (.+) °C abgesenkt$", r"🪟 Window tilted – lowered by $1 °C"),
     (r"^(.+) \(zusätzlich\)$", r"$1 (additional)"),
     (r"^Alle Zimmer werden mit halb offenen Ventilen warm – die Heizkurve am (Kessel|Wärmepumpe) kann etwa$", r"All rooms warm up with half-open valves – the heating curve of the $1 can go about"),

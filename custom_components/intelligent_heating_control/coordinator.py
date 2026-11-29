@@ -25,6 +25,9 @@ from homeassistant.core import HomeAssistant, callback, Event
 from . import savings as savings_mod
 from .hydraulics import balance_hints, flow_recommendation, update_stats as hydraulic_update_stats
 from .manual_cause import LOG_MAXLEN
+from . import load_shedding as load_shed_mod, occupancy as occupancy_mod, solar_forecast as solar_forecast_mod
+from . import valve_control as valve_control_mod
+from .weekly_report import text as weekly_report_text
 from .dewpoint_guard import (
     DRYING_MINUTES, DRYING_RAISE_K, SHOWER_WINDOW_MIN, detect_shower,
     evaluate as dewpoint_evaluate, guard_target as dewpoint_guard_target, step as dewpoint_step,
@@ -52,6 +55,23 @@ from .solar_cover_manager import SolarCoverManagerMixin
 
 from .const import (
     DISPLAY_TARGET_HOLD_FACTOR,
+    CONF_WINDOW_ORIENTATION,
+    CONF_SOLAR_GAIN_FORECAST_ENABLED,
+    DEFAULT_SOLAR_GAIN_FORECAST_ENABLED,
+    CONF_SOLAR_GAIN_OFFSET,
+    DEFAULT_SOLAR_GAIN_OFFSET,
+    CONF_SOLAR_GAIN_INCLUDE_PARTLY,
+    DEFAULT_SOLAR_GAIN_INCLUDE_PARTLY,
+    CONF_LOAD_SHED_POWER_ENTITY,
+    CONF_LOAD_SHED_LIMIT_W,
+    DEFAULT_LOAD_SHED_LIMIT_W,
+    CONF_LOAD_SHED_OFFSET,
+    DEFAULT_LOAD_SHED_OFFSET,
+    CONF_WEEKLY_REPORT_ENABLED,
+    DEFAULT_WEEKLY_REPORT_ENABLED,
+    EVENT_WEEKLY_REPORT,
+    CONF_DIRECT_VALVE_CONTROL,
+    DEFAULT_DIRECT_VALVE_CONTROL,
     CONF_WINDOW_TILT_OFFSET,
     DEFAULT_WINDOW_TILT_OFFSET,
     CONF_DEWPOINT_GUARD_ENABLED,
@@ -408,6 +428,12 @@ class IHCCoordinator(
         self._humidity_samples: Dict[str, deque] = {}
         self._drying_until: Dict[str, float] = {}
         self._ventilate_notified: set = set()
+        # v2.8 – load shedding, occupancy learning, direct valve control, weekly report
+        self._load_shed_active: bool = False
+        self._load_shed_below_since: Optional[float] = None
+        self._occupancy: Dict[str, dict] = {}
+        self._valve_limit_last: Dict[str, int] = {}
+        self._week: dict = {}
         self._manual_log: list = []
         self._ihc_context_ids: deque = deque(maxlen=400)
         self._trv_setpoint_changes: Dict[str, deque] = {}
@@ -785,6 +811,8 @@ class IHCCoordinator(
         self._afterheat_samples = {k: [list(s) for s in v] for k, v in data.get("afterheat_samples", {}).items()}
         self._hydraulic_stats = {k: dict(v) for k, v in data.get("hydraulic_stats", {}).items() if isinstance(v, dict)}
         self._savings_month = dict(data.get("savings_month") or {})
+        self._occupancy = {k: dict(v) for k, v in (data.get("occupancy") or {}).items() if isinstance(v, dict)}
+        self._week = dict(data.get("week") or {})
         self._savings_prev = dict(data.get("savings_prev") or {})
         self._manual_log = [e for e in (data.get("manual_log") or []) if isinstance(e, dict)][-LOG_MAXLEN:]
         for _e in self._manual_log:
@@ -880,6 +908,8 @@ class IHCCoordinator(
             "afterheat_samples": self._afterheat_samples,
             "hydraulic_stats": self._hydraulic_stats,
             "savings_month": self._savings_month,
+            "occupancy": {k: {"grid": v.get("grid"), "counts": v.get("counts")} for k, v in self._occupancy.items()},
+            "week": self._week,
             "savings_prev": self._savings_prev,
             "manual_log": self._manual_log[-LOG_MAXLEN:],
             # Automatic Heizperioden-Erkennung: rolling daily averages + hysteresis state
@@ -2106,6 +2136,7 @@ class IHCCoordinator(
         cfg = ctx["cfg"]
 
         self._update_wakeup_alarms()
+        self._update_load_shedding(cfg)
         outdoor_temp = self._get_outdoor_temp()
         curve_target = (
             self._heating_curve.get_target_temp(outdoor_temp)
@@ -2559,6 +2590,23 @@ class IHCCoordinator(
                               target_temp - float(room.get(CONF_WINDOW_TILT_OFFSET, DEFAULT_WINDOW_TILT_OFFSET)))
             _note("tilt", _t0, target_temp)
 
+        # v2.8 – solar-gain forecast and load shedding (both subtractive, never on
+        # hand-set / fixed targets)
+        _skip_sub = _manual_target or meta.get("source") in (
+            "frost_protection", "system_off", "room_off", "boost", "temp_threshold_override",
+            "system_away", "system_vacation")
+        if not _skip_sub and self._solar_gain_now(room):
+            _t0 = target_temp
+            target_temp = max(self._get_frost_protection_temp(),
+                              target_temp - float(cfg.get(CONF_SOLAR_GAIN_OFFSET, DEFAULT_SOLAR_GAIN_OFFSET)))
+            _note("solar_forecast", _t0, target_temp)
+        if not _skip_sub and self._load_shed_active:
+            _t0 = target_temp
+            target_temp = max(self._get_frost_protection_temp(),
+                              target_temp - float(cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET)))
+            _note("load_shed", _t0, target_temp)
+        self._update_occupancy(room, room_id, room_presence_active)
+
         # v2.8 – Nebenraum-Modus: dew-point guard + shower drying (dewpoint_guard.py)
         dewpoint_info, dewpoint_action = self._apply_dewpoint_guard(
             room, room_id, room_mode, meta, current_temp, room_humidity, outdoor_temp,
@@ -2807,6 +2855,8 @@ class IHCCoordinator(
             # HA schedule time blocks, pre-fetched async in _async_update_data before
             # the per-room loop (see _async_fetch_ha_schedule_blocks_by_room)
             "ha_schedule_blocks": ctx.get("ha_schedule_blocks_by_room", {}).get(room_id, {}),
+            "schedule_suggestion": occupancy_mod.suggest(
+                (self._occupancy.get(room_id) or {}).get("grid"), (self._occupancy.get(room_id) or {}).get("counts")),
             # v2.7.1 – why the room is in manual mode (None outside manual)
             "manual_trigger": self._manual_trigger.get(room_id) if self.get_room_mode(room_id) == ROOM_MODE_MANUAL else None,
             **meta,
@@ -2970,6 +3020,7 @@ class IHCCoordinator(
         """v2.7 – accumulate what IHC saved this month (savings.py) and send the monthly
         report when the month changes."""
         now_ts = time.time()
+        self._check_weekly_report()
         hours = 0.0 if self._savings_last_ts is None else min(0.1, max(0.0, (now_ts - self._savings_last_ts) / 3600))
         self._savings_last_ts = now_ts
         month = dt_util.now().strftime("%Y-%m")
@@ -2992,12 +3043,14 @@ class IHCCoordinator(
             )
             if kw:
                 self._savings_month["heat"] = savings_mod.add(self._savings_month.get("heat", {}), kw, hours)
+                self._week["heat"] = savings_mod.add(self._week.get("heat", {}), kw, hours)
 
     def _add_month_consumption(self, kwh: float) -> None:
         """Called from the energy day roll-over with yesterday's final energy."""
         if not self._savings_month:
             self._savings_month = {"month": dt_util.now().strftime("%Y-%m"), "heat": {}, "consumption": 0.0}
         self._savings_month["consumption"] = round(self._savings_month.get("consumption", 0.0) + kwh, 3)
+        self._week["consumption"] = round(self._week.get("consumption", 0.0) + kwh, 3)
 
     def _savings_final(self, heat: dict) -> dict:
         p = self._heating_params()
@@ -3105,6 +3158,8 @@ class IHCCoordinator(
         nid = f"ihc_ventilate_{room_id}"
         if action == "ventilate" and room_id not in self._ventilate_notified:
             self._ventilate_notified.add(room_id)
+            humid = self._week.setdefault("humid", {})
+            humid[name] = humid.get(name, 0) + 1
             hum = f"{rh:.0f} %" if rh is not None else "?"
             self.hass.async_create_task(self.hass.services.async_call(
                 "persistent_notification", "create", {
@@ -3120,6 +3175,165 @@ class IHCCoordinator(
             self.hass.async_create_task(self.hass.services.async_call(
                 "persistent_notification", "dismiss", {"notification_id": nid}))
         return info, action
+
+    # ── v2.8 helpers ──────────────────────────────────────────────────────
+    def _update_load_shedding(self, cfg: dict) -> None:
+        entity = cfg.get(CONF_LOAD_SHED_POWER_ENTITY) or ""
+        limit = float(cfg.get(CONF_LOAD_SHED_LIMIT_W, DEFAULT_LOAD_SHED_LIMIT_W) or 0)
+        power = None
+        if entity and limit > 0:
+            st = self.hass.states.get(entity)
+            try:
+                power = float(st.state) if st is not None else None
+                if power is not None and (st.attributes.get("unit_of_measurement") or "").lower() == "kw":
+                    power *= 1000
+            except (TypeError, ValueError):
+                power = None
+        was = self._load_shed_active
+        self._load_shed_active, self._load_shed_below_since = load_shed_mod.step(
+            self._load_shed_active, self._load_shed_below_since, power, limit, time.monotonic())
+        if self._load_shed_active != was:
+            _LOGGER.info("IHC: Lastabwurf %s (Leistung %s W, Grenze %.0f W)",
+                         "aktiv" if self._load_shed_active else "beendet", power, limit)
+
+    def _solar_gain_now(self, room: dict) -> bool:
+        cfg = self.get_config()
+        if not cfg.get(CONF_SOLAR_GAIN_FORECAST_ENABLED, DEFAULT_SOLAR_GAIN_FORECAST_ENABLED):
+            return False
+        orientation = room.get(CONF_WINDOW_ORIENTATION, "")
+        if not orientation:
+            return False
+        forecast = self._get_weather_forecast() or {}
+        days = forecast.get("forecast") or []
+        today = days[0].get("condition") if days else forecast.get("condition")
+        if not solar_forecast_mod.sunny_day(today, bool(cfg.get(CONF_SOLAR_GAIN_INCLUDE_PARTLY,
+                                                                 DEFAULT_SOLAR_GAIN_INCLUDE_PARTLY))):
+            return False
+        sun = self.hass.states.get(cfg.get(CONF_SUN_ENTITY, "sun.sun") or "sun.sun")
+        if sun is None:
+            return False
+        return solar_forecast_mod.gain_expected(orientation, sun.attributes.get("azimuth"),
+                                                sun.attributes.get("elevation"))
+
+    def _update_occupancy(self, room: dict, room_id: str, room_presence_active: bool) -> None:
+        """Fold per-hour room occupancy into the learning grid (rooms with a motion sensor
+        or room presence entities only)."""
+        pir = self._check_room_pir_presence(room) if room.get(CONF_PRESENCE_SENSOR) else None
+        if pir is None and not room.get(CONF_ROOM_PRESENCE_ENTITIES):
+            return
+        occupied = bool(pir) if pir is not None else bool(room_presence_active)
+        now = dt_util.now()
+        key = f"{now.date().isoformat()}T{now.hour:02d}"
+        st = self._occupancy.setdefault(room_id, {})
+        if st.get("hour_key") not in (None, key):
+            hk = st["hour_key"]
+            try:
+                from datetime import datetime as _dt
+                d = _dt.fromisoformat(hk[:10])
+                total = max(1, st.get("tot", 0))
+                st["grid"], st["counts"] = occupancy_mod.update(
+                    st.get("grid"), st.get("counts"), d.weekday(), int(hk[11:13]), st.get("occ", 0) / total)
+                self._schedule_save()
+            except (ValueError, TypeError):
+                pass
+            st["occ"], st["tot"] = 0, 0
+        st["hour_key"] = key
+        st["tot"] = st.get("tot", 0) + 1
+        st["occ"] = st.get("occ", 0) + (1 if occupied else 0)
+
+    def resolve_room_id(self, value) -> Optional[str]:
+        """v2.8 – a room id, its name ("Bad", case/umlaut-insensitive) or its climate
+        entity id → room id. Lets voice commands and automations use plain names."""
+        if not value:
+            return None
+        v = str(value).strip()
+        rooms = self.get_rooms()
+        if any(r.get(CONF_ROOM_ID) == v for r in rooms):
+            return v
+
+        def norm(x: str) -> str:
+            x = str(x).lower().strip()
+            for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+                x = x.replace(a, b)
+            return "".join(ch for ch in x if ch.isalnum())
+        if v.startswith("climate."):
+            ent = self.hass.states.get(v)
+            rid = ent.attributes.get("room_id") if ent is not None else None
+            if rid:
+                return rid
+            v = v.split(".", 1)[1].removeprefix("ihc_")
+        words = str(v).lower().split()
+        while len(words) > 1 and words[0] in ("im", "in", "ins", "der", "dem", "den", "die", "das", "am",
+                                              "beim", "vom", "the", "in the"):
+            words = words[1:]                 # "im Bad", "in der Küche", "the kitchen"
+        n = norm(" ".join(words))
+        for r in rooms:
+            if norm(r.get(CONF_ROOM_NAME, "")) == n:
+                return r.get(CONF_ROOM_ID)
+        for r in rooms:                       # "im Bad" / "Badezimmer" → contains
+            rn = norm(r.get(CONF_ROOM_NAME, ""))
+            if rn and (rn in n or n in rn):
+                return r.get(CONF_ROOM_ID)
+        return None
+
+    async def async_copy_schedule(self, source_id: str, target_ids: list) -> int:
+        """v2.8 – copy a room's schedules (IHC + HA schedule entities) to other rooms."""
+        src = next((r for r in self.get_rooms() if r.get(CONF_ROOM_ID) == source_id), None)
+        if src is None:
+            return 0
+        n = 0
+        for tid in target_ids:
+            if tid and tid != source_id:
+                await self.async_update_room(tid, {
+                    CONF_SCHEDULES: [dict(g) for g in src.get(CONF_SCHEDULES, [])],
+                    CONF_HA_SCHEDULES: [dict(g) for g in src.get(CONF_HA_SCHEDULES, [])],
+                })
+                n += 1
+        return n
+
+    def get_schedule_suggestion(self, room_id: str):
+        st = self._occupancy.get(room_id) or {}
+        return occupancy_mod.suggest(st.get("grid"), st.get("counts"))
+
+    def _apply_direct_valve(self, room: dict, rdata: dict) -> None:
+        """v2.8 – set the max valve opening (Sonoff TRVZB etc.) from the control error."""
+        if not room.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL):
+            return
+        value = valve_control_mod.opening(rdata.get("current_temp"), rdata.get("target_temp"))
+        for eid in self._room_valve_entities(room):
+            num = self._get_trv_capabilities(eid).get("valve_limit_entity")
+            if not num or not valve_control_mod.should_send(value, self._valve_limit_last.get(num)):
+                continue
+            self._valve_limit_last[num] = value
+            self.hass.async_create_task(self.hass.services.async_call(
+                "number", "set_value", {"entity_id": num, "value": value}, context=self._ihc_context()))
+        rdata["valve_limit"] = value
+
+    def _check_weekly_report(self) -> None:
+        now = dt_util.now()
+        monday = (now.date() - timedelta(days=now.weekday())).isoformat()
+        if not self._week.get("start"):
+            self._week["start"] = monday
+            return
+        if self._week["start"] == monday or now.hour < 8:
+            return
+        week = self._week
+        self._week = {"start": monday}
+        if not self.get_config().get(CONF_WEEKLY_REPORT_ENABLED, DEFAULT_WEEKLY_REPORT_ENABLED):
+            return
+        saved = sum(self._savings_final(week.get("heat", {})).values())
+        price = self._savings_price()
+        cutoff = (now - timedelta(days=7)).isoformat()
+        manual = sum(1 for e in self._manual_log if str(e.get("at", "")) >= cutoff and e.get("cause") != "ihc_panel")
+        en = not str(self.hass.config.language or "de").lower().startswith("de")
+        body = weekly_report_text(week.get("consumption"), saved, saved * price if price else None,
+                                  week.get("humid", {}), manual, en=en)
+        self.hass.bus.async_fire(EVENT_WEEKLY_REPORT, {"week_start": week["start"], "consumption_kwh": week.get("consumption"),
+                                                       "saved_kwh": round(saved, 2), "humid": week.get("humid", {}),
+                                                       "manual_changes": manual})
+        self.hass.async_create_task(self.hass.services.async_call("persistent_notification", "create", {
+            "title": self._t("IHC: Wochenbericht", "IHC: weekly report"), "message": body,
+            "notification_id": "ihc_weekly_report"}))
 
     def _update_afterheat(self, room_id: str, rdata: dict, frost_temp: float,
                           disturbed: bool, enabled: bool) -> Optional[float]:
@@ -3281,6 +3495,7 @@ class IHCCoordinator(
                     # brings the room to its target (Kapitel 15, Phase D 40a)
                     trv_target = min(trv_target, coast_target)
                 self._set_valve_entities(room, trv_target)
+                self._apply_direct_valve(room, rdata)
 
         # v2.7 – hydraulic balancing hints + flow temperature recommendation
         hyd_input = {
@@ -3429,6 +3644,7 @@ class IHCCoordinator(
             "flow_recommendation": self._flow_recommendation,
             "savings": self._savings_summary(),
             "manual_log": list(reversed(self._manual_log[-10:])),
+            "load_shed_active": self._load_shed_active,
             "energy_calibration_factor": self._energy_calibration_factor,
             "meter_today_kwh": self._meter_today_kwh(),
             "weather_entity_effective": self._get_weather_entity_id(),
