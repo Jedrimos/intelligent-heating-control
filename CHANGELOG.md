@@ -9,6 +9,16 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Behoben
+- **Datenbank:** IHC hat jede Minute alle Attribute seiner Klima-Entitäten und Sensoren in die
+  HA-Datenbank geschrieben – rund 1 MB pro Stunde schon bei 2 Zimmern (bei 8 Zimmern und
+  10 Tagen Aufbewahrung über 1 GB). Die vorhandene Ausschlussliste hatte einen Namen, den Home
+  Assistant nicht kennt, und wirkte nie. Jetzt werden nur noch der Zustand, die
+  Thermostat-Standardwerte (Ist-/Solltemperatur, heizt) sowie Anforderung, Modus, Regel und
+  Fenster gespeichert: **rund 1,4 KB statt 1 MB pro Stunde.** Panel und Karten lesen die Werte
+  live und sind nicht betroffen. Raum-Energie wird in 0,01-kWh-Schritten, Leistung in ganzen
+  Watt gemeldet (weniger Einträge).
+
 ### Geplant
 Siehe [ROADMAP.md](ROADMAP.md) für alle geplanten Funktionen (Konfigurations-Assistent, u. v. m.).
 

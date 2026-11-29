@@ -20,6 +20,8 @@ auf dem Tisch liegen.
 
 ## 🧩 2.9.0 – offen
 
+- [x] Datenbank entlasten: nur noch Zustand + wenige Attribute im Recorder (~1,4 KB statt 1 MB/h)
+
 Platz für neue Ideen und Rückmeldungen aus den Issues zu 2.8.0. Die großen Anlagen-Themen
 unten bleiben bewusst für 3.0.0 aufgehoben.
 
