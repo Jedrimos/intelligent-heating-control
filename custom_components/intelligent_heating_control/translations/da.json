@@ -67,6 +67,10 @@
     "warmup_stall": {
       "title": "IHC: {room} bliver ikke varmere",
       "description": "**{room}** har varmet i {minutes} min uden at blive varmere (forventet: ca. {expected} min). Mulige årsager: luft i radiatoren, lukket dør, varmekilden leverer ikke varme eller ventilen er forkert kalibreret."
+    },
+    "mould_risk": {
+      "title": "IHC: risiko for skimmel i {room}",
+      "description": "Luften i **{room}** har længe været så fugtig, at kolde hjørner ligger over 80 % overfladefugt (skimmelindeks {index} af 6). Luft ud flere gange dagligt i 5–10 minutter, hold døren lukket og flyt møbler lidt væk fra ydervægge."
     }
   }
 }

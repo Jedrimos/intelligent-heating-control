@@ -731,3 +731,8 @@ CONF_DIRECT_VALVE_CONTROL: Final = "direct_valve_control"
 DEFAULT_DIRECT_VALVE_CONTROL: Final = False
 SERVICE_COPY_SCHEDULE: Final = "copy_schedule"
 SERVICE_APPLY_SCHEDULE_SUGGESTION: Final = "apply_schedule_suggestion"
+# v2.8 – science: EN 16798 running mean for the heating curve, setback limiter
+CONF_OUTDOOR_RUNNING_MEAN_ENABLED: Final = "outdoor_running_mean_enabled"
+DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED: Final = False
+CONF_SETBACK_LIMIT_ENABLED: Final = "setback_limit_enabled"
+DEFAULT_SETBACK_LIMIT_ENABLED: Final = False

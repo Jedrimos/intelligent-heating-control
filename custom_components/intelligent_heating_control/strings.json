@@ -261,6 +261,10 @@
     "warmup_stall": {
       "title": "IHC: {room} is not warming up",
       "description": "**{room}** has been heating for {minutes} min without getting noticeably warmer (expected: about {expected} min). Possible causes: air in the radiator, door closed, the heat source isn't delivering heat or the valve is miscalibrated. Please check the radiator. The message clears once the room warms up."
+    },
+    "mould_risk": {
+      "title": "IHC: risk of mould in {room}",
+      "description": "For a long time the air in **{room}** has been so humid that cold corners and thermal bridges stay above 80 % surface humidity (mould index {index} of 6). Air the room several times a day for 5–10 minutes, keep the door closed, keep furniture a few centimetres away from outer walls. The dew-point guard in the side-room settings heats exactly as much as needed."
     }
   },
   "selector": {

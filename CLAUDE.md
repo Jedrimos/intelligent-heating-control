@@ -1386,6 +1386,10 @@ fRsi-Faktoren je Fensterart, `step()` = Lüften-vor-Heizen/Schlafenszeit-Zustand
 Zeitplan-Vorschlag, `coordinator._update_occupancy` faltet pro Stunde, persistiert),
 `valve_control.py` (Rolle `valve_limit` in `trv_capabilities` = Sonoff `valve_opening_degree`,
 gesetzt in Phase D Zweig 40 `_apply_direct_valve`), `load_shedding.py`, `weekly_report.py`.
+**Wissenschaft (2.8.0):** `comfort_physics.py` (operative Temperatur ISO 7730, Oberflächen-rF
+DIN 4108-2, Schimmel-Index VTT-ähnlich, EN-16798-Gleitmittel), `thermal_model.py` (RLS-1R1C,
+`coordinator._update_room_science` sammelt alle 10 min, persistiert `thermal_models`,
+`_model_warmup` fließt in Optimum-Start in `room_logic`), `setback.py`. Repair `mould_risk`.
 `coordinator.resolve_room_id()` macht Services namensfähig (Sprachbefehle, Blueprint unter
 `blueprints/automation/intelligent_heating_control/ihc_voice.yaml`).
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
@@ -1480,7 +1484,11 @@ erst ausgewertet:
 26c. **Sonnenprognose** (seit 2.8.0, `solar_forecast.py`, global opt-in) und **Lastabwurf**
     (`load_shedding.py`, Zustand pro Zyklus in Phase 2 `_update_load_shedding`) – beide
     subtraktiv, nicht bei Manuell/Frost/Aus/Boost/Schwelle/Abwesend/Urlaub; liegen vor 26b
-27. (seit 2.7.1 nach 24a verschoben: Gefühlte-Temperatur-Anpassung)
+26d. **Absenkung begrenzen** (seit 2.8.0, opt-in, `setback.py`) – hebt Eco/Schlafen auf
+    `comfort − recommended_k` an (Zeitkonstante aus RC-Modell, sonst Abkühlrate; Wärmepumpe max 2 K)
+27. (seit 2.7.1 nach 24a verschoben: Gefühlte-Temperatur-Anpassung – seit 2.8.0 operative
+    Temperatur aus `comfort_physics.py`, abzüglich dessen, was die Heizkurve ggü. 10 °C draußen
+    schon anhebt `CURVE_REFERENCE_OUTDOOR` → keine Doppelkompensation)
 28. Quantisierung auf 0.5°C-Schritte (`display_target` – das was TRVs tatsächlich bekommen),
     seit 2.7.3 mit Hysterese: der vorige Schritt bleibt, bis |Rohwert − Schritt| ≥ 0,75 Schritt
     (`DISPLAY_TARGET_HOLD_FACTOR`, `_display_target_prev`) – sonst Pendeln 20,5/21/20,5

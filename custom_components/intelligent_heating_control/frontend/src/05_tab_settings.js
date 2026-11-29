@@ -85,6 +85,20 @@
             <span class="form-hint">An sonnigen Tagen heizen Zimmer mit Fensterausrichtung kurz bevor die Sonne kommt etwas weniger – die Sonne heizt gratis.</span>
           </div>
           <div class="settings-item expert-only">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+              <input type="checkbox" id="outdoor-running-mean" ${a.outdoor_running_mean_enabled ? "checked" : ""}>
+              🌡 Gedämpfte Außentemperatur (EN 16798)
+            </label>
+            <span class="form-hint">Heizkurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel${a.outdoor_running_mean != null ? ` (gerade ${ihcEsc(a.outdoor_running_mean)} °C)` : ""} – ein kalter Abend dreht nicht gleich alles hoch.</span>
+          </div>
+          <div class="settings-item expert-only">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+              <input type="checkbox" id="setback-limit" ${a.setback_limit_enabled ? "checked" : ""}>
+              📉 Absenkung automatisch begrenzen
+            </label>
+            <span class="form-hint">Eco/Schlafen nie tiefer als das Zimmer nachts sinnvoll abkühlt – bei Wärmepumpe höchstens 2 °C. Empfehlung je Zimmer: Status → Raumphysik.</span>
+          </div>
+          <div class="settings-item expert-only">
             <label>Sonnenprognose – Absenkung (°C)</label>
             <input type="number" class="form-input" id="solar-gain-offset" value="${ihcEsc(a.solar_gain_offset ?? 1)}" step="0.5" min="0.5" max="4">
             <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px">
@@ -1390,6 +1404,8 @@
         solar_gain_forecast_enabled: content.querySelector("#solar-gain-forecast")?.checked === true,
         solar_gain_offset: Math.min(4, Math.max(0.5, parseFloat(content.querySelector("#solar-gain-offset")?.value) || 1)),
         solar_gain_include_partly: content.querySelector("#solar-gain-partly")?.checked === true,
+        outdoor_running_mean_enabled: content.querySelector("#outdoor-running-mean")?.checked === true,
+        setback_limit_enabled: content.querySelector("#setback-limit")?.checked === true,
       });
       this._toast("✓ Spar-Einstellungen gespeichert");
     });

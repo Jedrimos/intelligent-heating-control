@@ -87,6 +87,11 @@ async def test_dewpoint_guard_reminds_first_then_heats_and_airing_resets(hass, s
     freezer.move_to(t)
     await cycle(hass, coord)
     rd = coord.data["rooms"]["bad"]
+    # v2.8: only tight (not wet) and the surface has not been humid for long -> keep reminding
+    assert rd["dewpoint_guard"]["action"] == "ventilate"
+    coord._mould_index["bad"] = 0.5                          # humidity has accumulated (VTT index)
+    await cycle(hass, coord)
+    rd = coord.data["rooms"]["bad"]
     assert rd["dewpoint_guard"]["action"] == "heat"
     assert rd["target_temp"] > base and any(a["key"] == "dewpoint" for a in rd["target_adjustments"])
     # someone airs the room -> guard starts over, reminder cleared
@@ -94,6 +99,7 @@ async def test_dewpoint_guard_reminds_first_then_heats_and_airing_resets(hass, s
     await cycle(hass, coord)
     hass.states.async_set("binary_sensor.fenster_bad", "off")
     hass.states.async_set("sensor.h_bad", "45", {"device_class": "humidity"})
+    coord._mould_index["bad"] = 0.0
     await cycle(hass, coord, 2)
     rd = coord.data["rooms"]["bad"]
     assert rd["dewpoint_guard"]["action"] == "ok" and rd["target_temp"] == base

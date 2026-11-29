@@ -67,6 +67,10 @@
     "warmup_stall": {
       "title": "IHC: {room} non si scalda",
       "description": "**{room}** riscalda da {minutes} min senza scaldarsi (previsto: circa {expected} min). Cause possibili: aria nel radiatore, porta chiusa, la caldaia non fornisce calore o valvola mal calibrata."
+    },
+    "mould_risk": {
+      "title": "IHC: rischio muffa in {room}",
+      "description": "Da tempo l'aria in **{room}** è così umida che gli angoli freddi superano l'80 % di umidità superficiale (indice muffa {index} su 6). Arieggiare più volte al giorno per 5–10 minuti, tenere la porta chiusa e allontanare i mobili dalle pareti esterne."
     }
   }
 }

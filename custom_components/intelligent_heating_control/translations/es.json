@@ -67,6 +67,10 @@
     "warmup_stall": {
       "title": "IHC: {room} no se calienta",
       "description": "**{room}** lleva {minutes} min calentando sin calentarse (esperado: unos {expected} min). Posibles causas: aire en el radiador, puerta cerrada, la caldera no aporta calor o válvula mal calibrada."
+    },
+    "mould_risk": {
+      "title": "IHC: riesgo de moho en {room}",
+      "description": "Desde hace tiempo el aire en **{room}** es tan húmedo que las esquinas frías superan el 80 % de humedad superficial (índice de moho {index} de 6). Ventile varias veces al día 5–10 minutos, mantenga la puerta cerrada y separe los muebles de las paredes exteriores."
     }
   }
 }

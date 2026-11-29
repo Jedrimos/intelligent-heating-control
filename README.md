@@ -46,6 +46,7 @@ Komforttemperatur, jeweils mit einstellbarer Obergrenze. Zusätzlich lernt IHC p
 | 🎚 **Direkte Ventilsteuerung** | Für Thermostate mit einstellbarer Öffnung (Sonoff TRVZB): IHC gibt die Öffnung vor |
 | ⚡ **Lastabwurf** | Elektrische Heizung: über der Leistungsgrenze alle Zimmer kurz zurücknehmen |
 | 🗣 **Sprachbefehle** | Blueprint für den HA-Sprachassistenten: „Mir ist kalt im Bad“, „Bad aufheizen“ |
+| 🔬 **Raumphysik** | Gefühlte Temperatur nach ISO 7730 (kalte Wände statt Luftfeuchte), Schimmel-Index nach VTT-Modell, gelerntes RC-Wärmemodell pro Zimmer, Absenkungs-Berater (Wärmepumpe!), gedämpfte Außentemperatur nach EN 16798 |
 | ♨️ **Restwärme nutzen** | Lernt, wie stark jeder Heizkörper nachheizt, und schließt das Ventil entsprechend früher |
 | 💶 **Spar-Bilanz & Monatsbericht** | Was IHC wodurch gespart hat (kWh/€), monatlich als Benachrichtigung |
 | 🔧 **Hydraulik-Check** | Erkennt schlecht versorgte Zimmer und eine zu hohe Vorlauftemperatur |

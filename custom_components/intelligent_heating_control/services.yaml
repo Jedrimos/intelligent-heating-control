@@ -1607,6 +1607,18 @@ update_global_settings:
       required: false
       selector:
         boolean:
+    outdoor_running_mean_enabled:
+      name: Gedämpfte Außentemperatur (EN 16798)
+      description: "Heizkurve rechnet mit dem Mittel aus aktueller Außentemperatur und dem gleitenden Mehrtagesmittel nach EN 16798 – so träge wie das Gebäude selbst."
+      required: false
+      selector:
+        boolean:
+    setback_limit_enabled:
+      name: Absenkung automatisch begrenzen
+      description: "Eco/Schlafen nie tiefer als das Zimmer in 8 h sinnvoll abkühlt (bei Wärmepumpe höchstens 2 °C)."
+      required: false
+      selector:
+        boolean:
     weekly_report_enabled:
       name: Wochenbericht
       description: "Montags eine kurze Benachrichtigung: Verbrauch, gespart, feuchte Zimmer, Eingriffe von Hand. Event intelligent_heating_control_weekly_report."

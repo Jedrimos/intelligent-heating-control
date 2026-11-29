@@ -245,6 +245,10 @@
     "warmup_stall": {
       "title": "IHC: {room} wordt niet warmer",
       "description": "**{room}** verwarmt al {minutes} min zonder warmer te worden (verwacht: ongeveer {expected} min). Mogelijke oorzaken: lucht in de radiator, deur dicht, geen warmte van de ketel of verkeerd gekalibreerde klep."
+    },
+    "mould_risk": {
+      "title": "IHC: kans op schimmel in {room}",
+      "description": "De lucht in **{room}** is al lange tijd zo vochtig dat koude hoeken boven 80 % oppervlaktevochtigheid blijven (schimmelindex {index} van 6). Lucht meerdere keren per dag 5–10 minuten, houd de deur dicht en zet meubels iets van buitenmuren af."
     }
   }
 }

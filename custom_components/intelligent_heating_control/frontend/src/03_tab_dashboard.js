@@ -124,6 +124,7 @@
         else if (dg && dg.action === "drying") alerts.push(`<div class="room-alert alert-info">🚿 Trocknet nach dem Duschen</div>`);
         else if (dg && dg.action === "sleep_wait") alerts.push(`<div class="room-alert alert-info">💧 Feucht – morgens lüften (nachts kein Nachheizen)</div>`);
       }
+      if (room.mould_level === "risk")     alerts.push(`<div class="room-alert alert-warn" title="Ecken/Wärmebrücken seit längerem über 80 % Oberflächenfeuchte">🍄 Schimmelgefahr – öfter lüften (Index ${ihcEsc(room.mould_index)})</div>`);
       if (room.window_auto_detected)       alerts.push(`<div class="room-alert alert-info" title="Kein Fenstersensor - erkannt an einem plötzlichen Temperatursturz">🪟 Fenster offen erkannt (Temperatursturz) – Heizung pausiert</div>`);
       // Fenster-Kaskade: zeigt welches Zimmer diese Absenkung verursacht
       if (room.window_cascade_active) {

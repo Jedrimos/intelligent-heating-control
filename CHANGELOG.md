@@ -52,6 +52,24 @@ Siehe [ROADMAP.md](ROADMAP.md) für alle geplanten Funktionen (Konfigurations-As
   kopieren (Zeitplan-Tab, Service `copy_schedule`).
 - **🗓 Wochenbericht** (opt-in): montags kurz Verbrauch, gespart, feuchte Zimmer, Eingriffe von
   Hand; Event `intelligent_heating_control_weekly_report`.
+- **🔬 Wissenschaftlich überarbeitet** (Normen & Studien, siehe README):
+  - **Gefühlte Temperatur = operative Temperatur** (ISO 7730 / EN 16798): Mittel aus Luft- und
+    Strahlungstemperatur (kalte Wände/Fenster aus Außentemperatur und Fensterart) plus kleiner
+    Trockenluft-Term. Ersetzt die Steadman-Formel (für draußen bei Hitze gemacht, übertrieb die
+    Luftfeuchte drinnen). Die Anpassung rechnet nur auf, was die Heizkurve nicht schon ausgleicht –
+    keine doppelte Kompensation.
+  - **Gedämpfte Außentemperatur** (opt-in): Heizkurve mit dem Mittel aus aktueller Temperatur und
+    dem gleitenden Mehrtagesmittel nach EN 16798 (α = 0,8) – so träge wie das Gebäude.
+  - **Schimmel-Index nach Dauer** (VTT-ähnlich): Oberflächenfeuchte an der kältesten Wandstelle
+    (DIN 4108-2, fRsi 0,70) wird über die Zeit aufsummiert (Index 0–6, wächst über 80 %, klingt
+    langsam ab). Reparatur-Hinweis „Schimmelgefahr“ ab 1, Kachel-Hinweis. Der Taupunkt-Wächter heizt
+    bei bloß knappem Abstand erst, wenn sich Feuchte aufsummiert hat (sonst nur Lüften-Hinweis).
+  - **RC-Wärmemodell pro Zimmer:** lernt online (rekursive kleinste Quadrate) Zeitkonstante,
+    Heizleistung und Sonnengewinn; sagt die Raumtemperatur in 3 h und die Aufheizzeit voraus und
+    verbessert damit Optimum-Start.
+  - **Absenkungs-Berater:** aus der Zeitkonstante, wie tief Eco/Schlafen in 8 h sinnvoll ist und
+    was es spart; bei Wärmepumpe höchstens 2 °C. Optional „Absenkung automatisch begrenzen“.
+  - Neue Karte „🔬 Raumphysik“ im Status-Tab.
 - Zimmerkachel zeigt „🪟 gekippt“, „💧 bitte lüften“, „💧 heizt nach, damit die Fenster trocken
   bleiben“, „🚿 trocknet“; „Warum dieser Sollwert“ kennt Kippen, Taupunkt und Trocknen.
 
@@ -105,7 +123,7 @@ Siehe [ROADMAP.md](ROADMAP.md) für alle geplanten Funktionen (Konfigurations-As
   gedreht* (mehrere kleine Schritte), *am Thermostat oder in der Hersteller-App* (einzelner Sprung
   ohne Home Assistant), *in Home Assistant (Person)*, *durch Automation „…“* oder *in IHC
   eingestellt*. Steht in der Zimmerkachel, im Zimmer-Detail und in der Benachrichtigung; die
-  letzten Eingriffe aller Zimmer zeigt die Karte „✋ Manuelle Eingriffe“ im Analyse-Tab.
+  letzten Eingriffe aller Zimmer zeigt die Karte „✋ Manuelle Eingriffe“ im Status-Tab.
   Attribute `manual_trigger` (Zimmer) und `manual_log` (Gesamtanforderung).
 - **Warum dieser Sollwert?** Unter dem Soll in der Zimmerkachel und im Zimmer-Detail steht, wie er
   zustande kommt, z. B. „20.5 + 0.5 gefühlt“ oder „17.0 − 1.0 Maximum“. Neue Attribute

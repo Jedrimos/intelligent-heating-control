@@ -16,6 +16,10 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
+    DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED,
+    CONF_SETBACK_LIMIT_ENABLED,
+    DEFAULT_SETBACK_LIMIT_ENABLED,
     CONF_SOLAR_GAIN_FORECAST_ENABLED,
     DEFAULT_SOLAR_GAIN_FORECAST_ENABLED,
     CONF_SOLAR_GAIN_OFFSET,
@@ -414,6 +418,9 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "load_shed_power_entity":          cfg.get(CONF_LOAD_SHED_POWER_ENTITY, ""),
             "load_shed_limit_w":               cfg.get(CONF_LOAD_SHED_LIMIT_W, DEFAULT_LOAD_SHED_LIMIT_W),
             "load_shed_offset":                cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET),
+            "outdoor_running_mean_enabled":    cfg.get(CONF_OUTDOOR_RUNNING_MEAN_ENABLED, DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED),
+            "setback_limit_enabled":           cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED),
+            "outdoor_running_mean":            (self.coordinator.data or {}).get("outdoor_running_mean"),
             "window_auto_detect_drop":         cfg.get(CONF_WINDOW_AUTO_DETECT_DROP, DEFAULT_WINDOW_AUTO_DETECT_DROP),
             "window_auto_detect_minutes":      cfg.get(CONF_WINDOW_AUTO_DETECT_MINUTES, DEFAULT_WINDOW_AUTO_DETECT_MINUTES),
             "window_auto_detect_hold_minutes": cfg.get(CONF_WINDOW_AUTO_DETECT_HOLD_MINUTES, DEFAULT_WINDOW_AUTO_DETECT_HOLD_MINUTES),

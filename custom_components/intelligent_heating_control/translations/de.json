@@ -261,6 +261,10 @@
     "warmup_stall": {
       "title": "IHC: {room} wird nicht wärmer",
       "description": "**{room}** heizt seit {minutes} min, ohne spürbar wärmer zu werden (erwartet: etwa {expected} min). Mögliche Ursachen: Luft im Heizkörper, Tür zu, der Wärmeerzeuger liefert keine Wärme oder das Ventil ist falsch kalibriert. Bitte den Heizkörper prüfen. Die Meldung verschwindet, sobald das Zimmer warm wird."
+    },
+    "mould_risk": {
+      "title": "IHC: Schimmelgefahr in {room}",
+      "description": "In **{room}** ist die Luft seit längerer Zeit so feucht, dass kalte Ecken und Wärmebrücken über 80 % Oberflächenfeuchte liegen (Schimmel-Index {index} von 6). Mehrmals täglich 5–10 Minuten stoßlüften, Tür geschlossen halten, Möbel ein paar Zentimeter von Außenwänden abrücken. Der Taupunkt-Wächter im Nebenraum-Modus heizt genau so viel wie nötig."
     }
   },
   "selector": {

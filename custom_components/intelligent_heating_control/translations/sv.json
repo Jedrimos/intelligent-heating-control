@@ -67,6 +67,10 @@
     "warmup_stall": {
       "title": "IHC: {room} blir inte varmare",
       "description": "**{room}** har värmt i {minutes} min utan att bli varmare (förväntat: cirka {expected} min). Möjliga orsaker: luft i elementet, stängd dörr, värmekällan levererar ingen värme eller felkalibrerad ventil."
+    },
+    "mould_risk": {
+      "title": "IHC: risk för mögel i {room}",
+      "description": "Luften i **{room}** har länge varit så fuktig att kalla hörn ligger över 80 % ytfukt (mögelindex {index} av 6). Vädra flera gånger om dagen i 5–10 minuter, håll dörren stängd och flytta möbler en bit från ytterväggar."
     }
   }
 }

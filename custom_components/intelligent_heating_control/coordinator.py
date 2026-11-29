@@ -25,6 +25,10 @@ from homeassistant.core import HomeAssistant, callback, Event
 from . import savings as savings_mod
 from .hydraulics import balance_hints, flow_recommendation, update_stats as hydraulic_update_stats
 from .manual_cause import LOG_MAXLEN
+from .comfort_physics import comfort_boost, felt as comfort_felt, running_mean as en16798_running_mean
+from .comfort_physics import CORNER_FRSI, mould_level, mould_step, surface_rh
+from . import setback as setback_mod, thermal_model as thermal_model_mod
+CURVE_REFERENCE_OUTDOOR = 10.0   # °C: where the heating curve is "neutral" (no wall compensation)
 from . import load_shedding as load_shed_mod, occupancy as occupancy_mod, solar_forecast as solar_forecast_mod
 from . import valve_control as valve_control_mod
 from .weekly_report import text as weekly_report_text
@@ -55,6 +59,11 @@ from .solar_cover_manager import SolarCoverManagerMixin
 
 from .const import (
     DISPLAY_TARGET_HOLD_FACTOR,
+    CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
+    DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED,
+    CONF_SETBACK_LIMIT_ENABLED,
+    DEFAULT_SETBACK_LIMIT_ENABLED,
+    CONF_COMFORT_TEMP_ENTITY,
     CONF_WINDOW_ORIENTATION,
     CONF_SOLAR_GAIN_FORECAST_ENABLED,
     DEFAULT_SOLAR_GAIN_FORECAST_ENABLED,
@@ -434,6 +443,12 @@ class IHCCoordinator(
         self._occupancy: Dict[str, dict] = {}
         self._valve_limit_last: Dict[str, int] = {}
         self._week: dict = {}
+        # v2.8 – science: mould index, RC model, setback advice
+        self._mould_index: Dict[str, float] = {}
+        self._mould_last_ts: Dict[str, float] = {}
+        self._thermal_models: Dict[str, dict] = {}
+        self._thermal_last: Dict[str, tuple] = {}
+        self._model_warmup: Dict[str, float] = {}
         self._manual_log: list = []
         self._ihc_context_ids: deque = deque(maxlen=400)
         self._trv_setpoint_changes: Dict[str, deque] = {}
@@ -813,6 +828,8 @@ class IHCCoordinator(
         self._savings_month = dict(data.get("savings_month") or {})
         self._occupancy = {k: dict(v) for k, v in (data.get("occupancy") or {}).items() if isinstance(v, dict)}
         self._week = dict(data.get("week") or {})
+        self._mould_index = {k: float(v) for k, v in (data.get("mould_index") or {}).items()}
+        self._thermal_models = {k: dict(v) for k, v in (data.get("thermal_models") or {}).items() if isinstance(v, dict)}
         self._savings_prev = dict(data.get("savings_prev") or {})
         self._manual_log = [e for e in (data.get("manual_log") or []) if isinstance(e, dict)][-LOG_MAXLEN:]
         for _e in self._manual_log:
@@ -910,6 +927,8 @@ class IHCCoordinator(
             "savings_month": self._savings_month,
             "occupancy": {k: {"grid": v.get("grid"), "counts": v.get("counts")} for k, v in self._occupancy.items()},
             "week": self._week,
+            "mould_index": self._mould_index,
+            "thermal_models": self._thermal_models,
             "savings_prev": self._savings_prev,
             "manual_log": self._manual_log[-LOG_MAXLEN:],
             # Automatic Heizperioden-Erkennung: rolling daily averages + hysteresis state
@@ -1619,6 +1638,13 @@ class IHCCoordinator(
                         wanted[f"stale_{entity_id}"] = ("sensor_stale", {
                             "entity": entity_id, "room": room_name, "hours": str(int(hours)),
                         })
+        # v2.8 – mould index (surface humidity over time, VTT-like): repair at >= 1, cleared below 0.5
+        for room in self.get_rooms():
+            rid = room.get(CONF_ROOM_ID, "")
+            idx = self._mould_index.get(rid, 0.0)
+            iid = f"mould_risk_{rid}"
+            if idx >= 1.0 or (iid in self._repair_issues and idx >= 0.5):
+                wanted[iid] = ("mould_risk", {"room": room.get(CONF_ROOM_NAME, rid), "index": f"{idx:.1f}"})
         for issue_id, (key, placeholders) in wanted.items():
             ir.async_create_issue(
                 self.hass, DOMAIN, issue_id, is_fixable=False, severity=ir.IssueSeverity.WARNING,
@@ -2139,7 +2165,7 @@ class IHCCoordinator(
         self._update_load_shedding(cfg)
         outdoor_temp = self._get_outdoor_temp()
         curve_target = (
-            self._heating_curve.get_target_temp(outdoor_temp)
+            self._heating_curve.get_target_temp(self._curve_outdoor(outdoor_temp))
             if outdoor_temp is not None
             else None
         )
@@ -2462,31 +2488,40 @@ class IHCCoordinator(
                     meta["co2_preheat_boost"] = True
         _note("co2", _t0, target_temp)
 
-        # Felt temperature (apparent temperature based on humidity) - uses the raw sensor
-        # reading (falling back to TRV humidity) directly, independent of mold protection,
-        # so this opt-in feature keeps working even when mold-risk alerting is turned off
+        # v2.8 – felt temperature = operative temperature (ISO 7730 / EN 16798): mean of air
+        # and radiant temperature (cold walls/windows from outdoor temp + glazing), minus a
+        # small dry-air term. Replaces the Steadman formula (made for outdoor heat - it
+        # overstated humidity indoors). Humidity: room sensor, else the TRV's.
         room_humidity = self._get_room_humidity_reading(room)
         felt_humidity = room_humidity if room_humidity is not None else trv_data.get("trv_humidity")
+        _glazing = room.get(CONF_WINDOW_GLAZING, DEFAULT_WINDOW_GLAZING)
         felt_temperature = None
-        if felt_humidity is not None and current_temp is not None:
-            felt_temperature = self._calculate_felt_temperature(current_temp, felt_humidity)
+        if current_temp is not None:
+            felt_temperature = comfort_felt(current_temp, outdoor_temp, felt_humidity, _glazing)
 
-        # Optional (opt-in): if the room feels colder than the thermometer says, nudge the
-        # target up a bit - capped. v2.7.1: applied BEFORE the eco/sleep/away maximum below
-        # (it used to come after it, so "sleep max 17 °C" could still end up at 18 °C) and
-        # never on a hand-set temperature.
+        # Optional (opt-in): raise the target so the room FEELS like its target. The
+        # heating curve already raises the target when it is cold outside (that is its
+        # job: compensate cold walls), so only what it does not cover is added - e.g. old
+        # windows, or targets that do not come from the curve. Applied before the
+        # eco/sleep/away maximum (v2.7.1) and never on a hand-set temperature.
         _t0 = target_temp
         if (
             cfg.get(CONF_FELT_TEMP_ADJUSTMENT_ENABLED, DEFAULT_FELT_TEMP_ADJUSTMENT_ENABLED)
-            and felt_temperature is not None
+            and current_temp is not None
             and not _manual_target
             and meta.get("source") not in ("frost_protection", "system_away", "system_vacation", "room_off")
         ):
-            felt_deficit = current_temp - felt_temperature
-            if felt_deficit > 0:
-                felt_boost = min(felt_deficit, float(cfg.get(CONF_FELT_TEMP_ADJUSTMENT_MAX, DEFAULT_FELT_TEMP_ADJUSTMENT_MAX)))
+            need = comfort_boost(current_temp, outdoor_temp, felt_humidity, _glazing,
+                                 float(cfg.get(CONF_FELT_TEMP_ADJUSTMENT_MAX, DEFAULT_FELT_TEMP_ADJUSTMENT_MAX)))
+            curve_comp = 0.0
+            if outdoor_temp is not None and not room.get(CONF_COMFORT_TEMP_ENTITY) \
+                    and meta.get("schedule_mode") != "manual":
+                curve_comp = max(0.0, self._heating_curve.get_target_temp(self._curve_outdoor(outdoor_temp))
+                                 - self._heating_curve.get_target_temp(CURVE_REFERENCE_OUTDOOR))
+            felt_boost = round(max(0.0, need - curve_comp), 2)
+            if felt_boost > 0:
                 target_temp = min(float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)), target_temp + felt_boost)
-                meta["felt_temp_boost"] = round(felt_boost, 2)
+                meta["felt_temp_boost"] = felt_boost
         _note("felt", _t0, target_temp)
 
         # Additive boosts above (mold/solar/price/cold/CO2) only clamp to the room's hard
@@ -2606,6 +2641,21 @@ class IHCCoordinator(
                               target_temp - float(cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET)))
             _note("load_shed", _t0, target_temp)
         self._update_occupancy(room, room_id, room_presence_active)
+
+        _science = self._update_room_science(room, room_id, current_temp, room_humidity, outdoor_temp,
+                                             trv_data, window_open)
+        # v2.8 – setback limiter (opt-in): eco/sleep no deeper than the room can usefully cool
+        _adv = _science.get("setback_advice")
+        if (_adv and cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED) and not _manual_target
+                and comfort_eff is not None and (meta.get("source") in ("eco", "sleep", "ha_schedule_eco", "ha_schedule_sleep")
+                                                 or meta.get("schedule_mode") in ("eco", "sleep")
+                                                 or meta.get("ha_schedule_mode") in ("eco", "sleep"))):
+            _floor = comfort_eff - _adv["recommended_k"]
+            if target_temp < _floor:
+                _t0 = target_temp
+                target_temp = _floor
+                _note("setback_limit", _t0, target_temp)
+        meta.update(_science)
 
         # v2.8 – Nebenraum-Modus: dew-point guard + shower drying (dewpoint_guard.py)
         dewpoint_info, dewpoint_action = self._apply_dewpoint_guard(
@@ -3136,6 +3186,7 @@ class IHCCoordinator(
             nobody = src in ("system_away", "system_vacation", "room_presence_away", "pir_absence")
             state, action = dewpoint_step(
                 self._dewpoint_state.get(room_id), info, now, can_ventilate=not nobody,
+                accumulated=self._mould_index.get(room_id, 0.0) >= 0.3,
                 sleeping=sleeping, window_open=airing,
                 ventilate_first=bool(room.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST,
                                               DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)))
@@ -3240,6 +3291,94 @@ class IHCCoordinator(
         st["hour_key"] = key
         st["tot"] = st.get("tot", 0) + 1
         st["occ"] = st.get("occ", 0) + (1 if occupied else 0)
+
+    def _update_room_science(self, room: dict, room_id: str, temp: Optional[float], rh: Optional[float],
+                             outdoor: Optional[float], trv_data: dict, window_open: bool) -> dict:
+        """v2.8 – mould index (surface humidity over time), RC model, setback advice."""
+        out: dict = {}
+        now = time.time()
+        # mould index at the coldest wall spot (DIN 4108-2 corner, fRsi 0.70)
+        if temp is not None and rh is not None and outdoor is not None:
+            rh_s = surface_rh(temp, rh, outdoor)
+            t_s = outdoor + CORNER_FRSI * (temp - outdoor)
+            last = self._mould_last_ts.get(room_id)
+            hours = 0.0 if last is None else min(0.25, max(0.0, (now - last) / 3600))
+            self._mould_last_ts[room_id] = now
+            idx = mould_step(self._mould_index.get(room_id, 0.0), rh_s, 0.0 < t_s < 50.0, hours)
+            self._mould_index[room_id] = idx
+            out.update(surface_rh=rh_s, mould_index=round(idx, 2), mould_level=mould_level(idx))
+        # RC model, one sample per SAMPLE_MINUTES
+        if temp is not None and outdoor is not None:
+            valve = trv_data.get("trv_avg_valve")
+            u = valve / 100.0 if valve is not None else (1.0 if trv_data.get("trv_any_heating") else 0.0)
+            s_proxy = self._solar_proxy(room)
+            prev = self._thermal_last.get(room_id)
+            if prev is None:
+                self._thermal_last[room_id] = (now, temp, outdoor, u, s_proxy, window_open)
+            elif now - prev[0] >= thermal_model_mod.SAMPLE_MINUTES * 60:
+                if not window_open and not prev[5]:
+                    self._thermal_models[room_id] = thermal_model_mod.update(
+                        self._thermal_models.get(room_id), prev[1], temp, prev[2], prev[3], prev[4],
+                        (now - prev[0]) / 3600)
+                self._thermal_last[room_id] = (now, temp, outdoor, u, s_proxy, window_open)
+            model = self._thermal_models.get(room_id)
+            p = thermal_model_mod.params(model)
+            if p:
+                out["thermal_model"] = dict(p, forecast_3h=thermal_model_mod.predict(model, temp, outdoor, u, s_proxy, 3))
+                comfort_target = (self.data or {}).get("rooms", {}).get(room_id, {}).get("comfort_temp_eff")
+                if comfort_target is not None:
+                    w = thermal_model_mod.warmup_minutes(model, temp, comfort_target, outdoor)
+                    if w is not None:
+                        self._model_warmup[room_id] = w
+                        out["model_warmup_minutes"] = w
+        # setback advice from the time constant (RC model, else learned cooling rate)
+        tau = (out.get("thermal_model") or {}).get("tau_h")
+        if tau is None:
+            rate = self.get_avg_cooling_rate(room_id)
+            tau = 1.0 / rate if rate else None
+        rooms = (self.data or {}).get("rooms", {})
+        comfort = rooms.get(room_id, {}).get("comfort_temp_eff")
+        lows = [rooms.get(room_id, {}).get(k) for k in ("eco_temp_eff", "sleep_temp_eff")]
+        lows = [v for v in lows if v is not None]
+        if tau and comfort is not None and lows:
+            adv = setback_mod.advise(tau, comfort, outdoor, 8.0, comfort - min(lows), self._heating_params()["system"])
+            if adv:
+                out["setback_advice"] = adv
+        return out
+
+    def _solar_proxy(self, room: dict) -> float:
+        orientation = room.get(CONF_WINDOW_ORIENTATION, "")
+        if not orientation:
+            return 0.0
+        sun = self.hass.states.get(self.get_config().get(CONF_SUN_ENTITY, "sun.sun") or "sun.sun")
+        if sun is None:
+            return 0.0
+        az, el = sun.attributes.get("azimuth"), sun.attributes.get("elevation")
+        if az is None or el is None or el <= 0:
+            return 0.0
+        if not solar_forecast_mod.gain_expected(orientation, az, el, lookahead_hours=0):
+            return 0.0
+        wid = self._get_weather_entity_id()
+        cond = (self.hass.states.get(wid).state if wid and self.hass.states.get(wid) else "") or ""
+        cloud = 1.0 if cond in ("sunny", "clear-day", "clear") else 0.5 if cond == "partlycloudy" else 0.2
+        import math as _m
+        return round(_m.sin(_m.radians(el)) * cloud, 3)
+
+    def get_outdoor_running_mean(self) -> Optional[float]:
+        """v2.8 – EN 16798 running mean of the daily mean outdoor temperature (incl. today)."""
+        days = [v for _, v in list(self._heating_period_daily_avg)]
+        if self._heating_period_day_count:
+            days.append(self._heating_period_day_sum / self._heating_period_day_count)
+        return en16798_running_mean(days)
+
+    def _curve_outdoor(self, outdoor_temp: Optional[float]) -> Optional[float]:
+        """Outdoor temperature fed to the heating curve. Optionally damped like the building
+        itself reacts: half the current value, half the EN 16798 running mean."""
+        if outdoor_temp is None or not self.get_config().get(
+                CONF_OUTDOOR_RUNNING_MEAN_ENABLED, DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED):
+            return outdoor_temp
+        rm = self.get_outdoor_running_mean()
+        return outdoor_temp if rm is None else round((outdoor_temp + rm) / 2.0, 1)
 
     def resolve_room_id(self, value) -> Optional[str]:
         """v2.8 – a room id, its name ("Bad", case/umlaut-insensitive) or its climate
@@ -3645,6 +3784,7 @@ class IHCCoordinator(
             "savings": self._savings_summary(),
             "manual_log": list(reversed(self._manual_log[-10:])),
             "load_shed_active": self._load_shed_active,
+            "outdoor_running_mean": self.get_outdoor_running_mean(),
             "energy_calibration_factor": self._energy_calibration_factor,
             "meter_today_kwh": self._meter_today_kwh(),
             "weather_entity_effective": self._get_weather_entity_id(),

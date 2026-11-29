@@ -331,13 +331,13 @@
       co2: "CO₂-Vorheizen", felt: "gefühlt", preset_max: "Maximum", saving: "Spar-Regler",
       feel: "Wärmeempfinden", window_restore: "Fenster-Wiederherstellung", cascade: "Fenster-Kaskade",
       tilt: "Fenster gekippt", dewpoint: "Taupunkt-Wächter", drying: "Trocknen",
-      solar_forecast: "Sonnenprognose", load_shed: "Lastabwurf",
+      solar_forecast: "Sonnenprognose", load_shed: "Lastabwurf", setback_limit: "Absenkung begrenzt",
     } : {
       solar: "solar", price: "energy price", mold: "mould protection", cold: "cold forecast",
       co2: "CO₂ pre-heat", felt: "felt", preset_max: "maximum", saving: "saving dial",
       feel: "comfort feedback", window_restore: "window restore", cascade: "window cascade",
       tilt: "window tilted", dewpoint: "dew-point guard", drying: "drying",
-      solar_forecast: "sun forecast", load_shed: "load shedding",
+      solar_forecast: "sun forecast", load_shed: "load shedding", setback_limit: "setback limited",
     };
     const parts = adj.map(x => {
       const d = Number(x.delta) || 0;
@@ -517,6 +517,12 @@
         direct_valve_control: state.attributes.direct_valve_control === true,
         valve_limit:          state.attributes.valve_limit ?? null,
         schedule_suggestion:  state.attributes.schedule_suggestion || null,
+        surface_rh:           state.attributes.surface_rh ?? null,
+        mould_index:          state.attributes.mould_index ?? null,
+        mould_level:          state.attributes.mould_level || null,
+        thermal_model:        state.attributes.thermal_model || null,
+        model_warmup_minutes: state.attributes.model_warmup_minutes ?? null,
+        setback_advice:       state.attributes.setback_advice || null,
         // Temperature threshold & dynamic entities
         room_temp_threshold:  state.attributes.room_temp_threshold ?? 0,
         comfort_temp_entity:  state.attributes.comfort_temp_entity || "",

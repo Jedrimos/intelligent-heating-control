@@ -67,6 +67,10 @@
     "warmup_stall": {
       "title": "IHC: {room} se neohřívá",
       "description": "**{room}** topí {minutes} min a neohřívá se (očekáváno asi {expected} min). Možné příčiny: vzduch v radiátoru, zavřené dveře, zdroj nedodává teplo nebo špatně kalibrovaný ventil."
+    },
+    "mould_risk": {
+      "title": "IHC: riziko plísně – {room}",
+      "description": "Vzduch v **{room}** je už delší dobu tak vlhký, že studené kouty překračují 80 % povrchové vlhkosti (index plísně {index} z 6). Větrejte několikrát denně 5–10 minut, držte dveře zavřené a odsuňte nábytek od obvodových zdí."
     }
   }
 }

@@ -12,6 +12,10 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
+    DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED,
+    CONF_SETBACK_LIMIT_ENABLED,
+    DEFAULT_SETBACK_LIMIT_ENABLED,
     CONF_DIRECT_VALVE_CONTROL,
     DEFAULT_DIRECT_VALVE_CONTROL,
     CONF_SOLAR_GAIN_FORECAST_ENABLED,
@@ -613,6 +617,14 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 default=bool(cfg.get(CONF_MONTHLY_REPORT_ENABLED, DEFAULT_MONTHLY_REPORT_ENABLED))
             ): selector.selector({"boolean": {}}),
             # --- v2.8: Wochenbericht, Sonnenprognose, Lastabwurf ---
+            vol.Optional(
+                CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
+                default=bool(cfg.get(CONF_OUTDOOR_RUNNING_MEAN_ENABLED, DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED))
+            ): selector.selector({"boolean": {}}),
+            vol.Optional(
+                CONF_SETBACK_LIMIT_ENABLED,
+                default=bool(cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED))
+            ): selector.selector({"boolean": {}}),
             vol.Optional(
                 CONF_WEEKLY_REPORT_ENABLED,
                 default=bool(cfg.get(CONF_WEEKLY_REPORT_ENABLED, DEFAULT_WEEKLY_REPORT_ENABLED))

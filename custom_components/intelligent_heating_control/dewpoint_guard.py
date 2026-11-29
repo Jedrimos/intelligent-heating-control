@@ -85,7 +85,8 @@ def detect_shower(samples: Sequence[Tuple[float, float]], now: float) -> bool:
 
 
 def step(state: Optional[dict], info: Optional[dict], now: float, *, can_ventilate: bool,
-         sleeping: bool, ventilate_first: bool, window_open: bool) -> Tuple[dict, str]:
+         sleeping: bool, ventilate_first: bool, window_open: bool,
+         accumulated: bool = True) -> Tuple[dict, str]:
     """Decide what to do this cycle. Returns (new_state, action) where action is
     ok | ventilate (reminder, wait) | heat | sleep_wait (only remember, act after sleep)."""
     st = dict(state or {})
@@ -105,5 +106,9 @@ def step(state: Optional[dict], info: Optional[dict], now: float, *, can_ventila
     st.setdefault("risk_since", now)
     if ventilate_first and can_ventilate and info["status"] != "wet" \
             and now - st["risk_since"] < VENTILATE_GRACE_MIN * 60:
+        return st, "ventilate"
+    # v2.8: a margin that is merely tight (not yet wet) only matters when the surface has
+    # been humid for long (mould index, VTT) - otherwise keep reminding, don't heat
+    if info["status"] != "wet" and not accumulated and can_ventilate:
         return st, "ventilate"
     return st, "heat"

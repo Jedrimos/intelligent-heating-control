@@ -10,6 +10,17 @@ entries show up as mixed German/English for English-speaking users.
 """
 
 EXACT = {
+    '🔬 Raumphysik': '🔬 Room physics',
+    'Zeitkonstante': 'Time constant',
+    'Aufheizen auf Komfort': 'Warm-up to comfort',
+    'in 3 h': 'in 3 h',
+    'Ecke rF': 'Corner RH',
+    'Schimmel-Index': 'Mould index',
+    'Absenkung': 'Setback',
+    'Zeitkonstante = wie träge das Zimmer ist (aus einem gelernten Wärmemodell). Ecke rF = Feuchte an der kältesten Wandstelle (DIN 4108-2); Schimmel wächst erst, wenn sie lange über 80 % liegt (Index 0–6, finnisches VTT-Modell). Absenkung = wie tief Eco/Schlafen in 8 h sinnvoll ist.': 'Time constant = how slowly the room reacts (from a learned thermal model). Corner RH = humidity at the coldest wall spot (DIN 4108-2); mould only grows when it stays above 80 % for a long time (index 0–6, Finnish VTT model). Setback = how deep eco/sleep is useful within 8 h.',
+    '🌡 Gedämpfte Außentemperatur (EN 16798)': '🌡 Damped outdoor temperature (EN 16798)',
+    '📉 Absenkung automatisch begrenzen': '📉 Limit setbacks automatically',
+    'Eco/Schlafen nie tiefer als das Zimmer nachts sinnvoll abkühlt – bei Wärmepumpe höchstens 2 °C. Empfehlung je Zimmer: Status → Raumphysik.': 'Eco/sleep never deeper than the room usefully cools overnight – at most 2 °C with a heat pump. Advice per room: Status → Room physics.',
     '🗓 Wochenbericht': '🗓 Weekly report',
     'Montags kurz: Verbrauch, gespart, feuchte Zimmer, wie oft von Hand verstellt.': 'Every Monday: consumption, savings, humid rooms, how often things were changed by hand.',
     '☀️ Sonnenprognose': '☀️ Sun forecast',
@@ -626,6 +637,8 @@ EXACT = {
 
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
+    (r"^🍄 Schimmelgefahr – öfter lüften \(Index (.+)\)$", r"🍄 Mould risk – air more often (index $1)"),
+    (r"^Heizkurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel(.*) – ein kalter Abend dreht nicht gleich alles hoch\.$", r"The heating curve uses the mean of the current temperature and the multi-day mean$1 – one cold evening does not turn everything up."),
     (r"^Für elektrische Heizung \(Wärmepumpe, Heizstab, Infrarot\): (.+)$", r"For electric heating (heat pump, heating rod, infrared): when the house power exceeds the limit, IHC lowers all rooms a little until the power is back below 90 %."),
     (r"^IHC gibt die Ventilöffnung aus der Regelabweichung vor (.*)$", r"IHC sets the valve opening from the control error $1"),
     (r"^🪟 Fenster gekippt – (.+) °C abgesenkt$", r"🪟 Window tilted – lowered by $1 °C"),

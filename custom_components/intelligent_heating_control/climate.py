@@ -509,6 +509,13 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
             "direct_valve_control": room_cfg.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL),
             "valve_limit": d.get("valve_limit"),
             "schedule_suggestion": d.get("schedule_suggestion"),
+            # v2.8 – science
+            "surface_rh": d.get("surface_rh"),
+            "mould_index": d.get("mould_index"),
+            "mould_level": d.get("mould_level"),
+            "thermal_model": d.get("thermal_model"),
+            "model_warmup_minutes": d.get("model_warmup_minutes"),
+            "setback_advice": d.get("setback_advice"),
             "dewpoint_guard": d.get("dewpoint_guard"),
             # Room temperature threshold
             "room_temp_threshold": room_cfg.get(CONF_ROOM_TEMP_THRESHOLD, DEFAULT_ROOM_TEMP_THRESHOLD),

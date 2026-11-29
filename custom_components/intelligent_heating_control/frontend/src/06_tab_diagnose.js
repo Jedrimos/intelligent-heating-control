@@ -331,6 +331,33 @@
       </details>`;
       })()}
 
+      <!-- ── Raumphysik (v2.8) ─────────────────────────────── -->
+      ${(() => {
+        const rooms = roomList.filter(r => r.thermal_model || r.mould_index != null || r.setback_advice);
+        if (!rooms.length) return "";
+        const noteTxt = { ok: "passt", heavy: "schweres Zimmer – Absenkung bringt wenig", heatpump: "Wärmepumpe – flach absenken (max. 2 °C)", too_deep: "tiefer als das Zimmer nachts abkühlt" };
+        const lvl = { ok: "✓", watch: "⚠️ beobachten", risk: "🍄 Gefahr" };
+        return `
+      <details class="ihc-card">
+        <summary><span class="ihc-card-title">🔬 Raumphysik</span></summary>
+        <div class="ihc-card-body">
+          <div style="overflow-x:auto"><table class="diag-table" style="width:100%;font-size:12px">
+            <tr><th>Zimmer</th><th>Zeitkonstante</th><th>Aufheizen auf Komfort</th><th>in 3 h</th><th>Ecke rF</th><th>Schimmel-Index</th><th>Absenkung</th></tr>
+            ${rooms.map(r => { const m = r.thermal_model || {}; const sb = r.setback_advice || {}; return `<tr>
+              <td>${ihcEsc(r.name)}</td>
+              <td>${m.tau_h != null ? ihcEsc(m.tau_h) + " h" : (sb.tau_h != null ? ihcEsc(sb.tau_h) + " h" : "–")}</td>
+              <td>${r.model_warmup_minutes != null ? ihcEsc(r.model_warmup_minutes) + " min" : "–"}</td>
+              <td>${m.forecast_3h != null ? ihcEsc(m.forecast_3h) + " °C" : "–"}</td>
+              <td>${r.surface_rh != null ? ihcEsc(r.surface_rh) + " %" : "–"}</td>
+              <td>${r.mould_index != null ? ihcEsc(r.mould_index) + " " + ihcEsc(lvl[r.mould_level] || "") : "–"}</td>
+              <td>${sb.recommended_k != null ? "max. " + ihcEsc(sb.recommended_k) + " °C · ≈" + ihcEsc(sb.saving_pct) + " % · " + ihcEsc(noteTxt[sb.note] || sb.note) : "–"}</td>
+            </tr>`; }).join("")}
+          </table></div>
+          <div class="form-hint" style="margin-top:8px">Zeitkonstante = wie träge das Zimmer ist (aus einem gelernten Wärmemodell). Ecke rF = Feuchte an der kältesten Wandstelle (DIN 4108-2); Schimmel wächst erst, wenn sie lange über 80 % liegt (Index 0–6, finnisches VTT-Modell). Absenkung = wie tief Eco/Schlafen in 8 h sinnvoll ist.</div>
+        </div>
+      </details>`;
+      })()}
+
       <!-- ── Manuelle Eingriffe (v2.7.1) ───────────────────── -->
       ${(g.manual_log || []).length ? `
       <details class="ihc-card">
