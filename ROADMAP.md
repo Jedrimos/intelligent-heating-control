@@ -18,7 +18,19 @@ auf dem Tisch liegen.
 
 ---
 
-## 🚀 3.0 – Heizkörper- & Anlagen-Manager (geplant, Beta/opt-in)
+## 🧩 2.9.0 – offen
+
+Platz für neue Ideen und Rückmeldungen aus den Issues zu 2.8.0. Die großen Anlagen-Themen
+unten bleiben bewusst für 3.0.0 aufgehoben.
+
+---
+
+## 🚀 3.0.0 – Heizkörper- & Anlagen-Manager (die große neue Version)
+
+3.0.0 wird keine weitere Funktionsliste, sondern ein **neues Kapitel**: IHC versteht dann nicht
+mehr nur Zimmer und Thermostate, sondern die ganze Heizungsanlage – Heizkörper, Fußbodenheizung,
+Wärmeerzeuger, Vorlauf. Eigene Ankündigung (README, HACS, Community-Beitrag), überarbeitete
+Oberfläche und Einrichtungsassistent für die Anlage.
 
 Ergebnis der Heizungsbauer-Durchsicht (2026-11-29). Alles, was in die Anlage eingreift, kommt als
 **Beta** mit harten Grenzen und ist standardmäßig aus. Der Entwickler kann es in einer
