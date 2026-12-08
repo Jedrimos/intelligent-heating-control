@@ -14,7 +14,7 @@ Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- 
 
 ---
 
-## [2.8.2] – 2026-12-08
+## [2.8.2] - 2026-12-08
 
 ### Behoben
 
