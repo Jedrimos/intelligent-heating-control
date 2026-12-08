@@ -408,6 +408,9 @@ class IHCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self, user_input: Optional[dict[str, Any]] = None
     ) -> config_entries.FlowResult:
         """Step 1: Basic settings (outdoor sensor)."""
+        if self._async_current_entries(include_ignore=False):
+            return self.async_abort(reason="already_configured")
+
         errors: dict = {}
 
         if user_input is not None:
@@ -438,6 +441,9 @@ class IHCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> config_entries.FlowResult:
         """Step 2: Global temperature settings (away, vacation)."""
         if user_input is not None:
+            if self._async_current_entries(include_ignore=False):
+                return self.async_abort(reason="already_configured")
+
             self._data.update(user_input)
             # Add default heating curve and empty rooms list
             # new installs: flat room-temperature curve (v2.8, heating-engineer review)
