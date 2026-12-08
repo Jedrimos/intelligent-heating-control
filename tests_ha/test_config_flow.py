@@ -23,6 +23,13 @@ async def test_setup_with_empty_outdoor_sensor(hass):
     assert max(p["target_temp"] for p in pts) - min(p["target_temp"] for p in pts) <= 2.0
 
 
+    duplicate = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    assert duplicate["type"] == FlowResultType.ABORT
+    assert duplicate["reason"] == "already_configured"
+
+
 async def test_global_settings_save_with_empty_entities_and_clearing(hass, setup_ihc):
     trv(hass, "climate.trv_wz")
     coord, hw = await setup_ihc([room()], summer_mode_entity="input_boolean.sommer",

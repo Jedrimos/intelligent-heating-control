@@ -14,6 +14,12 @@ Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- 
 
 ---
 
+## [2.8.2] – 2026-12-08
+
+### Behoben
+
+- Ein zweiter Konfigurationseintrag wird beim Einrichten abgewiesen, damit die vorhandenen Heizungsdienste erhalten bleiben.
+
 ## [2.8.1] - 2026-11-29
 
 ### Behoben
