@@ -2,6 +2,7 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from .conftest import DOMAIN, cycle, room, temp_sensor, trv
@@ -154,6 +155,37 @@ async def test_poisoned_stored_daily_average_is_discarded(hass, setup_ihc, freez
     assert list(coord._heating_period_daily_avg) == [("2026-11-22", 1.0), ("2026-11-24", 3.0)]
     assert coord._heating_period_day_count == 0
     assert coord.get_heating_period_rolling_avg() == 2.0
+
+
+@pytest.mark.parametrize("history", [[], [["2026-11-22", 4699082.4]]])
+async def test_restart_frees_heating_without_usable_outdoor_history(hass, setup_ihc, freezer, history):
+    """Cover both corrupt storage and storage already cleaned by 2.8.3."""
+    from unittest.mock import AsyncMock
+
+    at(freezer, 12)
+    base(hass, t=15.0)
+    temp_sensor(hass, "sensor.out", 0.0)
+    coord, _ = await setup_ihc(
+        [room(temp_sensor="sensor.t_wz")],
+        outdoor_temp_sensor="sensor.out",
+        heating_period_auto_enabled=True,
+        heating_period_auto_days=3,
+        forecast_coldnight_enabled=False,
+        summer_mode_enabled=True,
+        summer_mode_hysteresis_enabled=True,
+        summer_mode_hysteresis_days=3,
+    )
+    coord._store.async_load = AsyncMock(return_value={
+        "heating_period_daily_avg": history,
+        "heating_period_auto_active": False,
+        "summer_mode_auto_active": True,
+    })
+    await coord.async_load_runtime_state()
+    await cycle(hass, coord)
+    assert coord.data["heating_period_rolling_avg"] is None
+    assert coord.data["summer_mode_rolling_avg"] is None
+    assert coord.data["heating_period_active"] is True
+    assert coord.data["summer_mode"] is False
 
 
 async def test_holiday_calendar_uses_weekend_schedule(hass, setup_ihc, freezer):

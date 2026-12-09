@@ -14,6 +14,15 @@ Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- 
 
 ---
 
+## [2.8.4] - 2026-12-09
+
+### Behoben
+- **Heizung blieb nach einem Neustart gesperrt (#76):** Bei zu wenigen gültigen
+  Außentemperatur-Tagesmitteln übernimmt IHC keine gespeicherte automatische
+  Heizperioden- oder Sommersperre.
+
+---
+
 ## [2.8.3] - 2026-12-09
 
 ### Behoben
