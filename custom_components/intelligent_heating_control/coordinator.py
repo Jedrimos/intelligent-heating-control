@@ -869,7 +869,11 @@ class IHCCoordinator(
                 self._heating_period_day_date = date.fromisoformat(day_str)
             except ValueError:
                 self._heating_period_day_date = None
-        self._heating_period_auto_active = bool(data.get("heating_period_auto_active", True))
+        # A saved warm-weather decision is only usable with enough valid history.
+        self._heating_period_auto_active = (
+            self.get_heating_period_rolling_avg() is None
+            or bool(data.get("heating_period_auto_active", True))
+        )
         self._cumulative_degree_days = float(data.get("cumulative_degree_days", 0.0))
         self._boiler_state = data.get("boiler_state")
         boiler_change_str = data.get("boiler_last_change")
@@ -878,7 +882,10 @@ class IHCCoordinator(
                 self._boiler_last_change = datetime.fromisoformat(boiler_change_str)
             except (ValueError, TypeError):
                 self._boiler_last_change = None
-        self._summer_mode_auto_active = bool(data.get("summer_mode_auto_active", False))
+        self._summer_mode_auto_active = (
+            self.get_summer_mode_rolling_avg() is not None
+            and bool(data.get("summer_mode_auto_active", False))
+        )
 
     def _schedule_save(self) -> None:
         """Request a debounced save – coalesces rapid successive calls into one write.
