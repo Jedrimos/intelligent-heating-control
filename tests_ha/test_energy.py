@@ -61,3 +61,23 @@ async def test_meter_calibration_and_yesterday(hass, setup_ihc, freezer):
     assert coord._energy_calibration_factor > 1.0
     assert coord.data["rooms"]["wz"]["energy_yesterday_kwh"] == pytest.approx(estimated, rel=0.05)
     assert coord.data["rooms"]["wz"]["energy_today_kwh"] < 0.1
+
+
+async def test_runtime_session_across_midnight_is_split(hass, setup_ihc, freezer):
+    """A heating session running over midnight must not credit yesterday's hours to
+    today (seen in the field: "⏱ 1472 min" at 21:53)."""
+    at(freezer, 22)
+    trv(hass, "climate.trv_wz", current=19.0, hvac_action="heating", valve_position=60)
+    temp_sensor(hass, "sensor.t_wz", 19.0)
+    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")])
+    await cycle(hass, coord)
+    for _ in range(24):              # 22:00 → 02:00, heating the whole time
+        freezer.tick(600)
+        await cycle(hass, coord)
+    trv(hass, "climate.trv_wz", current=21.0, hvac_action="idle", valve_position=0)
+    await cycle(hass, coord)
+    today = coord.get_heating_runtime_today_minutes()
+    yesterday = coord.get_heating_runtime_yesterday_minutes()
+    assert 105 <= today <= 125, today
+    assert 110 <= yesterday <= 130, yesterday
+    assert 105 <= coord.get_room_runtime_today_minutes("wz") <= 125

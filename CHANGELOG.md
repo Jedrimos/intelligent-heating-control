@@ -14,6 +14,19 @@ Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- 
 
 ---
 
+## [2.8.5] - 2026-12-09
+
+### Behoben
+- **Heizlaufzeit „heute“ zu hoch:** Eine Heizphase, die über Mitternacht lief, wurde beim
+  Ende komplett dem neuen Tag zugerechnet – z. B. „⏱ 1472 min“ um 21:53 Uhr, mehr als der Tag
+  bisher Minuten hatte. Laufende Phasen werden jetzt um Mitternacht aufgeteilt (gesamt und pro
+  Zimmer); kWh-Schätzungen auf Basis der Laufzeit stimmen dadurch ebenfalls wieder.
+
+### Geändert
+- **Wetterkachel im Dashboard neu gestaltet:** doppelt so breit, links das aktuelle Wetter,
+  rechts drei gleich breite Tagesspalten (Heute + Wochentage statt abgeschnittenem „Überg.“),
+  Höchst-/Tiefstwert getrennt. Auf dem Handy untereinander.
+
 ## [2.8.4] - 2026-12-09
 
 ### Behoben

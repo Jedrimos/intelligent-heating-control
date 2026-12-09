@@ -1149,6 +1149,21 @@ const STYLES = `
     letter-spacing: 0.6px; margin-bottom: 4px;
   }
   .status-value { font-size: 16px; font-weight: 700; color: var(--primary-text-color); }
+  /* Weather tile: two columns wide, now | 3 equal forecast days */
+  .wx-tile { grid-column: span 2; display: flex; align-items: stretch; gap: 12px; text-align: left; }
+  .wx-now { flex: 0 0 auto; min-width: 84px; display: flex; flex-direction: column; justify-content: center; }
+  .wx-now-main { display: flex; align-items: center; gap: 6px; }
+  .wx-now-icon { font-size: 26px; line-height: 1; }
+  .wx-now-temp { font-size: 20px; font-weight: 700; }
+  .wx-now-label { font-size: 11px; color: var(--secondary-text-color); margin-top: 2px;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+  .wx-days { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+             border-left: 1px solid var(--divider-color, #e5e5e5); padding-left: 10px; }
+  .wx-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
+  .wx-day-label { font-size: 10px; color: var(--secondary-text-color); text-transform: uppercase; letter-spacing: .4px; }
+  .wx-day-icon { font-size: 18px; line-height: 1.1; }
+  .wx-day-temp { font-size: 12px; white-space: nowrap; }
+  .wx-day-temp span { color: var(--secondary-text-color); }
   .status-value.on  { color: #ef5350; }
   .status-value.ok  { color: #66bb6a; }
   .status-value.warn { color: #ffa726; }
@@ -1608,6 +1623,8 @@ const STYLES = `
     .tab { padding: 7px 10px; font-size: 11px; }
     .rooms-grid { grid-template-columns: 1fr; }
     .status-grid { grid-template-columns: repeat(2, 1fr); }
+    .wx-tile { flex-direction: column; gap: 8px; }
+    .wx-days { border-left: 0; padding-left: 0; border-top: 1px solid var(--divider-color, #e5e5e5); padding-top: 6px; }
     .settings-grid, .settings-grid-2 { grid-template-columns: 1fr; }
     .period-row, .period-header { grid-template-columns: 80px 80px 65px 55px 30px; gap: 4px; }
     .btn { min-height: 42px; }
@@ -1810,7 +1827,7 @@ class IHCPanel extends HTMLElement {
         </button>
         <span class="topbar-title">Intelligent Heating Control</span>
         <button class="ui-mode-toggle" id="ihc-ui-mode" title="Zwischen einfacher Ansicht und allen Einstellungen umschalten"></button>
-        <span class="topbar-version">v2.8.4</span>
+        <span class="topbar-version">v2.8.5</span>
       `;
       shadow.appendChild(topbar);
       // Einfach/Experte (v2.6): beginners only see what they need, tinkerers get everything
@@ -3416,23 +3433,30 @@ class IHCPanel extends HTMLElement {
         ${g.weather_forecast ? (() => {
           const fc = g.weather_forecast;
           const wc = WEATHER_CONDITIONS[fc.condition] || { label: fc.condition || "—", icon: "🌡️" };
-          const range = fc.forecast_today_min != null ? `${fc.forecast_today_min}–${fc.forecast_today_max}°` : "";
-          const dayLabels = ["Heute","Morgen","Überg."];
+          const fmt = v => (v == null || v === "" ? "–" : `${Math.sign(Number(v)) * Math.round(Math.abs(Number(v))) || 0}°`);
+          let wdFmt = null;
+          try { wdFmt = new Intl.DateTimeFormat(this._lang(), { weekday: "short" }); } catch (e) { /* old browser */ }
+          const dayLabel = (d, i) => {
+            if (i === 0) return "Heute";
+            const dt = d.datetime ? new Date(d.datetime) : null;
+            return dt && !isNaN(dt) && wdFmt ? wdFmt.format(dt).replace(/\.$/, "") : `+${i}`;
+          };
           const fcDays = (fc.forecast || []).slice(0, 3).map((d, i) => {
-            const dc = WEATHER_CONDITIONS[d.condition] || { icon: "🌡️" };
-            return `<span style="display:inline-flex;flex-direction:column;align-items:center;margin:0 3px;font-size:10px">
-              <span style="color:var(--secondary-text-color)">${ihcEsc(dayLabels[i] || "")}</span>
-              <span style="font-size:14px;margin:1px 0">${ihcEsc(dc.icon)}</span>
-              <span style="font-weight:700">${d.min != null ? ihcEsc(d.min) : "?"}/${d.max != null ? ihcEsc(d.max) : "?"}°</span>
-            </span>`;
+            const dc = WEATHER_CONDITIONS[d.condition] || { icon: "🌡️", label: d.condition || "" };
+            return `<div class="wx-day" title="${ihcEsc(dc.label || "")}">
+              <span class="wx-day-label">${ihcEsc(dayLabel(d, i))}</span>
+              <span class="wx-day-icon">${ihcEsc(dc.icon)}</span>
+              <span class="wx-day-temp"><b>${ihcEsc(fmt(d.max))}</b> <span>${ihcEsc(fmt(d.min))}</span></span>
+            </div>`;
           }).join("");
-          return `<div class="status-item" title="Wettervorhersage 3 Tage" style="min-width:120px;text-align:left;padding:10px 12px">
-            <div class="status-label">Wetter</div>
-            <div style="display:flex;align-items:center;gap:5px;margin:3px 0">
-              <span style="font-size:20px">${ihcEsc(wc.icon)}</span>
-              <span style="font-size:11px;font-weight:600">${ihcEsc(wc.label)}${range ? " · " + ihcEsc(range) : ""}</span>
+          const now = fc.current_temp != null ? fc.current_temp : g.outdoor_temp;
+          return `<div class="status-item wx-tile" title="Wettervorhersage 3 Tage">
+            <div class="wx-now">
+              <div class="status-label">Wetter</div>
+              <div class="wx-now-main"><span class="wx-now-icon">${ihcEsc(wc.icon)}</span>${now != null ? `<span class="wx-now-temp">${ihcEsc(fmt(now))}</span>` : ""}</div>
+              <div class="wx-now-label">${ihcEsc(wc.label)}</div>
             </div>
-            ${fcDays ? `<div style="display:flex;margin-top:4px;gap:4px">${fcDays}</div>` : ""}
+            ${fcDays ? `<div class="wx-days">${fcDays}</div>` : ""}
           </div>`;
         })() : ""}
         ${g.solar_power != null ? `<div class="status-item">
