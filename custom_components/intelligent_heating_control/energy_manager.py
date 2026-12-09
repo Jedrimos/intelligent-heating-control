@@ -128,6 +128,18 @@ class EnergyManagerMixin:
     def _reset_runtime_if_new_day(self) -> None:
         today = dt_util.now().day
         if today != self._runtime_day:
+            # A heating session running across midnight belongs partly to the old day:
+            # close it now and restart it, otherwise the next stop credits the whole
+            # session (incl. yesterday's hours) to today – "1472 min" at 21:53.
+            now = datetime.now()
+            if self._heating_started_at is not None:
+                self._heating_runtime_today += (now - self._heating_started_at).total_seconds()
+                self._heating_started_at = now
+            for room_id, started in list(self._room_demand_started.items()):
+                self._room_runtime_today[room_id] = (
+                    self._room_runtime_today.get(room_id, 0.0) + (now - started).total_seconds()
+                )
+                self._room_demand_started[room_id] = now
             self._roll_energy_day()
             # Save today's runtime as yesterday before reset
             self._heating_runtime_yesterday = self._heating_runtime_today

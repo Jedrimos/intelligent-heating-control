@@ -356,23 +356,30 @@
         ${g.weather_forecast ? (() => {
           const fc = g.weather_forecast;
           const wc = WEATHER_CONDITIONS[fc.condition] || { label: fc.condition || "—", icon: "🌡️" };
-          const range = fc.forecast_today_min != null ? `${fc.forecast_today_min}–${fc.forecast_today_max}°` : "";
-          const dayLabels = ["Heute","Morgen","Überg."];
+          const fmt = v => (v == null || v === "" ? "–" : `${Math.sign(Number(v)) * Math.round(Math.abs(Number(v))) || 0}°`);
+          let wdFmt = null;
+          try { wdFmt = new Intl.DateTimeFormat(this._lang(), { weekday: "short" }); } catch (e) { /* old browser */ }
+          const dayLabel = (d, i) => {
+            if (i === 0) return "Heute";
+            const dt = d.datetime ? new Date(d.datetime) : null;
+            return dt && !isNaN(dt) && wdFmt ? wdFmt.format(dt).replace(/\.$/, "") : `+${i}`;
+          };
           const fcDays = (fc.forecast || []).slice(0, 3).map((d, i) => {
-            const dc = WEATHER_CONDITIONS[d.condition] || { icon: "🌡️" };
-            return `<span style="display:inline-flex;flex-direction:column;align-items:center;margin:0 3px;font-size:10px">
-              <span style="color:var(--secondary-text-color)">${ihcEsc(dayLabels[i] || "")}</span>
-              <span style="font-size:14px;margin:1px 0">${ihcEsc(dc.icon)}</span>
-              <span style="font-weight:700">${d.min != null ? ihcEsc(d.min) : "?"}/${d.max != null ? ihcEsc(d.max) : "?"}°</span>
-            </span>`;
+            const dc = WEATHER_CONDITIONS[d.condition] || { icon: "🌡️", label: d.condition || "" };
+            return `<div class="wx-day" title="${ihcEsc(dc.label || "")}">
+              <span class="wx-day-label">${ihcEsc(dayLabel(d, i))}</span>
+              <span class="wx-day-icon">${ihcEsc(dc.icon)}</span>
+              <span class="wx-day-temp"><b>${ihcEsc(fmt(d.max))}</b> <span>${ihcEsc(fmt(d.min))}</span></span>
+            </div>`;
           }).join("");
-          return `<div class="status-item" title="Wettervorhersage 3 Tage" style="min-width:120px;text-align:left;padding:10px 12px">
-            <div class="status-label">Wetter</div>
-            <div style="display:flex;align-items:center;gap:5px;margin:3px 0">
-              <span style="font-size:20px">${ihcEsc(wc.icon)}</span>
-              <span style="font-size:11px;font-weight:600">${ihcEsc(wc.label)}${range ? " · " + ihcEsc(range) : ""}</span>
+          const now = fc.current_temp != null ? fc.current_temp : g.outdoor_temp;
+          return `<div class="status-item wx-tile" title="Wettervorhersage 3 Tage">
+            <div class="wx-now">
+              <div class="status-label">Wetter</div>
+              <div class="wx-now-main"><span class="wx-now-icon">${ihcEsc(wc.icon)}</span>${now != null ? `<span class="wx-now-temp">${ihcEsc(fmt(now))}</span>` : ""}</div>
+              <div class="wx-now-label">${ihcEsc(wc.label)}</div>
             </div>
-            ${fcDays ? `<div style="display:flex;margin-top:4px;gap:4px">${fcDays}</div>` : ""}
+            ${fcDays ? `<div class="wx-days">${fcDays}</div>` : ""}
           </div>`;
         })() : ""}
         ${g.solar_power != null ? `<div class="status-item">

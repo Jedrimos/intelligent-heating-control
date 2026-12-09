@@ -133,6 +133,21 @@ const STYLES = `
     letter-spacing: 0.6px; margin-bottom: 4px;
   }
   .status-value { font-size: 16px; font-weight: 700; color: var(--primary-text-color); }
+  /* Weather tile: two columns wide, now | 3 equal forecast days */
+  .wx-tile { grid-column: span 2; display: flex; align-items: stretch; gap: 12px; text-align: left; }
+  .wx-now { flex: 0 0 auto; min-width: 84px; display: flex; flex-direction: column; justify-content: center; }
+  .wx-now-main { display: flex; align-items: center; gap: 6px; }
+  .wx-now-icon { font-size: 26px; line-height: 1; }
+  .wx-now-temp { font-size: 20px; font-weight: 700; }
+  .wx-now-label { font-size: 11px; color: var(--secondary-text-color); margin-top: 2px;
+                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+  .wx-days { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+             border-left: 1px solid var(--divider-color, #e5e5e5); padding-left: 10px; }
+  .wx-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
+  .wx-day-label { font-size: 10px; color: var(--secondary-text-color); text-transform: uppercase; letter-spacing: .4px; }
+  .wx-day-icon { font-size: 18px; line-height: 1.1; }
+  .wx-day-temp { font-size: 12px; white-space: nowrap; }
+  .wx-day-temp span { color: var(--secondary-text-color); }
   .status-value.on  { color: #ef5350; }
   .status-value.ok  { color: #66bb6a; }
   .status-value.warn { color: #ffa726; }
@@ -592,6 +607,8 @@ const STYLES = `
     .tab { padding: 7px 10px; font-size: 11px; }
     .rooms-grid { grid-template-columns: 1fr; }
     .status-grid { grid-template-columns: repeat(2, 1fr); }
+    .wx-tile { flex-direction: column; gap: 8px; }
+    .wx-days { border-left: 0; padding-left: 0; border-top: 1px solid var(--divider-color, #e5e5e5); padding-top: 6px; }
     .settings-grid, .settings-grid-2 { grid-template-columns: 1fr; }
     .period-row, .period-header { grid-template-columns: 80px 80px 65px 55px 30px; gap: 4px; }
     .btn { min-height: 42px; }
