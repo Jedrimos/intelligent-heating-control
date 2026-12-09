@@ -118,6 +118,44 @@ async def test_heating_period_auto_turns_off_after_warm_days(hass, setup_ihc, fr
     assert coord.data["heating_period_active"] is True
 
 
+async def test_outdoor_glitch_does_not_end_heating_season(hass, setup_ihc, freezer):
+    """Issue #76: one bogus outdoor reading (timestamp, 6553.5, nan) poisoned the daily
+    average; at midnight the rolling mean jumped to ø 1566360 °C and all TRVs went off."""
+    at(freezer, 12, day=20)
+    base(hass)
+    temp_sensor(hass, "sensor.out", 0.0)
+    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")], outdoor_temp_sensor="sensor.out",
+                                heating_period_auto_days=2, heating_period_notify_enabled=False,
+                                outdoor_temp_smoothing_minutes=0)
+    for day in (20, 21, 22):
+        at(freezer, 12, day=day)
+        await cycle(hass, coord)
+        for glitch in ("1796000000", "6553.5", "nan", "inf", "-273.15"):
+            temp_sensor(hass, "sensor.out", glitch)
+            await cycle(hass, coord)
+        temp_sensor(hass, "sensor.out", 0.0)
+    at(freezer, 0, 1, day=23)
+    await cycle(hass, coord)
+    assert coord.get_heating_period_rolling_avg() == 0.0
+    assert coord.data["heating_period_active"] is True
+
+
+async def test_poisoned_stored_daily_average_is_discarded(hass, setup_ihc, freezer):
+    """Storage written before the fix heals itself on the next start (issue #76)."""
+    from unittest.mock import AsyncMock
+    at(freezer, 12)
+    base(hass)
+    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")], heating_period_auto_days=2)
+    coord._store.async_load = AsyncMock(return_value={
+        "heating_period_daily_avg": [["2026-11-22", 1.0], ["2026-11-23", 4699082.4], ["bad"], ["2026-11-24", 3.0]],
+        "heating_period_day_sum": 9.9e12, "heating_period_day_count": 3,
+    })
+    await coord.async_load_runtime_state()
+    assert list(coord._heating_period_daily_avg) == [("2026-11-22", 1.0), ("2026-11-24", 3.0)]
+    assert coord._heating_period_day_count == 0
+    assert coord.get_heating_period_rolling_avg() == 2.0
+
+
 async def test_holiday_calendar_uses_weekend_schedule(hass, setup_ihc, freezer):
     at(freezer, 9)  # Tuesday 09:00
     base(hass)
