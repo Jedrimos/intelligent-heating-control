@@ -14,6 +14,7 @@ Responsible for:
 from __future__ import annotations
 
 import logging
+import math
 import time
 import uuid
 from collections import deque
@@ -842,11 +843,26 @@ class IHCCoordinator(
             if isinstance(grid, list) and len(grid) == 7:
                 self._demand_heatmap[room_id] = grid
         # Restore automatic Heizperioden-Erkennung state (rolling daily averages + hysteresis)
-        self._heating_period_daily_avg = deque(
-            (tuple(entry) for entry in data.get("heating_period_daily_avg", [])), maxlen=14
-        )
+        # Issue #76: before 2.8.3 one bogus outdoor reading could poison the stored
+        # daily averages (ø 1566360 °C → heating season off). Drop such entries on load.
+        _restored_days = []
+        for entry in data.get("heating_period_daily_avg", []):
+            try:
+                _d, _v = entry[0], float(entry[1])
+            except (TypeError, ValueError, IndexError):
+                continue
+            if self._is_plausible_outdoor_temp(_v):
+                _restored_days.append((_d, _v))
+            else:
+                _LOGGER.warning("IHC: discarding implausible stored daily outdoor average %s for %s", _v, _d)
+        self._heating_period_daily_avg = deque(_restored_days, maxlen=14)
         self._heating_period_day_sum = float(data.get("heating_period_day_sum", 0.0))
         self._heating_period_day_count = int(data.get("heating_period_day_count", 0))
+        if self._heating_period_day_count <= 0 or not self._is_plausible_outdoor_temp(
+            self._heating_period_day_sum / max(1, self._heating_period_day_count)
+        ):
+            self._heating_period_day_sum = 0.0
+            self._heating_period_day_count = 0
         day_str = data.get("heating_period_day_date")
         if day_str:
             try:
@@ -1323,14 +1339,15 @@ class IHCCoordinator(
         regardless of whether auto mode is actually in effect (cheap, and keeps the
         history warm for whenever the manual entity is removed/unavailable).
         """
-        if outdoor_temp is None:
+        if outdoor_temp is None or not self._is_plausible_outdoor_temp(outdoor_temp):
             return
         today = dt_util.now().date()
         if self._heating_period_day_date is None:
             self._heating_period_day_date = today
         elif today != self._heating_period_day_date:
-            if self._heating_period_day_count > 0:
-                avg = self._heating_period_day_sum / self._heating_period_day_count
+            avg = (self._heating_period_day_sum / self._heating_period_day_count
+                   if self._heating_period_day_count > 0 else None)
+            if avg is not None and self._is_plausible_outdoor_temp(avg):
                 self._heating_period_daily_avg.append((self._heating_period_day_date.isoformat(), round(avg, 1)))
                 cfg_dd = self.get_config()
                 dd_base = float(cfg_dd.get(CONF_DEGREE_DAY_BASE_TEMP, DEFAULT_DEGREE_DAY_BASE_TEMP))
@@ -1947,6 +1964,8 @@ class IHCCoordinator(
         unit = state.attributes.get("temperature_unit")
         if unit in ("°F", "℉"):
             temp = (temp - 32) * 5 / 9
+        if not self._is_plausible_outdoor_temp(temp):
+            return None
         self._outdoor_temp_source = f"weather:{entity_id}"
         return round(temp, 1)
 
@@ -1970,10 +1989,22 @@ class IHCCoordinator(
             return self._get_weather_outdoor_temp()
         try:
             raw = float(state.state)
-            # Cache the fresh reading under a namespaced key
-            self._last_known_sensor_temps[f"__outdoor__{sensor}"] = (raw, dt_util.utcnow())
         except ValueError:
             return self._get_weather_outdoor_temp()
+        unit = state.attributes.get("unit_of_measurement")
+        if unit in ("°F", "℉"):
+            raw = (raw - 32) * 5 / 9
+        if not self._is_plausible_outdoor_temp(raw):
+            # Issue #76: a single glitch (6553.5, a timestamp, nan …) must never reach the
+            # smoothing buffer or the daily average that drives the heating season.
+            _LOGGER.warning("IHC: ignoring implausible outdoor temperature %s from %s", state.state, sensor)
+            cached = self._last_known_sensor_temps.get(f"__outdoor__{sensor}")
+            if cached is not None and (dt_util.utcnow() - cached[1]).total_seconds() < self._SENSOR_FALLBACK_SECONDS:
+                self._outdoor_temp_source = f"sensor:{sensor}"
+                return cached[0]
+            return self._get_weather_outdoor_temp()
+        # Cache the fresh reading under a namespaced key
+        self._last_known_sensor_temps[f"__outdoor__{sensor}"] = (raw, dt_util.utcnow())
         self._outdoor_temp_source = f"sensor:{sensor}"
 
         smoothing = int(cfg.get(CONF_OUTDOOR_TEMP_SMOOTHING_MINUTES, DEFAULT_OUTDOOR_TEMP_SMOOTHING_MINUTES))
@@ -1991,6 +2022,21 @@ class IHCCoordinator(
 
     # Max age for last-known sensor temperature fallback (30 minutes)
     _SENSOR_FALLBACK_SECONDS: int = 1800
+
+    # Issue #76 – plausibility limits. Readings outside are glitches (Zigbee 0xFFFF/10 =
+    # 6553.5, -273, a timestamp, nan/inf) and are treated like an unavailable sensor.
+    OUTDOOR_TEMP_PLAUSIBLE_MIN: float = -60.0
+    OUTDOOR_TEMP_PLAUSIBLE_MAX: float = 60.0
+    ROOM_TEMP_PLAUSIBLE_MIN: float = -30.0
+    ROOM_TEMP_PLAUSIBLE_MAX: float = 100.0  # generous: also fits °F installations
+
+    @classmethod
+    def _is_plausible_outdoor_temp(cls, value) -> bool:
+        try:
+            v = float(value)
+        except (TypeError, ValueError):
+            return False
+        return math.isfinite(v) and cls.OUTDOOR_TEMP_PLAUSIBLE_MIN <= v <= cls.OUTDOOR_TEMP_PLAUSIBLE_MAX
 
     # v2.7 – a battery sensor often stays "available" with a frozen value when it dies.
     # Room thermometers report at least hourly (also without a change), so no report for
@@ -2011,11 +2057,14 @@ class IHCCoordinator(
         if state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             try:
                 value = float(state.state)
+            except ValueError:
+                return None
+            if math.isfinite(value) and self.ROOM_TEMP_PLAUSIBLE_MIN <= value <= self.ROOM_TEMP_PLAUSIBLE_MAX:
                 # Update last-known cache with fresh reading
                 self._last_known_sensor_temps[sensor_entity] = (value, dt_util.utcnow())
                 return value
-            except ValueError:
-                return None
+            _LOGGER.warning("IHC: ignoring implausible temperature %s from %s", state.state, sensor_entity)
+            # fall through to the last-known value below
         # Sensor unavailable/unknown – use last-known value if fresh enough
         cached = self._last_known_sensor_temps.get(sensor_entity)
         if cached is not None:

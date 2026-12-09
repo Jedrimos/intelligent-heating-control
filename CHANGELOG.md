@@ -14,6 +14,18 @@ Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- 
 
 ---
 
+## [2.8.3] - 2026-12-09
+
+### Behoben
+
+- **Alle Thermostate um Mitternacht aus** ([#76](https://github.com/Jedrimos/intelligent-heating-control/issues/76)):
+  Ein einziger unsinniger Messwert des Außensensors (z. B. ein Zeitstempel, `6553.5`, `nan`)
+  floss ungeprüft ins Tagesmittel. Beim Tageswechsel sprang das Mehrtage-Mittel auf Werte wie
+  Ø 1566360 °C, die Heizperioden-Automatik schaltete ab. Außen- und Raumtemperaturen werden
+  jetzt auf Plausibilität geprüft (unplausibel = wie „nicht verfügbar“, letzter gültiger Wert
+  bzw. Wetter-Entität). Bereits gespeicherte vergiftete Tagesmittel werden beim Start verworfen.
+- Außensensoren in °F werden in °C umgerechnet (Wetter-Entitäten wurden es schon).
+
 ## [2.8.2] - 2026-12-08
 
 ### Behoben
