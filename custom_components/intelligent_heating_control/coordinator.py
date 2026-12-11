@@ -623,6 +623,8 @@ class IHCCoordinator(
         self._outdoor_temp_source: Optional[str] = None            # "sensor:<id>" | "weather:<id>" | None (v2.6)
         self._window_open_since_wall: Dict[str, datetime] = {}     # room_id -> when the window opened (reminder)
         self._window_reminder_sent: set = set()
+        self._mould_notified: set = set()                           # rooms with a mould notification (2.8.6)
+        self._legacy_warning_issues_purged: bool = False
         self._repair_issues: set = set()                            # active issue_registry ids (v2.6)
         self._unavailable_since: Dict[str, datetime] = {}
         self._repair_check_counter = 0
@@ -1503,17 +1505,48 @@ class IHCCoordinator(
                 if current_temp < target_temp - 1.0:
                     should_notify_now.add(room_id)
 
-        # v2.7 – shown under Settings → System → Repairs (translated, no pop-up spam)
+        # Notification (bell), created once on the rising edge, dismissed when no longer relevant
         for room_id in should_notify_now - self._heating_period_notified_rooms:
-            room = self.get_room_config(room_id) or {}
-            ir.async_create_issue(
-                self.hass, DOMAIN, f"heating_period_blocked_{room_id}", is_fixable=False,
-                severity=ir.IssueSeverity.WARNING, translation_key="heating_period_blocked",
-                translation_placeholders={"room": room.get(CONF_ROOM_NAME, room_id)},
+            name = (self.get_room_config(room_id) or {}).get(CONF_ROOM_NAME, room_id)
+            self._notify(
+                f"heating_period_blocked_{room_id}",
+                self._t(f"IHC: Heizperiode blockiert {name}", f"IHC: heating season blocks {name}"),
+                self._t(
+                    f"**{name}** würde gerade heizen, aber die Heizperiode ist inaktiv. Per Boost "
+                    "trotzdem kurz aufheizen, oder im Zimmer unter ⚙️ Einstellungen „Heizperiode für "
+                    "dieses Zimmer ignorieren“ einschalten, wenn das öfter vorkommen soll. Die Meldung "
+                    "verschwindet von selbst.",
+                    f"**{name}** would heat right now, but the heating season is inactive. Use boost "
+                    "for a quick warm-up, or enable \"ignore heating season for this room\" in the room "
+                    "settings if this should happen more often. The message clears itself."),
             )
         for room_id in self._heating_period_notified_rooms - should_notify_now:
-            ir.async_delete_issue(self.hass, DOMAIN, f"heating_period_blocked_{room_id}")
+            self._dismiss(f"heating_period_blocked_{room_id}")
         self._heating_period_notified_rooms = should_notify_now
+
+    # v2.8.6 – situational warnings are notifications (bell), not Repairs; Repairs are kept
+    # for configuration problems the user has to fix (missing/unavailable entity, stale sensor).
+    _NOTIFY_PREFIXES = ("mould_risk_", "heating_period_blocked_", "warmup_stall_")
+
+    def _notify(self, key: str, title: str, message: str) -> None:
+        """Persistent notification with a stable id (create = refresh, no duplicates).
+        Also removes a Repairs issue of the same id left behind by versions before 2.8.6."""
+        ir.async_delete_issue(self.hass, DOMAIN, key)
+        self.hass.async_create_task(self.hass.services.async_call(
+            "persistent_notification", "create",
+            {"title": title, "message": message, "notification_id": f"ihc_{key}"}))
+
+    def _dismiss(self, key: str) -> None:
+        ir.async_delete_issue(self.hass, DOMAIN, key)
+        self.hass.async_create_task(self.hass.services.async_call(
+            "persistent_notification", "dismiss", {"notification_id": f"ihc_{key}"}))
+
+    def _purge_legacy_warning_issues(self) -> None:
+        """Drop Repairs issues of the warnings that are notifications since 2.8.6."""
+        for room in self.get_rooms():
+            rid = room.get(CONF_ROOM_ID, "")
+            for prefix in self._NOTIFY_PREFIXES:
+                ir.async_delete_issue(self.hass, DOMAIN, f"{prefix}{rid}")
 
     def _t(self, de: str, en: str) -> str:
         """Notification text in Home Assistant's language (German, else English)."""
@@ -1686,13 +1719,36 @@ class IHCCoordinator(
                         wanted[f"stale_{entity_id}"] = ("sensor_stale", {
                             "entity": entity_id, "room": room_name, "hours": str(int(hours)),
                         })
-        # v2.8 – mould index (surface humidity over time, VTT-like): repair at >= 1, cleared below 0.5
+        # v2.8 – mould index (surface humidity over time, VTT-like): notification at >= 1,
+        # cleared below 0.5 (since 2.8.6 a notification, no longer a Repairs issue)
+        if not self._legacy_warning_issues_purged:
+            self._legacy_warning_issues_purged = True
+            self._purge_legacy_warning_issues()
         for room in self.get_rooms():
             rid = room.get(CONF_ROOM_ID, "")
             idx = self._mould_index.get(rid, 0.0)
-            iid = f"mould_risk_{rid}"
-            if idx >= 1.0 or (iid in self._repair_issues and idx >= 0.5):
-                wanted[iid] = ("mould_risk", {"room": room.get(CONF_ROOM_NAME, rid), "index": f"{idx:.1f}"})
+            name = room.get(CONF_ROOM_NAME, rid)
+            active = idx >= 1.0 or (rid in self._mould_notified and idx >= 0.5)
+            if active and rid not in self._mould_notified:
+                self._mould_notified.add(rid)
+                self._notify(
+                    f"mould_risk_{rid}",
+                    self._t(f"IHC: Schimmelgefahr in {name}", f"IHC: risk of mould in {name}"),
+                    self._t(
+                        f"In **{name}** ist die Luft seit längerer Zeit so feucht, dass kalte Ecken und "
+                        "Wärmebrücken über 80 % Oberflächenfeuchte liegen (Schimmel-Index "
+                        f"{idx:.1f} von 6). Mehrmals täglich 5–10 Minuten stoßlüften, Tür geschlossen "
+                        "halten, Möbel ein paar Zentimeter von Außenwänden abrücken. Der Taupunkt-Wächter "
+                        "im Nebenraum-Modus heizt genau so viel wie nötig.",
+                        f"For a long time the air in **{name}** has been so humid that cold corners and "
+                        "thermal bridges stay above 80 % surface humidity (mould index "
+                        f"{idx:.1f} of 6). Air the room several times a day for 5–10 minutes, keep the "
+                        "door closed, keep furniture a few centimetres away from outer walls. The "
+                        "dew-point guard in the side-room settings heats exactly as much as needed."),
+                )
+            elif not active and rid in self._mould_notified:
+                self._mould_notified.discard(rid)
+                self._dismiss(f"mould_risk_{rid}")
         for issue_id, (key, placeholders) in wanted.items():
             ir.async_create_issue(
                 self.hass, DOMAIN, issue_id, is_fixable=False, severity=ir.IssueSeverity.WARNING,
@@ -1764,21 +1820,27 @@ class IHCCoordinator(
                 if rdata.get("warmup_stall_active") and not rdata.get("child_lock")
             }
 
-        # v2.7 – shown under Settings → System → Repairs (translated, no pop-up spam)
         for room_id in should_notify_now - self._warmup_stall_notified_rooms:
-            room = self.get_room_config(room_id) or {}
+            name = (self.get_room_config(room_id) or {}).get(CONF_ROOM_NAME, room_id)
             rdata = room_data[room_id]
-            elapsed = rdata.get("warmup_stall_minutes_elapsed") or 0
-            expected = rdata.get("warmup_stall_expected_minutes")
-            ir.async_create_issue(
-                self.hass, DOMAIN, f"warmup_stall_{room_id}", is_fixable=False,
-                severity=ir.IssueSeverity.WARNING, translation_key="warmup_stall",
-                translation_placeholders={"room": room.get(CONF_ROOM_NAME, room_id),
-                                          "minutes": f"{elapsed:.0f}",
-                                          "expected": f"{expected:.0f}" if expected else "?"},
+            elapsed = f"{(rdata.get('warmup_stall_minutes_elapsed') or 0):.0f}"
+            exp = rdata.get("warmup_stall_expected_minutes")
+            expected = f"{exp:.0f}" if exp else "?"
+            self._notify(
+                f"warmup_stall_{room_id}",
+                self._t(f"IHC: {name} wird nicht wärmer", f"IHC: {name} is not warming up"),
+                self._t(
+                    f"**{name}** heizt seit {elapsed} min, ohne spürbar wärmer zu werden (erwartet: "
+                    f"etwa {expected} min). Mögliche Ursachen: Luft im Heizkörper, Tür zu, der "
+                    "Wärmeerzeuger liefert keine Wärme oder das Ventil ist falsch kalibriert. Bitte den "
+                    "Heizkörper prüfen. Die Meldung verschwindet, sobald das Zimmer warm wird.",
+                    f"**{name}** has been heating for {elapsed} min without getting noticeably warmer "
+                    f"(expected: about {expected} min). Possible causes: air in the radiator, door "
+                    "closed, the heat source isn't delivering heat or the valve is miscalibrated. "
+                    "Please check the radiator. The message clears once the room warms up."),
             )
         for room_id in self._warmup_stall_notified_rooms - should_notify_now:
-            ir.async_delete_issue(self.hass, DOMAIN, f"warmup_stall_{room_id}")
+            self._dismiss(f"warmup_stall_{room_id}")
         self._warmup_stall_notified_rooms = should_notify_now
 
     def _setup_ha_schedule_listeners(self) -> None:

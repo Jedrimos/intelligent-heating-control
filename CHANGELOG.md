@@ -16,6 +16,20 @@ Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- 
 
 ## [2.8.6] - 2026-12-11
 
+### Geändert
+- **Warnungen sind Benachrichtigungen statt Reparaturen:** Schimmelgefahr, „Heizperiode
+  blockiert Zimmer“ und „Zimmer wird nicht wärmer“ erscheinen jetzt als normale Benachrichtigung
+  (Glocke) und verschwinden von selbst, sobald sie nicht mehr zutreffen. Alte Einträge dieser
+  Art unter *Einstellungen → Reparaturen* werden nach dem Update automatisch entfernt. Unter
+  Reparaturen bleiben nur echte Einrichtungsprobleme (fehlende Entität, Gerät nicht erreichbar,
+  Raumthermometer meldet sich nicht mehr). Die Schimmel-Benachrichtigung hat eine Hysterese
+  (an ab Index 1,0, aus erst unter 0,5), damit sie nicht flackert.
+- **Ein Schimmel-Hinweis statt drei auf der Zimmerkarte:** Schimmelrisiko (Luftfeuchte/
+  Taupunkt), Schimmel-Index, der Feuchte-Teil der Lüftungsempfehlung und „Feuchte Luft – bitte
+  lüften“ sind zu einer Zeile zusammengefasst, z. B. „🍄 Schimmelgefahr · 70 % Luftfeuchte ·
+  Taupunkt 12,1 °C · öfter lüften · Außenluft gerade feucht (91 %)“. Der Index steht im Tooltip.
+  Eine CO₂-Lüftungsempfehlung bleibt als eigene Zeile.
+
 ### Behoben
 - **Heizlaufzeit lief bei Thermostaten ohne Ventil-Rückmeldung (z. B. eq3) dauernd mit:**
   Meldet ein Thermostat seine Temperatur, aber weder Ventilstellung noch `hvac_action`, zählte

@@ -84,7 +84,9 @@ async def test_mould_index_grows_with_long_humidity_and_raises_repair(hass, setu
     coord._startup_time -= timedelta(minutes=10)              # repairs wait 5 min after start
     coord._repair_check_counter = 0                           # ... and run every 5th cycle
     coord._check_repairs()
-    assert ir.async_get(hass).async_get_issue(DOMAIN, "mould_risk_bad") is not None
+    await hass.async_block_till_done()
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "mould_risk_bad") is None      # v2.8.6: no Repairs
+    assert any(c["notification_id"] == "ihc_mould_risk_bad" for c in hw.of("persistent_notification", "create"))
     assert coord.data["rooms"]["bad"]["mould_level"] == "risk"
 
 

@@ -102,7 +102,28 @@
       }
       if (room.anomaly === "sensor_stuck") alerts.push(`<div class="room-alert alert-danger">⚠️ Sensor konstant – bitte prüfen</div>`);
       if (room.anomaly === "temp_drop")    alerts.push(`<div class="room-alert alert-warn">⚠️ Starker Temperaturabfall</div>`);
-      if (room.mold && room.mold.risk)     alerts.push(`<div class="room-alert alert-info">💧 Schimmelrisiko – ${ihcEsc(room.mold.humidity)}%${room.mold.dew_point != null ? ` · Taupunkt ${ihcEsc(room.mold.dew_point)}°C` : ""}</div>`);
+      // v2.8.6: ONE mould banner instead of up to four (humidity risk, VTT mould index,
+      // humidity part of the ventilation advice, dew-point guard "please ventilate")
+      const v = room.ventilation;
+      const dg = room.dewpoint_guard;
+      const isHumReason = r => /^Luftfeuchtigkeit |^⚠️ Außenluftfeuchte/.test(String(r));
+      const ventHumid = !!(v && v.level !== "none" && (v.reasons || []).some(r => /\(Schimmelrisiko\)/.test(String(r))));
+      const mouldRisk = room.mould_level === "risk";
+      const showMould = !!((room.mold && room.mold.risk) || mouldRisk || ventHumid);
+      if (showMould) {
+        const hum = room.mold?.humidity ?? v?.room_humidity ?? room.humidity;
+        const dew = room.mold?.dew_point;
+        const outdoor = (v?.reasons || []).map(r => String(r).match(/^⚠️ Außenluftfeuchte hoch \((\d+)%\)$/)).find(Boolean);
+        const strong = mouldRisk || (v && (v.level === "urgent" || v.level === "recommended")) || (dg && dg.action === "ventilate");
+        const idxTitle = (mouldRisk && room.mould_index != null)
+          ? ` title="Schimmel-Index ${ihcEsc((Math.round(Number(room.mould_index) * 10) / 10).toFixed(1))} von 6 – Ecken/Wärmebrücken seit längerem über 80 % Oberflächenfeuchte"` : "";
+        const parts = [`<span${idxTitle}>${mouldRisk ? "🍄 Schimmelgefahr" : "💧 Schimmelrisiko"}</span>`];
+        if (hum != null) parts.push(`<span>${ihcEsc(Math.round(Number(hum)))} % Luftfeuchte</span>`);
+        if (dew != null) parts.push(`<span>Taupunkt ${ihcEsc(Number(dew).toFixed(1))} °C</span>`);
+        parts.push(`<span>${(dg && dg.action === "ventilate") ? "bitte 5–10 min lüften" : "öfter lüften"}</span>`);
+        if (outdoor) parts.push(`<span>Außenluft gerade feucht (${ihcEsc(outdoor[1])} %)</span>`);
+        alerts.push(`<div class="room-alert ${strong ? "alert-warn" : "alert-info"}"><span style="display:block">${parts.join(" · ")}</span></div>`);
+      }
       // Comfort extend: show which entity is keeping the room in comfort mode
       if (room.comfort_extend_active) {
         const ceEntries = (room.comfort_extend_entries && room.comfort_extend_entries.length > 0)
@@ -118,14 +139,12 @@
       if (room.window_state === "tilted" && !room.window_open && room.window_tilt_mode === "reduce")
         alerts.push(`<div class="room-alert alert-info">🪟 Fenster gekippt – ${ihcEsc(Number(room.window_tilt_offset ?? 3).toFixed(1))} °C abgesenkt</div>`);
       {
-        const dg = room.dewpoint_guard;
-        if (dg && dg.action === "ventilate") alerts.push(`<div class="room-alert alert-warn" title="Taupunkt-Wächter">💧 Feuchte Luft – bitte 5–10 min lüften</div>`);
+        if (dg && dg.action === "ventilate" && !showMould) alerts.push(`<div class="room-alert alert-warn" title="Taupunkt-Wächter">💧 Feuchte Luft – bitte 5–10 min lüften</div>`);
         else if (dg && dg.action === "heat") alerts.push(`<div class="room-alert alert-info" title="Fensterrand ${ihcEsc(dg.surface_temp)} °C, Taupunkt ${ihcEsc(dg.dew_point)} °C">💧 Heizt etwas nach, damit die Fenster trocken bleiben</div>`);
         else if (dg && dg.action === "drying") alerts.push(`<div class="room-alert alert-info">🚿 Trocknet nach dem Duschen</div>`);
         else if (dg && dg.action === "sleep_wait") alerts.push(`<div class="room-alert alert-info">💧 Feucht – morgens lüften (nachts kein Nachheizen)</div>`);
       }
       if (room.min_flow_active)            alerts.push(`<div class="room-alert alert-info" title="Kein anderes Zimmer heizt – dieses Ventil bleibt für den Mindestdurchfluss leicht offen">🔧 Durchfluss-Zimmer – Ventil leicht offen</div>`);
-      if (room.mould_level === "risk")     alerts.push(`<div class="room-alert alert-warn" title="Ecken/Wärmebrücken seit längerem über 80 % Oberflächenfeuchte">🍄 Schimmelgefahr – öfter lüften (Index ${ihcEsc(room.mould_index)})</div>`);
       if (room.window_auto_detected)       alerts.push(`<div class="room-alert alert-info" title="Kein Fenstersensor - erkannt an einem plötzlichen Temperatursturz">🪟 Fenster offen erkannt (Temperatursturz) – Heizung pausiert</div>`);
       // Fenster-Kaskade: zeigt welches Zimmer diese Absenkung verursacht
       if (room.window_cascade_active) {
@@ -141,12 +160,13 @@
           alerts.push(`<div class="room-alert alert-warn">🌊 Kaskade in ${remaining.toFixed(0)} min – andere Räume werden abgesenkt</div>`);
         }
       }
-      const v = room.ventilation;
-      if (v && v.level !== "none") {
+      // humidity reasons already live in the mould banner – only CO₂/price remain here
+      const ventReasons = (v && v.reasons) ? v.reasons.filter(r => !(showMould && isHumReason(r))) : [];
+      if (v && v.level !== "none" && !(showMould && ventReasons.length === 0)) {
         const icons = { urgent: "🪟❗", recommended: "🪟", possible: "🌬️" };
         const cls   = { urgent: "alert-danger", recommended: "alert-warn", possible: "alert-info" };
-        const tip = v.reasons && v.reasons.length ? v.reasons.join(" · ") : v.level;
-        const co2part = v.co2_ppm != null ? ` · CO₂ ${v.co2_ppm}` : "";
+        const tip = ventReasons.length ? ventReasons.join(" · ") : v.level;
+        const co2part = (v.co2_ppm != null && !ventReasons.some(r => String(r).startsWith("CO₂"))) ? ` · CO₂ ${v.co2_ppm}` : "";
         alerts.push(`<div class="room-alert ${ihcEsc(cls[v.level] || 'alert-info')}">${ihcEsc(icons[v.level] || "🌬️")} ${ihcEsc(tip)}${ihcEsc(co2part)}</div>`);
       }
       const alertsHtml = alerts.length ? `<div class="room-alerts">${alerts.join("")}</div>` : "";
