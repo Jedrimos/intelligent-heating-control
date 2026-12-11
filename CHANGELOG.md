@@ -14,6 +14,17 @@ Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- 
 
 ---
 
+## [2.8.6] - 2026-12-11
+
+### Behoben
+- **Heizlaufzeit lief bei Thermostaten ohne Ventil-Rückmeldung (z. B. eq3) dauernd mit:**
+  Meldet ein Thermostat seine Temperatur, aber weder Ventilstellung noch `hvac_action`, zählte
+  die Laufzeitmessung ein Zimmer schon dann als „heizt“, wenn es knapp unter Soll im Totband
+  lag (Anforderung 0 %) – z. B. „⏱ 1189 min“ morgens um 6 Uhr bei 17,6 / 18,0 °C. Die
+  Laufzeitmessung nutzt jetzt dieselbe Regel wie die Klima-Entität (die dort schon „idle“
+  zeigte): Der Unter-Soll-Notbehelf gilt nur noch für Thermostate, die gar nichts melden.
+  Laufzeit- und kWh-Schätzung sinken dadurch auf realistische Werte.
+
 ## [2.8.5] - 2026-12-09
 
 ### Behoben
