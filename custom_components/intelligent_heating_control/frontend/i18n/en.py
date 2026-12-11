@@ -258,6 +258,7 @@ EXACT = {
     "Gefühlte Temperatur (Luftfeuchte berücksichtigt)": "Felt temperature (humidity considered)",
     "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Open window detected (temperature drop) – heating paused",
     "Kein Fenstersensor - erkannt an einem plötzlichen Temperatursturz": "No window sensor – detected from a sudden temperature drop",
+    "🍄 Schimmelgefahr": "🍄 Mould risk", "💧 Schimmelrisiko": "💧 Mould risk", "öfter lüften": "air more often", "bitte 5–10 min lüften": "please air for 5–10 min",
     "Schimmel!": "Mould!", "Schimmelrisiko!": "Mould risk!", "TRV heizt": "TRV heating", "Automatik aktiv": "Automation active",
     "niemand da": "nobody there",
     # ── Status / Diagnose ──────────────────────────────────────────────────
@@ -649,6 +650,10 @@ EXACT = {
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
     (r"^🍄 Schimmelgefahr – öfter lüften \(Index (.+)\)$", r"🍄 Mould risk – air more often (index $1)"),
+    (r"^(\d+) % Luftfeuchte$", r"$1 % humidity"),
+    (r"^Taupunkt (.+) °C$", r"dew point $1 °C"),
+    (r"^Schimmel-Index (.+) von 6 – Ecken/Wärmebrücken seit längerem über 80 % Oberflächenfeuchte$", r"Mould index $1 of 6 – corners/thermal bridges above 80 % surface humidity for a long time"),
+    (r"^Außenluft gerade feucht \((\d+) %\)$", r"outdoor air humid right now ($1 %)"),
     (r"^Raumtemperatur-Kurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel(.*) – ein kalter Abend dreht nicht gleich alles hoch\.$", r"The heating curve uses the mean of the current temperature and the multi-day mean$1 – one cold evening does not turn everything up."),
     (r"^Für elektrische Heizung \(Wärmepumpe, Heizstab, Infrarot\): (.+)$", r"For electric heating (heat pump, heating rod, infrared): when the house power exceeds the limit, IHC lowers all rooms a little until the power is back below 90 %."),
     (r"^IHC gibt die Ventilöffnung aus der Regelabweichung vor (.*)$", r"IHC sets the valve opening from the control error $1"),

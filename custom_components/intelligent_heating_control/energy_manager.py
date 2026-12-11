@@ -170,8 +170,12 @@ class EnergyManagerMixin:
             return True
         if rdata.get("demand", 0.0) > 0:
             return True
-        # Fallback (mirrors climate.py hvac_action): TRV doesn't report state,
-        # count as heating whenever the room is below its target temperature.
+        # Fallback (mirrors climate.py hvac_action): only for a TRV that reports nothing at
+        # all. A TRV that reports its temperature (eq3 etc.) but no valve/hvac_action is
+        # covered by trv_any_heating/demand above – counting "below target" here as well
+        # ran the runtime all day for a room idling inside its deadband (17.6 vs 18.0).
+        if rdata.get("trv_raw_temp") is not None:
+            return False
         current = rdata.get("current_temp")
         target = rdata.get("target_temp")
         return current is not None and target is not None and current < target

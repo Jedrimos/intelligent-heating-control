@@ -81,3 +81,26 @@ async def test_runtime_session_across_midnight_is_split(hass, setup_ihc, freezer
     assert 105 <= today <= 125, today
     assert 110 <= yesterday <= 130, yesterday
     assert 105 <= coord.get_room_runtime_today_minutes("wz") <= 125
+
+
+async def test_runtime_not_counted_inside_deadband_without_valve_signal(hass, setup_ihc, freezer):
+    """eq3-style TRV: reports its temperature, but no valve position or hvac_action.
+    A room idling just below target inside the deadband (demand 0) is not heating –
+    climate.hvac_action already said "idle", the runtime counter still ran all day."""
+    at(freezer, 6)
+    hass.states.async_set("climate.trv_wz", "heat", {
+        "current_temperature": 18.5, "temperature": 18.0,
+        "hvac_modes": ["off", "heat"], "min_temp": 5, "max_temp": 30,
+    })
+    temp_sensor(hass, "sensor.t_wz", 17.8)
+    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz", comfort_temp=18.0,
+                                      eco_offset=0.0, sleep_offset=0.0, deadband=0.5)])
+    await cycle(hass, coord)
+    for _ in range(12):
+        freezer.tick(600)
+        await cycle(hass, coord)
+    rd = coord.data["rooms"]["wz"]
+    assert rd["demand"] == 0, rd["demand"]
+    assert rd["current_temp"] < rd["target_temp"], (rd["current_temp"], rd["target_temp"])
+    assert coord.get_room_runtime_today_minutes("wz") == 0
+    assert coord.get_heating_runtime_today_minutes() == 0

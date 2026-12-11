@@ -77,24 +77,30 @@ async def test_group_change_does_not_leave_reload_suppressed(hass, setup_ihc, fr
     assert coord._suppress_reload is False
 
 
+def _notes(hw, kind, nid):
+    return [c for c in hw.of("persistent_notification", kind) if c.get("notification_id") == nid]
+
+
 async def test_heating_period_notification(hass, setup_ihc, freezer):
+    """v2.8.6 – a notification (bell), not a Repairs issue; created once, dismissed again."""
     at(freezer, 12)
     base(hass, t=17.0)
     hass.states.async_set("input_boolean.heizperiode", "off")
     coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")], heating_period_entity="input_boolean.heizperiode")
-    await cycle(hass, coord)
+    await cycle(hass, coord, 2)
     from homeassistant.helpers import issue_registry as ir
     reg = ir.async_get(hass)
-    issue = reg.async_get_issue("intelligent_heating_control", "heating_period_blocked_wz")
-    assert issue is not None and issue.translation_placeholders == {"room": "Wohnzimmer"}   # v2.7: Repairs
+    assert reg.async_get_issue("intelligent_heating_control", "heating_period_blocked_wz") is None
+    notes = _notes(hw, "create", "ihc_heating_period_blocked_wz")
+    assert len(notes) == 1 and "Wohnzimmer" in notes[0]["title"]
     assert hw.of("climate", "set_hvac_mode", "climate.trv_wz")[-1]["hvac_mode"] == "off"
     hass.states.async_set("input_boolean.heizperiode", "on")
     await cycle(hass, coord)
-    assert reg.async_get_issue("intelligent_heating_control", "heating_period_blocked_wz") is None
+    assert _notes(hw, "dismiss", "ihc_heating_period_blocked_wz")
 
 
-async def test_warmup_stall_is_a_repair_issue(hass, setup_ihc, freezer):
-    """v2.7 – 'room is not warming up' appears under Repairs and clears itself."""
+async def test_warmup_stall_is_a_notification(hass, setup_ihc, freezer):
+    """v2.8.6 – 'room is not warming up' is a notification and clears itself."""
     at(freezer, 12)
     base(hass)
     coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")])
@@ -103,8 +109,26 @@ async def test_warmup_stall_is_a_repair_issue(hass, setup_ihc, freezer):
     coord._check_warmup_stall_notifications({"wz": {"warmup_stall_active": True,
                                                     "warmup_stall_minutes_elapsed": 140,
                                                     "warmup_stall_expected_minutes": 60}})
-    issue = reg.async_get_issue("intelligent_heating_control", "warmup_stall_wz")
-    assert issue.translation_key == "warmup_stall"
-    assert issue.translation_placeholders == {"room": "Wohnzimmer", "minutes": "140", "expected": "60"}
-    coord._check_warmup_stall_notifications({"wz": {"warmup_stall_active": False}})
+    await hass.async_block_till_done()
     assert reg.async_get_issue("intelligent_heating_control", "warmup_stall_wz") is None
+    note = _notes(hw, "create", "ihc_warmup_stall_wz")[0]
+    assert "Wohnzimmer" in note["title"] and "140 min" in note["message"] and "60 min" in note["message"]
+    coord._check_warmup_stall_notifications({"wz": {"warmup_stall_active": False}})
+    await hass.async_block_till_done()
+    assert _notes(hw, "dismiss", "ihc_warmup_stall_wz")
+
+
+async def test_legacy_warning_repairs_are_removed(hass, setup_ihc, freezer):
+    """Repairs issues created by versions before 2.8.6 disappear after the update."""
+    at(freezer, 12)
+    base(hass)
+    from homeassistant.helpers import issue_registry as ir
+    ir.async_create_issue(hass, "intelligent_heating_control", "mould_risk_wz", is_fixable=False,
+                          severity=ir.IssueSeverity.WARNING, translation_key="mould_risk",
+                          translation_placeholders={"room": "Wohnzimmer", "index": "1.2"})
+    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")])
+    from datetime import timedelta
+    coord._startup_time -= timedelta(minutes=10)
+    coord._repair_check_counter = 0
+    coord._check_repairs()
+    assert ir.async_get(hass).async_get_issue("intelligent_heating_control", "mould_risk_wz") is None
