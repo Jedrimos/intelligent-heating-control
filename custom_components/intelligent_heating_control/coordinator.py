@@ -33,6 +33,7 @@ from .const import CURVE_REFERENCE_OUTDOOR  # °C: where the heating curve is "n
 from .const import BACKUP_FORMAT
 from . import load_shedding as load_shed_mod, occupancy as occupancy_mod, solar_forecast as solar_forecast_mod
 from . import valve_control as valve_control_mod
+from . import push as push_mod
 from .weekly_report import text as weekly_report_text
 from .dewpoint_guard import (
     DRYING_MINUTES, DRYING_RAISE_K, SHOWER_WINDOW_MIN, detect_shower,
@@ -250,6 +251,14 @@ from .const import (
     EVENT_MONTHLY_REPORT,
     CONF_STATIC_ENERGY_PRICE,
     CONF_WINDOW_REMINDER_MINUTES,
+    CONF_PUSH_TARGETS,
+    CONF_PUSH_KINDS,
+    CONF_PUSH_QUIET_START,
+    DEFAULT_PUSH_QUIET_START,
+    CONF_PUSH_QUIET_END,
+    DEFAULT_PUSH_QUIET_END,
+    CONF_PUSH_ONLY_HOME,
+    DEFAULT_PUSH_ONLY_HOME,
     DEFAULT_WINDOW_REMINDER_MINUTES,
     EVENT_WINDOW_OPEN_TOO_LONG,
     CONF_SAVING_OFFSET,
@@ -597,6 +606,10 @@ class IHCCoordinator(
         # transient (not persisted), just tracks rising/falling edges to avoid re-firing
         # the same persistent_notification every update cycle.
         self._heating_period_notified_rooms: set = set()
+        # v3.0.0 – push to phones: what was pushed (or waits for the end of the quiet
+        # hours / a "remind me later"), by notification key; transient like the bell
+        self._push_active: Dict[str, dict] = {}
+        self._push_listener_unsub: Optional[Any] = None
 
         # v1.8 – CO₂ rate-of-rise tracking per room: {room_id: [(datetime, ppm), ...]}
         self._co2_history: Dict[str, list] = {}
@@ -660,6 +673,7 @@ class IHCCoordinator(
             self._setup_window_listeners()
             self._setup_ha_schedule_listeners()
             self._setup_trv_listeners()
+            self._setup_push_listener()
 
     async def async_load_runtime_state(self) -> None:
         """Load persisted runtime state from Store."""
@@ -1048,6 +1062,8 @@ class IHCCoordinator(
                 self._record_manual_trigger(room_id, {"cause": "ihc_panel"})
         else:
             # Clear manual tracking when leaving manual mode
+            if f"manual_override_{room_id}" in self._push_active:
+                self._dismiss(f"manual_override_{room_id}")   # v3.0.0 – push on the phone is obsolete
             self._room_manual_since.pop(room_id, None)
             self._room_manual_period_key.pop(room_id, None)
             self._room_manual_sched_states.pop(room_id, None)
@@ -1489,11 +1505,153 @@ class IHCCoordinator(
         self.hass.async_create_task(self.hass.services.async_call(
             "persistent_notification", "create",
             {"title": title, "message": message, "notification_id": f"ihc_{key}"}))
+        self._push(key, title, message)
 
     def _dismiss(self, key: str) -> None:
         ir.async_delete_issue(self.hass, DOMAIN, key)
         self.hass.async_create_task(self.hass.services.async_call(
             "persistent_notification", "dismiss", {"notification_id": f"ihc_{key}"}))
+        self._push_clear(key)
+
+    # ── v3.0.0 push to phones (companion app), see push.py ───────────────────
+    # Every bell notification that goes through _notify can also be pushed: once per
+    # occurrence (a refreshed text does not buzz again), held back during the quiet hours,
+    # removed from the phones again by _dismiss. Buttons send mobile_app_notification_action.
+
+    def _push_targets(self, cfg: Optional[dict] = None) -> list[str]:
+        cfg = cfg if cfg is not None else self.get_config()
+        raw = cfg.get(CONF_PUSH_TARGETS) or []
+        if isinstance(raw, str):
+            raw = [raw]
+        return [push_mod.service_name(t) for t in raw if push_mod.service_name(t)]
+
+    def _push_quiet(self, cfg: dict) -> bool:
+        return push_mod.in_quiet_hours(
+            dt_util.now().strftime("%H:%M"),
+            cfg.get(CONF_PUSH_QUIET_START, DEFAULT_PUSH_QUIET_START),
+            cfg.get(CONF_PUSH_QUIET_END, DEFAULT_PUSH_QUIET_END))
+
+    def _push(self, key: str, title: str, message: str) -> None:
+        cfg = self.get_config()
+        kind = push_mod.kind_of(key)
+        kinds = cfg.get(CONF_PUSH_KINDS)
+        if not isinstance(kinds, list):
+            kinds = push_mod.DEFAULT_KINDS
+        if kind is None or kind not in kinds or not self._push_targets(cfg):
+            return
+        entry = self._push_active.get(key)
+        if entry is not None:
+            # already pushed / waiting: only keep the newest text for a later send
+            entry.update(title=title, message=message)
+            return
+        self._push_active[key] = {"title": title, "message": message, "kind": kind,
+                                  "room_id": push_mod.room_of(key), "sent_to": [], "due": None}
+        if not self._push_quiet(cfg):
+            self._push_send(key)
+
+    def _push_send(self, key: str) -> None:
+        entry = self._push_active.get(key)
+        if entry is None:
+            return
+        cfg = self.get_config()
+        en = not str(self.hass.config.language or "de").lower().startswith("de")
+        data = push_mod.payload(entry["title"], entry["message"], f"ihc_{key}",
+                                push_mod.actions_for(entry["kind"], key, entry["room_id"], en))
+        sent = self._push_to(self._push_targets(cfg), data,
+                             only_home=bool(cfg.get(CONF_PUSH_ONLY_HOME, DEFAULT_PUSH_ONLY_HOME)))
+        entry["sent_to"] = sorted(set(entry["sent_to"]) | set(sent))
+        entry["due"] = None
+        entry["sent"] = True
+        if entry["kind"] == "reports":
+            self._push_active.pop(key, None)   # a report is pushed once and stays on the phone
+
+    def _push_target_home(self, service: str) -> bool:
+        """Only-at-home: the phone's own device tracker if there is one, else anyone home."""
+        tracker = push_mod.tracker_for(service)
+        st = self.hass.states.get(tracker) if tracker else None
+        if st is not None and st.state not in ("unknown", "unavailable"):
+            return st.state == "home"
+        return self._check_presence() is not False
+
+    def _push_to(self, targets: list[str], data: dict, only_home: bool = False) -> list[str]:
+        """Send to the notify services that exist (a removed phone is skipped, not an error)."""
+        sent = []
+        for target in targets:
+            if not self.hass.services.has_service("notify", target):
+                _LOGGER.debug("IHC: push target notify.%s not found", target)
+                continue
+            if only_home and not self._push_target_home(target):
+                continue
+            self.hass.async_create_task(self._async_push_call(target, data))
+            sent.append(target)
+        return sent
+
+    async def _async_push_call(self, target: str, data: dict) -> None:
+        try:
+            await self.hass.services.async_call("notify", target, data, blocking=True)
+        except Exception as exc:  # noqa: BLE001 - a phone problem must never break the cycle
+            _LOGGER.warning("IHC: push to notify.%s failed: %s", target, exc)
+
+    def _push_clear(self, key: str) -> None:
+        entry = self._push_active.pop(key, None)
+        if entry and entry.get("sent_to"):
+            self._push_to(entry["sent_to"], push_mod.clear_payload(f"ihc_{key}"))
+
+    def _push_tick(self) -> None:
+        """Every cycle: send what waited for the end of the quiet hours or a reminder."""
+        if not self._push_active:
+            return
+        cfg = self.get_config()
+        if self._push_quiet(cfg):
+            return
+        now = dt_util.utcnow()
+        for key, entry in list(self._push_active.items()):
+            if not entry.get("sent") or (entry.get("due") and now >= entry["due"]):
+                self._push_send(key)
+
+    def _setup_push_listener(self) -> None:
+        if self._push_listener_unsub is None:
+            self._push_listener_unsub = self.hass.bus.async_listen(
+                "mobile_app_notification_action", self._on_push_action)
+
+    @callback
+    def _on_push_action(self, event) -> None:
+        """A button of an IHC push was pressed on a phone."""
+        parsed = push_mod.parse_action((event.data or {}).get("action"))
+        if parsed is None:
+            return
+        verb, arg = parsed
+        if verb == "SNOOZE":
+            entry = self._push_active.get(arg)
+            if entry is not None:
+                entry["due"] = dt_util.utcnow() + timedelta(minutes=push_mod.SNOOZE_MINUTES)
+            return
+        if not self.get_room_config(arg):
+            return
+        if verb == "BOOST":
+            self.set_room_boost(arg, push_mod.BOOST_MINUTES)
+        elif verb == "AUTO":
+            self.set_room_mode(arg, ROOM_MODE_AUTO)
+        self._dismiss_room_pushes(arg, verb)
+
+    def _dismiss_room_pushes(self, room_id: str, verb: str) -> None:
+        """After a button did its job, its notification is done (bell + phones)."""
+        key = {"BOOST": f"heating_period_blocked_{room_id}", "AUTO": f"manual_override_{room_id}"}.get(verb)
+        if key:
+            self._dismiss(key)
+            if verb == "BOOST":
+                self._heating_period_notified_rooms.discard(room_id)
+
+    def async_push_test(self, targets: Optional[list] = None) -> dict:
+        """Test message to the given (or the saved) phones, regardless of quiet hours."""
+        names = [push_mod.service_name(t) for t in (targets if targets is not None else self._push_targets()) if t]
+        data = push_mod.payload(
+            self._t("IHC: Test", "IHC: test"),
+            self._t("So sehen Hinweise von IHC auf diesem Handy aus.",
+                    "This is how IHC notifications look on this phone."),
+            "ihc_push_test", [])
+        sent = self._push_to(names, data)
+        return {"sent": sent, "missing": [n for n in names if n not in sent]}
 
     def _purge_legacy_warning_issues(self) -> None:
         """Drop Repairs issues of the warnings that are notifications since 2.8.6."""
@@ -1738,25 +1896,21 @@ class IHCCoordinator(
                     "room_id": room_id, "room_name": name, "minutes": open_min,
                     "outdoor_temp": outdoor_temp, "auto_detected": bool(rdata.get("window_auto_detected")),
                 })
-                self.hass.async_create_task(self.hass.services.async_call(
-                    "persistent_notification", "create", {
-                        "title": self._t(f"IHC: Fenster in {name} schließen?", f"IHC: close the window in {name}?"),
-                        "message": self._t(
-                            f"In **{name}** ist seit {open_min} min ein Fenster offen"
-                            + (f" (draußen {outdoor_temp:.0f} °C)" if outdoor_temp is not None else "")
-                            + ". Stoßlüften für 5–10 Minuten reicht – danach heizt IHC das Zimmer wieder.",
-                            f"A window in **{name}** has been open for {open_min} min"
-                            + (f" ({outdoor_temp:.0f} °C outside)" if outdoor_temp is not None else "")
-                            + ". 5–10 minutes of airing are enough – IHC heats the room again afterwards.",
-                        ),
-                        "notification_id": f"ihc_window_open_{room_id}",
-                    },
-                ))
+                self._notify(
+                    f"window_open_{room_id}",
+                    self._t(f"IHC: Fenster in {name} schließen?", f"IHC: close the window in {name}?"),
+                    self._t(
+                        f"In **{name}** ist seit {open_min} min ein Fenster offen"
+                        + (f" (draußen {outdoor_temp:.0f} °C)" if outdoor_temp is not None else "")
+                        + ". Stoßlüften für 5–10 Minuten reicht – danach heizt IHC das Zimmer wieder.",
+                        f"A window in **{name}** has been open for {open_min} min"
+                        + (f" ({outdoor_temp:.0f} °C outside)" if outdoor_temp is not None else "")
+                        + ". 5–10 minutes of airing are enough – IHC heats the room again afterwards.",
+                    ),
+                )
             elif not due and room_id in self._window_reminder_sent and since is None:
                 self._window_reminder_sent.discard(room_id)
-                self.hass.async_create_task(self.hass.services.async_call(
-                    "persistent_notification", "dismiss", {"notification_id": f"ihc_window_open_{room_id}"},
-                ))
+                self._dismiss(f"window_open_{room_id}")
 
     def _check_warmup_stall_notifications(self, room_data: Dict[str, dict]) -> None:
         """Notify when a room has been calling for heat far longer than its own learned
@@ -3048,6 +3202,7 @@ class IHCCoordinator(
         self._check_heating_period_notifications(room_data, summer_mode, heating_period_active)
         self._check_warmup_stall_notifications(room_data)
         self._check_window_reminders(room_data, ctx.get("outdoor_temp"))
+        self._push_tick()
         try:
             self._check_repairs()
         except Exception:
@@ -3257,10 +3412,9 @@ class IHCCoordinator(
         text = savings_mod.month_report(
             done.get("month", ""), done.get("consumption"), done.get("heat", {}), p["efficiency"],
             self._energy_calibration_factor, self._savings_price(), (prev or {}).get("consumption"), notes, en=en)
-        self.hass.async_create_task(self.hass.services.async_call("persistent_notification", "create", {
-            "title": self._t(f"IHC Monatsbericht {done.get('month', '')}", f"IHC monthly report {done.get('month', '')}"),
-            "message": text, "notification_id": "ihc_monthly_report",
-        }))
+        self._notify("monthly_report",
+                     self._t(f"IHC Monatsbericht {done.get('month', '')}", f"IHC monthly report {done.get('month', '')}"),
+                     text)
         self.hass.bus.async_fire(EVENT_MONTHLY_REPORT, {
             "month": done.get("month"), "consumption_kwh": done.get("consumption"),
             "saved_kwh": self._savings_final(done.get("heat", {})), "notes": notes,
@@ -3327,25 +3481,22 @@ class IHCCoordinator(
                 action = "ventilate" if until - now > DRYING_MINUTES * 60 else "drying"
                 if airing:
                     action = "ok"
-        nid = f"ihc_ventilate_{room_id}"
         if action == "ventilate" and room_id not in self._ventilate_notified:
             self._ventilate_notified.add(room_id)
             humid = self._week.setdefault("humid", {})
             humid[name] = humid.get(name, 0) + 1
             hum = f"{rh:.0f} %" if rh is not None else "?"
-            self.hass.async_create_task(self.hass.services.async_call(
-                "persistent_notification", "create", {
-                    "title": self._t(f"IHC: {name} lüften", f"IHC: air {name}"),
-                    "message": self._t(
-                        f"In **{name}** ist die Luft feucht ({hum}). 5–10 Minuten Stoßlüften – sonst "
-                        "wird es an Fenster und Ecken nass. Danach heizt IHC wenn nötig kurz nach.",
-                        f"The air in **{name}** is humid ({hum}). Air the room for 5–10 minutes, "
-                        "otherwise windows and corners get wet. IHC heats a little afterwards if needed."),
-                    "notification_id": nid}))
+            self._notify(
+                f"ventilate_{room_id}",
+                self._t(f"IHC: {name} lüften", f"IHC: air {name}"),
+                self._t(
+                    f"In **{name}** ist die Luft feucht ({hum}). 5–10 Minuten Stoßlüften – sonst "
+                    "wird es an Fenster und Ecken nass. Danach heizt IHC wenn nötig kurz nach.",
+                    f"The air in **{name}** is humid ({hum}). Air the room for 5–10 minutes, "
+                    "otherwise windows and corners get wet. IHC heats a little afterwards if needed."))
         elif action != "ventilate" and room_id in self._ventilate_notified:
             self._ventilate_notified.discard(room_id)
-            self.hass.async_create_task(self.hass.services.async_call(
-                "persistent_notification", "dismiss", {"notification_id": nid}))
+            self._dismiss(f"ventilate_{room_id}")
         return info, action
 
     # ── v2.8 helpers ──────────────────────────────────────────────────────
@@ -3591,9 +3742,7 @@ class IHCCoordinator(
         self.hass.bus.async_fire(EVENT_WEEKLY_REPORT, {"week_start": week["start"], "consumption_kwh": week.get("consumption"),
                                                        "saved_kwh": round(saved, 2), "humid": week.get("humid", {}),
                                                        "manual_changes": manual})
-        self.hass.async_create_task(self.hass.services.async_call("persistent_notification", "create", {
-            "title": self._t("IHC: Wochenbericht", "IHC: weekly report"), "message": body,
-            "notification_id": "ihc_weekly_report"}))
+        self._notify("weekly_report", self._t("IHC: Wochenbericht", "IHC: weekly report"), body)
 
     def _update_afterheat(self, room_id: str, rdata: dict, frost_temp: float,
                           disturbed: bool, enabled: bool) -> Optional[float]:

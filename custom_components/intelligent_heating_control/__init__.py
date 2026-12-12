@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
 from .heating_curve import same_curve
+from . import push as push_mod
 from .const import (
     CONF_CURVE_POINTS,
     CONF_GROUPS,
@@ -21,6 +22,11 @@ from .const import (
     UPGRADE_NOTICE_VERSION,
     SERVICE_UPGRADE_REPORT,
     SERVICE_DISMISS_UPGRADE_NOTICE,
+    SERVICE_PUSH_TEST,
+    CONF_PUSH_TARGETS,
+    CONF_PUSH_KINDS,
+    CONF_PUSH_QUIET_START,
+    CONF_PUSH_QUIET_END,
     SERVICE_COPY_SCHEDULE,
     SERVICE_APPLY_SCHEDULE_SUGGESTION,
     CONF_DIRECT_VALVE_CONTROL,
@@ -213,20 +219,21 @@ def _coerce_bool(value: Any) -> bool:
     return bool(value)
 
 
-def async_register_admin_service(hass: HomeAssistant, domain: str, service: str, handler) -> None:
+def async_register_admin_service(hass: HomeAssistant, domain: str, service: str, handler,
+                                 supports_response: SupportsResponse = SupportsResponse.NONE) -> None:
     """Admin-only service WITHOUT a call-data schema.
 
     HA's own async_register_admin_service defaults to an empty schema that rejects every
     key since HA 2026.11 ("not a valid option at 'id'"), breaking all our admin services.
     """
-    async def _admin_handler(call: ServiceCall) -> None:
+    async def _admin_handler(call: ServiceCall):
         if call.context.user_id:
             user = await hass.auth.async_get_user(call.context.user_id)
             if user is None or not user.is_admin:
                 raise Unauthorized(context=call.context)
-        await handler(call)
+        return await handler(call)
 
-    hass.services.async_register(domain, service, _admin_handler)
+    hass.services.async_register(domain, service, _admin_handler, supports_response=supports_response)
 
 
 def _flat_if_old_default(curve):
@@ -327,7 +334,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         SERVICE_ACTIVATE_GUEST_MODE, SERVICE_DEACTIVATE_GUEST_MODE, SERVICE_RESET_STATS,
         SERVICE_RESET_ALL_ROOMS, SERVICE_FEEL, SERVICE_RESET_COMFORT_LEARNING,
         SERVICE_COPY_SCHEDULE, SERVICE_APPLY_SCHEDULE_SUGGESTION,
-        SERVICE_UPGRADE_REPORT, SERVICE_DISMISS_UPGRADE_NOTICE,
+        SERVICE_UPGRADE_REPORT, SERVICE_DISMISS_UPGRADE_NOTICE, SERVICE_PUSH_TEST,
         # v1.7 – Heizgruppen (must be unregistered here too)
         SERVICE_ADD_GROUP, SERVICE_REMOVE_GROUP, SERVICE_UPDATE_GROUP, SERVICE_SET_GROUP_MODE,
     ]:
@@ -342,7 +349,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             await coord._async_save_runtime_state()
         # v2.7.1 – drop state listeners so a reload doesn't leave the old coordinator
         # reacting to window/schedule/thermostat changes
-        for attr in ("_window_listener_unsub", "_ha_sched_listener_unsub", "_trv_listener_unsub"):
+        for attr in ("_window_listener_unsub", "_ha_sched_listener_unsub", "_trv_listener_unsub",
+                     "_push_listener_unsub"):
             unsub = getattr(coord, attr, None)
             if callable(unsub):
                 unsub()
@@ -723,6 +731,8 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         "window_auto_detect_minutes", "window_auto_detect_hold_minutes",
         # v2.6 – Sparen / virtuelle Anwesenheit
         "saving_offset", "window_reminder_minutes", "presence_auto_persons",
+        # v3.0.0 – push to phones
+        "push_targets", "push_kinds", "push_quiet_start", "push_quiet_end", "push_only_home",
         # v2.6 – Komfort
         "wakeup_alarm_entities", "wakeup_preheat_minutes", "wakeup_comfort_minutes",
         "person_preferences", "feel_duration_minutes", "feel_learning_enabled",
@@ -732,8 +742,27 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         "degree_day_base_temp", "degree_day_threshold_temp",
     })
 
+    def _push_settings_problem(updates: dict) -> str | None:
+        """v3.0.0 – push settings are stored as given, so check them first."""
+        for key in (CONF_PUSH_TARGETS, CONF_PUSH_KINDS):
+            if key in updates and not (isinstance(updates[key], list)
+                                       and all(isinstance(x, str) for x in updates[key])):
+                return f"{key} must be a list of texts"
+        if CONF_PUSH_KINDS in updates and any(k not in push_mod.KINDS for k in updates[CONF_PUSH_KINDS]):
+            return f"push_kinds: unknown kind (allowed: {', '.join(push_mod.KINDS)})"
+        for key in (CONF_PUSH_QUIET_START, CONF_PUSH_QUIET_END):
+            if key in updates and not push_mod.valid_time(updates[key]):
+                return f"{key} must be HH:MM or empty"
+        return None
+
     async def handle_update_global_settings(call: ServiceCall) -> None:
         updates = {k: v for k, v in call.data.items() if k in global_setting_keys}
+        problem = _push_settings_problem(updates)
+        if problem:
+            raise HomeAssistantError(problem)
+        if CONF_PUSH_TARGETS in updates:
+            updates[CONF_PUSH_TARGETS] = [push_mod.service_name(t) for t in updates[CONF_PUSH_TARGETS]
+                                          if push_mod.service_name(t)]
         if updates:
             await coordinator.async_update_global_settings(updates)
 
@@ -940,6 +969,17 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         """v3.0.0 – update assistant: per room what it heated to up to 2.8 and now."""
         return coordinator.build_upgrade_report()
 
+    async def handle_push_test(call: ServiceCall):
+        """v3.0.0 – test push to the given phones (the settings card, before saving) or the
+        saved ones. Answers {sent, missing}."""
+        targets = call.data.get("targets")
+        if targets is not None and not (isinstance(targets, list) and all(isinstance(t, str) for t in targets)):
+            raise HomeAssistantError("targets must be a list of notify services")
+        result = coordinator.async_push_test(targets)
+        if not result["sent"]:
+            raise HomeAssistantError("No phone reached: " + (", ".join(result["missing"]) or "no phone selected"))
+        return result if call.return_response else None
+
     async def handle_dismiss_upgrade_notice(call: ServiceCall) -> None:
         """v3.0.0 – the update assistant was read: don't open it by itself any more."""
         await coordinator.async_dismiss_upgrade_notice()
@@ -962,6 +1002,8 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
     async_register_admin_service(hass, DOMAIN, SERVICE_RESET_STATS, handle_reset_stats)
     async_register_admin_service(hass, DOMAIN, SERVICE_IMPORT_CONFIG, handle_import_config)
     async_register_admin_service(hass, DOMAIN, SERVICE_DISMISS_UPGRADE_NOTICE, handle_dismiss_upgrade_notice)
+    async_register_admin_service(hass, DOMAIN, SERVICE_PUSH_TEST, handle_push_test,
+                                 supports_response=SupportsResponse.OPTIONAL)
 
     # Day-to-day operational services stay open to any authenticated user,
     # same as HA's own built-in climate services.

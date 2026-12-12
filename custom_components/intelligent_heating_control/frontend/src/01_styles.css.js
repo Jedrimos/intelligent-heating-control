@@ -566,6 +566,15 @@ const STYLES = `
     .upg-name { white-space: nowrap; }
     .upg-comfort.form-input { width: 58px; padding: 4px; }
   }
+  /* ── Aufs Handy (v3.0.0) ──────────────────────────────────────────────── */
+  .push-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .settings-item label.push-opt { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; cursor: pointer;
+    font-size: 13px; font-weight: 400; color: var(--primary-text-color); }
+  .push-opt-name { font-weight: 500; }
+  .push-opt small { grid-column: 2; font-size: 11px; font-weight: 400; color: var(--secondary-text-color); }
+  .push-opt.missing .push-opt-name { color: var(--secondary-text-color); text-decoration: line-through; }
+  .push-quiet { display: flex; align-items: center; gap: 8px; }
+  .push-quiet .form-input { flex: 0 1 10em; min-width: 8.5em; }
   /* ── Wochenplan aller Zimmer / Wochenansicht (v3.0.0) ───────────────────── */
   .wk-title { flex-wrap: wrap; }
   .wk-viewtoggle { margin-left: auto; display: inline-flex; border: 1px solid var(--divider-color, #444); border-radius: 16px; overflow: hidden; }

@@ -32,6 +32,7 @@ auf dem Tisch liegen.
   direkt anpassbar, flache Kurve mit einem Klick.
 - Ungespeicherte Änderungen im Zimmer werden markiert, IHC fragt vor dem Verlassen.
 - Wochenplan aller Zimmer (Heatmap) mit „Was wäre wenn“ (Gäste, Kids da, niemand zu Hause …).
+- Hinweise aufs Handy mit Knöpfen (erinnern, 1 h heizen, zurück auf Auto), Ruhezeit, nur zu Hause.
 
 Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
 Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
@@ -206,8 +207,8 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 ### Erweiterte Anomalie-Erkennung
 
 - **Energieanomalie**: „Diese Woche 40 % mehr Verbrauch als der Durchschnitt – Ursache?"
-- **Push-Benachrichtigungen** über den HA-Notification-Service für alle Diagnose-Alarme
-  (Grundlage kommt mit 3.0.0: Push aufs Handy mit Aktions-Knöpfen)
+- **Push für weitere Diagnose-Alarme** (Ventil klemmt, Sensor ausgefallen, Batterie leer) –
+  die Grundlage gibt es seit 3.0.0 (`push.py`, Karte „📱 Aufs Handy“), es fehlen nur die Arten
 - Baut auf der bestehenden Stuck-Valve-/Sensor-/Wärmebrücken-Erkennung auf
 
 ### Gebäude-thermisches Modell

@@ -652,6 +652,14 @@ Beide Stellen sind immer gemeinsam zu ändern:
   Wohlfühltemperatur). Zimmer-Wochenansicht und „Wochenplan aller Zimmer“ zeichnen daraus; ändert
   sich die Regel in `room_logic._calculate_target_temp`, dann auch dort. `sim` = „Was wäre wenn“
   (`_conditionKey`/`_conditionMet(entry, sim)` in 08_modals.js).
+- **Hinweise aufs Handy (seit 3.0.0):** Jeder Hinweis an den Nutzer läuft über
+  `coordinator._notify(key, title, message)` / `_dismiss(key)` (Glocke + Push), nie direkt über
+  `persistent_notification`. Die Push-Art leitet `push.kind_of()` aus dem Präfix des Keys ab
+  (`push._PREFIXES`) – eine neue Hinweis-Art braucht dort ein Präfix, in `push.KINDS` einen
+  Namen und in `05_tab_settings.js` (`PUSH_KINDS`) eine Zeile. Knöpfe: `push.actions_for()`,
+  ausgeführt in `coordinator._on_push_action()` (Event `mobile_app_notification_action`,
+  Aktions-ID `IHC_<VERB>__<room_id>`, Zimmer wird geprüft). Ruhezeit/„nur zu Hause“ hält
+  `_push_tick()` nach; ein schon gemeldeter Hinweis wird nur aktualisiert (kein neues Klingeln).
 - **Import-Prüfung:** `import_config` prüft vor dem Einspielen (`_backup_problem` in `__init__.py`):
   Listen-/Objekt-Felder eines Zimmers müssen Listen/Objekte sein, Zahlen Zahlen (auch als Text),
   Zeitpläne/Kurve/Gruppen ihre Struktur haben. Text-/Ja-Nein-Felder bleiben großzügig (ältere

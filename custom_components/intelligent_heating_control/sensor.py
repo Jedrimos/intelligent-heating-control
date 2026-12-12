@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from . import push as push_mod
 from .const import (
     CURVE_REFERENCE_OUTDOOR,
     CONF_MIN_FLOW_ROOM,
@@ -73,6 +74,14 @@ from .const import (
     DEFAULT_PRESENCE_AUTO_PERSONS,
     CONF_WINDOW_REMINDER_MINUTES,
     DEFAULT_WINDOW_REMINDER_MINUTES,
+    CONF_PUSH_TARGETS,
+    CONF_PUSH_KINDS,
+    CONF_PUSH_QUIET_START,
+    DEFAULT_PUSH_QUIET_START,
+    CONF_PUSH_QUIET_END,
+    DEFAULT_PUSH_QUIET_END,
+    CONF_PUSH_ONLY_HOME,
+    DEFAULT_PUSH_ONLY_HOME,
     CONF_SAVING_OFFSET,
     DEFAULT_SAVING_OFFSET,
     CONF_WINDOW_AUTO_DETECT_DROP,
@@ -430,6 +439,13 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "window_auto_detect_hold_minutes": cfg.get(CONF_WINDOW_AUTO_DETECT_HOLD_MINUTES, DEFAULT_WINDOW_AUTO_DETECT_HOLD_MINUTES),
             "saving_offset":                   cfg.get(CONF_SAVING_OFFSET, DEFAULT_SAVING_OFFSET),
             "window_reminder_minutes":         cfg.get(CONF_WINDOW_REMINDER_MINUTES, DEFAULT_WINDOW_REMINDER_MINUTES),
+            # v3.0.0 – push to phones
+            "push_targets":                    list(cfg.get(CONF_PUSH_TARGETS) or []),
+            "push_kinds":                      (list(cfg[CONF_PUSH_KINDS]) if isinstance(cfg.get(CONF_PUSH_KINDS), list)
+                                                else list(push_mod.DEFAULT_KINDS)),
+            "push_quiet_start":                cfg.get(CONF_PUSH_QUIET_START, DEFAULT_PUSH_QUIET_START),
+            "push_quiet_end":                  cfg.get(CONF_PUSH_QUIET_END, DEFAULT_PUSH_QUIET_END),
+            "push_only_home":                  bool(cfg.get(CONF_PUSH_ONLY_HOME, DEFAULT_PUSH_ONLY_HOME)),
             "presence_auto_persons":           cfg.get(CONF_PRESENCE_AUTO_PERSONS, DEFAULT_PRESENCE_AUTO_PERSONS),
             # v2.6 – Komfort
             "wakeup_alarm_entities":           cfg.get("wakeup_alarm_entities", []),

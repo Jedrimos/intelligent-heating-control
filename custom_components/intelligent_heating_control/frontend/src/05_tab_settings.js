@@ -16,6 +16,24 @@
     // Note: settings tab is never auto-refreshed by set hass() so values won't reset while typing.
     // Helpers: show badge in summary when a section has an active state
     const activeBadge = (label, cls = "") => `<span class="ihc-card-badge ${cls}">${label}</span>`;
+    // v3.0.0 – push to phones: the companion app's notify services (+ saved ones that are gone)
+    const pushTargets = Array.isArray(a.push_targets) ? a.push_targets : [];
+    const pushKinds = Array.isArray(a.push_kinds) ? a.push_kinds : ["window", "ventilate", "mould", "heating_period", "warmup_stall"];
+    const notifyServices = Object.keys(this._hass?.services?.notify || {}).filter(sv => sv.startsWith("mobile_app_"));
+    const pushPhones = [...new Set([...notifyServices, ...pushTargets])].map(sv => {
+      const tracker = this._hass?.states?.[`device_tracker.${sv.replace(/^mobile_app_/, "")}`];
+      return { service: sv, name: tracker?.attributes?.friendly_name || sv.replace(/^mobile_app_/, "").replace(/_/g, " "),
+               missing: !notifyServices.includes(sv) };
+    });
+    const PUSH_KINDS = [
+      ["window", "🪟 Fenster zu lange offen", "Knopf: „In 30 min erinnern“"],
+      ["ventilate", "💧 Lüften, weil die Luft feucht ist", "Knopf: „In 30 min erinnern“"],
+      ["mould", "🍄 Schimmelgefahr", ""],
+      ["heating_period", "❄️ Zimmer will heizen, aber Heizpause", "Knopf: „1 h heizen“"],
+      ["warmup_stall", "🐢 Zimmer wird nicht warm", ""],
+      ["manual", "✋ Thermostat von Hand verstellt", "Knopf: „Zurück auf Auto“"],
+      ["reports", "📊 Wochen- und Monatsbericht", ""],
+    ];
     const hasEnergy = !!(a.solar_entity || a.energy_price_entity);
     const hasCovers = Object.values(this._getRoomData()).some(r => (r.cover_entities || []).length > 0);
 
@@ -602,6 +620,59 @@
               </div>
             </div>
             <div class="btn-row"><button class="btn btn-primary card-save" id="save-window">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card" id="card-push" ${pushTargets.length ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">📱 Aufs Handy
+              ${pushTargets.length ? activeBadge("✓ Aktiv") : ""}
+            </span><span class="ihc-card-sub">Wichtige Hinweise zusätzlich als Push – mit Knöpfen zum direkten Reagieren.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="settings-grid">
+              <div class="settings-item" style="grid-column:1/-1">
+                <label>Handys</label>
+                <div class="push-list" id="push-targets">
+                  ${pushPhones.length ? pushPhones.map(ph => `
+                    <label class="push-opt${ph.missing ? " missing" : ""}">
+                      <input type="checkbox" data-target="${ihcEsc(ph.service)}" ${pushTargets.includes(ph.service) ? "checked" : ""}>
+                      <span class="push-opt-name">📱 ${this._esc(ph.name)}</span>
+                      <small>${ph.missing ? "<span>nicht gefunden</span> · " : ""}${ihcEsc("notify." + ph.service)}</small>
+                    </label>`).join("") : `<div class="form-hint">Keine Home-Assistant-App gefunden. Installiere die App auf dem Handy und melde dich an – danach erscheint das Handy hier.</div>`}
+                </div>
+              </div>
+              <div class="settings-item" style="grid-column:1/-1">
+                <label>Was soll aufs Handy?</label>
+                <div class="push-list" id="push-kinds">
+                  ${PUSH_KINDS.map(([kind, label, hint]) => `
+                    <label class="push-opt">
+                      <input type="checkbox" data-kind="${ihcEsc(kind)}" ${pushKinds.includes(kind) ? "checked" : ""}>
+                      <span class="push-opt-name">${ihcEsc(label)}</span>
+                      ${hint ? `<small>${ihcEsc(hint)}</small>` : ""}
+                    </label>`).join("")}
+                </div>
+                <span class="form-hint">Alles bleibt außerdem wie bisher in der Glocke von Home Assistant. Erledigt sich ein Hinweis (Fenster zu, Luft trocken), verschwindet er auch vom Handy.</span>
+              </div>
+              <div class="settings-item" style="grid-column:1/-1">
+                <label>🌙 Ruhezeit</label>
+                <div class="push-quiet">
+                  <input type="time" class="form-input" id="push-quiet-start" value="${ihcEsc(a.push_quiet_start ?? "22:00")}">
+                  <span>bis</span>
+                  <input type="time" class="form-input" id="push-quiet-end" value="${ihcEsc(a.push_quiet_end ?? "07:00")}">
+                </div>
+                <span class="form-hint">In der Ruhezeit wartet ein Push bis zu ihrem Ende. Beide Felder leer = keine Ruhezeit.</span>
+              </div>
+              <div class="settings-item" style="grid-column:1/-1">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                  <input type="checkbox" id="push-only-home" ${a.push_only_home ? "checked" : ""}>
+                  🏠 Nur an Handys, die gerade zu Hause sind
+                </label>
+                <span class="form-hint">Erkennt IHC am Standort der App. Wer unterwegs ist, bekommt dann z. B. keine Lüft-Erinnerung.</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="push-test">📨 Test senden</button>
+              <button class="btn btn-primary card-save" id="save-push">💾 Speichern</button>
+            </div>
           </div>
         </details>
       </section>
@@ -1514,6 +1585,36 @@
         window_reminder_minutes: reminder,
       });
       this._settingsSaved(btn, ok, "✓ Fenster gespeichert");
+    });
+
+    // v3.0.0 – Aufs Handy
+    const pushChecked = () => [...content.querySelectorAll("#push-targets input[data-target]:checked")].map(i => i.dataset.target);
+    on("#save-push", async btn => {
+      const qs = q("#push-quiet-start"), qe = q("#push-quiet-end");
+      const start = qs?.value || "", end = qe?.value || "";
+      const half = (start === "") !== (end === "");
+      qs?.classList.toggle("invalid", half && start === "");
+      qe?.classList.toggle("invalid", half && end === "");
+      if (half) { this._toast("Ruhezeit: beide Uhrzeiten angeben oder beide leer lassen"); return; }
+      const ok = await this._callService("update_global_settings", {
+        push_targets: pushChecked(),
+        push_kinds: [...content.querySelectorAll("#push-kinds input[data-kind]:checked")].map(i => i.dataset.kind),
+        push_quiet_start: start,
+        push_quiet_end: end,
+        push_only_home: chk("#push-only-home"),
+      });
+      this._settingsSaved(btn, ok, "✓ Handy-Hinweise gespeichert");
+    });
+    on("#push-test", async () => {
+      const targets = pushChecked();
+      if (!targets.length) { this._toast("Erst ein Handy auswählen"); return; }
+      try {
+        await this._hass.callWS({ type: "call_service", domain: DOMAIN, service: "push_test",
+                                  service_data: { targets }, return_response: true });
+        this._toast("✓ Test gesendet – schau aufs Handy");
+      } catch (e) {
+        this._toast("❌ Test fehlgeschlagen: " + (e.message || e));
+      }
     });
 
     // v2.6 – Komfort

@@ -22,7 +22,7 @@ Zeitpläne mit Modi und Plan-Varianten, Rechenfehler bei der Zieltemperatur beho
 Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hier mit drin).
 Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 `tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests_ha/test_backup.py`,
-`tests_ha/test_curve.py`, `tests/test_schedule_variants.py`).
+`tests_ha/test_curve.py`, `tests_ha/test_push.py`, `tests/test_schedule_variants.py`).
 
 ### ⚠️ Bitte nach dem Update prüfen
 - **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
@@ -85,6 +85,16 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 - **„Was wäre wenn …“:** Beide Wochenansichten haben Schalter für alle Bedingungen der Pläne
   (Gäste-Modus, „Kids da“, Kalender-Termin, jemand zu Hause …). Damit lässt sich ausprobieren,
   wie die Woche mit Gästen oder ohne Kinder aussieht, ohne etwas umzustellen.
+- **Hinweise aufs Handy (Einstellungen → Alltag → „📱 Aufs Handy“):** Wichtige Hinweise kommen
+  zusätzlich als Push über die Home-Assistant-App – mit Knöpfen zum direkten Reagieren:
+  „In 30 min erinnern“ (Fenster zu lange offen, Lüften wegen feuchter Luft), „1 h heizen“
+  (Zimmer will heizen, aber Heizpause) und „Zurück auf Auto“ (Thermostat von Hand verstellt).
+  Handys werden automatisch gefunden, pro Art an- und abschaltbar, mit Ruhezeit (Standard
+  22–7 Uhr, ein Push wartet bis zu ihrem Ende) und auf Wunsch nur an Handys, die gerade zu Hause
+  sind. Erledigt sich ein Hinweis (Fenster zu, Luft wieder trocken), verschwindet er auch vom
+  Handy. Ein Hinweis, der schon da ist, wird nur aktualisiert und klingelt nicht erneut. Der
+  Knopf „Test senden“ prüft die Einrichtung. Ohne ausgewähltes Handy ändert sich nichts – alles
+  bleibt wie bisher in der Glocke von Home Assistant.
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &
@@ -182,6 +192,10 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 - **Lovelace-Karten:** Beide Karten ließen sich nicht gemeinsam als klassische
   „JavaScript“-Ressource laden (YAML-Modus) – die zweite brach mit „already declared“ ab.
   Automatisch als Modul registriert (Standard) war das schon vorher in Ordnung.
+- **Übersetzung:** In Französisch, Niederländisch usw. erschienen manche Texte mit Symbol davor
+  auf Englisch (z. B. „🍄 Mould risk“), weil ein englischer Eintrag mit Symbol Vorrang vor dem
+  Eintrag der gewählten Sprache ohne Symbol hatte. Die gewählte Sprache wird jetzt immer zuerst
+  vollständig geprüft.
 
 ### Aufgeräumt
 - Über 100 ungenutzte Importe im Backend, rund 60 Übersetzungen für längst entfernte Oberflächen

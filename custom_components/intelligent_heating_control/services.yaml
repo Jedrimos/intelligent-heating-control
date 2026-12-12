@@ -1840,6 +1840,42 @@ update_global_settings:
           min: 0
           max: 120
           step: 5
+    push_targets:
+      name: Push – Handys
+      description: >-
+        notify-Dienste der Home-Assistant-App (z. B. mobile_app_pixel_8), an die IHC seine
+        Hinweise zusätzlich als Push schickt. Leer = kein Push.
+      required: false
+      selector:
+        object:
+    push_kinds:
+      name: Push – welche Hinweise
+      description: >-
+        Liste aus window, ventilate, mould, heating_period, warmup_stall, manual, reports.
+        Standard: window, ventilate, mould, heating_period, warmup_stall.
+      required: false
+      selector:
+        object:
+    push_quiet_start:
+      name: Push – Ruhezeit ab
+      description: "HH:MM, leer = keine Ruhezeit. In der Ruhezeit wartet ein Push bis zu ihrem Ende."
+      required: false
+      selector:
+        text:
+    push_quiet_end:
+      name: Push – Ruhezeit bis
+      description: "HH:MM"
+      required: false
+      selector:
+        text:
+    push_only_home:
+      name: Push – nur an Handys zu Hause
+      description: >-
+        Nur an Handys, deren Gerät (device_tracker der App) gerade zu Hause ist; ohne
+        device_tracker zählt, ob jemand zu Hause ist.
+      required: false
+      selector:
+        boolean:
           unit_of_measurement: min
     presence_auto_persons:
       name: Anwesenheit automatisch aus HA-Personen
@@ -2400,6 +2436,19 @@ dismiss_upgrade_notice:
   description: >-
     Der Update-Assistent öffnet sich danach nicht mehr von selbst. In den Einstellungen
     (Sicherung) bleibt er erreichbar.
+
+push_test:
+  name: Test-Push senden
+  description: >-
+    Schickt eine Test-Nachricht an die angegebenen Handys (oder die gespeicherten). Antwortet
+    mit den erreichten (sent) und nicht gefundenen (missing) notify-Diensten.
+  fields:
+    targets:
+      name: Handys
+      description: notify-Dienste, z. B. ["mobile_app_pixel_8"]. Leer = die gespeicherten.
+      required: false
+      selector:
+        object:
 
 activate_guest_mode:
   name: Gäste-Modus aktivieren

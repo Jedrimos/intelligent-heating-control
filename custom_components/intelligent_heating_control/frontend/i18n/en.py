@@ -861,8 +861,35 @@ EXACT.update({
     "Mindestens 2 Punkte erforderlich": "At least 2 points required",
 })
 
+EXACT.update({
+    "Aufs Handy": "To your phone",
+    "Wichtige Hinweise zusätzlich als Push – mit Knöpfen zum direkten Reagieren.": "Important notices also as a push – with buttons to react right away.",
+    "Handys": "Phones", "nicht gefunden": "not found",
+    "Keine Home-Assistant-App gefunden. Installiere die App auf dem Handy und melde dich an – danach erscheint das Handy hier.":
+        "No Home Assistant app found. Install the app on the phone and sign in – the phone then shows up here.",
+    "Was soll aufs Handy?": "What should go to your phone?",
+    "Fenster zu lange offen": "Window open too long", "Lüften, weil die Luft feucht ist": "Air out because the air is humid",
+    "Schimmelgefahr": "Mould risk", "Zimmer will heizen, aber Heizpause": "Room wants heat, but heating is paused",
+    "Zimmer wird nicht warm": "Room does not get warm", "Thermostat von Hand verstellt": "Thermostat changed by hand",
+    "Wochen- und Monatsbericht": "Weekly and monthly report",
+    "Knopf: „In 30 min erinnern“": "Button: “Remind me in 30 min”", "Knopf: „1 h heizen“": "Button: “Heat for 1 h”",
+    "Knopf: „Zurück auf Auto“": "Button: “Back to Auto”",
+    "Alles bleibt außerdem wie bisher in der Glocke von Home Assistant. Erledigt sich ein Hinweis (Fenster zu, Luft trocken), verschwindet er auch vom Handy.":
+        "Everything also stays in the Home Assistant bell as before. Once a notice is resolved (window closed, air dry), it disappears from the phone too.",
+    "Ruhezeit": "Quiet time", "bis": "to",
+    "In der Ruhezeit wartet ein Push bis zu ihrem Ende. Beide Felder leer = keine Ruhezeit.":
+        "During quiet time a push waits until it ends. Both fields empty = no quiet time.",
+    "Nur an Handys, die gerade zu Hause sind": "Only to phones that are at home right now",
+    "Erkennt IHC am Standort der App. Wer unterwegs ist, bekommt dann z. B. keine Lüft-Erinnerung.":
+        "IHC uses the app's location. Anyone who is out then gets no air-out reminder, for example.",
+    "Test senden": "Send test", "Handy-Hinweise gespeichert": "Phone notices saved",
+    "Ruhezeit: beide Uhrzeiten angeben oder beide leer lassen": "Quiet time: enter both times or leave both empty",
+    "Erst ein Handy auswählen": "Select a phone first", "Test gesendet – schau aufs Handy": "Test sent – check your phone",
+})
+
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
+    (r'^Test fehlgeschlagen: (.*)$', 'Test failed: $1'),
     (r'^Nicht gespeichert: (.+)\. Trotzdem verlassen\?$', 'Not saved: $1. Leave anyway?'),
     ('^Das Zimmer steht gerade auf „(.+)“ – der Plan gilt erst wieder auf Auto\\.$', 'The room is set to “$1” right now – the plan applies again only in Auto.'),
     ('^Systemmodus „(.+)“ ist aktiv – er hat Vorrang vor allen Plänen\\.$', 'System mode “$1” is on – it takes precedence over all plans.'),

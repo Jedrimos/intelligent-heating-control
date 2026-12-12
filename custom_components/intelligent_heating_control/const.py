@@ -762,3 +762,14 @@ UPGRADE_NOTICE_VERSION: Final = "3.0.0"
 UPGRADE_COLD_OUTDOOR: Final = -10.0                  # second comparison column: a cold day
 SERVICE_UPGRADE_REPORT: Final = "upgrade_report"
 SERVICE_DISMISS_UPGRADE_NOTICE: Final = "dismiss_upgrade_notice"
+# v3.0.0 – push to phones (companion app): IHC's notifications additionally as push messages
+# with action buttons (push.py). Targets are notify services ("mobile_app_pixel_8").
+CONF_PUSH_TARGETS: Final = "push_targets"
+CONF_PUSH_KINDS: Final = "push_kinds"                # see push.KINDS
+CONF_PUSH_QUIET_START: Final = "push_quiet_start"    # "HH:MM", "" = no quiet hours
+DEFAULT_PUSH_QUIET_START: Final = "22:00"
+CONF_PUSH_QUIET_END: Final = "push_quiet_end"
+DEFAULT_PUSH_QUIET_END: Final = "07:00"
+CONF_PUSH_ONLY_HOME: Final = "push_only_home"        # only phones whose device tracker is home
+DEFAULT_PUSH_ONLY_HOME: Final = False
+SERVICE_PUSH_TEST: Final = "push_test"

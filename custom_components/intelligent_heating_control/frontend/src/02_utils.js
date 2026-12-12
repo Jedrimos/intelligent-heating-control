@@ -68,14 +68,17 @@
     return (typeof IHC_I18N_LANGS !== "undefined" && IHC_I18N_LANGS[l]) ? l : "en";
   }
 
-  _trCore(norm) {
-    const lang = this._uiLang();
-    if (lang !== "en" && lang !== "de") {
+  // scope "lang" = only the further language (fr, nl, …), "en" = only English
+  _trCore(norm, scope) {
+    if (scope === "lang") {
+      const lang = this._uiLang();
+      if (lang === "en" || lang === "de") return null;
       const dict = IHC_I18N_LANGS[lang];
       if (Object.prototype.hasOwnProperty.call(dict, norm)) return dict[norm];
       for (const [re, rep] of (IHC_I18N_LANG_PATTERNS[lang] || [])) {
         if (re.test(norm)) return norm.replace(re, rep);
       }
+      return null;
     }
     if (Object.prototype.hasOwnProperty.call(IHC_I18N_EN, norm)) return IHC_I18N_EN[norm];
     for (const [re, rep] of IHC_I18N_EN_PATTERNS) {
@@ -93,15 +96,20 @@
     const m = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
     const lead = m[1], trail = m[3];
     const norm = m[2].replace(/\s+/g, " ");
-    let out = this._trCore(norm);
-    if (out == null) {
-      // strip leading emoji / symbols / punctuation ("🔥 Heizen", "· Zeitplan", "+ Punkt")
-      const pm = norm.match(/^([^\p{L}„"(]+)([\s\S]+)$/u);
-      if (pm) {
-        const core = this._trCore(pm[2]);
-        if (core != null) out = pm[1] + core;
+    // strip leading emoji / symbols / punctuation ("🔥 Heizen", "· Zeitplan", "+ Punkt")
+    const pm = norm.match(/^([^\p{L}„"(]+)([\s\S]+)$/u);
+    const lookup = scope => {
+      let o = this._trCore(norm, scope);
+      if (o == null && pm) {
+        const core = this._trCore(pm[2], scope);
+        if (core != null) o = pm[1] + core;
       }
-    }
+      return o;
+    };
+    // the chosen language first (with and without the leading icon), English only after that –
+    // otherwise an English entry with icon ("🍄 Schimmelgefahr") beats the French one without
+    let out = lookup("lang");
+    if (out == null) out = lookup("en");
     if (out == null && norm.split(" ").length >= 3 && this._uiLang() === "en") {
       // word fallback only for sentences - short texts are often user room names
       out = norm;
