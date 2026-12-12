@@ -14,6 +14,44 @@ Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- 
 
 ---
 
+## [2.8.7] - 2026-12-12
+
+Fehlersuche über das ganze Repository. Alle Punkte haben ein neues Testszenario
+(`tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`).
+
+### Behoben
+- **Manuell-Modus fiel nach einem HA-Neustart auf Auto zurück:** Hat ein Zimmer eine
+  HA-Zeitplan-Entität, wurde „Manuell“ beendet, sobald diese Entität einen neuen Zeitstempel
+  bekam – das passiert bei jedem Neustart (Zeitplan-Helfer lädt nach IHC) und wenn sie kurz
+  „nicht verfügbar“ war. Jetzt zählt nur ein echter Wechsel des Zeitplans (an ↔ aus).
+- **Heimkommen überschrieb einen von Hand gewählten Systemmodus:** War das Haus automatisch auf
+  „Abwesend“ und man stellte danach selbst z. B. „Aus“ oder den Gäste-Modus ein, setzte die
+  Heimkehr den Modus trotzdem auf Auto zurück. Die Heimkehr nimmt jetzt nur noch IHCs eigenes
+  „Abwesend“ zurück.
+- **Urlaubs-Rückkehr-Vorheizen schaltete jede Minute hin und her:** Während der Vorheiztage
+  sprang der Systemmodus bei jedem Durchlauf auf „Urlaub“ und sofort wieder auf Auto (zwei
+  Schreibvorgänge und zwei Logzeilen pro Minute, tagelang). Außerdem blieb das Vorheiz-Flag
+  nach der Reise stehen und blockierte den nächsten Urlaub.
+- **Früher aus dem Urlaub zurück wurde nicht respektiert:** Wer den automatischen Urlaub von
+  Hand beendete, war eine Minute später wieder im Urlaubsmodus. Ein von Hand beendeter
+  Urlaubszeitraum bleibt jetzt beendet (übersteht auch einen Neustart); ein neuer Zeitraum wird
+  wieder automatisch aktiv.
+- **Rollladen wurde nach dem Verstellen von Hand sofort zurückgefahren:** Die
+  Handbetrieb-Erkennung griff nur, wenn ein IHC-Befehl nie ankam. Den üblichen Fall – Rollladen
+  hat IHCs Position erreicht und wird danach von Hand bewegt – erkennt IHC jetzt und lässt ihn
+  für die eingestellte Zeit in Ruhe. Positionen auf ±2 % genau gelten als erreicht (viele Motoren
+  melden 59/61 statt 60), und ein wiederholter Befehl verschiebt die 90-Sekunden-Frist nicht
+  mehr, sodass ein blockierter Motor auch erkannt wird.
+- **Kipp-Kontakte, die nur am Namen erkennbar sind, beim Start übersehen:** Der Start-Abgleich
+  und die Änderungs-Erkennung der Fensterkontakte werteten den Anzeigenamen nicht aus („…
+  gekippt“) – ein gekipptes Fenster galt bis zur nächsten Änderung als offen bzw. zu.
+- **Kalkschutz-Ventilübung brach ab**, wenn ein Thermostat `max_temp` leer meldete.
+- **Lovelace-Karten:** Beide Karten ließen sich nicht gemeinsam als klassische
+  „JavaScript“-Ressource laden (YAML-Modus) – die zweite brach mit „already declared“ ab.
+  Automatisch als Modul registriert (Standard) war das schon vorher in Ordnung.
+
+---
+
 ## [2.8.6] - 2026-12-11
 
 ### Geändert

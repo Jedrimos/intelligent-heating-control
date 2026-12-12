@@ -48,10 +48,14 @@ class VacationManagerMixin:
         today = dt_util.now().date()
         in_vacation = vac_start <= today <= vac_end
 
-        # Allow activation from AUTO or presence-triggered AWAY (so airport-departure doesn't block it)
-        can_activate = self._system_mode == SYSTEM_MODE_AUTO or (
-            self._system_mode == SYSTEM_MODE_AWAY and self._presence_away_active
-        )
+        # Allow activation from AUTO or presence-triggered AWAY (so airport-departure doesn't block it).
+        # v2.8.7 – not again for a range the user left by hand (back early), and not while
+        # the return pre-heat runs: that switched vacation back on every cycle, only for the
+        # pre-heat to switch it off again (two writes and two log lines a minute for days).
+        can_activate = (
+            self._system_mode == SYSTEM_MODE_AUTO
+            or (self._system_mode == SYSTEM_MODE_AWAY and self._presence_away_active)
+        ) and not self._return_preheat_active and self._vacation_range_key() != self._vacation_dismissed_range
         if in_vacation and can_activate:
             _LOGGER.info("IHC: Vacation range active (%s–%s) – switching to vacation mode", start_str, end_str)
             self._system_mode = SYSTEM_MODE_VACATION
@@ -64,6 +68,10 @@ class VacationManagerMixin:
             self._system_mode = SYSTEM_MODE_AUTO
             self._vacation_auto_active = False
             self.hass.async_create_task(self._async_save_runtime_state())
+
+    def _vacation_range_key(self) -> str:
+        cfg = self.get_config()
+        return f"{cfg.get(CONF_VACATION_START, '')}|{cfg.get(CONF_VACATION_END, '')}"
 
     def set_vacation_range(self, start: str, end: str) -> None:
         """Store vacation start/end dates and immediately evaluate."""
@@ -99,14 +107,13 @@ class VacationManagerMixin:
         """
         cfg = self.get_config()
         preheat_days = int(cfg.get(CONF_VACATION_RETURN_PREHEAT_DAYS, DEFAULT_VACATION_RETURN_PREHEAT_DAYS))
-        if preheat_days <= 0:
-            return
         end_str = cfg.get(CONF_VACATION_END, "")
-        if not end_str:
-            return
         try:
-            vac_end = date.fromisoformat(end_str)
+            vac_end = date.fromisoformat(end_str) if end_str and preheat_days > 0 else None
         except ValueError:
+            vac_end = None
+        if vac_end is None:
+            self._return_preheat_active = False   # feature off / range cleared
             return
         today = dt_util.now().date()
         days_until_return = (vac_end - today).days
@@ -117,8 +124,9 @@ class VacationManagerMixin:
             self._vacation_auto_active = False
             self._return_preheat_active = True
             self.hass.async_create_task(self._async_save_runtime_state())
-        elif days_until_return >= preheat_days and self._return_preheat_active:
-            # Reset flag if vacation dates changed and we are outside preheat window again
+        elif self._return_preheat_active and not 0 <= days_until_return < preheat_days:
+            # Outside the pre-heat window again (dates changed, or the trip is over): reset,
+            # otherwise the flag stayed set forever and blocked the next vacation.
             self._return_preheat_active = False
 
     async def _async_check_vacation_calendar(self) -> None:

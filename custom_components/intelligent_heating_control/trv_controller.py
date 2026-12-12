@@ -1114,7 +1114,10 @@ class TRVControllerMixin:
                 days_since = (today - last_exercise).days if last_exercise else interval_days + 1
 
                 if days_since >= interval_days and in_window and not any_demand:
-                    max_temp = float(state.attributes.get("max_temp", 30.0))
+                    try:
+                        max_temp = float(state.attributes.get("max_temp") or 30.0)
+                    except (TypeError, ValueError):
+                        max_temp = 30.0
                     _LOGGER.info(
                         "IHC: Kalkschutz gestartet für %s (letzter: %s, max=%.1f°C)",
                         eid, last_exercise, max_temp,

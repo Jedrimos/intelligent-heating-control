@@ -743,6 +743,7 @@ class RoomLogicMixin:
             self._room_modes[room_id] = ROOM_MODE_AUTO
             self._room_manual_since.pop(room_id, None)
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states.pop(room_id, None)
             room_mode = ROOM_MODE_AUTO
 
         # Determine night setback modifier (applied to schedule and curve temps)

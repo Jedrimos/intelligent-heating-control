@@ -428,6 +428,7 @@ class IHCCoordinator(
         # Manual-override tracking: reset to AUTO on schedule transition
         self._room_manual_since: Dict[str, datetime] = {}       # room_id → when manual was set
         self._room_manual_period_key: Dict[str, str] = {}       # room_id → "start|end" snapshot
+        self._room_manual_sched_states: Dict[str, Dict[str, str]] = {}  # room_id → {schedule entity: state}
         # v2.7.1 – why a room went to manual (manual_cause.py): current trigger per room,
         # a short persisted log, IHC's own command contexts and recent TRV setpoint steps
         self._manual_trigger: Dict[str, dict] = {}
@@ -477,6 +478,7 @@ class IHCCoordinator(
 
         # Roadmap 1.2 – Vacation assistant: track auto-vacation mode
         self._vacation_auto_active: bool = False  # True when activated by date range
+        self._vacation_dismissed_range: Optional[str] = None  # "start|end" left by hand (early return)
 
         # Roadmap 2.0 – Guest mode
         self._guest_mode_active: bool = False
@@ -525,6 +527,7 @@ class IHCCoordinator(
         # transient like _room_demand_started, resets cleanly on HA restart) + rolling lux buffers.
         self._cover_cmd_pending: Dict[str, dict] = {}     # cover_entity -> {"position", "sent_at"}
         self._cover_override_since: Dict[str, "datetime"] = {}  # cover_entity -> when override was detected
+        self._cover_confirmed: Dict[str, int] = {}  # cover_entity -> position IHC sent and the cover reached
         self._lux_buffer: Dict[str, "deque"] = {}         # room_id -> deque of recent lux readings
 
         # Heating-automation backlog – warmup-stall watchdog: room_id → (start_time, start_temp)
@@ -777,6 +780,7 @@ class IHCCoordinator(
             except (ValueError, TypeError):
                 self._presence_arrive_pending_since = None
         self._vacation_auto_active = data.get("vacation_auto_active", False)
+        self._vacation_dismissed_range = data.get("vacation_dismissed_range")
         self._heating_runtime_today = data.get("heating_runtime_today", 0.0)
         self._heating_runtime_yesterday = data.get("heating_runtime_yesterday", 0.0)
         self._room_runtime_today = data.get("room_runtime_today", {})
@@ -939,6 +943,7 @@ class IHCCoordinator(
             "presence_away_pending_since": self._presence_away_pending_since.isoformat() if self._presence_away_pending_since else None,
             "presence_arrive_pending_since": self._presence_arrive_pending_since.isoformat() if self._presence_arrive_pending_since else None,
             "vacation_auto_active": self._vacation_auto_active,
+            "vacation_dismissed_range": self._vacation_dismissed_range,
             "heating_runtime_today": self._heating_runtime_today,
             "heating_runtime_yesterday": self._heating_runtime_yesterday,
             "room_runtime_today": self._room_runtime_today,
@@ -1071,6 +1076,18 @@ class IHCCoordinator(
     # ------------------------------------------------------------------
 
     def set_system_mode(self, mode: str) -> None:
+        if mode != self._system_mode:
+            # v2.8.7 – a mode chosen by hand (panel, select, service) ends the automatic
+            # presence-away: coming home used to switch a hand-picked "Aus"/"Urlaub" back
+            # to auto. Presence and vacation logic set _system_mode directly, not via here.
+            self._presence_away_active = False
+            self._presence_arrive_pending_since = None
+            # Same for the vacation assistant: leaving an automatic vacation by hand (back
+            # early) must stick - it used to switch back to vacation within a minute, and a
+            # mode picked during the trip was replaced by auto when the range ended.
+            if self._vacation_auto_active:
+                self._vacation_auto_active = False
+                self._vacation_dismissed_range = self._vacation_range_key()
         self._system_mode = mode
         # Re-check window states immediately so already-open windows are detected
         # on the very first update cycle after a mode change (e.g. OFF → AUTO).
@@ -1100,6 +1117,7 @@ class IHCCoordinator(
             # Track when manual mode was entered (for auto-reset on schedule transition)
             self._room_manual_since[room_id] = dt_util.utcnow()
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states[room_id] = self._ha_schedule_states(room_id)
             # Set through IHC (panel, IHC climate/select entity, service). The thermostat
             # override detection replaces this with the real cause right afterwards.
             if self._room_modes.get(room_id) != ROOM_MODE_MANUAL or room_id not in self._manual_trigger:
@@ -1108,6 +1126,7 @@ class IHCCoordinator(
             # Clear manual tracking when leaving manual mode
             self._room_manual_since.pop(room_id, None)
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states.pop(room_id, None)
             self._manual_trigger.pop(room_id, None)
         self._room_modes[room_id] = mode
         # Same fix: re-check open windows so mode changes react immediately
@@ -1118,6 +1137,16 @@ class IHCCoordinator(
         self.async_update_listeners()
         self._schedule_save()
         self.hass.async_create_task(self.async_request_refresh())
+
+    def _ha_schedule_states(self, room_id: str) -> Dict[str, str]:
+        """Current known states of the room's bound schedule.* entities."""
+        room = self.get_room_config(room_id) or {}
+        out: Dict[str, str] = {}
+        for ha_sched in room.get(CONF_HA_SCHEDULES, []) or []:
+            st = self.hass.states.get(ha_sched.get("entity", ""))
+            if st is not None and st.state not in ("unknown", "unavailable"):
+                out[st.entity_id] = st.state
+        return out
 
     def get_room_mode(self, room_id: str) -> str:
         return self._room_modes.get(room_id, ROOM_MODE_AUTO)
@@ -1147,6 +1176,7 @@ class IHCCoordinator(
                 self._room_pre_boost_mode.pop(room_id, None)
             self._room_manual_since.pop(room_id, None)
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states.pop(room_id, None)
             self._room_modes[room_id] = ROOM_MODE_AUTO
         self._prefill_window_states()
         self.async_update_listeners()
@@ -2493,11 +2523,19 @@ class IHCCoordinator(
             manual_since = self._room_manual_since.get(room_id)
             if manual_since is not None:
                 reset_to_auto = False
-                # 1. HA schedule: reset if any bound schedule entity changed state after manual was set
+                # 1. HA schedule: reset when a bound schedule entity really switched since
+                # manual was set. v2.8.7 – compares the state, not last_changed: a schedule
+                # helper that loads after IHC (every HA restart) or comes back from
+                # "unavailable" got a fresh last_changed and reset manual mode to auto.
+                snap = self._room_manual_sched_states.setdefault(room_id, {})
                 for ha_sched in room.get(CONF_HA_SCHEDULES, []):
                     eid = ha_sched.get("entity", "")
                     st = self.hass.states.get(eid)
-                    if st is not None and st.last_changed > manual_since:
+                    if st is None or st.state in ("unknown", "unavailable"):
+                        continue
+                    if eid not in snap:
+                        snap[eid] = st.state   # first real state since manual was set
+                    elif snap[eid] != st.state:
                         reset_to_auto = True
                         break
                 # 2. IHC schedule: reset if the active period has changed since manual was set
