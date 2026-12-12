@@ -24,7 +24,7 @@ def _parse_time(time_str: str) -> time:
 def period_active(start: time, end: time, now_t: time, weekday: int, days: list) -> bool:
     """Is a period of a group with these weekdays active at weekday/now_t?
 
-    v2.9.0 – an overnight period (22:00-06:00) belongs to the day it starts on: its part after
+    v3.0.0 – an overnight period (22:00-06:00) belongs to the day it starts on: its part after
     midnight is checked against YESTERDAY. Before, a Mon-Fri group heated Sunday night after
     midnight (Monday 03:00) but not Friday night (Saturday 03:00)."""
     if start <= end:
@@ -123,7 +123,7 @@ class ScheduleManager:
 
     def __init__(self, schedules: list, tail_schedules: Optional[list] = None) -> None:
         self._schedules = schedules
-        # v2.9.0 – the groups that applied YESTERDAY. The after-midnight part of an overnight
+        # v3.0.0 – the groups that applied YESTERDAY. The after-midnight part of an overnight
         # period belongs to the day it started, so it is taken from these (a plan variant
         # starting today must not cut off last night's period). None = same list (old way).
         self._tail_schedules = tail_schedules

@@ -389,7 +389,7 @@ const STYLES = `
   .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
   .settings-item { display: flex; flex-direction: column; gap: 4px; }
   .settings-item label { font-size: 11px; font-weight: 600; color: var(--secondary-text-color); }
-  /* v2.9.0: .form-input/.form-select have flex:1 for rows – in this column layout that
+  /* v3.0.0: .form-input/.form-select have flex:1 for rows – in this column layout that
      stretched them to the full grid-row height (giant select boxes) */
   .settings-item > .form-input, .settings-item > .form-select, .settings-item > .ep-wrap {
     flex: 0 0 auto; width: 100%; box-sizing: border-box; }
@@ -426,7 +426,7 @@ const STYLES = `
   .ihc-card-badge.warn { background: #ffa726; }
   .ihc-card-badge.info { background: var(--primary-color); }
 
-  /* ── v2.9.0: settings tab – sections, quick navigation, search, unsaved bar ── */
+  /* ── v3.0.0: settings tab – sections, quick navigation, search, unsaved bar ── */
   .set-nav {
     position: sticky; top: 56px; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     padding: 8px 0; margin: -8px 0 8px; background: var(--primary-background-color, #fafafa);
@@ -656,7 +656,7 @@ const STYLES = `
     .settings-grid { grid-template-columns: 1fr; }
     .set-search { flex: 1 1 100%; }
     .set-section { scroll-margin-top: 150px; }
-    /* phone: two lines per period – "from to ✕" / "mode offset" (v2.9.0, was overflowing) */
+    /* phone: two lines per period – "from to ✕" / "mode offset" (v3.0.0, was overflowing) */
     .period-row, .period-header { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px; gap: 4px;
       grid-template-areas: "s e x" "m m o"; }
     .period-row { padding-bottom: 6px; border-bottom: 1px dashed var(--divider-color, #e0e0e0); }

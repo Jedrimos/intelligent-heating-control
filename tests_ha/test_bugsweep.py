@@ -1,4 +1,4 @@
-"""Repo-wide bug sweep (2.9.0): mode logic that silently overrode the user's choice."""
+"""Repo-wide bug sweep (3.0.0): mode logic that silently overrode the user's choice."""
 import logging
 from datetime import datetime
 from zoneinfo import ZoneInfo

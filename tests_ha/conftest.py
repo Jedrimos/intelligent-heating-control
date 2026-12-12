@@ -126,7 +126,7 @@ def room(room_id="wz", name="Wohnzimmer", **cfg):
 
 
 # A steep curve (+2.5 K at -10 °C) for scenarios that need a clearly visible weather
-# correction. Not identical to the pre-2.9.0 default on purpose: that one is replaced
+# correction. Not identical to the pre-3.0.0 default on purpose: that one is replaced
 # by the flat default when it is found unchanged in an installation.
 STEEP_CURVE = {"points": [
     {"outdoor_temp": -20, "target_temp": 24.0}, {"outdoor_temp": -10, "target_temp": 23.0},
@@ -144,7 +144,7 @@ async def setup_ihc(hass: HomeAssistant):
         hw = created.get("hw") or Hw(hass)
         created["hw"] = hw
         await hass.config.async_set_time_zone("Europe/Berlin")
-        minor_version = options.pop("_minor_version", 1)      # 1 = installed before 2.9.0
+        minor_version = options.pop("_minor_version", 1)      # 1 = installed before 3.0.0
         opts = {"show_panel": False, "startup_grace_seconds": 0, "rooms": rooms}
         opts.update(options)
         entry = MockConfigEntry(domain=DOMAIN, data={"outdoor_temp_sensor": options.get("outdoor_temp_sensor", "")},

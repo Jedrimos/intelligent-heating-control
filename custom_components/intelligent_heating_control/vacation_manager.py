@@ -48,7 +48,7 @@ class VacationManagerMixin:
         in_vacation = vac_start <= today <= vac_end
 
         # Allow activation from AUTO or presence-triggered AWAY (so airport-departure doesn't block it).
-        # v2.9.0 – not again for a range the user left by hand (back early), and not while
+        # v3.0.0 – not again for a range the user left by hand (back early), and not while
         # the return pre-heat runs: that switched vacation back on every cycle, only for the
         # pre-heat to switch it off again (two writes and two log lines a minute for days).
         can_activate = (

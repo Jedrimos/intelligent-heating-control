@@ -1,4 +1,4 @@
-"""v2.9.0 – schedule rules: Wohlfühltemperatur per room, temperature outside the heating
+"""v3.0.0 – schedule rules: Wohlfühltemperatur per room, temperature outside the heating
 times, plan variants, guest plan, calendar conditions, optimum stop."""
 from .test_bugsweep import at, base
 from .conftest import cycle, room
@@ -175,7 +175,7 @@ async def test_ha_schedule_variant_replaces_unconditional_entry(hass, setup_ihc,
 
 async def test_optimum_stop_keeps_the_current_target(hass, setup_ihc, freezer):
     """Optimum stop used to switch off whenever the room would coast down to the NEXT
-    (lower) target - giving up comfort for the rest of the period. The first 2.9.0 fix
+    (lower) target - giving up comfort for the rest of the period. The first 3.0.0 fix
     measured from the target itself and could then never trigger: it only runs with
     demand > 0, i.e. below target - deadband. Checked in a real cycle, not by a direct call."""
     at(freezer, 21, 0)                                   # period 17-22: 60 min left

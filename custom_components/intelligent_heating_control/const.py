@@ -202,7 +202,7 @@ SERVICE_SET_SYSTEM_MODE: Final = "set_system_mode"
 SERVICE_BOOST_ROOM: Final = "boost_room"
 SERVICE_RELOAD: Final = "reload"
 SERVICE_EXPORT_CONFIG: Final = "export_config"
-SERVICE_IMPORT_CONFIG: Final = "import_config"   # v2.9.0 – restore a backup atomically
+SERVICE_IMPORT_CONFIG: Final = "import_config"   # v3.0.0 – restore a backup atomically
 BACKUP_FORMAT: Final = 2                          # "ihc_backup" marker in exported files
 SERVICE_ACTIVATE_GUEST_MODE: Final = "activate_guest_mode"
 SERVICE_DEACTIVATE_GUEST_MODE: Final = "deactivate_guest_mode"
@@ -743,7 +743,7 @@ CONF_MIN_FLOW_ROOM: Final = "min_flow_room"          # room id that is never clo
 MAX_CLOSES_PER_CYCLE: Final = 2                      # valve "close" moves per 60 s cycle (no boiler cycling)
 # Room-temperature curve for NEW installs: the heat source's own flow curve already compensates
 # outdoor temperature; the room target only needs ~0.5 K per 10 K for colder walls.
-# v2.9.0 – the curve is the weather correction around this outdoor temperature: a room heats
+# v3.0.0 – the curve is the weather correction around this outdoor temperature: a room heats
 # to its own Wohlfühltemperatur at 10 °C outside, plus curve(outdoor) - curve(10 °C).
 CURVE_REFERENCE_OUTDOOR: Final = 10.0
 DEFAULT_HEATING_CURVE_FLAT: Final = [

@@ -226,7 +226,7 @@ def async_register_admin_service(hass: HomeAssistant, domain: str, service: str,
 
 
 def _flat_if_old_default(curve):
-    """The flat curve if ``curve`` is the unchanged pre-2.9.0 default, else None."""
+    """The flat curve if ``curve`` is the unchanged pre-3.0.0 default, else None."""
     pts = curve.get(CONF_CURVE_POINTS) if isinstance(curve, dict) else None
     if isinstance(pts, list) and same_curve(pts, DEFAULT_HEATING_CURVE):
         return {**curve, CONF_CURVE_POINTS: [dict(p) for p in DEFAULT_HEATING_CURVE_FLAT]}
@@ -234,7 +234,7 @@ def _flat_if_old_default(curve):
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """1.1 -> 1.2 (v2.9.0): the room temperature curve is only the weather correction on
+    """1.1 -> 1.2 (v3.0.0): the room temperature curve is only the weather correction on
     top of each room's Wohlfühltemperatur now. The old steep default (+2.5 K at -10 °C)
     was meant as an absolute target for all rooms; an installation that still has it
     unchanged gets the flat curve. Once - a user who saves that shape later keeps it."""
@@ -301,7 +301,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         coord = hass.data[DOMAIN].pop(entry.entry_id, None)
-        # v2.9 – a reload (settings change, update) must not lose what was learned since the
+        # v3.0 – a reload (settings change, update) must not lose what was learned since the
         # last save
         if coord is not None:
             await coord._async_save_runtime_state()
@@ -358,7 +358,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         config={
             "_panel_custom": {
                 "name": "ihc-panel",
-                "js_url": "/ihc_static/ihc-panel.js?v=2.9.0",
+                "js_url": "/ihc_static/ihc-panel.js?v=3.0.0",
                 "embed_iframe": False,
                 "trust_external_script": True,
             }
@@ -599,7 +599,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         await hass.config_entries.async_reload(entry.entry_id)
 
     # All valid global setting keys – explicitly listed so arbitrary data can't be injected.
-    # v2.9.0: shared with import_config, which filters the settings of old panel backups.
+    # v3.0.0: shared with import_config, which filters the settings of old panel backups.
     global_setting_keys = frozenset({
         "away_temp", "vacation_temp",
         "summer_mode_enabled", "summer_threshold",
@@ -705,7 +705,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
     async def handle_export_config(call: ServiceCall):
         """Export the complete configuration.
 
-        v2.9.0: with ``return_response`` (the panel's backup download) the backup is
+        v3.0.0: with ``return_response`` (the panel's backup download) the backup is
         returned in the format import_config restores; without it, it is shown as a
         persistent notification as before.
         """
@@ -780,7 +780,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         return None
 
     async def handle_import_config(call: ServiceCall) -> None:
-        """v2.9.0 – restore a backup in ONE options update (all or nothing).
+        """v3.0.0 – restore a backup in ONE options update (all or nothing).
 
         The panel used to delete every room and re-add them one by one from its own
         display data: a room that failed halfway left the installation without rooms,
@@ -814,7 +814,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             cfg = dict(coordinator.get_config())
             cfg.update({k: v for k, v in settings.items() if k in global_setting_keys})
             cfg[CONF_ROOMS] = rooms
-            # pre-2.9.0 backup: same curve migration as async_migrate_entry
+            # pre-3.0.0 backup: same curve migration as async_migrate_entry
             flat = _flat_if_old_default(cfg.get(CONF_HEATING_CURVE))
             if flat is not None:
                 cfg[CONF_HEATING_CURVE] = flat

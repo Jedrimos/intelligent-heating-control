@@ -1240,7 +1240,7 @@
         this._editingSchedules[selId][si][field] = inp.value.trim();
       });
     });
-    // v2.9.0 – condition / plan variant per group
+    // v3.0.0 – condition / plan variant per group
     container.querySelectorAll(".sched-cond").forEach(box => {
       const si = parseInt(box.dataset.sched, 10);
       this._bindConditionEditor(box, cond => this._applyCondition(this._editingSchedules[selId][si], cond));
@@ -1413,7 +1413,7 @@
       const t = Math.max(0, Math.min(1, (temp - lo) / (hi - lo)));
       return `rgb(${Math.round(30 + t * 200)},${Math.round(100 - t * 60)},${Math.round(200 - t * 180)})`;
     };
-    // v2.9.0 – same rules as the backend: a mode period shows the room's temperature for that
+    // v3.0.0 – same rules as the backend: a mode period shows the room's temperature for that
     // mode (weather-adjusted), plan variants replace the normal plan per day, an overnight
     // period's tail belongs to the day it started, gaps on a planned day show the
     // "Außerhalb der Heizzeiten" temperature.
@@ -1619,7 +1619,7 @@
         let blocks;
         try { blocks = JSON.parse(btn.dataset.blocks); } catch { return; }
         if (!blocks.length) return;
-        // v2.9.0 – import with the HA schedule's own mode (comfort/eco/…), not a fixed
+        // v3.0.0 – import with the HA schedule's own mode (comfort/eco/…), not a fixed
         // temperature: the blocks then follow the room's Wohlfühltemperatur and the weather
         const mode = ((room.ha_schedules || []).find(h => h.entity === btn.dataset.entity) || {}).mode || "comfort";
         const schedules = blocks.map(b => ({

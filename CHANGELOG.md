@@ -14,7 +14,9 @@ Siehe [ROADMAP.md](ROADMAP.md) – 3.0.0 wird der Heizkörper- & Anlagen-Manager
 
 ---
 
-## [2.9.0] - 2026-12-12
+## [3.0.0] - noch nicht veröffentlicht
+
+Die große neue Version – in Arbeit, weitere Funktionen folgen vor dem Release.
 
 Zeitpläne mit Modi und Plan-Varianten, Rechenfehler bei der Zieltemperatur behoben, dazu eine
 Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hier mit drin).

@@ -67,7 +67,7 @@ def test_overnight_period_active_before_midnight():
 
 
 def test_overnight_period_after_midnight_belongs_to_the_start_day():
-    # v2.9.0 – a Monday 22:00-06:00 block runs into TUESDAY morning. Monday 00:30 is the
+    # v3.0.0 – a Monday 22:00-06:00 block runs into TUESDAY morning. Monday 00:30 is the
     # tail of Sunday night's block, which this Monday-only group does not have (it used to
     # match, so a Mon-Fri group heated Sunday night but not Friday night).
     mgr = ScheduleManager(OVERNIGHT_SCHEDULE)

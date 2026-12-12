@@ -200,7 +200,7 @@ async def async_setup_entry(
 class _IHCBase(CoordinatorEntity):
     # Recorder: only the state (plus unit/device class/friendly name). The attributes are a
     # live mirror for the panel, which never reads them from history - recording them wrote
-    # several KB per minute into the database (v2.9).
+    # several KB per minute into the database (v3.0).
     _unrecorded_attributes = frozenset({MATCH_ALL})
 
     # Some HA versions combine the device name into the friendly_name (and the
@@ -504,10 +504,10 @@ class IHCCurveTargetSensor(_IHCBase, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return {
-            # v2.9.0: the curve in use (flat default when none is saved), not the raw option
+            # v3.0.0: the curve in use (flat default when none is saved), not the raw option
             "curve_points": self.coordinator.heating_curve_points(),
             "reference_outdoor": CURVE_REFERENCE_OUTDOOR,
-            # v2.9.0 – the state is the raw curve value; what rooms get is this correction
+            # v3.0.0 – the state is the raw curve value; what rooms get is this correction
             # on top of their own Wohlfühltemperatur (0 at 10 °C outside)
             "weather_correction": (self.coordinator.data or {}).get("curve_correction"),
         }
@@ -790,7 +790,7 @@ class IHCRoomEnergySensor(_IHCBase, SensorEntity):
         if self.coordinator.data:
             room = self.coordinator.data.get("rooms", {}).get(self._room_id)
             if room:
-                # 0.01 kWh steps: a new database row every ~minute of heating is plenty (v2.9)
+                # 0.01 kWh steps: a new database row every ~minute of heating is plenty (v3.0)
                 return round(room.get("energy_today_kwh", 0.0) or 0.0, 2)
         return None
 

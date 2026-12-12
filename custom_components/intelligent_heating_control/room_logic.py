@@ -382,7 +382,7 @@ class RoomLogicMixin:
             # Only optimise within 90 min of period end to avoid false triggers
             return result
 
-        # v2.9.0 – what follows is whatever the schedule says at the moment this period
+        # v3.0.0 – what follows is whatever the schedule says at the moment this period
         # ends (asked for that moment, so a day change and that day's plan variants count).
         # Comparing only the clock strings took a period on ANOTHER day that happens to
         # start at the same time for the direct successor.
@@ -407,7 +407,7 @@ class RoomLogicMixin:
             else:
                 next_target = float(next_period.get("temperature", current_temp))
         else:
-            # v2.9.0 – a gap follows: the room drops to "Außerhalb der Heizzeiten" (eco by
+            # v3.0.0 – a gap follows: the room drops to "Außerhalb der Heizzeiten" (eco by
             # default), not to the mode of the next period hours later
             off_mode = room.get(CONF_HA_SCHEDULE_OFF_MODE, DEFAULT_HA_SCHEDULE_OFF_MODE)
             next_target = {ROOM_MODE_SLEEP: sleep_base, ROOM_MODE_AWAY: away_base}.get(off_mode, eco_base)
@@ -425,7 +425,7 @@ class RoomLogicMixin:
         result["predicted_temp"] = predicted_temp
         result["next_target"] = next_target
 
-        # v2.9.0 – stop only if the room stays within OPTIMUM_STOP_MAX_DROP below the lower
+        # v3.0.0 – stop only if the room stays within OPTIMUM_STOP_MAX_DROP below the lower
         # edge of the deadband of the CURRENT target until the period ends. It used to stop
         # as soon as the room would coast down to the NEXT (lower) target, i.e. it gave up
         # comfort for up to 90 minutes. This is only called with demand > 0, i.e. the room is
@@ -475,7 +475,7 @@ class RoomLogicMixin:
         """Condition of an IHC schedule group or HA schedule entry: None = it has none
         (always applies), otherwise whether it is met right now.
 
-        v2.9.0 – besides "entity has state" (several states comma-separated, e.g.
+        v3.0.0 – besides "entity has state" (several states comma-separated, e.g.
         "home,on"): a calendar event (optionally only with a keyword in its title),
         IHC's guest mode, the holiday calendar, someone / nobody at home."""
         ctype = entry.get("condition_type") or ""
@@ -515,7 +515,7 @@ class RoomLogicMixin:
 
     def _room_schedule_manager(self, room: dict, now) -> ScheduleManager:
         """ScheduleManager for the groups that apply today; the after-midnight part of an
-        overnight period comes from the groups that applied yesterday (v2.9.0)."""
+        overnight period comes from the groups that applied yesterday (v3.0.0)."""
         groups = room.get(CONF_SCHEDULES, []) or []
         yesterday = pick_schedule_groups(groups, self._schedule_condition, (now.weekday() - 1) % 7)
         return ScheduleManager(self._room_schedule_groups(room, now), tail_schedules=yesterday)
@@ -557,7 +557,7 @@ class RoomLogicMixin:
 
         comfort_base = float(room.get(CONF_COMFORT_TEMP, DEFAULT_COMFORT_TEMP))
         if outdoor_temp is not None:
-            # v2.9.0 – the room's own Wohlfühltemperatur is the base, the curve only adds the
+            # v3.0.0 – the room's own Wohlfühltemperatur is the base, the curve only adds the
             # weather correction around 10 °C outside (colder walls -> a bit warmer). Before,
             # the curve replaced the Wohlfühltemperatur completely as soon as an outdoor
             # temperature existed (since 2.6.0 always, via the weather fallback), so every
@@ -679,7 +679,7 @@ class RoomLogicMixin:
             vac_temp = float(cfg.get(CONF_VACATION_TEMP, DEFAULT_VACATION_TEMP))
             return max(vac_temp, frost_temp), {"source": "system_vacation", "schedule_active": False}
 
-        # v2.9.0 – a room with its own guest plan (schedule group / HA schedule entry with
+        # v3.0.0 – a room with its own guest plan (schedule group / HA schedule entry with
         # the condition "Gäste-Modus") follows that plan instead of flat comfort.
         if system_mode == SYSTEM_MODE_GUEST and not self._room_has_guest_plan(room):
             return min(max_temp, max(min_temp, comfort_base + room_offset)), {
@@ -873,7 +873,7 @@ class RoomLogicMixin:
                         preheat_minutes = preheat_minutes + advance_hours * 60
 
         # Temperature outside the heating times of a schedule ("Außerhalb der Heizzeiten").
-        # v2.9.0 – "away" used to fall back to eco; it is now also used for IHC schedules.
+        # v3.0.0 – "away" used to fall back to eco; it is now also used for IHC schedules.
         off_mode = room.get(CONF_HA_SCHEDULE_OFF_MODE, DEFAULT_HA_SCHEDULE_OFF_MODE)
         off_base = {ROOM_MODE_SLEEP: sleep_base, ROOM_MODE_AWAY: away_base}.get(off_mode, eco_base)
 
@@ -965,7 +965,7 @@ class RoomLogicMixin:
                 )
 
             # Groups whose condition is met first, plan variants replace the normal plan
-            # on the days they cover (v2.9.0 - before: list order, so a "Gäste" group below
+            # on the days they cover (v3.0.0 - before: list order, so a "Gäste" group below
             # the normal plan never won)
             schedule_mgr = self._room_schedule_manager(room, _sched_now)
             active_scheds = schedule_mgr.schedules
@@ -1028,7 +1028,7 @@ class RoomLogicMixin:
                     "comfort_extend_active": extend,
                 }
 
-            # v2.9.0 – outside the heating times of a day the plan covers: the room's
+            # v3.0.0 – outside the heating times of a day the plan covers: the room's
             # "Außerhalb der Heizzeiten" temperature (eco by default). Before, the room fell
             # through to the curve below = comfort all day, so a weekly plan saved nothing.
             if any(group_covers_day(g, _sched_now.weekday()) for g in active_scheds):

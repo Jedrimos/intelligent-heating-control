@@ -11,7 +11,7 @@
 die eine intelligente, raumbasierte Heizungssteuerung realisiert.
 
 - **Domain:** `intelligent_heating_control`
-- **Version:** `2.9.0`
+- **Version:** `3.0.0`
 - **Repository:** https://github.com/Jedrimos/intelligent-heating-control
 - **Entwicklungs-Branch:** wird pro Session vorgegeben (`claude/<thema>-<id>`), siehe Kapitel 7
 - **Dateipfad:** `/home/user/intelligent-heating-control/`
@@ -255,7 +255,7 @@ this._modalOpen         // true wenn Add/Edit-Modal offen
 }]
 // IHC-Perioden haben ebenfalls `mode` (comfort/eco/sleep/away/manual); `temperature` zählt nur bei mode "manual"
 
-// Bedingungen (seit 2.9.0, IHC-Gruppen UND HA-Einträge, Editor: _conditionEditorHtml in 08_modals.js):
+// Bedingungen (seit 3.0.0, IHC-Gruppen UND HA-Einträge, Editor: _conditionEditorHtml in 08_modals.js):
 { condition_type: "entity" | "calendar" | "guest" | "holiday" | "home" | "nobody_home" | "",
   condition_entity: "binary_sensor.kids_da",  // entity/calendar
   condition_state: "on",                      // entity: mehrere mit Komma ("home,on")
@@ -614,7 +614,7 @@ Beide Stellen sind immer gemeinsam zu ändern:
   "Fensterkontakt"), Fachbegriffe (TRV, Hysterese, Deadband) nur im Expertenbereich.
 - **Erklärende Karten:** "🤖 Was IHC automatisch macht" (Einstellungen) und "🧭 Was IHC in diesem
   Zimmer nutzt" (Zimmer-Detail) – beide zeigen ✓ / automatisch / 💡 Tipp.
-- **Einstellungen-Tab (seit 2.9.0, `05_tab_settings.js`):** Bereiche `<section class="set-section">`
+- **Einstellungen-Tab (seit 3.0.0, `05_tab_settings.js`):** Bereiche `<section class="set-section">`
   (Grundlagen, Heizsaison, Alltag, Komfort, Sparen & Energie, Technik, Sicherung) mit Karten
   `<details class="ihc-card set-card" id="card-…">`, jede mit Untertitel (`.ihc-card-sub`) und genau
   einem `.card-save`-Knopf. Neue globale Einstellung = Feld in die passende Karte + Schlüssel im
@@ -627,7 +627,7 @@ Beide Stellen sind immer gemeinsam zu ändern:
 - **Backup:** `export_config` liefert mit `return_response` die Sicherung (`coordinator.build_backup()`),
   `import_config` spielt sie in EINEM Options-Update ein (`async_import_backup`, alte Panel-Sicherungen
   werden umgerechnet). Nie wieder Zimmer einzeln löschen/anlegen.
-- **Raumtemperatur-Kurve (seit 2.9.0, `07_tab_curve.js`):** bearbeitet als Zuschlag in K um den
+- **Raumtemperatur-Kurve (seit 3.0.0, `07_tab_curve.js`):** bearbeitet als Zuschlag in K um den
   Bezugspunkt `CURVE_REFERENCE_OUTDOOR` (10 °C = 0) – daneben eine bearbeitbare °C-Spalte für ein
   Beispiel-Zimmer (Wohlfühltemperatur + Zuschlag, localStorage `ihc_curve_room`), beide Spalten
   laufen synchron; gespeichert wird nur aus der K-Spalte. Gespeichert weiterhin als absolute Punkte
@@ -1347,7 +1347,7 @@ regeln weiterhin jedes Zimmer einzeln, siehe Kapitel 1/14).
   basiert, prüft Panel-`src/` und beide Lovelace-Karten; `node tests/tools/check_html_escape.js
   <src> --fix` wrappt automatisch). Toasts sind reiner Text (`textContent`), nie HTML übergeben.
   `localStorage` nur über `this._lsGet()/_lsSet()`.
-- **Recorder-Regel (seit 2.9.0):** Neue Attribute an `climate.py` müssen entweder in
+- **Recorder-Regel (seit 3.0.0):** Neue Attribute an `climate.py` müssen entweder in
   `RECORDED_ATTRS` (bewusst im HA-Verlauf) oder in `IHCRoomClimate._unrecorded_attributes`
   stehen – `tests_ha/test_recorder.py` schlägt sonst an. Sensoren/Binärsensoren speichern per
   `_unrecorded_attributes = frozenset({MATCH_ALL})` nur ihren Zustand. Nie wieder eigene
@@ -1479,7 +1479,7 @@ erst ausgewertet:
 1. Systemmodus **Aus** (`system_off`, oder `frost_protection` je nach `CONF_OFF_USE_FROST_PROTECTION`)
 2. Systemmodus **Abwesend** (`system_away`)
 3. Systemmodus **Urlaub** (`system_vacation`)
-4. Systemmodus **Gäste** (`guest_mode`) – seit 2.9.0 nicht, wenn das Zimmer eine Zeitplan-Gruppe
+4. Systemmodus **Gäste** (`guest_mode`) – seit 3.0.0 nicht, wenn das Zimmer eine Zeitplan-Gruppe
    mit Bedingung „Gäste-Modus“ hat (`_room_has_guest_plan`): dann folgt es diesem Plan (Stufe 16/17)
 5. Systemmodus **Heizen erzwungen** (`system_heat`)
 6. **Temperaturschwelle** `CONF_ROOM_TEMP_THRESHOLD` (`temp_threshold_override`) – Sicherheits-
@@ -1496,7 +1496,7 @@ erst ausgewertet:
     läuft dann durch Stufe 16+)
 16. **HA-Zeitplan-Entitäten** (`ha_schedule`) bzw. deren Fallback „Außerhalb der Heizzeiten“
     (`ha_schedule_eco`/`_sleep`/`_away` = `ha_schedule_off_mode`, inkl. ETA-Vorheizen `preheat`).
-    Reihenfolge seit 2.9.0 über `schedule_manager.pick_schedule_groups()`: erfüllte Bedingung vor
+    Reihenfolge seit 3.0.0 über `schedule_manager.pick_schedule_groups()`: erfüllte Bedingung vor
     bedingungslos, eine erfüllte **Plan-Variante** (`condition_replace`) ersetzt die bedingungslosen
     Einträge, unerfüllte fallen weg. Bedingungen: `room_logic._schedule_condition()`
     (`condition_type` entity/calendar+`condition_keyword`/guest/holiday/home/nobody_home)
@@ -1505,9 +1505,9 @@ erst ausgewertet:
     Variante Zeiträume hat; ein Nacht-Zeitraum gehört zum Starttag, sein Teil nach Mitternacht
     kommt aus den Gruppen von gestern (`ScheduleManager(tail_schedules=…)`). Zwischen den
     Zeiträumen eines geplanten Tages: `schedule_eco`/`_sleep`/`_away` (`ha_schedule_off_mode`,
-    seit 2.9.0 – vorher fiel das auf 18 = Komfort durch)
+    seit 3.0.0 – vorher fiel das auf 18 = Komfort durch)
 18. **Heizkurve** als Default (`heating_curve`) – nur ohne Zeitplan bzw. an Tagen ganz ohne Plan:
-    Wohlfühltemperatur des Zimmers. **Komfort-Formel (seit 2.9.0, `_get_room_preset_temps`):**
+    Wohlfühltemperatur des Zimmers. **Komfort-Formel (seit 3.0.0, `_get_room_preset_temps`):**
     `comfort_temp + curve(außen) − curve(CURVE_REFERENCE_OUTDOOR = 10 °C)` – die Kurve liefert nur
     die Wetter-Korrektur (`curve_correction`); vorher ersetzte ihr Wert die Wohlfühltemperatur.
     Standard ist die flache Kurve (+1 K bei −10 °C), siehe Kapitel 10 „Raumtemperatur-Kurve“
@@ -1562,7 +1562,7 @@ erst ausgewertet:
 30. TRV-Ventilposition-Blending (60 % Ventil + 40 % Temperaturdelta, siehe Kapitel 13)
 31. **Sicherheits-Gate**: Ist ≥ Soll − Totband → Demand zwingend 0
 32. **Optimum-Stop**: Nachlaufwärme reicht voraussichtlich → Demand zwingend 0 (übersprungen bei
-    Zimmermodus Aus/Manuell/Komfort). Seit 2.9.0 nur, wenn die vorhergesagte Temperatur am
+    Zimmermodus Aus/Manuell/Komfort). Seit 3.0.0 nur, wenn die vorhergesagte Temperatur am
     Zeitraum-Ende ≥ aktueller Sollwert − Totband − `OPTIMUM_STOP_MAX_DROP` (0,5 K) – vorher
     reichte der (niedrigere) Sollwert des nächsten Zeitraums. Ohne das Totband konnte er nie
     greifen (er läuft nur bei Demand > 0, also unter Soll − Totband). Der Nachfolger ist der

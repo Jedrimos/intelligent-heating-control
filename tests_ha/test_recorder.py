@@ -1,4 +1,4 @@
-"""v2.9 – IHC must not flood the recorder database.
+"""v3.0 – IHC must not flood the recorder database.
 
 The climate/sensor attributes are a live mirror for the panel (which never reads history).
 Until 2.8 they were all recorded (a made-up `_attr_..._excluded_from_recorder` name had no
@@ -53,7 +53,7 @@ async def test_recorder_stays_small(hass, setup_ihc, freezer):
 
 
 async def test_learned_data_survives_a_reload(hass, setup_ihc, freezer):
-    # v2.9: learning lives in .storage, not the recorder; a reload must save it first
+    # v3.0: learning lives in .storage, not the recorder; a reload must save it first
     trv(hass, "climate.trv_wz")
     coord, hw = await setup_ihc([room()])
     await cycle(hass, coord)

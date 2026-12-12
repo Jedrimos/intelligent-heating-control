@@ -192,7 +192,7 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
     # Recorder: keep the standard climate attributes (current/target temperature, hvac_action)
     # plus the few IHC values worth a history graph (_RECORDED_ATTRS). Everything else is a
     # live mirror for the panel - recording it wrote ~6 KB per room per minute into the
-    # database (v2.9). tests_ha/test_recorder.py fails if a new attribute is missing here.
+    # database (v3.0). tests_ha/test_recorder.py fails if a new attribute is missing here.
     _unrecorded_attributes = frozenset({
         "absolute_min_temp",
         "afterheat_coasting",

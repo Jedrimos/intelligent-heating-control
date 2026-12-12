@@ -718,7 +718,7 @@
 
   // ── Service Calls ──────────────────────────────────────────────────────────
 
-  // v2.9.0: returns true on success, false after showing the error – callers toast
+  // v3.0.0: returns true on success, false after showing the error – callers toast
   // "saved" only when it really was saved.
   async _callService(service, data) {
     if (!this._hass) return false;
@@ -927,7 +927,7 @@
     const trackers = Object.keys(this._hass.states).filter(id => id.startsWith("device_tracker.")).sort();
     const booleans = Object.keys(this._hass.states).filter(id => id.startsWith("input_boolean.")).sort();
 
-    // v2.9.0: entries that are configured but not listed above (other domains such as
+    // v3.0.0: entries that are configured but not listed above (other domains such as
     // binary_sensor/group, or an entity that is missing right now) stay visible and
     // ticked - before, saving the presence card silently dropped them.
     const listed = new Set([...persons, ...trackers, ...booleans]);

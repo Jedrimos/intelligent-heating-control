@@ -1,4 +1,4 @@
-"""v2.9.0 – plan variants and day coverage (schedule_manager.pick_schedule_groups)."""
+"""v3.0.0 – plan variants and day coverage (schedule_manager.pick_schedule_groups)."""
 from custom_components.intelligent_heating_control.schedule_manager import (
     group_covers_day, pick_schedule_groups,
 )

@@ -611,7 +611,7 @@ EXACT = {
     "Außerhalb der Heizzeiten → Abwesend": "Outside heating times → away",
     "📅 HA Zeitplan (Abwesend)": "📅 HA schedule (away)", "📅 Zeitplan (Eco)": "📅 Schedule (eco)",
     "📅 Zeitplan (Schlaf)": "📅 Schedule (sleep)", "📅 Zeitplan (Abwesend)": "📅 Schedule (away)",
-    # v2.9.0 – plan variants / conditions / modes in the weekly plan
+    # v3.0.0 – plan variants / conditions / modes in the weekly plan
     "Wähle pro Zeitraum einen Modus (Komfort / Eco / Schlaf / Abwesend): Dann gilt die Temperatur dieses Zimmers, und IHC passt sie ans Wetter an. ✏️ Manuell = feste Gradzahl, ohne Wetteranpassung.":
         "Choose a mode for each period (comfort / eco / sleep / away): the room's own temperature then applies and IHC adapts it to the weather. ✏️ Manual = fixed degrees, no weather adaptation.",
     "Eine Gruppe mit Bedingung (z. B. „Kids da“, Gäste, Kalender-Termin) gilt nur dann – als Plan-Variante ersetzt sie an ihren Tagen den normalen Plan.":
@@ -675,7 +675,7 @@ EXACT = {
     "Modus zurück auf Auto": "Mode back to auto",
 }
 
-# ── Settings tab, rebuilt in 2.9.0 (sections, cards, search, unsaved bar, backup) ──
+# ── Settings tab, rebuilt in 3.0.0 (sections, cards, search, unsaved bar, backup) ──
 EXACT.update({
     "Grundlagen": "Basics", "Heizsaison": "Heating season", "Alltag": "Everyday life", "Sparen & Energie": "Saving & energy",
     "Technik": "Technical", "Sicherung": "Backup", "Lastabwurf": "Load shedding",
@@ -797,7 +797,7 @@ EXACT.update({
     "Kostenanzeige aktiviert": "Cost display enabled", "Kostenanzeige deaktiviert": "Cost display disabled",
 })
 
-# ── Room temperature curve tab as weather correction (2.9.0) ──
+# ── Room temperature curve tab as weather correction (3.0.0) ──
 EXACT.update({
     "Raumtemperatur-Kurve – Wetter-Zuschlag": "Room temperature curve – weather correction",
     "Die Temperatur stellst du": "You set the temperature", "pro Zimmer": "per room",

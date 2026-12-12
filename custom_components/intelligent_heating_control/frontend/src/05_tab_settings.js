@@ -4,7 +4,7 @@
  * Contains: _renderSettings, _initSettingsUx, _settingsSaved, _confirmLeaveSettings,
  *           _renderGroupsSection, _showGroupEditModal
  *
- * v2.9.0 – sorted into sections (Grundlagen, Heizsaison, Alltag, Komfort, Sparen & Energie,
+ * v3.0.0 – sorted into sections (Grundlagen, Heizsaison, Alltag, Komfort, Sparen & Energie,
  * Technik, Sicherung) with quick navigation, search and an "unsaved changes" bar. Every
  * card is a <details class="ihc-card set-card"> with exactly one .card-save button.
  */
@@ -1264,7 +1264,7 @@
     `;
 
     // ── Save handlers ────────────────────────────────────────────────────────
-    // v2.9.0: the success toast only appears once the service really succeeded
+    // v3.0.0: the success toast only appears once the service really succeeded
     // (_callService returns false and shows the error otherwise); invalid numbers are
     // marked red instead of silently saving a default. Every key is written out
     // literally - tests/test_frontend_sync.py checks them against the backend.
@@ -1567,7 +1567,7 @@
 
     on("#save-energy-settings", async btn => {
       const f = form();
-      // empty = no fixed price (before 2.9.0 a price once entered could never be removed)
+      // empty = no fixed price (before 3.0.0 a price once entered could never be removed)
       const staticPrice = f.n("#static-energy-price", { empty: null });
       const solarSurplus = f.n("#solar-surplus-threshold"), solarBoost = f.n("#solar-boost-temp");
       const priceThresh = f.n("#energy-price-threshold"), priceEco = f.n("#energy-price-eco-offset");
@@ -1710,7 +1710,7 @@
       this._rerenderSettingsIfClean();
     });
 
-    // ── Backup (v2.9.0: the backend builds and restores it - complete and atomic) ──
+    // ── Backup (v3.0.0: the backend builds and restores it - complete and atomic) ──
     on("#export-config-btn", async () => {
       try {
         const res = await this._hass.callWS({
@@ -1766,7 +1766,7 @@
     this._initSettingsUx(content);
   }
 
-  // ── v2.9.0: navigation, search and "unsaved changes" for the settings tab ──
+  // ── v3.0.0: navigation, search and "unsaved changes" for the settings tab ──
 
   _initSettingsUx(content) {
     const bar = content.querySelector("#set-unsaved");

@@ -635,7 +635,7 @@ class IHCCoordinator(
         opts.update(self._config_entry.options)
 
         # Heating curve – fall back to the flat default if none (or < 2 points) is saved.
-        # v2.9.0: the curve is only the weather correction on top of each room's
+        # v3.0.0: the curve is only the weather correction on top of each room's
         # Wohlfühltemperatur (0 at 10 °C outside). An unchanged old steep default was
         # replaced once by async_migrate_entry (__init__.py).
         curve_cfg = opts.get(CONF_HEATING_CURVE, {})
@@ -646,7 +646,7 @@ class IHCCoordinator(
             curve_points = DEFAULT_HEATING_CURVE_FLAT
         self._heating_curve = HeatingCurve(curve_points)
 
-        # (v2.9.0: no per-room ScheduleManager cache any more - room_logic builds one per
+        # (v3.0.0: no per-room ScheduleManager cache any more - room_logic builds one per
         # cycle from the groups that apply now, see _room_schedule_manager)
 
         # Per-room demand engine + cooling-switch gate
@@ -813,7 +813,7 @@ class IHCCoordinator(
     def _schedule_save(self) -> None:
         """Request a debounced save – coalesces rapid successive calls into one write.
 
-        v2.9: HA's own delayed save. It also writes on Home Assistant shutdown (final write),
+        v3.0: HA's own delayed save. It also writes on Home Assistant shutdown (final write),
         which the old loop.call_later timer did not - a restart could lose up to an hour of
         learned data (thermal model, occupancy, mould index, ...)."""
         self._store.async_delay_save(self._runtime_state_data, self._SAVE_DEBOUNCE_SECONDS)
@@ -994,7 +994,7 @@ class IHCCoordinator(
 
     def set_system_mode(self, mode: str) -> None:
         if mode != self._system_mode:
-            # v2.9.0 – a mode chosen by hand (panel, select, service) ends the automatic
+            # v3.0.0 – a mode chosen by hand (panel, select, service) ends the automatic
             # presence-away: coming home used to switch a hand-picked "Aus"/"Urlaub" back
             # to auto. Presence and vacation logic set _system_mode directly, not via here.
             self._presence_away_active = False
@@ -1815,7 +1815,7 @@ class IHCCoordinator(
                 cond_entity = ha_sched.get("condition_entity", "")
                 if cond_entity:
                     entity_ids.add(cond_entity)
-            # v2.9.0 – also the conditions of IHC schedule groups (plan variants)
+            # v3.0.0 – also the conditions of IHC schedule groups (plan variants)
             for group in room.get(CONF_SCHEDULES, []) or []:
                 cond_entity = group.get("condition_entity", "")
                 if cond_entity:
@@ -2269,7 +2269,7 @@ class IHCCoordinator(
             if outdoor_temp is not None
             else None
         )
-        # v2.9.0 – what the curve actually does now: the weather correction every room gets
+        # v3.0.0 – what the curve actually does now: the weather correction every room gets
         # on top of its Wohlfühltemperatur (0 at 10 °C outside)
         curve_correction = (
             round(curve_target - self._heating_curve.get_target_temp(CURVE_REFERENCE_OUTDOOR), 2)
@@ -2459,7 +2459,7 @@ class IHCCoordinator(
             if manual_since is not None:
                 reset_to_auto = False
                 # 1. HA schedule: reset when a bound schedule entity really switched since
-                # manual was set. v2.9.0 – compares the state, not last_changed: a schedule
+                # manual was set. v3.0.0 – compares the state, not last_changed: a schedule
                 # helper that loads after IHC (every HA restart) or comes back from
                 # "unavailable" got a fresh last_changed and reset manual mode to auto.
                 snap = self._room_manual_sched_states.setdefault(room_id, {})
@@ -2475,7 +2475,7 @@ class IHCCoordinator(
                         break
                 # 2. IHC schedule: reset if the active period has changed since manual was set
                 if not reset_to_auto and room.get(CONF_SCHEDULES):
-                    # only the groups that apply now (v2.9.0 - a group whose condition is not
+                    # only the groups that apply now (v3.0.0 - a group whose condition is not
                     # met changing its period used to end manual mode too)
                     _now = dt_util.now()
                     mgr = self._room_schedule_manager(room, _now)
@@ -3979,7 +3979,7 @@ class IHCCoordinator(
             "outdoor_humidity": ctx["outdoor_humidity_out"],
             # v1.8 – Holiday calendar
             "holiday_active": ctx["holiday_active"],
-            "someone_home": self._check_presence(),   # v2.9.0 – plan-variant conditions in the panel
+            "someone_home": self._check_presence(),   # v3.0.0 – plan-variant conditions in the panel
             "holiday_schedule_mode": ctx["holiday_schedule_mode"],
             # v1.8 – Peak Shaving
             "peak_shaving_active": ctx["peak_shaving_active"],
@@ -4134,7 +4134,7 @@ class IHCCoordinator(
         await self.async_request_refresh()
 
     def build_backup(self) -> dict:
-        """v2.9.0 – the complete configuration (settings, rooms, groups) as a backup
+        """v3.0.0 – the complete configuration (settings, rooms, groups) as a backup
         that async_import_backup restores unchanged."""
         import json
         return {
@@ -4144,7 +4144,7 @@ class IHCCoordinator(
         }
 
     async def async_import_backup(self, backup: dict) -> int:
-        """v2.9.0 – replace the whole configuration with a backup in ONE options update.
+        """v3.0.0 – replace the whole configuration with a backup in ONE options update.
 
         Validates everything first and raises ValueError without changing anything if
         the backup is unusable. Room ids from the backup are kept, so restored rooms get

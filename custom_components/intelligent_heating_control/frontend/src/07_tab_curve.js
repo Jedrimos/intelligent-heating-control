@@ -3,7 +3,7 @@
  * IHC Frontend – Room temperature curve tab ("Raumtemperatur-Kurve")
  * Contains: _renderCurve, _collectCurveRows, _drawCurve
  *
- * v2.9.0 – the curve is the weather correction on top of every room's own
+ * v3.0.0 – the curve is the weather correction on top of every room's own
  * Wohlfühltemperatur: 0 K at 10 °C outside (CURVE_REFERENCE_OUTDOOR), more when it is
  * colder (cold walls), less when it is warmer. It is edited as that correction in K and
  * stored as absolute points (anchor + correction), so the backend, the curve sensor and
@@ -136,7 +136,7 @@
     const refresh = () => {
       const pts = this._collectCurveRows(content).filter(p => p.ok).sort((p1, p2) => p1.o - p2.o);
       this._drawCurve(content, pts, REF);
-      // steep-curve warning (the typical pre-2.9.0 curve was an absolute target and is too steep now)
+      // steep-curve warning (the typical pre-3.0.0 curve was an absolute target and is too steep now)
       const cold = interp(pts, -10), warm = interp(pts, 20);
       const steep = cold > 2 || warm < -2;
       const box = content.querySelector("#curve-steep");

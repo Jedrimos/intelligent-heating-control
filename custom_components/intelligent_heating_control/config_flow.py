@@ -398,7 +398,7 @@ class IHCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle the initial setup flow for Intelligent Heating Control."""
 
     VERSION = 1
-    # 1.2 (v2.9.0): unchanged old default curve -> flat curve, see async_migrate_entry
+    # 1.2 (v3.0.0): unchanged old default curve -> flat curve, see async_migrate_entry
     MINOR_VERSION = 2
 
     def __init__(self) -> None:

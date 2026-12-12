@@ -1,6 +1,6 @@
-"""v2.9.0 – the room temperature curve is only the weather correction (0 at 10 °C outside).
+"""v3.0.0 – the room temperature curve is only the weather correction (0 at 10 °C outside).
 
-No saved curve means the flat curve. An installation from before 2.9.0 that still has the
+No saved curve means the flat curve. An installation from before 3.0.0 that still has the
 old default gets the flat curve once (config entry 1.1 -> 1.2); a curve the user sets, even
 that old shape later on, stays as it is. The curve sensor shows the curve that is really used.
 """

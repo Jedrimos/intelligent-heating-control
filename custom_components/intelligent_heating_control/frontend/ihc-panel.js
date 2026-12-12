@@ -1576,7 +1576,7 @@ const STYLES = `
   .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
   .settings-item { display: flex; flex-direction: column; gap: 4px; }
   .settings-item label { font-size: 11px; font-weight: 600; color: var(--secondary-text-color); }
-  /* v2.9.0: .form-input/.form-select have flex:1 for rows – in this column layout that
+  /* v3.0.0: .form-input/.form-select have flex:1 for rows – in this column layout that
      stretched them to the full grid-row height (giant select boxes) */
   .settings-item > .form-input, .settings-item > .form-select, .settings-item > .ep-wrap {
     flex: 0 0 auto; width: 100%; box-sizing: border-box; }
@@ -1613,7 +1613,7 @@ const STYLES = `
   .ihc-card-badge.warn { background: #ffa726; }
   .ihc-card-badge.info { background: var(--primary-color); }
 
-  /* ── v2.9.0: settings tab – sections, quick navigation, search, unsaved bar ── */
+  /* ── v3.0.0: settings tab – sections, quick navigation, search, unsaved bar ── */
   .set-nav {
     position: sticky; top: 56px; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     padding: 8px 0; margin: -8px 0 8px; background: var(--primary-background-color, #fafafa);
@@ -1843,7 +1843,7 @@ const STYLES = `
     .settings-grid { grid-template-columns: 1fr; }
     .set-search { flex: 1 1 100%; }
     .set-section { scroll-margin-top: 150px; }
-    /* phone: two lines per period – "from to ✕" / "mode offset" (v2.9.0, was overflowing) */
+    /* phone: two lines per period – "from to ✕" / "mode offset" (v3.0.0, was overflowing) */
     .period-row, .period-header { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px; gap: 4px;
       grid-template-areas: "s e x" "m m o"; }
     .period-row { padding-bottom: 6px; border-bottom: 1px dashed var(--divider-color, #e0e0e0); }
@@ -2052,7 +2052,7 @@ class IHCPanel extends HTMLElement {
         </button>
         <span class="topbar-title">Intelligent Heating Control</span>
         <button class="ui-mode-toggle" id="ihc-ui-mode" title="Zwischen einfacher Ansicht und allen Einstellungen umschalten"></button>
-        <span class="topbar-version">v2.9.0</span>
+        <span class="topbar-version">v3.0.0</span>
       `;
       shadow.appendChild(topbar);
       // Einfach/Experte (v2.6): beginners only see what they need, tinkerers get everything
@@ -2927,7 +2927,7 @@ class IHCPanel extends HTMLElement {
 
   // ── Service Calls ──────────────────────────────────────────────────────────
 
-  // v2.9.0: returns true on success, false after showing the error – callers toast
+  // v3.0.0: returns true on success, false after showing the error – callers toast
   // "saved" only when it really was saved.
   async _callService(service, data) {
     if (!this._hass) return false;
@@ -3136,7 +3136,7 @@ class IHCPanel extends HTMLElement {
     const trackers = Object.keys(this._hass.states).filter(id => id.startsWith("device_tracker.")).sort();
     const booleans = Object.keys(this._hass.states).filter(id => id.startsWith("input_boolean.")).sort();
 
-    // v2.9.0: entries that are configured but not listed above (other domains such as
+    // v3.0.0: entries that are configured but not listed above (other domains such as
     // binary_sensor/group, or an entity that is missing right now) stay visible and
     // ticked - before, saving the presence card silently dropped them.
     const listed = new Set([...persons, ...trackers, ...booleans]);
@@ -5099,7 +5099,7 @@ class IHCPanel extends HTMLElement {
         this._editingSchedules[selId][si][field] = inp.value.trim();
       });
     });
-    // v2.9.0 – condition / plan variant per group
+    // v3.0.0 – condition / plan variant per group
     container.querySelectorAll(".sched-cond").forEach(box => {
       const si = parseInt(box.dataset.sched, 10);
       this._bindConditionEditor(box, cond => this._applyCondition(this._editingSchedules[selId][si], cond));
@@ -5272,7 +5272,7 @@ class IHCPanel extends HTMLElement {
       const t = Math.max(0, Math.min(1, (temp - lo) / (hi - lo)));
       return `rgb(${Math.round(30 + t * 200)},${Math.round(100 - t * 60)},${Math.round(200 - t * 180)})`;
     };
-    // v2.9.0 – same rules as the backend: a mode period shows the room's temperature for that
+    // v3.0.0 – same rules as the backend: a mode period shows the room's temperature for that
     // mode (weather-adjusted), plan variants replace the normal plan per day, an overnight
     // period's tail belongs to the day it started, gaps on a planned day show the
     // "Außerhalb der Heizzeiten" temperature.
@@ -5478,7 +5478,7 @@ class IHCPanel extends HTMLElement {
         let blocks;
         try { blocks = JSON.parse(btn.dataset.blocks); } catch { return; }
         if (!blocks.length) return;
-        // v2.9.0 – import with the HA schedule's own mode (comfort/eco/…), not a fixed
+        // v3.0.0 – import with the HA schedule's own mode (comfort/eco/…), not a fixed
         // temperature: the blocks then follow the room's Wohlfühltemperatur and the weather
         const mode = ((room.ha_schedules || []).find(h => h.entity === btn.dataset.entity) || {}).mode || "comfort";
         const schedules = blocks.map(b => ({
@@ -6485,7 +6485,7 @@ class IHCPanel extends HTMLElement {
  * Contains: _renderSettings, _initSettingsUx, _settingsSaved, _confirmLeaveSettings,
  *           _renderGroupsSection, _showGroupEditModal
  *
- * v2.9.0 – sorted into sections (Grundlagen, Heizsaison, Alltag, Komfort, Sparen & Energie,
+ * v3.0.0 – sorted into sections (Grundlagen, Heizsaison, Alltag, Komfort, Sparen & Energie,
  * Technik, Sicherung) with quick navigation, search and an "unsaved changes" bar. Every
  * card is a <details class="ihc-card set-card"> with exactly one .card-save button.
  */
@@ -7745,7 +7745,7 @@ class IHCPanel extends HTMLElement {
     `;
 
     // ── Save handlers ────────────────────────────────────────────────────────
-    // v2.9.0: the success toast only appears once the service really succeeded
+    // v3.0.0: the success toast only appears once the service really succeeded
     // (_callService returns false and shows the error otherwise); invalid numbers are
     // marked red instead of silently saving a default. Every key is written out
     // literally - tests/test_frontend_sync.py checks them against the backend.
@@ -8048,7 +8048,7 @@ class IHCPanel extends HTMLElement {
 
     on("#save-energy-settings", async btn => {
       const f = form();
-      // empty = no fixed price (before 2.9.0 a price once entered could never be removed)
+      // empty = no fixed price (before 3.0.0 a price once entered could never be removed)
       const staticPrice = f.n("#static-energy-price", { empty: null });
       const solarSurplus = f.n("#solar-surplus-threshold"), solarBoost = f.n("#solar-boost-temp");
       const priceThresh = f.n("#energy-price-threshold"), priceEco = f.n("#energy-price-eco-offset");
@@ -8191,7 +8191,7 @@ class IHCPanel extends HTMLElement {
       this._rerenderSettingsIfClean();
     });
 
-    // ── Backup (v2.9.0: the backend builds and restores it - complete and atomic) ──
+    // ── Backup (v3.0.0: the backend builds and restores it - complete and atomic) ──
     on("#export-config-btn", async () => {
       try {
         const res = await this._hass.callWS({
@@ -8247,7 +8247,7 @@ class IHCPanel extends HTMLElement {
     this._initSettingsUx(content);
   }
 
-  // ── v2.9.0: navigation, search and "unsaved changes" for the settings tab ──
+  // ── v3.0.0: navigation, search and "unsaved changes" for the settings tab ──
 
   _initSettingsUx(content) {
     const bar = content.querySelector("#set-unsaved");
@@ -8501,7 +8501,7 @@ class IHCPanel extends HTMLElement {
  * IHC Frontend – Room temperature curve tab ("Raumtemperatur-Kurve")
  * Contains: _renderCurve, _collectCurveRows, _drawCurve
  *
- * v2.9.0 – the curve is the weather correction on top of every room's own
+ * v3.0.0 – the curve is the weather correction on top of every room's own
  * Wohlfühltemperatur: 0 K at 10 °C outside (CURVE_REFERENCE_OUTDOOR), more when it is
  * colder (cold walls), less when it is warmer. It is edited as that correction in K and
  * stored as absolute points (anchor + correction), so the backend, the curve sensor and
@@ -8634,7 +8634,7 @@ class IHCPanel extends HTMLElement {
     const refresh = () => {
       const pts = this._collectCurveRows(content).filter(p => p.ok).sort((p1, p2) => p1.o - p2.o);
       this._drawCurve(content, pts, REF);
-      // steep-curve warning (the typical pre-2.9.0 curve was an absolute target and is too steep now)
+      // steep-curve warning (the typical pre-3.0.0 curve was an absolute target and is too steep now)
       const cold = interp(pts, -10), warm = interp(pts, 20);
       const steep = cold > 2 || warm < -2;
       const box = content.querySelector("#curve-steep");
@@ -9031,7 +9031,7 @@ class IHCPanel extends HTMLElement {
     this._modalOpen = false;
   }
 
-  // ── Schedule conditions / plan variants (v2.9.0) ───────────────────────
+  // ── Schedule conditions / plan variants (v3.0.0) ───────────────────────
   // Shared by IHC schedule groups and HA schedule rows. Stored fields: condition_type,
   // condition_entity, condition_state, condition_keyword, condition_replace.
 

@@ -220,7 +220,7 @@
     this._modalOpen = false;
   }
 
-  // ── Schedule conditions / plan variants (v2.9.0) ───────────────────────
+  // ── Schedule conditions / plan variants (v3.0.0) ───────────────────────
   // Shared by IHC schedule groups and HA schedule rows. Stored fields: condition_type,
   // condition_entity, condition_state, condition_keyword, condition_replace.
 

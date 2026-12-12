@@ -1,4 +1,4 @@
-"""v2.9.0 – backup download and restore (export_config with response, import_config).
+"""v3.0.0 – backup download and restore (export_config with response, import_config).
 
 The panel used to restore a backup by deleting every room and re-adding them one by one
 from its own display data: one bad room left the installation without rooms, and room
@@ -72,7 +72,7 @@ async def test_unusable_backup_changes_nothing(hass, setup_ihc):
 
 
 async def test_old_panel_backup_is_converted(hass, setup_ihc):
-    """Backups made by the panel before 2.9.0: global_settings = raw sensor attributes,
+    """Backups made by the panel before 3.0.0: global_settings = raw sensor attributes,
     rooms = the panel's display objects (room_id, null values, runtime fields)."""
     trv(hass, "climate.trv_wz")
     await setup_ihc([room()])
