@@ -825,8 +825,9 @@ EXACT.update({
 EXACT.update({
     "Raumtemperatur-Kurve – Wetter-Zuschlag": "Room temperature curve – weather correction",
     "Die Temperatur stellst du": "You set the temperature", "pro Zimmer": "per room",
-    "ein (Wohlfühltemperatur). Die Kurve legt nur fest, wie viel IHC bei Kälte draufgibt – kalte Wände fühlen sich kühler an. Bei 10 °C draußen ist der Zuschlag immer 0, ist es wärmer, senkt IHC etwas ab. Üblich sind +0,5 bis +1,5 K bei −10 °C.":
-        "(comfort temperature). The curve only decides how much IHC adds when it is cold – cold walls feel cooler. At 10 °C outside the correction is always 0; when it is warmer, IHC lowers a little. Typical: +0.5 to +1.5 K at −10 °C.",
+    "ein (Wohlfühltemperatur). Die Kurve legt nur fest, wie viel IHC bei Kälte draufgibt – kalte Wände fühlen sich kühler an. Bei 10 °C draußen ist der Zuschlag immer 0, ist es wärmer, senkt IHC etwas ab. Üblich sind +0,5 bis +1,5 K bei −10 °C. Rechts steht, was das für ein Zimmer in °C bedeutet – du kannst die Kurve auch dort eintragen, sie gilt dann für alle Zimmer gleichermaßen.":
+        "(comfort temperature). The curve only decides how much IHC adds when it is cold – cold walls feel cooler. At 10 °C outside the correction is always 0; when it is warmer, IHC lowers a little. Typical: +0.5 to +1.5 K at −10 °C. On the right you see what that means for one room in °C – you can also enter the curve there, it then applies to every room alike.",
+    "Beispiel-Zimmer:": "Example room:", "Beispiel-Zimmer": "Example room", "Außen": "Outside",
     "Jetzt: draußen": "Now: outside", "→ Zuschlag": "→ correction", "Jetzt": "Now",
     "Empfohlene flache Kurve übernehmen": "Use the recommended flat curve", "Zuschlag": "Correction", "Bezugspunkt": "Reference point",
     "Empfohlene Kurve": "Recommended curve", "So warm wird es in deinen Zimmern": "How warm your rooms will be",
@@ -834,8 +835,8 @@ EXACT.update({
         "The room's comfort temperature + the curve's correction (without schedule setback, windows or boost).",
     "Draußen:": "Outside:", "Punkt löschen": "Delete point", "Noch keine Zimmer angelegt.": "No rooms yet.",
     "Empfohlene Kurve geladen – mit „Speichern“ übernehmen": "Recommended curve loaded – click “Save” to apply it",
-    "Bitte die rot markierten Punkte prüfen (Außentemperatur −30 bis 40 °C, jede nur einmal; Zuschlag −5 bis +5 K)":
-        "Please check the points marked red (outdoor temperature −30 to 40 °C, each only once; correction −5 to +5 K)",
+    "Bitte die rot markierten Punkte prüfen (Außentemperatur −30 bis 40 °C, jede nur einmal; Zuschlag −10 bis +10 K)":
+        "Please check the points marked red (outdoor temperature −30 to 40 °C, each only once; correction −10 to +10 K)",
     "Mindestens 2 Punkte erforderlich": "At least 2 points required",
 })
 

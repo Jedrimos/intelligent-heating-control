@@ -523,9 +523,17 @@ const STYLES = `
   .curve-table input:focus { outline: none; border-color: var(--primary-color); }
   .curve-table input.invalid { border-color: #e53935; }
   .curve-table td { white-space: nowrap; }
+  .curve-table .curve-abs { border-color: rgba(255,152,0,.55); }
+  .curve-example { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; font-size: 13px; }
+  .curve-example label { font-weight: 600; }
+  .curve-example select { width: auto; max-width: 100%; }
+  .curve-narrow { display: none; }
   @media (max-width: 500px) {
-    .curve-table th, .curve-table td { padding: 6px 4px; }
-    .curve-table input { width: 62px; }
+    .curve-table th, .curve-table td { padding: 6px 3px; }
+    .curve-table input { width: 54px; padding: 5px 4px; }
+    .curve-wide { display: none; }
+    .curve-narrow { display: inline; }
+    .curve-abs-head { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
   .curve-table input[readonly] { background: var(--secondary-background-color, #f5f5f5); color: var(--secondary-text-color); }
   .curve-ref td { background: rgba(30,136,229,.05); }

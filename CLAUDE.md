@@ -628,7 +628,9 @@ Beide Stellen sind immer gemeinsam zu ändern:
   `import_config` spielt sie in EINEM Options-Update ein (`async_import_backup`, alte Panel-Sicherungen
   werden umgerechnet). Nie wieder Zimmer einzeln löschen/anlegen.
 - **Raumtemperatur-Kurve (seit 2.9.0, `07_tab_curve.js`):** bearbeitet als Zuschlag in K um den
-  Bezugspunkt `CURVE_REFERENCE_OUTDOOR` (10 °C = 0), gespeichert weiterhin als absolute Punkte
+  Bezugspunkt `CURVE_REFERENCE_OUTDOOR` (10 °C = 0) – daneben eine bearbeitbare °C-Spalte für ein
+  Beispiel-Zimmer (Wohlfühltemperatur + Zuschlag, localStorage `ihc_curve_room`), beide Spalten
+  laufen synchron; gespeichert wird nur aus der K-Spalte. Gespeichert weiterhin als absolute Punkte
   (Höhe des alten Werts bei 10 °C bleibt). Ohne gespeicherte Kurve gilt
   `DEFAULT_HEATING_CURVE_FLAT` (`coordinator._rebuild_from_config`); eine unveränderte alte
   Standardkurve ersetzt EINMALIG die Config-Entry-Migration 1.1 → 1.2 (`async_migrate_entry` in

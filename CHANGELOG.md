@@ -74,8 +74,10 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   bleibt trotzdem sichtbar.
 - **Raumtemperatur-Kurve als Zuschlag:** Der Kurven-Tab bearbeitet die Kurve in K (10 °C = 0,
   fester Bezugspunkt), zeigt pro Zimmer die tatsächliche Temperatur bei frei wählbarer
-  Außentemperatur und warnt bei zu steilen Kurven. Vorher zeigte die Vorschau für alle Zimmer
-  den Kurvenwert, nicht deren Wohlfühltemperatur.
+  Außentemperatur und warnt bei zu steilen Kurven. Daneben steht dieselbe Kurve in °C für ein
+  wählbares Beispiel-Zimmer – wer lieber in Grad denkt, trägt sie dort ein, der Zuschlag rechnet
+  sich mit. Vorher zeigte die Vorschau für alle Zimmer den Kurvenwert, nicht deren
+  Wohlfühltemperatur.
 - **Backup & Wiederherstellen:** Die Sicherung enthält jetzt die echte Konfiguration aus dem
   Backend (neuer Rückgabewert von `export_config`) statt der Anzeigewerte im Browser.
   Wiederherstellen läuft über den neuen Dienst `import_config` in einem Schritt: Vorher wurden

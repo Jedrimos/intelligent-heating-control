@@ -8,6 +8,8 @@
  * colder (cold walls), less when it is warmer. It is edited as that correction in K and
  * stored as absolute points (anchor + correction), so the backend, the curve sensor and
  * older backups keep working - only the differences matter for the rooms.
+ * A second column shows the same curve in °C for one example room (Wohlfühltemperatur +
+ * correction) and can be edited as well - both columns stay in step.
  */
   _renderCurve(content) {
     const FLAT = [[-20, 1.5], [-10, 1.0], [0, 0.5], [10, 0], [20, -0.5]];
@@ -38,14 +40,31 @@
     startRows.sort((p1, p2) => p1.o - p2.o);
 
     const fmtK = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)} K`;
+
+    // Example room for the °C column: the one picked last, else the warmest room.
+    const roomList = Object.values(this._getRoomData());
+    const roomComfort = r => {
+      const live = r.comfort_temp_entity ? parseFloat(this._st(r.comfort_temp_entity)?.state) : NaN;
+      if (Number.isFinite(live)) return live;
+      const v = parseFloat(r.comfort_temp);
+      return Number.isFinite(v) ? v : null;
+    };
+    const examples = roomList.map(r => ({ id: r.entity_id, name: r.name, base: roomComfort(r) }))
+      .filter(e => e.base != null);
+    let ex = examples.find(e => e.id === this._lsGet("ihc_curve_room"))
+      || examples.reduce((best, e) => (!best || e.base > best.base ? e : best), null)
+      || { id: "", name: this._tr("Beispiel-Zimmer"), base: 21 };
+    const absOf = d => r1(ex.base + d);
+
     const rowHtml = ({ o, d }) => {
       const fixed = o === REF;
       return `
       <tr${fixed ? ' class="curve-ref"' : ""}>
         <td><input type="number" class="curve-outdoor" value="${ihcEsc(o)}" step="1" min="-30" max="40"${fixed ? " readonly" : ""}> °C</td>
-        <td><input type="number" class="curve-delta" value="${ihcEsc(fixed ? 0 : d)}" step="0.1" min="-5" max="5"${fixed ? " readonly" : ""}> K</td>
+        <td><input type="number" class="curve-delta" value="${ihcEsc(fixed ? 0 : d)}" step="0.1" min="-10" max="10"${fixed ? " readonly" : ""}> K</td>
+        <td><input type="number" class="curve-abs" value="${ihcEsc(absOf(fixed ? 0 : d))}" step="0.1"${fixed ? " readonly" : ""}> °C</td>
         <td>${fixed
-          ? `<span class="curve-ref-tag">Bezugspunkt</span>`
+          ? `<span class="curve-ref-tag" title="Bezugspunkt">📌<span class="curve-wide"> Bezugspunkt</span></span>`
           : `<button class="btn btn-danger btn-icon" data-action="del-row" title="Punkt löschen">✕</button>`}</td>
       </tr>`;
     };
@@ -60,6 +79,14 @@
           Die Temperatur stellst du <strong>pro Zimmer</strong> ein (Wohlfühltemperatur). Die Kurve legt nur fest,
           wie viel IHC bei Kälte draufgibt – kalte Wände fühlen sich kühler an. Bei ${ihcEsc(REF)} °C draußen ist
           der Zuschlag immer 0, ist es wärmer, senkt IHC etwas ab. Üblich sind +0,5 bis +1,5 K bei −10 °C.
+          Rechts steht, was das für ein Zimmer in °C bedeutet – du kannst die Kurve auch dort eintragen,
+          sie gilt dann für alle Zimmer gleichermaßen.
+        </div>
+        <div class="curve-example">
+          <label for="curve-example">Beispiel-Zimmer:</label>
+          ${examples.length ? `<select id="curve-example" class="form-select">${examples.map(e =>
+            `<option value="${ihcEsc(e.id)}"${e.id === ex.id ? " selected" : ""}>${ihcEsc(e.name)} (${ihcEsc(e.base.toFixed(1))} °C)</option>`).join("")}</select>`
+            : `<span>${ihcEsc(ex.name)} (${ihcEsc(ex.base.toFixed(1))} °C)</span>`}
         </div>
         <div class="curve-now" id="curve-now">
           Jetzt: draußen <strong>${Number.isFinite(otNum) ? ihcEsc(otNum.toFixed(1)) + " °C" : "—"}</strong>
@@ -70,7 +97,8 @@
           <button class="btn btn-secondary" id="curve-load-flat">📉 Empfohlene flache Kurve übernehmen</button>
         </div>
         <table class="curve-table">
-          <thead><tr><th>Außentemperatur</th><th>Zuschlag</th><th></th></tr></thead>
+          <thead><tr><th><span class="curve-wide">Außentemperatur</span><span class="curve-narrow">Außen</span></th>
+            <th>Zuschlag</th><th id="curve-abs-head" class="curve-abs-head">${ihcEsc(ex.name)}</th><th></th></tr></thead>
           <tbody id="curve-rows">${startRows.map(rowHtml).join("")}</tbody>
         </table>
         <div class="btn-row">
@@ -100,7 +128,6 @@
       </div>`;
 
     const tbody = content.querySelector("#curve-rows");
-    const roomList = Object.values(this._getRoomData());
     const setRows = rows => {
       tbody.innerHTML = rows.map(rowHtml).join("");
       bindRows();
@@ -115,8 +142,7 @@
       const box = content.querySelector("#curve-steep");
       box.hidden = !steep;
       if (steep) {
-        const comforts = roomList.map(r => parseFloat(r.comfort_temp)).filter(Number.isFinite);
-        const base = comforts.length ? Math.max(...comforts) : 21;
+        const base = ex.base;
         content.querySelector("#curve-steep-text").textContent = cold > 2
           ? `⚠️ Sehr steile Kurve: bei −10 °C draußen heizt jedes Zimmer ${fmtK(r1(cold))} über seine Wohlfühltemperatur – ein Zimmer mit ${base.toFixed(1)} °C also auf ${(base + r1(cold)).toFixed(1)} °C. Üblich sind +0,5 bis +1,5 K. Bis Version 2.8 war die Kurve selbst die Zieltemperatur, dafür passte eine steile Kurve – jetzt nicht mehr.`
           : `⚠️ Sehr steile Kurve: bei 20 °C draußen senkt IHC jedes Zimmer um ${fmtK(r1(-warm)).replace("+", "")} ab. Üblich ist höchstens −1 K.`;
@@ -142,12 +168,34 @@
         </div>`;
       }).join("") : `<em class="curve-sim-note">Noch keine Zimmer angelegt.</em>`;
     };
-    const bindRows = () => {
-      tbody.querySelectorAll("[data-action='del-row']").forEach(btn =>
-        btn.addEventListener("click", () => { btn.closest("tr").remove(); refresh(); }));
-      tbody.querySelectorAll("input").forEach(inp => inp.addEventListener("input", refresh));
+    // K and °C column stay in step: typing in one updates the other
+    const bindRow = row => {
+      row.querySelector("[data-action='del-row']")?.addEventListener("click", () => { row.remove(); refresh(); });
+      const di = row.querySelector(".curve-delta"), ai = row.querySelector(".curve-abs");
+      row.querySelector(".curve-outdoor").addEventListener("input", refresh);
+      di.addEventListener("input", () => {
+        const d = parseFloat(di.value);
+        if (Number.isFinite(d)) ai.value = absOf(d);
+        refresh();
+      });
+      ai.addEventListener("input", () => {
+        const a = parseFloat(ai.value);
+        if (Number.isFinite(a)) di.value = r1(a - ex.base);
+        refresh();
+      });
     };
+    const bindRows = () => [...tbody.rows].forEach(bindRow);
     bindRows();
+    content.querySelector("#curve-example")?.addEventListener("change", ev => {
+      ex = examples.find(e => e.id === ev.target.value) || ex;
+      this._lsSet("ihc_curve_room", ex.id);
+      content.querySelector("#curve-abs-head").textContent = ex.name;
+      [...tbody.rows].forEach(row => {
+        const d = parseFloat(row.querySelector(".curve-delta").value);
+        if (Number.isFinite(d)) row.querySelector(".curve-abs").value = absOf(d);
+      });
+      refresh();
+    });
 
     content.querySelector("#sim-outdoor").addEventListener("input", refresh);
     content.querySelector("#add-curve-row").addEventListener("click", () => {
@@ -159,8 +207,7 @@
       const row = tr.firstElementChild;
       const after = [...tbody.rows].find(rw => parseFloat(rw.querySelector(".curve-outdoor").value) > o);
       tbody.insertBefore(row, after || null);
-      row.querySelector("[data-action='del-row']").addEventListener("click", () => { row.remove(); refresh(); });
-      row.querySelectorAll("input").forEach(inp => inp.addEventListener("input", refresh));
+      bindRow(row);
       refresh();
     });
     const loadFlat = () => setRows(FLAT.map(([o, d]) => ({ o, d })));
@@ -173,12 +220,18 @@
     content.querySelector("#save-curve").addEventListener("click", async () => {
       const rows = this._collectCurveRows(content);
       tbody.querySelectorAll("input").forEach(i => i.classList.remove("invalid"));
-      const bad = rows.filter(p => !p.ok);
+      // mark only the field that is wrong: outdoor (range / used twice) or correction (range)
       const seen = new Set();
-      rows.forEach(p => { if (p.ok && seen.has(p.o)) { bad.push(p); } seen.add(p.o); });
-      if (bad.length) {
-        bad.forEach(p => p.inputs.forEach(i => i.classList.add("invalid")));
-        this._toast("⚠️ Bitte die rot markierten Punkte prüfen (Außentemperatur −30 bis 40 °C, jede nur einmal; Zuschlag −5 bis +5 K)");
+      let bad = 0;
+      rows.forEach(p => {
+        const oBad = !p.oOk || seen.has(p.o);
+        seen.add(p.o);
+        if (oBad) p.inputs.o?.classList.add("invalid");
+        if (!p.dOk) [p.inputs.d, p.inputs.a].forEach(i => i?.classList.add("invalid"));
+        if (oBad || !p.dOk) bad++;
+      });
+      if (bad) {
+        this._toast("⚠️ Bitte die rot markierten Punkte prüfen (Außentemperatur −30 bis 40 °C, jede nur einmal; Zuschlag −10 bis +10 K)");
         return;
       }
       if (rows.length < 2) { this._toast("❌ Mindestens 2 Punkte erforderlich"); return; }
@@ -192,13 +245,16 @@
     refresh();
   }
 
-  /** Rows of the curve table: { o, d, ok, inputs } (o = outdoor °C, d = correction K). */
+  /** Rows of the curve table: { o, d, ok, oOk, dOk, inputs: {o, d, a} } (o = outdoor °C,
+   *  d = correction K). ±10 K: an old absolute curve (+5.5 K at −15 °C is common) must stay
+   *  savable - the steep warning advises against it. */
   _collectCurveRows(content) {
     return [...content.querySelectorAll("#curve-rows tr")].map(tr => {
       const oi = tr.querySelector(".curve-outdoor"), di = tr.querySelector(".curve-delta");
       const o = parseFloat(oi?.value), d = parseFloat(di?.value);
-      const ok = Number.isFinite(o) && Number.isFinite(d) && o >= -30 && o <= 40 && d >= -5 && d <= 5;
-      return { o, d, ok, inputs: [oi, di].filter(Boolean) };
+      const oOk = Number.isFinite(o) && o >= -30 && o <= 40;
+      const dOk = Number.isFinite(d) && d >= -10 && d <= 10;
+      return { o, d, ok: oOk && dOk, oOk, dOk, inputs: { o: oi, d: di, a: tr.querySelector(".curve-abs") } };
     });
   }
 
