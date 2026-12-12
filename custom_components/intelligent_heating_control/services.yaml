@@ -1840,6 +1840,7 @@ update_global_settings:
           min: 0
           max: 120
           step: 5
+          unit_of_measurement: min
     push_targets:
       name: Push – Handys
       description: >-
@@ -1876,7 +1877,6 @@ update_global_settings:
       required: false
       selector:
         boolean:
-          unit_of_measurement: min
     presence_auto_persons:
       name: Anwesenheit automatisch aus HA-Personen
       description: >-
