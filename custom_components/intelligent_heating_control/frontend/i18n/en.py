@@ -10,6 +10,29 @@ entries show up as mixed German/English for English-speaking users.
 """
 
 EXACT = {
+    # v3.0.0 – week plan of all rooms
+    'Als IHC-Zeitplan importieren': 'Import as IHC schedule',
+    'Wochenplan aller Zimmer': 'Week plan of all rooms',
+    'Wochenplan': 'Week plan',
+    'So heizt IHC jedes Zimmer laut Plan – farbig nach Temperatur. Tippe auf ein Feld für Details, auf einen Namen für die Woche des Zimmers.': "How IHC heats each room according to its plan – coloured by temperature. Tap a field for details, a name for the room's week.",
+    'Was wäre wenn …': 'What if …',
+    'Tippe auf ein Feld für Details.': 'Tap a field for details.',
+    'Blass: außerhalb der Heizzeiten': 'Faded: outside the heating times',
+    'Halb blass: kein Zeitplan – Wohlfühltemperatur': 'Half faded: no schedule – comfort temperature',
+    'außerhalb der Heizzeiten': 'outside the heating times',
+    'kein Zeitplan – Wohlfühltemperatur': 'no schedule – comfort temperature',
+    'HA-Zeitplan – Zeiten nicht lesbar': 'HA schedule – times not readable',
+    'Wie jetzt': 'As now',
+    'Gilt – antippen zum Ausschalten': 'Applies – tap to switch off',
+    'Gilt nicht – antippen zum Einschalten': 'Does not apply – tap to switch on',
+    'Wochenansicht dieses Zimmers öffnen': "Open this room's week view",
+    'Der Plan gilt erst wieder auf Auto': 'The plan applies again only in Auto',
+    'Farbig nach Temperatur (blau = kalt → rot = warm). Blass = außerhalb der Heizzeiten, halb blass = an dem Tag kein Zeitplan (Wohlfühltemperatur).': 'Coloured by temperature (blue = cold → red = warm). Faded = outside the heating times, half faded = no schedule that day (comfort temperature).',
+    'Solange HA-Zeitpläne verknüpft sind, nutzt IHC nur diese – die IHC-Zeitplan-Gruppen ruhen.': 'As long as HA schedules are linked, IHC only uses them – the IHC schedule groups are paused.',
+    'Ruht – HA-Zeitpläne haben Vorrang': 'Paused – HA schedules take precedence',
+    'Gäste-Modus ist aktiv: Zimmer mit Gäste-Plan folgen ihm, alle anderen halten die Gäste-Temperatur.': 'Guest mode is on: rooms with a guest plan follow it, all others keep the guest temperature.',
+    'Gerade ist Heizpause (Sommer oder Heizperiode aus) – die Thermostate bleiben zu, bis wieder geheizt wird.': 'Heating is paused right now (summer or heating period off) – the thermostats stay closed until heating resumes.',
+    'Verknüpfte HA-Zeitpläne': 'Linked HA schedules',
     # v3.0.0 – unsaved room edits
     'Nicht gespeichert': 'Not saved',
     'HA-Zeitpläne': 'HA schedules',
@@ -390,8 +413,6 @@ EXACT = {
     "Modus wenn kein schedule.* gerade eingeschaltet ist": "Mode when no schedule.* is currently on",
     "Entität (schedule.*) + Modus · Zeile 2: Bedingung + Zustand (optional)": "Entity (schedule.*) + mode · line 2: condition + state (optional)",
     "IHC Zeitplan-Gruppen": "IHC schedule groups", "Immer aktiv": "Always active",
-    "IHC-Zeitpläne farbig nach Temperatur (blau=kalt → rot=warm). Grau = Bedingung nicht erfüllt. HA-Zeitpläne blass nach Modus.":
-        "IHC schedules coloured by temperature (blue=cold → red=warm). Grey = condition not met. HA schedules pale by mode.",
     "Verbindet": "Links", "Wenn kein Zeitplan aktiv": "When no schedule is active",
     # ── Settings ───────────────────────────────────────────────────────────
     "Außentemperatur-Sensor": "Outdoor temperature sensor",
@@ -649,10 +670,6 @@ EXACT = {
     "💡 Zeiträume mit ✏️ Manuell heizen auf eine feste Gradzahl. Mit einem Modus folgen sie der Wohlfühltemperatur und dem Wetter.":
         "💡 Periods set to ✏️ Manual heat to fixed degrees. With a mode they follow the comfort temperature and the weather.",
     "Außerhalb der Heizzeiten": "Outside heating times",
-    "Komfort (Bedingung nicht erfüllt)": "Comfort (condition not met)",
-    "Eco (Bedingung nicht erfüllt)": "Eco (condition not met)",
-    "Schlaf (Bedingung nicht erfüllt)": "Sleep (condition not met)",
-    "Abwesend (Bedingung nicht erfüllt)": "Away (condition not met)",
     "Gilt an Tagen, für die der Plan Zeiträume hat, zwischen den Zeiträumen. Tage ganz ohne Plan heizen auf die Wohlfühltemperatur.":
         "Applies between the periods on days the plan has periods for. Days without any plan heat to the comfort temperature.",
     "Außerhalb der Heizzeiten (kein HA-Zeitplan an)": "Outside heating times (no HA schedule on)",
@@ -847,6 +864,9 @@ EXACT.update({
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
     (r'^Nicht gespeichert: (.+)\. Trotzdem verlassen\?$', 'Not saved: $1. Leave anyway?'),
+    ('^Das Zimmer steht gerade auf „(.+)“ – der Plan gilt erst wieder auf Auto\\.$', 'The room is set to “$1” right now – the plan applies again only in Auto.'),
+    ('^Systemmodus „(.+)“ ist aktiv – er hat Vorrang vor allen Plänen\\.$', 'System mode “$1” is on – it takes precedence over all plans.'),
+    ('^(\\d+) Blöcke$', '$1 blocks'),
     # v3.0.0 – update assistant
     ('^IHC (\\S+) – das ändert sich für dich$', 'IHC $1 – what changes for you'),
     ('^Heute \\((\\S+) °C draußen\\)$', 'Today ($1 °C outside)'),
@@ -858,8 +878,6 @@ PATTERNS = [
     ('^Speichern \\((\\d+)\\) & fertig$', 'Save ($1) & done'),
     ('^Update-Bericht nicht verfügbar: (.+)$', 'Update report not available: $1'),
     ('^Update auf (\\S+)$', 'Update to $1'),
-    (r"^(.+) °C \(außerhalb der Heizzeiten\)$", r"$1 °C (outside heating times)"),
-    (r"^(.+) °C \(Bedingung nicht erfüllt\)$", r"$1 °C (condition not met)"),
     (r"^\(ist: (.+)\)$", r"(is: $1)"),
     (r"^🍄 Schimmelgefahr – öfter lüften \(Index (.+)\)$", r"🍄 Mould risk – air more often (index $1)"),
     (r"^(\d+) % Luftfeuchte$", r"$1 % humidity"),

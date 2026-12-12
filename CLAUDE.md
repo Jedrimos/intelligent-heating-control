@@ -646,6 +646,12 @@ Beide Stellen sind immer gemeinsam zu ändern:
   pro Seitenaufruf für Admins. `build_backup` lässt den Hinweis weg, `async_import_backup` behält
   den eigenen. Eine weitere Verhaltensänderung, die Nutzer nach dem Update sehen sollen, gehört in
   diesen Bericht (neues Feld + Zeile im Dialog), nicht in einen zweiten Dialog.
+- **Wochenplan-Anzeige (seit 3.0.0):** `_roomPlanGrid(room, sim)` (04_tab_rooms.js) ist die
+  einzige Stelle im Panel, die Stufe 16–18 der Prioritätenkette nachbildet (HA-Zeitpläne ersetzen
+  den IHC-Plan, Plan-Varianten, Nacht-Zeiträume, „Außerhalb der Heizzeiten“, Tag ohne Plan =
+  Wohlfühltemperatur). Zimmer-Wochenansicht und „Wochenplan aller Zimmer“ zeichnen daraus; ändert
+  sich die Regel in `room_logic._calculate_target_temp`, dann auch dort. `sim` = „Was wäre wenn“
+  (`_conditionKey`/`_conditionMet(entry, sim)` in 08_modals.js).
 - **Import-Prüfung:** `import_config` prüft vor dem Einspielen (`_backup_problem` in `__init__.py`):
   Listen-/Objekt-Felder eines Zimmers müssen Listen/Objekte sein, Zahlen Zahlen (auch als Text),
   Zeitpläne/Kurve/Gruppen ihre Struktur haben. Text-/Ja-Nein-Felder bleiben großzügig (ältere

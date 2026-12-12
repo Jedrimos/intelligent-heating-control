@@ -45,9 +45,31 @@
       </div>`;
     }).join("");
 
+    // v3.0.0 – second view: the week plan of all rooms side by side
+    const view = roomList.length ? (this._lsGet("ihc_rooms_view") || "list") : "list";
+    const toggle = roomList.length ? `
+        <div class="wk-viewtoggle">
+          <button class="wk-view${view === "list" ? " active" : ""}" data-view="list">🚪 Zimmer</button>
+          <button class="wk-view${view === "week" ? " active" : ""}" data-view="week">🗓️ Wochenplan</button>
+        </div>` : "";
+    const bindToggle = () => content.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => {
+      this._lsSet("ihc_rooms_view", btn.dataset.view);
+      this._renderRooms(content);
+    }));
+    if (view === "week") {
+      content.innerHTML = `
+      <div class="card">
+        <div class="card-title wk-title">🗓️ Wochenplan aller Zimmer ${toggle}</div>
+        <div id="wk-body"></div>
+      </div>`;
+      bindToggle();
+      this._renderWeekPlan(roomList, content.querySelector("#wk-body"), content);
+      return;
+    }
+
     content.innerHTML = `
       <div class="card">
-        <div class="card-title">🚪 Zimmer verwalten</div>
+        <div class="card-title wk-title">🚪 Zimmer verwalten ${toggle}</div>
         <div id="room-list">
           ${list || '<div style="color:var(--secondary-text-color);padding:8px">Noch keine Zimmer.</div>'}
         </div>
@@ -57,6 +79,7 @@
         </div>
       </div>`;
 
+    bindToggle();
     content.querySelector("#add-room-btn").addEventListener("click", () => this._showAddRoomModal());
     content.querySelector("#discover-rooms-btn").addEventListener("click", () => this._showDiscoverRoomsModal());
 
@@ -69,6 +92,95 @@
       });
     });
 
+  }
+
+  /** v3.0.0 – week plan of all rooms: one weekday, rooms × hours, coloured by the temperature
+   *  the plan asks for (same computation as the room's week view, see _roomPlanGrid). */
+  _renderWeekPlan(roomList, body, content) {
+    const sim = this._planSim || {};
+    const now = new Date();
+    const todayIdx = (now.getDay() + 6) % 7, nowH = now.getHours();
+    const di = this._weekDay ?? todayIdx;
+    const g = this._getGlobal();
+    const plans = new Map(roomList.map(room => [room.entity_id, this._roomPlanGrid(room, sim)]));
+
+    const dayChips = DAYS.map((d, i) =>
+      `<button class="wk-day${i === di ? " active" : ""}${i === todayIdx ? " today" : ""}" data-day="${ihcEsc(i)}"
+        title="${ihcEsc(i === todayIdx ? "Heute" : "")}">${ihcEsc(d)}</button>`).join("");
+    const hours = Array.from({ length: 24 }, (_, h) => `<div class="wk-h">${h % 3 === 0 ? ihcEsc(h) : ""}</div>`).join("");
+
+    const rows = roomList.map(room => {
+      const plan = plans.get(room.entity_id);
+      const mode = room.room_mode || "auto";
+      const paused = mode !== "auto";
+      const cells = plan.cells[di].map((cell, h) => {
+        const look = this._planCellLook(cell);
+        const isNow = di === todayIdx && h === nowH;
+        return `<div class="wk-cell ${ihcEsc(look.cls)}${isNow ? " now" : ""}" data-room="${ihcEsc(room.entity_id)}" data-h="${ihcEsc(h)}"
+          title="${ihcEsc(look.title)}" style="background:${ihcEsc(look.bg)};opacity:${ihcEsc(look.opacity)}"><span>${ihcEsc(look.label)}</span></div>`;
+      }).join("");
+      const flags = [];
+      if (paused) flags.push(`<span class="wk-flag" title="${ihcEsc("Der Plan gilt erst wieder auf Auto")}">⏸ ${ihcEsc(MODE_LABELS[mode] || mode)}</span>`);
+      if (plan.usesHa) flags.push(`<span class="wk-flag">🏠 HA</span>`);
+      return `<div class="wk-row${paused ? " paused" : ""}">
+        <button class="wk-name" data-open="${ihcEsc(room.entity_id)}" title="${ihcEsc("Wochenansicht dieses Zimmers öffnen")}">
+          <span class="wk-name-txt">${this._esc(room.name)}</span>${flags.join("")}
+        </button>
+        <div class="wk-cells">${cells}</div>
+      </div>`;
+    }).join("");
+
+    const notes = [];
+    const sm = g.system_mode;
+    if (["off", "away", "vacation"].includes(sm)) {
+      notes.push(`Systemmodus „${this._tr(SYSTEM_MODE_LABELS[sm] || sm)}“ ist aktiv – er hat Vorrang vor allen Plänen.`);
+    } else if (sm === "guest") {
+      notes.push("Gäste-Modus ist aktiv: Zimmer mit Gäste-Plan folgen ihm, alle anderen halten die Gäste-Temperatur.");
+    }
+    if (g.summer_mode || g.heating_period_active === false) {
+      notes.push("Gerade ist Heizpause (Sommer oder Heizperiode aus) – die Thermostate bleiben zu, bis wieder geheizt wird.");
+    }
+
+    body.innerHTML = `
+      <div class="form-hint" style="margin-bottom:10px">So heizt IHC jedes Zimmer laut Plan – farbig nach Temperatur. Tippe auf ein Feld für Details, auf einen Namen für die Woche des Zimmers.</div>
+      <div class="wk-days">${dayChips}</div>
+      ${this._planSimChips(roomList)}
+      ${notes.map(n => `<div class="form-hint wk-note"><span aria-hidden="true">ℹ️</span> ${ihcEsc(n)}</div>`).join("")}
+      <div class="wk-grid">
+        <div class="wk-row wk-head"><div class="wk-name"></div><div class="wk-cells">${hours}</div></div>
+        ${rows}
+      </div>
+      <div class="wk-detail" id="wk-detail">Tippe auf ein Feld für Details.</div>
+      <div class="wk-legend">
+        <span>Kalt</span><span class="wk-scale"></span><span>Warm</span>
+        <span class="wk-lg"><i class="wk-sw off"></i>Blass: außerhalb der Heizzeiten</span>
+        <span class="wk-lg"><i class="wk-sw curve"></i>Halb blass: kein Zeitplan – Wohlfühltemperatur</span>
+      </div>`;
+
+    const rerender = () => this._renderWeekPlan(roomList, body, content);
+    body.querySelectorAll("[data-day]").forEach(btn => btn.addEventListener("click", () => {
+      this._weekDay = Number(btn.dataset.day);
+      rerender();
+    }));
+    this._bindPlanSimChips(body, rerender);
+    body.querySelectorAll("[data-open]").forEach(btn => btn.addEventListener("click", () => {
+      this._selectedRoom = btn.dataset.open;
+      this._selectedRoomTab = "calendar";
+      this._renderRooms(content);
+    }));
+    const detail = body.querySelector("#wk-detail");
+    body.querySelectorAll(".wk-cell[data-room]").forEach(el => el.addEventListener("click", () => {
+      body.querySelectorAll(".wk-cell.picked").forEach(x => x.classList.remove("picked"));
+      el.classList.add("picked");
+      const room = roomList.find(r => r.entity_id === el.dataset.room);
+      const h = Number(el.dataset.h);
+      const cell = plans.get(el.dataset.room)?.cells[di][h];
+      if (!room || !cell) return;
+      const look = this._planCellLook(cell);
+      const hh = (x) => String(x).padStart(2, "0") + ":00";
+      const time = cell.start ? `${cell.start}–${cell.end}` : `${hh(h)}–${hh(h + 1)}`;
+      detail.innerHTML = `<b>${this._esc(room.name)}</b> · <span>${ihcEsc(DAYS[di])}</span> ${ihcEsc(time)} · <span>${ihcEsc(look.title)}</span>${cell.src ? ` · <span class="wk-src">${this._esc(cell.src)}</span>` : ""}`;
+    }));
   }
 
   // ── Unsaved room edits (v3.0.0) ──────────────────────────────────────────
@@ -1140,7 +1252,7 @@
              ${sched.condition_replace ? "🔀 Plan-Variante" : "➕ Zusatz"} · ${condMet ? "gilt gerade" : "gilt gerade nicht"}</span>`;
       const dayChips = DAY_KEYS.map((key, i) =>
         `<span class="day-chip ${sched.days.includes(key) ? "selected" : ""}"
-              data-sched="${ihcEsc(si)}" data-day="${key}">${ihcEsc(DAYS[i])}</span>`
+              data-sched="${ihcEsc(si)}" data-day="${ihcEsc(key)}">${ihcEsc(DAYS[i])}</span>`
       ).join("");
       const PERIOD_MODES = [
         { value: "comfort", label: "☀️ Komfort" },
@@ -1520,136 +1632,217 @@
     this._paintRoomUnsaved();   // e.g. back from the week view with an unsaved plan
   }
 
-  _renderRoomCalendarInline(room, container) {
-    const HOURS = Array.from({ length: 24 }, (_, h) => h);
-    const tempToColor = (temp) => {
-      if (temp == null || isNaN(temp)) return "var(--secondary-background-color, #f5f5f5)";
-      const lo = 14, hi = 24;
-      const t = Math.max(0, Math.min(1, (temp - lo) / (hi - lo)));
-      return `rgb(${Math.round(30 + t * 200)},${Math.round(100 - t * 60)},${Math.round(200 - t * 180)})`;
+  // ── Week plan (v3.0.0) ───────────────────────────────────────────────────
+  // One computation for the room's week view and the week plan of all rooms, with the
+  // backend's rules (room_logic, stages 16–18): linked HA schedules replace the IHC plan,
+  // plan variants replace the normal plan per day, an overnight period's tail belongs to the
+  // day it started, gaps on a planned day = "Außerhalb der Heizzeiten", a day without any
+  // plan = Wohlfühltemperatur. Room/system modes and short-lived boosts are not part of it.
+
+  /** 7×24 cells (0 = Monday) of what the room's plan does each hour. sim = "Was wäre wenn"
+   *  condition switches ({key: bool}, see _conditionKey). Cell kinds: "period" (a planned
+   *  time: mode + temp), "off" (outside the heating times), "curve" (no plan that day →
+   *  Wohlfühltemperatur), "unknown" (HA schedule whose times IHC cannot read).
+   *  temp is null when the backend has not sent the room's temperatures yet. */
+  _roomPlanGrid(room, sim = null) {
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const lo = Number(room.min_temp ?? 5), hi = Number(room.max_temp ?? 30);
+    const offset = Number(room.room_offset) || 0;
+    const base = { comfort: room.comfort_temp_eff ?? room.comfort_temp, eco: room.eco_temp_eff,
+                   sleep: room.sleep_temp_eff, away: room.away_temp_eff };
+    // Same as the backend: preset (+ period offset) + room offset, within min/max of the room
+    const tempOf = (mode, p = null) => {
+      const b = mode === "manual" ? (p?.temperature ?? null) : base[mode];
+      if (b == null || isNaN(b)) return null;
+      return r1(Math.min(hi, Math.max(lo, Number(b) + (parseFloat(p?.offset) || 0) + offset)));
     };
-    // v3.0.0 – same rules as the backend: a mode period shows the room's temperature for that
-    // mode (weather-adjusted), plan variants replace the normal plan per day, an overnight
-    // period's tail belongs to the day it started, gaps on a planned day show the
-    // "Außerhalb der Heizzeiten" temperature.
-    // Without the backend's *_temp_eff values (older backend, first seconds after a
-    // restart) a mode period shows its mode instead of a made-up temperature: the stored
-    // "temperature" of a mode period is stale, and 0 °C was shown before.
-    const modeTemp = (m) => {
-      const t = { comfort: room.comfort_temp_eff ?? room.comfort_temp, eco: room.eco_temp_eff,
-                  sleep: room.sleep_temp_eff, away: room.away_temp_eff }[m];
-      return t != null ? Math.round(t * 10) / 10 : null;
-    };
-    const periodTemp = (p) => {
-      const m = p.mode || "manual";
-      if (m === "manual") return p.temperature ?? null;
-      const t = modeTemp(m);
-      if (t == null) return { mode: m };
-      return Math.round((t + (parseFloat(p.offset) || 0)) * 10) / 10;
-    };
-    const offTemp = modeTemp(room.ha_schedule_off_mode || "eco");
+    const offMode = room.ha_schedule_off_mode || "eco";
+    const offCell = { kind: "off", mode: offMode, temp: tempOf(offMode) };
+    const curveCell = { kind: "curve", mode: "comfort", temp: tempOf("comfort") };
     const span = (p) => {
-      const [sh, sm] = (p.start || "0:0").split(":").map(Number);
-      const [eh, em] = (p.end   || "0:0").split(":").map(Number);
-      return [sh * 60 + sm, eh * 60 + em];
-    };
-    // `tails` = the groups that applied the day before: last night's part of an overnight
-    // period comes from them (backend: ScheduleManager tail_schedules). null = same list.
-    const cellTemp = (scheds, di, timeMin, tails = null) => {
-      const dayKey = DAY_KEYS[di], prevKey = DAY_KEYS[(di + 6) % 7];
-      for (const s of scheds) {
-        const days = s.days || [];
-        for (const p of (s.periods || [])) {
-          const [sMin, eMin] = span(p);
-          const in_ = sMin <= eMin
-            ? (days.includes(dayKey) && timeMin >= sMin && timeMin < eMin)
-            : ((days.includes(dayKey) && timeMin >= sMin) || (!tails && days.includes(prevKey) && timeMin < eMin));
-          if (in_) return periodTemp(p);
-        }
-      }
-      for (const s of (tails || [])) {
-        for (const p of (s.periods || [])) {
-          const [sMin, eMin] = span(p);
-          if (sMin > eMin && timeMin < eMin && (s.days || []).includes(prevKey)) return periodTemp(p);
-        }
-      }
-      return null;
+      const [sh, sm] = String(p.start || "0:0").split(":").map(Number);
+      const [eh, em] = String(p.end || "0:0").split(":").map(Number);
+      return [sh * 60 + (sm || 0), eh * 60 + (em || 0)];
     };
     const allScheds = room.schedules || [];
-    const pickedFor = DAY_KEYS.map((_, di) => this._pickScheduleGroups(allScheds, di));
-    const ihcGrid = DAY_KEYS.map((dayKey, di) => {
-      const covered = pickedFor[di].some(s => (s.days || []).includes(dayKey) && (s.periods || []).length);
-      return HOURS.map(h => {
-        const t = cellTemp(pickedFor[di], di, h * 60, pickedFor[(di + 6) % 7]);
-        return t != null ? t : (covered ? { off: offTemp } : null);
+    const haCfg = room.ha_schedules || [];
+    const haBlocks = room.ha_schedule_blocks || {};
+    const yamlEntityIds = new Set(Object.entries(haBlocks)
+      .filter(([, b]) => Array.isArray(b) && b.some(x => x._yaml_defined)).map(([eid]) => eid));
+    const out = { cells: [], usesHa: haCfg.length > 0, ihcIgnored: false, haUnknown: false,
+                  yamlEntityIds, allScheds,
+                  haGrids: Object.keys(haBlocks).filter(eid => !yamlEntityIds.has(eid)).map(eid => ({
+                    entityId: eid, mode: (haCfg.find(h => h.entity === eid) || {}).mode || "comfort" })) };
+
+    if (out.usesHa) {
+      // Backend: pick_schedule_groups(ha_schedules, …, weekday None), first entity that is on wins
+      out.ihcIgnored = allScheds.length > 0;
+      const picked = this._pickScheduleGroups(haCfg, null, sim).filter(h => h.entity);
+      out.cells = DAY_KEYS.map(dayKey => Array.from({ length: 24 }, (_, h) => {
+        const t = h * 60;
+        for (const entry of picked) {
+          const blocks = haBlocks[entry.entity];
+          if (!Array.isArray(blocks) || !blocks.length || yamlEntityIds.has(entry.entity)) {
+            out.haUnknown = true;
+            return { kind: "unknown", src: entry.entity };
+          }
+          for (const b of blocks) {
+            if (!(b.days || []).includes(dayKey)) continue;
+            for (const p of (b.periods || [])) {
+              let [sMin, eMin] = span(p);
+              if (eMin <= sMin) eMin = 1440;            // HA schedules end at 24:00 at the latest
+              if (t >= sMin && t < eMin) {
+                const mode = entry.mode || "comfort";
+                return { kind: "period", mode, temp: tempOf(mode), src: entry.entity, start: p.start, end: p.end };
+              }
+            }
+          }
+        }
+        return offCell;
+      }));
+      return out;
+    }
+
+    if (!allScheds.length) {
+      out.cells = DAY_KEYS.map(() => Array.from({ length: 24 }, () => curveCell));
+      return out;
+    }
+    const pickedFor = DAY_KEYS.map((_, di) => this._pickScheduleGroups(allScheds, di, sim));
+    const groupName = (g) => g.name || `Gruppe ${allScheds.indexOf(g) + 1}`;
+    const periodCell = (g, p) => {
+      const mode = p.mode || "manual";
+      return { kind: "period", mode, temp: tempOf(mode, p), src: groupName(g), start: p.start, end: p.end };
+    };
+    out.cells = DAY_KEYS.map((dayKey, di) => {
+      const prevKey = DAY_KEYS[(di + 6) % 7];
+      const today = pickedFor[di], yesterday = pickedFor[(di + 6) % 7];
+      const covered = today.some(g => (g.days || []).includes(dayKey) && (g.periods || []).length);
+      return Array.from({ length: 24 }, (_, h) => {
+        const t = h * 60;
+        for (const g of today) {
+          if (!(g.days || []).includes(dayKey)) continue;
+          for (const p of (g.periods || [])) {
+            const [sMin, eMin] = span(p);
+            if (sMin <= eMin ? (t >= sMin && t < eMin) : t >= sMin) return periodCell(g, p);
+          }
+        }
+        // last night's part of an overnight period comes from yesterday's groups
+        for (const g of yesterday) {
+          if (!(g.days || []).includes(prevKey)) continue;
+          for (const p of (g.periods || [])) {
+            const [sMin, eMin] = span(p);
+            if (sMin > eMin && t < eMin) return periodCell(g, p);
+          }
+        }
+        return covered ? offCell : curveCell;
       });
     });
-    // Groups that do not apply on that day (condition not met / replaced by a variant) → muted
-    const ihcGridInactive = DAY_KEYS.map((_, di) => {
-      const picked = new Set(pickedFor[di]);
-      return HOURS.map(h => cellTemp(allScheds.filter(s => !picked.has(s)), di, h * 60));
-    });
-    const isGroupActive = (sched) => this._conditionMet(sched) !== false;
+    return out;
+  }
 
-    const cols = HOURS.map((_, h) =>
-      `<div style="font-size:9px;text-align:center;color:var(--secondary-text-color);width:${100/24}%;min-width:0">${h % 3 === 0 ? ihcEsc(h) + "h" : ""}</div>`
-    ).join("");
+  /** How a plan cell is drawn: {bg, opacity, label, title, cls}. */
+  _planCellLook(cell) {
+    const MODE = {
+      comfort: { label: "Komfort",  color: "rgba(255,152,0,0.35)" },
+      eco:     { label: "Eco",      color: "rgba(76,175,80,0.35)" },
+      sleep:   { label: "Schlafen", color: "rgba(33,150,243,0.35)" },
+      away:    { label: "Abwesend", color: "rgba(158,158,158,0.35)" },
+      manual:  { label: "Manuell",  color: "rgba(156,39,176,0.30)" },
+    };
+    const tempToColor = (temp) => {
+      const t = Math.max(0, Math.min(1, (temp - 14) / 10));
+      return `rgb(${Math.round(30 + t * 200)},${Math.round(100 - t * 60)},${Math.round(200 - t * 180)})`;
+    };
+    // The title is put together from pieces translated here (this._tr = no-op in German):
+    // one pattern per mode would be needed otherwise
+    const m = MODE[cell.mode] || MODE.comfort;
+    const modeTxt = this._tr(m.label);
+    if (cell.kind === "unknown") {
+      return { bg: "var(--secondary-background-color, #eee)", opacity: "1", label: "?", cls: "unknown",
+               title: this._tr("HA-Zeitplan – Zeiten nicht lesbar") };
+    }
+    const temp = cell.temp;
+    const bg = temp != null ? tempToColor(temp) : m.color;
+    const txt = temp != null ? `${temp} °C` : modeTxt;
+    if (cell.kind === "off") {
+      return { bg, opacity: "0.45", label: "", cls: "off", title: `${txt} · ${this._tr("außerhalb der Heizzeiten")} (${modeTxt})` };
+    }
+    if (cell.kind === "curve") {
+      return { bg, opacity: "0.7", label: "", cls: "curve", title: `${txt} · ${this._tr("kein Zeitplan – Wohlfühltemperatur")}` };
+    }
+    return { bg, opacity: "1", label: temp != null ? String(temp) : modeTxt[0], cls: "period", title: `${modeTxt} · ${txt}` };
+  }
 
-    // ── HA schedule grids must be defined BEFORE rows so they can be referenced inside the map ──
+  /** "Was wäre wenn" switches for the conditions of these rooms' plans. */
+  _planSimChips(rooms) {
+    const conds = this._planConditions(rooms);
+    if (!conds.length) return "";
+    const sim = this._planSim || {};
+    const changed = conds.some(c => c.key in sim && !!sim[c.key] !== c.now);
+    return `<div class="wk-sim">
+      <span class="wk-sim-title">Was wäre wenn …</span>
+      ${conds.map(c => {
+        const on = c.key in sim ? !!sim[c.key] : c.now;
+        return `<button class="wk-chip${on ? " on" : ""}${c.key in sim && on !== c.now ? " changed" : ""}" data-sim="${ihcEsc(c.key)}"
+          data-now="${c.now ? "1" : "0"}" title="${ihcEsc(on ? "Gilt – antippen zum Ausschalten" : "Gilt nicht – antippen zum Einschalten")}">${on ? "✓" : "✗"} <span>${this._esc(c.label)}</span></button>`;
+      }).join("")}
+      ${changed ? `<button class="wk-chip reset" data-sim-reset>↺ Wie jetzt</button>` : ""}
+    </div>`;
+  }
+
+  /** Wires the "Was wäre wenn" chips: rerender() is called after each change. */
+  _bindPlanSimChips(container, rerender) {
+    container.querySelectorAll("[data-sim]").forEach(btn => btn.addEventListener("click", () => {
+      this._planSim = this._planSim || {};
+      const key = btn.dataset.sim, now = btn.dataset.now === "1";
+      const on = key in this._planSim ? !!this._planSim[key] : now;
+      if (!on === now) delete this._planSim[key]; else this._planSim[key] = !on;
+      rerender();
+    }));
+    container.querySelector("[data-sim-reset]")?.addEventListener("click", () => { this._planSim = {}; rerender(); });
+  }
+
+  _renderRoomCalendarInline(room, container) {
+    const HOURS = Array.from({ length: 24 }, (_, h) => h);
+    const sim = this._planSim || {};
+    const plan = this._roomPlanGrid(room, sim);
+    const allScheds = plan.allScheds;
+    const haBlocks = room.ha_schedule_blocks || {};
+    const haSchedsCfg = room.ha_schedules || [];
+    const yamlEntityIds = plan.yamlEntityIds;
+    const haGrids = plan.haGrids;
+    const isGroupActive = (sched) => !plan.ihcIgnored && this._conditionMet(sched, sim) !== false;
     const HA_MODE_STYLE = {
       comfort: { label: "Komfort", color: "rgba(255,152,0,0.35)" },
       eco:     { label: "Eco",     color: "rgba(76,175,80,0.35)"  },
       sleep:   { label: "Schlaf",  color: "rgba(33,150,243,0.35)" },
       away:    { label: "Abwesend",color: "rgba(158,158,158,0.35)"},
     };
-    const haBlocks    = room.ha_schedule_blocks || {};
-    const haSchedsCfg = room.ha_schedules || [];
-    const yamlEntityIds = new Set(
-      Object.entries(haBlocks)
-        .filter(([, blocks]) => Array.isArray(blocks) && blocks.some(b => b._yaml_defined))
-        .map(([eid]) => eid)
-    );
-    const haGrids = Object.entries(haBlocks)
-      .filter(([eid]) => !yamlEntityIds.has(eid))
-      .map(([eid, blocks]) => {
-        const cfg = haSchedsCfg.find(s => s.entity === eid) || {};
-        return { entityId: eid, mode: cfg.mode || "comfort", grid: buildGrid(blocks, true) };
-      });
 
+    const cols = HOURS.map((_, h) =>
+      `<div style="font-size:9px;text-align:center;color:var(--secondary-text-color);width:${100/24}%;min-width:0">${h % 3 === 0 ? ihcEsc(h) + "h" : ""}</div>`
+    ).join("");
+
+    const now = new Date();
+    const todayIdx = (now.getDay() + 6) % 7, nowH = now.getHours();
     const rows = DAY_KEYS.map((dayKey, di) => {
-      const cells = HOURS.map((_, h) => {
-        const val         = ihcGrid[di][h];
-        const valInactive = ihcGridInactive[di][h];
-        const haActive    = haGrids.find(hg => hg.grid[di][h] != null);
-        let bg, label = "", opacity = "1";
-        const isOff = val != null && typeof val === "object" && "off" in val;
-        const isMode = val != null && typeof val === "object" && !!val.mode;
-        const fmt = (v) => typeof v === "object" ? (HA_MODE_STYLE[v.mode] || HA_MODE_STYLE.comfort).label : `${v} °C`;
-        if (isOff) {
-          bg = tempToColor(val.off); opacity = "0.45";
-        } else if (isMode) {
-          const s = HA_MODE_STYLE[val.mode] || HA_MODE_STYLE.comfort;
-          bg = s.color; label = s.label[0];
-        } else if (val != null) {
-          bg = tempToColor(val); label = val;
-        } else if (valInactive != null) {
-          bg = "rgba(128,128,128,0.2)"; label = ""; opacity = "0.6";
-        } else if (haActive) {
-          const s = HA_MODE_STYLE[haActive.mode] || HA_MODE_STYLE.comfort;
-          bg = s.color; label = s.label[0];
-        } else {
-          bg = "var(--secondary-background-color, #f5f5f5)";
-        }
-        const title = isOff ? (val.off != null ? `${val.off} °C (außerhalb der Heizzeiten)` : "Außerhalb der Heizzeiten")
-          : val != null ? fmt(val) : valInactive != null ? `${fmt(valInactive)} (Bedingung nicht erfüllt)`
-          : haActive ? `HA: ${haActive.entityId} → ${haActive.mode}` : "—";
-        return `<div title="${ihcEsc(title)}" style="flex:1;height:22px;background:${ihcEsc(bg)};opacity:${ihcEsc(opacity)};border-radius:2px;margin:1px;display:flex;align-items:center;justify-content:center;font-size:8px;color:rgba(0,0,0,0.55);font-weight:600">${ihcEsc(label)}</div>`;
+      const cells = HOURS.map(h => {
+        const look = this._planCellLook(plan.cells[di][h]);
+        const isNow = di === todayIdx && h === nowH;
+        return `<div title="${ihcEsc(look.title)}" style="flex:1;height:22px;background:${ihcEsc(look.bg)};opacity:${ihcEsc(look.opacity)};border-radius:2px;margin:1px;display:flex;align-items:center;justify-content:center;font-size:8px;color:rgba(0,0,0,0.55);font-weight:600${isNow ? ";outline:2px solid var(--primary-text-color);outline-offset:-1px" : ""}">${ihcEsc(look.label)}</div>`;
       }).join("");
       return `<div style="display:flex;align-items:center;gap:0;margin-bottom:1px">
-        <div style="width:24px;font-size:10px;color:var(--secondary-text-color);flex-shrink:0">${ihcEsc(DAYS[di])}</div>
+        <div style="width:24px;font-size:10px;color:var(--secondary-text-color);flex-shrink:0;${di === todayIdx ? "font-weight:700" : ""}">${ihcEsc(DAYS[di])}</div>
         <div style="display:flex;flex:1;gap:0">${cells}</div>
       </div>`;
     }).join("");
+
+    const notes = [];
+    if (plan.ihcIgnored) notes.push("Solange HA-Zeitpläne verknüpft sind, nutzt IHC nur diese – die IHC-Zeitplan-Gruppen ruhen.");
+    if ((room.room_mode || "auto") !== "auto") {
+      notes.push(`Das Zimmer steht gerade auf „${this._tr(MODE_LABELS[room.room_mode] || room.room_mode)}“ – der Plan gilt erst wieder auf Auto.`);
+    }
+    const notesHtml = notes.map(n => `<div class="form-hint wk-note"><span aria-hidden="true">ℹ️</span> ${ihcEsc(n)}</div>`).join("");
 
     // IHC schedule group legend (shows name + condition status)
     const schedLegend = allScheds.length > 0 ? `
@@ -1658,7 +1851,9 @@
         ${allScheds.map((s, i) => {
           const active = isGroupActive(s);
           const name = s.name || `Gruppe ${ihcEsc(i + 1)}`;
-          const cond = this._conditionTypeOf(s)
+          const cond = plan.ihcIgnored
+            ? `<span style="font-size:10px;color:#9e9e9e">Ruht – HA-Zeitpläne haben Vorrang</span>`
+            : this._conditionTypeOf(s)
             ? `<span style="font-size:10px;color:${active ? "#66bb6a" : "#9e9e9e"}">${active ? "✓" : "✗"} <span>${ihcEsc(this._conditionLabel(s))}</span>${s.condition_replace ? "<span> · 🔀 Plan-Variante</span>" : ""}</span>`
             : `<span style="font-size:10px;color:#66bb6a">Immer aktiv</span>`;
           return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;opacity:${active ? "1" : "0.55"}">
@@ -1677,7 +1872,7 @@
           return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
             <div style="width:14px;height:14px;border-radius:3px;background:${ihcEsc(s.color)};border:1px solid rgba(0,0,0,0.15)"></div>
             <span style="font-size:11px;font-weight:600">${ihcEsc(hg.entityId)}</span>
-            <span style="font-size:10px;color:var(--secondary-text-color)">${ihcEsc(s.label)} · ${ihcEsc(cnt)} Blöcke</span>
+            <span style="font-size:10px;color:var(--secondary-text-color)"><span>${ihcEsc(s.label)}</span> · <span>${ihcEsc(cnt)} Blöcke</span></span>
             ${cnt > 0 ? `<button class="btn btn-secondary" style="font-size:10px;padding:2px 8px"
               data-action="import-ha-sched" data-room-id="${ihcEsc(room.room_id)}"
               data-entity="${ihcEsc(hg.entityId)}" data-blocks='${ihcEsc(JSON.stringify(haBlocks[hg.entityId]))}'>📥 Als IHC-Zeitplan importieren</button>`
@@ -1712,8 +1907,10 @@
     container.innerHTML = `
       <div class="card">
         <div class="info-box" style="margin-bottom:12px">
-          IHC-Zeitpläne farbig nach Temperatur (blau=kalt → rot=warm). Grau = Bedingung nicht erfüllt. HA-Zeitpläne blass nach Modus.
+          Farbig nach Temperatur (blau = kalt → rot = warm). Blass = außerhalb der Heizzeiten, halb blass = an dem Tag kein Zeitplan (Wohlfühltemperatur).
         </div>
+        ${this._planSimChips([room])}
+        ${notesHtml}
         <div style="display:flex;margin-left:24px;margin-bottom:2px">${cols}</div>
         ${rows}
         <div style="margin-top:6px;display:flex;gap:6px;align-items:center;font-size:10px;color:var(--secondary-text-color)">
@@ -1727,6 +1924,8 @@
         ${haNoBlocksHint}
         ${noHint}
       </div>`;
+
+    this._bindPlanSimChips(container, () => this._renderRoomCalendarInline(room, container));
 
     container.querySelectorAll("[data-action='import-ha-sched']").forEach(btn => {
       btn.addEventListener("click", async () => {

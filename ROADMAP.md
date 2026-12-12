@@ -30,6 +30,8 @@ auf dem Tisch liegen.
 - Fehlersuche über das ganze Repository, siehe CHANGELOG 3.0.0.
 - Update-Assistent: zeigt nach dem Update pro Zimmer „bisher → ab jetzt“, Wohlfühltemperatur
   direkt anpassbar, flache Kurve mit einem Klick.
+- Ungespeicherte Änderungen im Zimmer werden markiert, IHC fragt vor dem Verlassen.
+- Wochenplan aller Zimmer (Heatmap) mit „Was wäre wenn“ (Gäste, Kids da, niemand zu Hause …).
 
 Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
 Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
@@ -160,6 +162,11 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 - [x] Eigene Sensor-Entitäten pro Zimmer (Luftfeuchtigkeit, gefühlte Temperatur, Laufzeit, …)
 - [x] Dashboard mit Hero-Bereich, Override-Banner, Kaskade-Alerts, Batterie-Chips
 - [x] Zeitpläne + Wochenansicht + Verlauf als Sub-Tabs im Zimmer-Detail
+- [x] **Wochenplan aller Zimmer** (Heatmap, 3.0.0) mit „Was wäre wenn“ für Plan-Bedingungen
+- [x] **Raumtemperatur-Kurven-Simulation**: Schieberegler „bei −15 °C draußen“ im Kurven-Tab
+- [x] **Schlaf-Temperaturprofil** (`sleep_temp_profile`): Kurve über die Nacht statt fixem Abzug
+- [x] **Rollosteuerung / passive Solarnutzung** (2.1, Tageszyklus seit 2.6.0)
+- [x] **Lovelace-Karten** `ihc-dashboard-card` und `ihc-room-card` (im Paket enthalten)
 - [x] Diagnose-Tab mit Live-ETA-Status, Energiepreis-Chart und Sensor-Übersicht
 - [x] Analyse-Tab pro Zimmer: Anforderungs-Heatmap, Optimum-Start-Lernkurve, Optimum-Stop-Status
 - [x] **Wärmebrücken-Erkennung**: vergleicht die gelernte Abkühlrate (`avg_cooling_rate`) eines
@@ -182,25 +189,10 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 
 ### Konfigurations-Assistent (Setup Wizard)
 
-- Geführter Einrichtungsassistent für neue Nutzer
-- **Automatische Entitätserkennung**: scannt `climate.*`, `sensor.*temperature*`,
-  `binary_sensor.*window*` und schlägt sinnvolle Zuordnungen vor
-- Gebäudetyp-Auswahl (Altbau / Neubau / Passivhaus) → vorbelegte Heizkurve
-- Test-Modus: „Alles korrekt verbunden?" mit visueller Prüfung
-
-### Erweiterte Dashboard-Ansichten
-
-- **Zeitplan-Kalenderansicht**: Wochenüberblick aller Zimmer gleichzeitig (Heatmap-Stil)
-- **Heizkurven-Simulation**: „Was wäre wenn es draußen −15 °C hätte?" – interaktiver Slider
-
-> Die pro-Zimmer-Anforderungs-Heatmap (welches Zimmer heizt wann) ist bereits im Analyse-Tab
-> umgesetzt, siehe oben.
-
-### Schlaf-Temperaturprofil
-
-- Statt eines fixen `sleep_offset`: Temperaturkurve über die Nacht
-- Optimum laut Schlafforschung: ~20 °C beim Einschlafen → 16–17 °C um 3 Uhr → 19 °C ab 6 Uhr
-- Umsetzung: `CONF_SLEEP_TEMP_PROFILE` = Liste von `{time, temp}`-Punkten pro Zimmer
+- [x] Willkommensbildschirm und **automatische Zimmer-Erkennung** aus den HA-Bereichen
+      (Thermostate, Temperatur-, Feuchte- und Fenstersensoren, seit 2.6.0)
+- [ ] Gebäudetyp-Auswahl (Altbau / Neubau / Passivhaus) → vorbelegte Raumtemperatur-Kurve
+- [ ] Test-Modus: „Alles korrekt verbunden?" mit visueller Prüfung
 
 ### Multi-Zonen-Anwesenheit
 
@@ -211,30 +203,11 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 
 ## 💡 Mittelfristige Ideen
 
-### Rollosteuerung / Passive Solarnutzung
-
-Bevor die Heizung morgens anläuft → Rolladen hochfahren, damit Sonnenwärme den Raum vorwärmt.
-Im Sommer umgekehrt: Rolladen runterfahren, um das Aufheizen durch die Sonne zu verhindern.
-
-- Neue Konstanten pro Zimmer: `CONF_COVER_ENTITIES`, `CONF_WINDOW_ORIENTATION`,
-  `CONF_SOLAR_PASSIVE_HEAT`, `CONF_SOLAR_PASSIVE_SHADE`
-- Azimut-Check aus `sun.sun` (Elevation + Azimut) gegen die Fensterausrichtung
-- Opt-in pro Zimmer; IHC bewegt nur Rolladen, die es selbst gesetzt hat
-- Priorität: Fensteroffenerkennung > Rollosteuerung > Heizanforderung
-
-> **Nicht verwechseln** mit der in 2.0.0 entfernten aktiven Kühlung: Hier wird nichts
-> gekühlt, sondern nur beschattet bzw. Sonneneinstrahlung genutzt. Diese Idee bleibt bestehen.
-
-### Lovelace-Card (separate HACS-Komponente)
-
-- Kompakte Karte für das normale HA-Dashboard
-- Zeigt aktuelle Zimmertemperaturen, Heizstatus, Systemmodus
-- „Quick Actions": Modus-Chips direkt in der Karte
-
 ### Erweiterte Anomalie-Erkennung
 
 - **Energieanomalie**: „Diese Woche 40 % mehr Verbrauch als der Durchschnitt – Ursache?"
 - **Push-Benachrichtigungen** über den HA-Notification-Service für alle Diagnose-Alarme
+  (Grundlage kommt mit 3.0.0: Push aufs Handy mit Aktions-Knöpfen)
 - Baut auf der bestehenden Stuck-Valve-/Sensor-/Wärmebrücken-Erkennung auf
 
 ### Gebäude-thermisches Modell
@@ -283,7 +256,7 @@ Im Sommer umgekehrt: Rolladen runterfahren, um das Aufheizen durch die Sonne zu 
 ## Bekannte Einschränkungen
 
 - [ ] **Keine aktive Kühlung**: IHC steuert TRVs, und TRVs können nicht kühlen. Ein Kühlmodus
-      ist nicht geplant. Passive Ansätze (Beschattung via Rollosteuerung, siehe oben) sind die
+      ist nicht geplant. Passive Ansätze (Beschattung über die Rollosteuerung) sind die
       einzige angedachte Richtung.
 - [ ] Config-Flow Heizkurven-Editor: auf 7 Punkte limitiert — Frontend-Editor empfohlen
 - [x] Zeitplan-Persistierung: ungespeicherte Änderungen werden markiert, IHC fragt vor dem Verlassen (3.0.0)
@@ -291,6 +264,6 @@ Im Sommer umgekehrt: Rolladen runterfahren, um das Aufheizen durch die Sonne zu 
 
 ---
 
-*Zuletzt aktualisiert: 2026-09-09*
+*Zuletzt aktualisiert: 2026-12-12*
 
 *Beiträge und Feature-Requests sind herzlich willkommen über [GitHub Issues](https://github.com/Jedrimos/intelligent-heating-control/issues)*

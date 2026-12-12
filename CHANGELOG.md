@@ -77,6 +77,14 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   Wechsel zur Wochenansicht erhalten. Schlägt das Speichern fehl, bleiben die Änderungen jetzt
   stehen (vorher waren sie trotzdem weg und es kam „gespeichert“), und „Außerhalb der
   Heizzeiten“ springt beim Hinzufügen eines Zeitraums nicht mehr auf den gespeicherten Wert zurück.
+- **Wochenplan aller Zimmer:** Im Zimmer-Tab zeigt der Umschalter „🗓️ Wochenplan“ alle Zimmer
+  untereinander, Stunde für Stunde, farbig nach der Temperatur, die der Plan verlangt – Tag
+  wählbar, die aktuelle Stunde markiert. Antippen eines Felds zeigt Zimmer, Zeitraum, Modus,
+  Temperatur und Gruppe; ein Name öffnet die Wochenansicht des Zimmers. Zimmer, deren Modus
+  nicht auf Auto steht, sind ausgegraut, ein Systemmodus oder eine Heizpause wird genannt.
+- **„Was wäre wenn …“:** Beide Wochenansichten haben Schalter für alle Bedingungen der Pläne
+  (Gäste-Modus, „Kids da“, Kalender-Termin, jemand zu Hause …). Damit lässt sich ausprobieren,
+  wie die Woche mit Gästen oder ohne Kinder aussieht, ohne etwas umzustellen.
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &
@@ -120,6 +128,11 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   Rückfrage beim Verlassen bleibt im deutschen Panel deutsch.
 
 ### Behoben – Rechen- und Ablauffehler
+- **Wochenansicht eines Zimmers mit HA-Zeitplänen blieb leer** (Fehler beim Zeichnen, seit dem
+  Umbau auf Modi in dieser Version). Sie zeigt außerdem jetzt, was IHC wirklich tut: Sind
+  HA-Zeitpläne verknüpft, nutzt IHC nur diese – die IHC-Gruppen erschienen trotzdem farbig.
+  Tage ohne Plan zeigen die Wohlfühltemperatur statt einer leeren Zeile, und alle Werte enthalten
+  den Zimmer-Offset und die Grenzen des Zimmers.
 - **Gruppen mit Bedingung wirkten nur, wenn sie oben standen:** Eine „Gäste“-Gruppe unter dem
   normalen Plan wurde nie wirksam. Erfüllte Bedingungen gehen jetzt immer vor.
 - **Nacht-Zeiträume (z. B. 22–06 Uhr) am falschen Tag:** Der Teil nach Mitternacht hing am

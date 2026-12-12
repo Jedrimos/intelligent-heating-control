@@ -489,9 +489,14 @@
 
   /** Client-side mirror of the backend's condition check (status display only):
    *  null = no condition, otherwise true/false. */
-  _conditionMet(entry = {}) {
+  _conditionMet(entry = {}, sim = null) {
     const type = this._conditionTypeOf(entry);
     if (!type) return null;
+    // "Was wäre wenn" (week plan views): a condition the user switched on/off there
+    if (sim) {
+      const key = this._conditionKey(entry);
+      if (key in sim) return type === "nobody_home" ? !sim[key] : !!sim[key];
+    }
     const g = this._getGlobal();
     if (type === "guest") return g.system_mode === "guest";
     if (type === "holiday") return !!g.holiday_active;
@@ -510,16 +515,42 @@
 
   /** Mirror of schedule_manager.pick_schedule_groups: groups that apply (on weekday index
    *  0 = Monday, null = no days, HA schedules), met conditions first, variants replace. */
-  _pickScheduleGroups(groups, weekdayIdx = null) {
+  _pickScheduleGroups(groups, weekdayIdx = null, sim = null) {
     const variants = [], extra = [], always = [];
     for (const g of groups || []) {
-      const c = this._conditionMet(g);
+      const c = this._conditionMet(g, sim);
       if (c === null) always.push(g);
       else if (c) (g.condition_replace ? variants : extra).push(g);
     }
     const dayKey = weekdayIdx == null ? null : DAY_KEYS[weekdayIdx];
     const covers = variants.some(g => dayKey == null || ((g.days || []).includes(dayKey) && (g.periods || []).length));
     return covers ? [...variants, ...extra] : [...extra, ...always, ...variants];
+  }
+
+  /** One key per thing a condition asks about, for the "Was wäre wenn" switches: "home"
+   *  and "nobody_home" share one ("Jemand zu Hause"), the others are kept apart. */
+  _conditionKey(entry = {}) {
+    const type = this._conditionTypeOf(entry);
+    if (type === "home" || type === "nobody_home") return "home";
+    if (type === "calendar") return `cal|${entry.condition_entity || ""}|${(entry.condition_keyword || "").trim().toLowerCase()}`;
+    if (type === "entity") return `ent|${entry.condition_entity || ""}|${entry.condition_state || "on"}`;
+    return type;
+  }
+
+  /** The conditions used by the plans of these rooms (IHC groups + HA schedules), once
+   *  each: [{key, label, now}] – now = whether it is met at the moment. */
+  _planConditions(rooms) {
+    const out = new Map();
+    for (const room of rooms) {
+      for (const g of [...(room.schedules || []), ...(room.ha_schedules || [])]) {
+        if (!this._conditionTypeOf(g)) continue;
+        const key = this._conditionKey(g);
+        if (out.has(key)) continue;
+        const probe = key === "home" ? { condition_type: "home" } : g;
+        out.set(key, { key, label: this._conditionLabel(probe), now: this._conditionMet(probe) === true });
+      }
+    }
+    return [...out.values()];
   }
 
   /** Short text for a condition, e.g. "📅 calendar.familie: „Kids“" (status lines). */
