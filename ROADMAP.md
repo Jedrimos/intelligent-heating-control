@@ -286,7 +286,7 @@ Im Sommer umgekehrt: Rolladen runterfahren, um das Aufheizen durch die Sonne zu 
       ist nicht geplant. Passive Ansätze (Beschattung via Rollosteuerung, siehe oben) sind die
       einzige angedachte Richtung.
 - [ ] Config-Flow Heizkurven-Editor: auf 7 Punkte limitiert — Frontend-Editor empfohlen
-- [ ] Zeitplan-Persistierung: ungespeicherte Änderungen im Frontend gehen beim Tab-Wechsel verloren
+- [x] Zeitplan-Persistierung: ungespeicherte Änderungen werden markiert, IHC fragt vor dem Verlassen (3.0.0)
 - [ ] Kein Support für mehrere separate Config Entries (nur eine IHC-Instanz pro HA-Instanz)
 
 ---

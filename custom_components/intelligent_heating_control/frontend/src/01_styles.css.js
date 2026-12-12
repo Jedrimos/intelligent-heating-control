@@ -458,6 +458,12 @@ const STYLES = `
   }
   .set-unsaved[hidden] { display: none; }
   .set-unsaved-label { font-weight: 700; }
+  /* v3.0.0 – unsaved room edits (week plan, HA schedules, room settings) */
+  .unsaved-chip {
+    align-self: center; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 10px;
+    color: var(--primary-text-color); background: color-mix(in srgb, #fb8c00 18%, transparent);
+  }
+  .unsaved-chip[hidden] { display: none; }
   .set-unsaved-list { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
   .set-unsaved-item { background: var(--secondary-background-color, #f5f5f5); border-radius: 8px; padding: 2px 8px; font-size: 12px; }
   .set-search-note { font-size: 13px; color: var(--secondary-text-color); padding: 10px 2px; }

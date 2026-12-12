@@ -1,7 +1,9 @@
 /**
  * 04_tab_rooms.js
  * IHC Frontend – Rooms Tab
- * Contains: _renderRooms, _renderRoomDetail, _renderRoomScheduleInline, _renderRoomCalendarInline
+ * Contains: _renderRooms, _renderRoomDetail, _renderRoomScheduleInline, _renderRoomCalendarInline,
+ *           _roomUnsavedParts, _markRoomDirty, _clearRoomDirty, _paintRoomUnsaved,
+ *           _discardRoomEdits, _confirmLeaveRoom (v3.0.0)
  */
   _renderRooms(content) {
     const rooms = this._getRoomData();
@@ -69,6 +71,68 @@
 
   }
 
+  // ── Unsaved room edits (v3.0.0) ──────────────────────────────────────────
+  // The week plan is edited in a buffer (_editingSchedules) - it counts as unsaved when it
+  // differs from the snapshot taken when it was loaded. Form fields (room settings, HA
+  // schedules) are only in the page, so they are marked dirty on input. Leaving the room,
+  // the tab or the page asks first instead of dropping the changes silently.
+
+  _roomUnsavedParts() {
+    const out = [];
+    const rooms = this._getRoomData();
+    for (const [id, buf] of Object.entries(this._editingSchedules || {})) {
+      const base = (this._schedBase || {})[id];
+      const off = (this._schedOffEdit || {})[id];
+      const savedOff = rooms[id]?.ha_schedule_off_mode || "eco";
+      if ((base !== undefined && JSON.stringify(buf) !== base) || (off !== undefined && off !== savedOff)) {
+        out.push({ part: "sched", label: "Zeitplan", room: rooms[id]?.name || "" });
+      }
+    }
+    const LABELS = { settings: "Einstellungen", ha_sched: "HA-Zeitpläne" };
+    for (const [part, name] of Object.entries(this._roomDirty || {})) {
+      out.push({ part, label: LABELS[part] || part, room: name });
+    }
+    return out;
+  }
+
+  _markRoomDirty(part, room) {
+    this._roomDirty = this._roomDirty || {};
+    this._roomDirty[part] = room?.name || "";
+    this._paintRoomUnsaved();
+  }
+
+  _clearRoomDirty(part) {
+    if (this._roomDirty) delete this._roomDirty[part];
+    this._paintRoomUnsaved();
+  }
+
+  _paintRoomUnsaved() {
+    const parts = new Set(this._roomUnsavedParts().map(p => p.part));
+    this.shadowRoot.querySelectorAll("[data-unsaved]").forEach(el => { el.hidden = !parts.has(el.dataset.unsaved); });
+  }
+
+  /** Drop unsaved room edits. keepSchedule: only the form fields (a sub-tab switch keeps
+   *  the week-plan buffer). Clean buffers go too, so the room is read fresh next time. */
+  _discardRoomEdits({ keepSchedule = false } = {}) {
+    if (!keepSchedule) {
+      this._editingSchedules = {};
+      this._schedBase = {};
+      this._schedOffEdit = {};
+    }
+    this._roomDirty = {};
+  }
+
+  /** true = go ahead (nothing unsaved, or the user agreed to drop it). */
+  _confirmLeaveRoom({ keepSchedule = false } = {}) {
+    const parts = this._roomUnsavedParts().filter(p => !(keepSchedule && p.part === "sched"));
+    if (parts.length) {
+      const list = parts.map(p => `${this._tr(p.label)} (${p.room})`).join(", ");
+      if (!confirm(this._tr(`Nicht gespeichert: ${list}. Trotzdem verlassen?`))) return false;
+    }
+    this._discardRoomEdits({ keepSchedule });
+    return true;
+  }
+
   _renderRoomDetail(room, content) {
     const tab = this._selectedRoomTab || "schedule";
     content.innerHTML = `
@@ -103,11 +167,14 @@
       <div id="room-detail-content"></div>`;
 
     content.querySelector("#back-to-rooms").addEventListener("click", () => {
+      if (!this._confirmLeaveRoom()) return;
       this._selectedRoom = null;
       this._renderRooms(content);
     });
     content.querySelectorAll("[data-subtab]").forEach(t => {
       t.addEventListener("click", () => {
+        // the week-plan buffer survives a sub-tab switch, form fields don't
+        if (t.dataset.subtab !== tab && !this._confirmLeaveRoom({ keepSchedule: true })) return;
         this._selectedRoomTab = t.dataset.subtab;
         this._renderRoomDetail(room, content);
       });
@@ -809,6 +876,7 @@
         </details>
 
         <div class="btn-row" style="margin-top:16px">
+          <span class="unsaved-chip" data-unsaved="settings" hidden>✏️ Nicht gespeichert</span>
           <button class="btn btn-primary" id="rs-save-btn">💾 Einstellungen speichern</button>
         </div>
 
@@ -899,14 +967,23 @@
       this._toast(`≈ ${kw} kW – jetzt speichern`);
     });
 
+    // v3.0.0 – remember unsaved edits (the delete confirmation is not a setting)
+    const markSettings = e => { if (e.target.id !== "rs-delete-confirm-name") this._markRoomDirty("settings", room); };
+    container.addEventListener("input", markSettings);
+    container.addEventListener("change", markSettings);
+    container.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (b && container.contains(b) && !["rs-save-btn", "rs-delete-btn"].includes(b.id)) this._markRoomDirty("settings", room);
+    });
+
     // Save button
     container.querySelector("#rs-save-btn").addEventListener("click", async () => {
       const mode   = container.querySelector("#rs-mode").value;
       const valves  = [...container.querySelectorAll("#rs-valve-list input")].map(i => i.value.trim()).filter(Boolean);
       const windows = [...container.querySelectorAll("#rs-window-list input")].map(i => i.value.trim()).filter(Boolean);
       const covers  = [...container.querySelectorAll("#rs-cover-list input")].map(i => i.value.trim()).filter(Boolean);
-      await this._callService("set_room_mode", { id: room.room_id, mode });
-      await this._callService("update_room", {
+      if (!(await this._callService("set_room_mode", { id: room.room_id, mode }))) return;
+      const saved = await this._callService("update_room", {
         id: room.room_id,
         temp_sensor:              container.querySelector("#rs-sensor")?.value.trim() || "",
         temp_sensors:             this._collectTempSensorRows(container, "rs-temp-sensors-list"),
@@ -994,6 +1071,8 @@
         window_cascade_delay_minutes: parseInt(container.querySelector("#rs-cascade-delay")?.value, 10) || 30,
         window_cascade_offset:    parseFloat(container.querySelector("#rs-cascade-offset")?.value) || 3.0,
       });
+      if (!saved) return;
+      this._clearRoomDirty("settings");
       this._toast(`✓ ${room.name} gespeichert`);
     });
 
@@ -1042,7 +1121,13 @@
         ];
       }
     }
+    // v3.0.0 – snapshot of the buffer as loaded: differs from the buffer = not saved yet
+    this._schedBase = this._schedBase || {};
+    this._schedOffEdit = this._schedOffEdit || {};
+    if (this._schedBase[selId] === undefined) this._schedBase[selId] = JSON.stringify(this._editingSchedules[selId]);
     const schedules = this._editingSchedules[selId];
+    // "Außerhalb der Heizzeiten" survives a re-render of the editor (adding a period etc.)
+    const offMode = this._schedOffEdit[selId] ?? (room.ha_schedule_off_mode || "eco");
 
     const schedBlocks = schedules.map((sched, si) => {
       const schedName  = sched.name || "";
@@ -1165,9 +1250,9 @@
         <div class="form-group" style="margin-top:10px">
           <label class="form-label">🌙 Außerhalb der Heizzeiten</label>
           <select class="form-select" id="sched-off-mode" style="width:100%;max-width:100%">
-            <option value="eco"   ${(room.ha_schedule_off_mode || "eco") === "eco"   ? "selected" : ""}>🌿 Eco-Temperatur</option>
-            <option value="sleep" ${(room.ha_schedule_off_mode || "eco") === "sleep" ? "selected" : ""}>🌙 Schlaf-Temperatur</option>
-            <option value="away"  ${(room.ha_schedule_off_mode || "eco") === "away"  ? "selected" : ""}>🚶 Abwesend-Temperatur</option>
+            <option value="eco"   ${offMode === "eco"   ? "selected" : ""}>🌿 Eco-Temperatur</option>
+            <option value="sleep" ${offMode === "sleep" ? "selected" : ""}>🌙 Schlaf-Temperatur</option>
+            <option value="away"  ${offMode === "away"  ? "selected" : ""}>🚶 Abwesend-Temperatur</option>
           </select>
           <div class="form-hint">Gilt an Tagen, für die der Plan Zeiträume hat, zwischen den Zeiträumen. Tage ganz ohne Plan heizen auf die Wohlfühltemperatur.</div>
         </div>
@@ -1182,13 +1267,27 @@
         <div id="sched-editor">${schedBlocks || '<div style="color:var(--secondary-text-color);padding:8px">Noch kein Zeitplan – oben eine Vorlage wählen oder unten auf + Gruppe klicken.</div>'}</div>
         <div class="btn-row">
           <button class="btn btn-secondary" id="add-sched-btn">+ Gruppe hinzufügen</button>
+          <span class="unsaved-chip" data-unsaved="sched" hidden>✏️ Nicht gespeichert</span>
           <button class="btn btn-primary" id="save-sched-btn">💾 Zeitpläne speichern</button>
         </div>
       </div>`;
 
+    // repaint the "not saved" chips after every edit (handlers below run first). The editor
+    // re-renders into the same container, so bind only once.
+    if (!container._ihcUnsavedBound) {
+      container._ihcUnsavedBound = true;
+      for (const ev of ["input", "change", "click"]) {
+        container.addEventListener(ev, () => requestAnimationFrame(() => this._paintRoomUnsaved()));
+      }
+    }
+    container.querySelector("#sched-off-mode")?.addEventListener("change", e => {
+      this._schedOffEdit[selId] = e.target.value;
+    });
+
     container.querySelector("#apply-schedule-suggestion")?.addEventListener("click", async () => {
-      await this._callService("apply_schedule_suggestion", { id: room.room_id });
+      if (!(await this._callService("apply_schedule_suggestion", { id: room.room_id }))) return;
       delete this._editingSchedules[room.entity_id];
+      delete this._schedBase[room.entity_id];
       this._toast("✓ Zeitplan-Vorschlag übernommen");
     });
     container.querySelector("#copy-schedule-btn")?.addEventListener("click", async () => {
@@ -1290,13 +1389,18 @@
     container.querySelector("#save-sched-btn").addEventListener("click", async () => {
       const roomId = room.room_id;
       if (!roomId) { this._toast("Fehler: room_id fehlt"); return; }
-      await this._callService("update_room", {
+      const saved = await this._callService("update_room", {
         id: roomId,
         schedules: this._editingSchedules[selId],
         ha_schedule_off_mode: container.querySelector("#sched-off-mode")?.value || "eco",
       });
+      // keep the edits when saving failed - they used to be thrown away here
+      if (!saved) return;
       // Clear buffer so next open re-reads from saved HA state
       delete this._editingSchedules[selId];
+      delete this._schedBase[selId];
+      delete this._schedOffEdit[selId];
+      this._paintRoomUnsaved();
       this._toast(`✓ Zeitpläne für „${room.name}" gespeichert`);
     });
 
@@ -1380,6 +1484,7 @@
           <div id="rs-ha-sched-list"></div>
           <div class="btn-row" style="margin-top:10px;flex-wrap:wrap;gap:6px">
             <button class="btn btn-secondary" id="rs-add-ha-sched">+ Zeitplan hinzufügen</button>
+            <span class="unsaved-chip" data-unsaved="ha_sched" hidden>✏️ Nicht gespeichert</span>
             <button class="btn btn-primary"   id="rs-save-ha-sched">💾 HA Zeitpläne speichern</button>
           </div>
         </div>
@@ -1392,17 +1497,27 @@
 
     haSchedCard.querySelector("#rs-add-ha-sched").addEventListener("click", () =>
       haSchedList.appendChild(this._makeHaSchedRow()));
+    const markHa = () => this._markRoomDirty("ha_sched", room);
+    haSchedCard.addEventListener("input", markHa);
+    haSchedCard.addEventListener("change", markHa);
+    haSchedCard.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (b && b.id !== "rs-save-ha-sched") markHa();
+    });
 
     haSchedCard.querySelector("#rs-save-ha-sched").addEventListener("click", async () => {
       const ha_schedules = this._collectHaScheduleRows(haSchedCard);
       const ha_schedule_off_mode = haSchedCard.querySelector("#rs-ha-sched-off-mode").value;
-      await this._callService("update_room", {
+      const saved = await this._callService("update_room", {
         id: room.room_id,
         ha_schedules,
         ha_schedule_off_mode,
       });
+      if (!saved) return;
+      this._clearRoomDirty("ha_sched");
       this._toast(`✓ HA Zeitpläne für „${room.name}" gespeichert`);
     });
+    this._paintRoomUnsaved();   // e.g. back from the week view with an unsaved plan
   }
 
   _renderRoomCalendarInline(room, container) {
@@ -1629,6 +1744,7 @@
         await this._callService("update_room", { id: roomId, schedules });
         this._toast(`✓ Importiert – prüfe Tab Zeitplan`);
         delete this._editingSchedules[room.entity_id];
+        delete (this._schedBase || {})[room.entity_id];
         setTimeout(() => {
           const tc = this.shadowRoot.querySelector("#tab-content");
           if (tc) this._renderRoomDetail(room, tc);

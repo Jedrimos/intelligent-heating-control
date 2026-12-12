@@ -10,6 +10,9 @@ entries show up as mixed German/English for English-speaking users.
 """
 
 EXACT = {
+    # v3.0.0 – unsaved room edits
+    'Nicht gespeichert': 'Not saved',
+    'HA-Zeitpläne': 'HA schedules',
     # v3.0.0 – update assistant
     'Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur. Bis Version 2.8 bekam jedes Zimmer im Komfort denselben Wert aus der Raumtemperatur-Kurve – egal, was im Zimmer eingestellt war. Die Kurve gibt jetzt nur noch die Wetter-Korrektur dazu (bei 10 °C draußen: nichts).': 'Every room now heats to its own comfort temperature. Up to version 2.8 every room got the same value from the room temperature curve in comfort mode – whatever was set for the room. The curve now only adds the weather correction (at 10 °C outside: nothing).',
     'Heute': 'Today',
@@ -843,6 +846,7 @@ EXACT.update({
 
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
+    (r'^Nicht gespeichert: (.+)\. Trotzdem verlassen\?$', 'Not saved: $1. Leave anyway?'),
     # v3.0.0 – update assistant
     ('^IHC (\\S+) – das ändert sich für dich$', 'IHC $1 – what changes for you'),
     ('^Heute \\((\\S+) °C draußen\\)$', 'Today ($1 °C outside)'),

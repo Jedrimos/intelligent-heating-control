@@ -71,6 +71,12 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   zu Hause, niemand zu Hause.
 - **Gäste-Plan:** Hat ein Zimmer eine Gruppe mit der Bedingung „Gäste-Modus“, folgt es im
   Gäste-Modus diesem Plan statt pauschal Komfort.
+- **Ungespeicherte Änderungen im Zimmer:** Wochenplan, HA-Zeitpläne und Zimmer-Einstellungen
+  zeigen „✏️ Nicht gespeichert“, und IHC fragt nach, bevor sie beim Zurück, beim Wechsel des
+  Zimmer- oder Haupt-Tabs oder beim Neuladen der Seite verloren gehen. Der Wochenplan bleibt beim
+  Wechsel zur Wochenansicht erhalten. Schlägt das Speichern fehl, bleiben die Änderungen jetzt
+  stehen (vorher waren sie trotzdem weg und es kam „gespeichert“), und „Außerhalb der
+  Heizzeiten“ springt beim Hinzufügen eines Zeitraums nicht mehr auf den gespeicherten Wert zurück.
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &

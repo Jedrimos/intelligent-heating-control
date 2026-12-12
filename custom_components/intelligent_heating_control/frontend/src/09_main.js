@@ -66,10 +66,21 @@ class IHCPanel extends HTMLElement {
   connectedCallback() {
     if (!this._initialized) this._render();
     this._startAutoRefresh();
+    // v3.0.0 – reloading the page with unsaved settings or room edits asks first
+    if (!this._beforeUnload) {
+      this._beforeUnload = e => {
+        let dirty = false;
+        try { dirty = this._roomUnsavedParts().length > 0 || (this._activeTab === "settings" && this._settingsHaveUnsaved()); }
+        catch (_) { dirty = false; }
+        if (dirty) { e.preventDefault(); e.returnValue = ""; }
+      };
+    }
+    window.addEventListener("beforeunload", this._beforeUnload);
   }
 
   disconnectedCallback() {
     if (this._refreshTimer) clearInterval(this._refreshTimer);
+    if (this._beforeUnload) window.removeEventListener("beforeunload", this._beforeUnload);
   }
 
   _startAutoRefresh() {
@@ -137,6 +148,7 @@ class IHCPanel extends HTMLElement {
       paintModeBtn();
       modeBtn.addEventListener("click", () => {
         if (!this._confirmLeaveSettings()) return;   // re-render would drop unsaved input
+        if (this._activeTab === "rooms" && !this._confirmLeaveRoom({ keepSchedule: true })) return;
         this._setUiMode(this._uiMode() === "simple" ? "expert" : "simple");
         paintModeBtn();
         if (this._uiMode() === "simple" && ["analyse", "curve"].includes(this._activeTab)) {
@@ -192,6 +204,7 @@ class IHCPanel extends HTMLElement {
     panel.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("click", () => {
         if (tab.dataset.tab !== this._activeTab && !this._confirmLeaveSettings()) return;
+        if (tab.dataset.tab !== this._activeTab && this._activeTab === "rooms" && !this._confirmLeaveRoom()) return;
         this._activeTab = tab.dataset.tab;
         this._updateActiveTab();
         this._renderTabContent();
