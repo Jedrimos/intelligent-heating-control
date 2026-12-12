@@ -614,6 +614,26 @@ Beide Stellen sind immer gemeinsam zu ändern:
   "Fensterkontakt"), Fachbegriffe (TRV, Hysterese, Deadband) nur im Expertenbereich.
 - **Erklärende Karten:** "🤖 Was IHC automatisch macht" (Einstellungen) und "🧭 Was IHC in diesem
   Zimmer nutzt" (Zimmer-Detail) – beide zeigen ✓ / automatisch / 💡 Tipp.
+- **Einstellungen-Tab (seit 2.9.0, `05_tab_settings.js`):** Bereiche `<section class="set-section">`
+  (Grundlagen, Heizsaison, Alltag, Komfort, Sparen & Energie, Technik, Sicherung) mit Karten
+  `<details class="ihc-card set-card" id="card-…">`, jede mit Untertitel (`.ihc-card-sub`) und genau
+  einem `.card-save`-Knopf. Neue globale Einstellung = Feld in die passende Karte + Schlüssel im
+  Handler dieser Karte. Handler lesen Zahlen nur über `form().n(sel, {int, empty})` (prüft min/max
+  des Inputs, markiert rot, speichert dann nichts) und melden über
+  `this._settingsSaved(btn, await this._callService(...), "✓ … gespeichert")` – `_callService`
+  gibt `false` zurück, wenn der Dienst fehlschlug. Reine Anzeige-Schalter (localStorage) tragen
+  `data-instant`, damit sie die Karte nicht als ungespeichert markieren. Das Backend nimmt nur
+  Schlüssel aus `global_setting_keys` (`__init__.py`) an – `tests/test_frontend_sync.py` prüft beides.
+- **Backup:** `export_config` liefert mit `return_response` die Sicherung (`coordinator.build_backup()`),
+  `import_config` spielt sie in EINEM Options-Update ein (`async_import_backup`, alte Panel-Sicherungen
+  werden umgerechnet). Nie wieder Zimmer einzeln löschen/anlegen.
+- **Raumtemperatur-Kurve (seit 2.9.0, `07_tab_curve.js`):** bearbeitet als Zuschlag in K um den
+  Bezugspunkt `CURVE_REFERENCE_OUTDOOR` (10 °C = 0), gespeichert weiterhin als absolute Punkte
+  (Höhe des alten Werts bei 10 °C bleibt). Ohne gespeicherte Kurve und bei unveränderter alter
+  Standardkurve gilt `DEFAULT_HEATING_CURVE_FLAT` (`coordinator._rebuild_from_config`,
+  `heating_curve.same_curve`). Der Kurven-Sensor liefert die wirksame Kurve (`heating_curve_points()`).
+- **`this._tr(text)`** übersetzt nur bei nicht-deutscher Oberfläche (für `confirm()`-Texte usw.);
+  neue Texte trotzdem in `frontend/i18n/en.py` eintragen.
 - **Auto-Erkennung:** `_discoverRooms()` (02_utils.js) gruppiert climate/Temperatur/Feuchte/Fenster
   nach HA-Bereich (Entity-Bereich, sonst Geräte-Bereich), überspringt Diagnose-/versteckte
   Entitäten und den eingebauten Sensor des Thermostats. Angelegt wird über `add_rooms`
@@ -1480,7 +1500,8 @@ erst ausgewertet:
 18. **Heizkurve** als Default (`heating_curve`) – nur ohne Zeitplan bzw. an Tagen ganz ohne Plan:
     Wohlfühltemperatur des Zimmers. **Komfort-Formel (seit 2.9.0, `_get_room_preset_temps`):**
     `comfort_temp + curve(außen) − curve(CURVE_REFERENCE_OUTDOOR = 10 °C)` – die Kurve liefert nur
-    die Wetter-Korrektur (`curve_correction`); vorher ersetzte ihr Wert die Wohlfühltemperatur
+    die Wetter-Korrektur (`curve_correction`); vorher ersetzte ihr Wert die Wohlfühltemperatur.
+    Standard ist die flache Kurve (+1 K bei −10 °C), siehe Kapitel 10 „Raumtemperatur-Kurve“
 
 ### B) Nachträgliche Modifikatoren (`coordinator.py` `_process_room()`, nach A, in dieser Reihenfolge)
 

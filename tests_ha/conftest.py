@@ -125,6 +125,16 @@ def room(room_id="wz", name="Wohnzimmer", **cfg):
     return base
 
 
+# A steep curve (+2.5 K at -10 °C) for scenarios that need a clearly visible weather
+# correction. Not identical to the pre-2.9.0 default on purpose: that one is replaced
+# by the flat default when it is found unchanged in an installation.
+STEEP_CURVE = {"points": [
+    {"outdoor_temp": -20, "target_temp": 24.0}, {"outdoor_temp": -10, "target_temp": 23.0},
+    {"outdoor_temp": 0, "target_temp": 22.0}, {"outdoor_temp": 10, "target_temp": 20.5},
+    {"outdoor_temp": 15, "target_temp": 19.5}, {"outdoor_temp": 20, "target_temp": 18.0},
+]}
+
+
 @pytest.fixture
 async def setup_ihc(hass: HomeAssistant):
     """Factory: await setup_ihc(rooms=[...], **global_options) -> (coordinator, hw)."""

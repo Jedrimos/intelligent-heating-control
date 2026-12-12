@@ -30,6 +30,7 @@ from .comfort_physics import comfort_boost, felt as comfort_felt, running_mean a
 from .comfort_physics import CORNER_FRSI, mould_level, mould_step, surface_rh
 from . import setback as setback_mod, thermal_model as thermal_model_mod
 from .const import CURVE_REFERENCE_OUTDOOR  # °C: where the heating curve is "neutral"
+from .const import BACKUP_FORMAT
 from . import load_shedding as load_shed_mod, occupancy as occupancy_mod, solar_forecast as solar_forecast_mod
 from . import valve_control as valve_control_mod
 from .weekly_report import text as weekly_report_text
@@ -218,6 +219,7 @@ from .const import (
     DEFAULT_MIN_TEMP,
     DEFAULT_MAX_TEMP,
     DEFAULT_HEATING_CURVE,
+    DEFAULT_HEATING_CURVE_FLAT,
     DEFAULT_WINDOW_REACTION_TIME,
     ROOM_MODE_AUTO,
     ROOM_MODE_COMFORT,
@@ -376,7 +378,7 @@ from .const import (
     CONF_GROUP_NAME,
     CONF_GROUP_ROOMS,
 )
-from .heating_curve import HeatingCurve
+from .heating_curve import HeatingCurve, same_curve as _same_curve
 from .window_auto_detect import new_state as window_auto_new_state, update_auto_window
 from . import comfort_learning
 from .heating_controller import HeatingController
@@ -709,18 +711,28 @@ class IHCCoordinator(
     # Configuration helpers
     # ------------------------------------------------------------------
 
+    def heating_curve_points(self) -> list:
+        """The curve that is really in use (after the default fallback), sorted."""
+        return [dict(p) for p in self._heating_curve.points]
+
     def _rebuild_from_config(self) -> None:
         """Re-build all sub-components from the current config entry options."""
         opts = dict(self._config_entry.data)
         opts.update(self._config_entry.options)
 
-        # Heating curve – fall back to defaults if saved curve has fewer than 2 points
-        curve_points = opts.get(CONF_HEATING_CURVE, {}).get(
-            CONF_CURVE_POINTS, DEFAULT_HEATING_CURVE
-        )
+        # Heating curve – fall back to the flat default if none (or < 2 points) is saved.
+        # v2.9.0: the curve is only the weather correction on top of each room's
+        # Wohlfühltemperatur (0 at 10 °C outside). The old steep default (+2.5 K at
+        # -10 °C) was meant as an absolute target for all rooms; an installation that
+        # still has it unchanged gets the flat curve instead (+1 K at -10 °C).
+        curve_cfg = opts.get(CONF_HEATING_CURVE, {})
+        curve_points = curve_cfg.get(CONF_CURVE_POINTS) if isinstance(curve_cfg, dict) else None
         if not isinstance(curve_points, list) or len(curve_points) < 2:
-            _LOGGER.warning("IHC: Heating curve has < 2 points, using defaults")
-            curve_points = DEFAULT_HEATING_CURVE
+            if curve_points:
+                _LOGGER.warning("IHC: Heating curve has < 2 points, using defaults")
+            curve_points = DEFAULT_HEATING_CURVE_FLAT
+        elif _same_curve(curve_points, DEFAULT_HEATING_CURVE):
+            curve_points = DEFAULT_HEATING_CURVE_FLAT
         self._heating_curve = HeatingCurve(curve_points)
 
         # (v2.9.0: no per-room ScheduleManager cache any more - room_logic builds one per
@@ -4204,6 +4216,62 @@ class IHCCoordinator(
         self._rebuild_from_config()
         await self.async_request_refresh()
 
+    def build_backup(self) -> dict:
+        """v2.9.0 – the complete configuration (settings, rooms, groups) as a backup
+        that async_import_backup restores unchanged."""
+        import json
+        return {
+            "ihc_backup": BACKUP_FORMAT,
+            "exported_at": dt_util.now().isoformat(),
+            "config": json.loads(json.dumps(self.get_config(), default=str)),
+        }
+
+    async def async_import_backup(self, backup: dict) -> int:
+        """v2.9.0 – replace the whole configuration with a backup in ONE options update.
+
+        Validates everything first and raises ValueError without changing anything if
+        the backup is unusable. Room ids from the backup are kept, so restored rooms get
+        their old entity ids back (automations keep working). Returns the room count.
+        """
+        cfg = backup.get("config") if isinstance(backup, dict) else None
+        if not isinstance(cfg, dict):
+            raise ValueError("no configuration in backup")
+        rooms = cfg.get(CONF_ROOMS, [])
+        if not isinstance(rooms, list) or not all(isinstance(r, dict) and r.get(CONF_ROOM_NAME) for r in rooms):
+            raise ValueError("rooms are not valid")
+        rooms = [dict(r) for r in rooms]
+        seen: set = set()
+        for room in rooms:
+            rid = str(room.get(CONF_ROOM_ID) or "")
+            if not rid or rid in seen:
+                rid = str(uuid.uuid4())[:8]
+            room[CONF_ROOM_ID] = rid
+            seen.add(rid)
+        new_options = dict(cfg)
+        new_options[CONF_ROOMS] = rooms
+        for old in self.get_rooms():
+            if old.get(CONF_ROOM_ID) not in seen:
+                self._remove_room_entities(old.get(CONF_ROOM_ID))
+        # No _suppress_reload: entities change, the entry reloads with the backup.
+        self.hass.config_entries.async_update_entry(self._config_entry, options=new_options)
+        return len(rooms)
+
+    def _remove_room_entities(self, room_id) -> None:
+        """Remove every registry entity of a room (unique ids {entry_id}_room_{room_id}*)."""
+        try:
+            registry = er.async_get(self.hass)
+            entry_id = self._config_entry.entry_id
+            room_uid_prefix = f"{entry_id}_room_{room_id}"
+            entities_to_remove = [
+                entity for entity in er.async_entries_for_config_entry(registry, entry_id)
+                if entity.unique_id and entity.unique_id.startswith(room_uid_prefix)
+            ]
+            for entity_entry in entities_to_remove:
+                registry.async_remove(entity_entry.entity_id)
+                _LOGGER.debug("IHC: Removed entity %s for deleted room %s", entity_entry.entity_id, room_id)
+        except Exception as exc:
+            _LOGGER.warning("IHC: Could not clean up entities for room %s: %s", room_id, exc)
+
     async def async_remove_room(self, room_id: str) -> None:
         """Remove a room by ID and clean up all associated entities from the registry."""
         new_options = dict(self._config_entry.options)
@@ -4217,21 +4285,7 @@ class IHCCoordinator(
         self._room_child_locks.pop(room_id, None)
 
         # Remove all HA entities associated with this room from the entity registry
-        try:
-            registry = er.async_get(self.hass)
-            entry_id = self._config_entry.entry_id
-            # Find all entities for this config entry that belong to this room
-            # Unique IDs follow the pattern: {entry_id}_room_{room_id}*
-            room_uid_prefix = f"{entry_id}_room_{room_id}"
-            entities_to_remove = [
-                entity for entity in er.async_entries_for_config_entry(registry, entry_id)
-                if entity.unique_id and entity.unique_id.startswith(room_uid_prefix)
-            ]
-            for entity_entry in entities_to_remove:
-                registry.async_remove(entity_entry.entity_id)
-                _LOGGER.debug("IHC: Removed entity %s for deleted room %s", entity_entry.entity_id, room_id)
-        except Exception as exc:
-            _LOGGER.warning("IHC: Could not clean up entities for room %s: %s", room_id, exc)
+        self._remove_room_entities(room_id)
 
         self._rebuild_from_config()
         await self.async_request_refresh()

@@ -1,66 +1,81 @@
 /**
  * 07_tab_curve.js
- * IHC Frontend – Heating Curve Tab
- * Contains: _renderCurve, _collectCurvePoints, _drawCurve
+ * IHC Frontend – Room temperature curve tab ("Raumtemperatur-Kurve")
+ * Contains: _renderCurve, _collectCurveRows, _drawCurve
+ *
+ * v2.9.0 – the curve is the weather correction on top of every room's own
+ * Wohlfühltemperatur: 0 K at 10 °C outside (CURVE_REFERENCE_OUTDOOR), more when it is
+ * colder (cold walls), less when it is warmer. It is edited as that correction in K and
+ * stored as absolute points (anchor + correction), so the backend, the curve sensor and
+ * older backups keep working - only the differences matter for the rooms.
  */
   _renderCurve(content) {
-    const defaultCurve = [
-      { outdoor_temp: -20, target_temp: 24.0 }, { outdoor_temp: -10, target_temp: 23.0 },
-      { outdoor_temp:   0, target_temp: 22.0 }, { outdoor_temp:  10, target_temp: 20.5 },
-      { outdoor_temp:  15, target_temp: 19.5 }, { outdoor_temp:  20, target_temp: 18.0 },
-      { outdoor_temp:  25, target_temp: 16.0 },
-    ];
-    const ot = this._stSuffix("sensor", "ihc_aussentemperatur");
+    const FLAT = [[-20, 1.5], [-10, 1.0], [0, 0.5], [10, 0], [20, -0.5]];
     const ct = this._stSuffix("sensor", "ihc_heizkurven_zieltemperatur");
-
-    // Load actual curve from sensor attributes (set by backend)
-    const savedPoints = ct?.attributes?.curve_points;
-    const curve = (savedPoints && savedPoints.length >= 2) ? savedPoints : defaultCurve;
-
-    const rows = curve.map((pt, i) => `
-      <tr>
-        <td><input type="number" class="curve-outdoor" value="${ihcEsc(pt.outdoor_temp)}" step="1" min="-30" max="40"> °C</td>
-        <td><input type="number" class="curve-target"  value="${ihcEsc(pt.target_temp)}"  step="0.5" min="10" max="35"> °C</td>
-        <td><button class="btn btn-danger btn-icon" data-action="del-row">✕</button></td>
-      </tr>`).join("");
-
-    // v2.9.0 – the curve is the weather correction: every room heats to its own
-    // Wohlfühltemperatur at 10 °C outside, plus (curve(outdoor) - curve(10 °C)).
-    const _interp = (x) => {
-      const pts = [...curve].sort((a, b) => a.outdoor_temp - b.outdoor_temp);
-      if (x <= pts[0].outdoor_temp) return pts[0].target_temp;
-      if (x >= pts[pts.length - 1].outdoor_temp) return pts[pts.length - 1].target_temp;
+    const ot = this._stSuffix("sensor", "ihc_aussentemperatur");
+    const REF = Number.isFinite(parseFloat(ct?.attributes?.reference_outdoor)) ? parseFloat(ct.attributes.reference_outdoor) : 10;
+    const r1 = v => Math.round(v * 10) / 10;
+    const interp = (pts, x) => {           // pts: [{o, d}] sorted by o; clamped at both ends
+      if (!pts.length) return 0;
+      if (x <= pts[0].o) return pts[0].d;
+      if (x >= pts[pts.length - 1].o) return pts[pts.length - 1].d;
       for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i + 1];
-        if (x >= a.outdoor_temp && x <= b.outdoor_temp) {
-          return b.outdoor_temp === a.outdoor_temp ? a.target_temp
-            : a.target_temp + (x - a.outdoor_temp) / (b.outdoor_temp - a.outdoor_temp) * (b.target_temp - a.target_temp);
-        }
+        const lo = pts[i], hi = pts[i + 1];
+        if (x >= lo.o && x <= hi.o) return hi.o === lo.o ? lo.d : lo.d + (x - lo.o) / (hi.o - lo.o) * (hi.d - lo.d);
       }
-      return pts[pts.length - 1].target_temp;
+      return pts[pts.length - 1].d;
     };
-    const _otNum = ot ? parseFloat(ot.state) : NaN;
-    const _corr = Number.isFinite(_otNum) ? Math.round((_interp(_otNum) - _interp(10)) * 10) / 10 : null;
-    const _corrTxt = _corr === null ? "—" : `${_corr > 0 ? "+" : ""}${_corr.toFixed(1)} K`;
+    const saved = (ct?.attributes?.curve_points || [])
+      .map(p => ({ o: parseFloat(p.outdoor_temp), d: parseFloat(p.target_temp) }))
+      .filter(p => Number.isFinite(p.o) && Number.isFinite(p.d))
+      .sort((p1, p2) => p1.o - p2.o);
+    // absolute height of the stored curve at 10 °C - kept when saving
+    const anchor = saved.length >= 2 ? r1(interp(saved, REF)) : 20.5;
+    const startRows = saved.length >= 2
+      ? saved.map(p => ({ o: p.o, d: r1(p.d - anchor) }))
+      : FLAT.map(([o, d]) => ({ o, d }));
+    if (!startRows.some(p => p.o === REF)) startRows.push({ o: REF, d: 0 });
+    startRows.sort((p1, p2) => p1.o - p2.o);
+
+    const fmtK = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)} K`;
+    const rowHtml = ({ o, d }) => {
+      const fixed = o === REF;
+      return `
+      <tr${fixed ? ' class="curve-ref"' : ""}>
+        <td><input type="number" class="curve-outdoor" value="${ihcEsc(o)}" step="1" min="-30" max="40"${fixed ? " readonly" : ""}> °C</td>
+        <td><input type="number" class="curve-delta" value="${ihcEsc(fixed ? 0 : d)}" step="0.1" min="-5" max="5"${fixed ? " readonly" : ""}> K</td>
+        <td>${fixed
+          ? `<span class="curve-ref-tag">Bezugspunkt</span>`
+          : `<button class="btn btn-danger btn-icon" data-action="del-row" title="Punkt löschen">✕</button>`}</td>
+      </tr>`;
+    };
+
+    const otNum = ot ? parseFloat(ot.state) : NaN;
+    const realCorr = parseFloat(ct?.attributes?.weather_correction);
 
     content.innerHTML = `
       <div class="card">
-        <div class="card-title">📈 Raumtemperatur-Kurve</div>
+        <div class="card-title">📈 Raumtemperatur-Kurve – Wetter-Zuschlag</div>
         <div class="info-box">
-          Die Kurve sorgt für die Wetter-Korrektur: Bei 10 °C draußen heizt jedes Zimmer genau auf seine
-          Wohlfühltemperatur. Ist es kälter, hebt IHC um den Unterschied der Kurve gegenüber 10 °C an
-          (kalte Wände), ist es wärmer, senkt IHC ab. Nur die Form der Kurve zählt, nicht ihre Höhe.
-          Jetzt: Außen <strong>${ot ? ihcEsc(ot.state) + " °C" : "—"}</strong>
-          → Korrektur <strong>${ihcEsc(_corrTxt)}</strong>
+          Die Temperatur stellst du <strong>pro Zimmer</strong> ein (Wohlfühltemperatur). Die Kurve legt nur fest,
+          wie viel IHC bei Kälte draufgibt – kalte Wände fühlen sich kühler an. Bei ${ihcEsc(REF)} °C draußen ist
+          der Zuschlag immer 0, ist es wärmer, senkt IHC etwas ab. Üblich sind +0,5 bis +1,5 K bei −10 °C.
+        </div>
+        <div class="curve-now" id="curve-now">
+          Jetzt: draußen <strong>${Number.isFinite(otNum) ? ihcEsc(otNum.toFixed(1)) + " °C" : "—"}</strong>
+          → Zuschlag <strong>${Number.isFinite(realCorr) ? ihcEsc(fmtK(realCorr)) : "—"}</strong>
+        </div>
+        <div class="curve-steep" id="curve-steep" hidden>
+          <div id="curve-steep-text"></div>
+          <button class="btn btn-secondary" id="curve-load-flat">📉 Empfohlene flache Kurve übernehmen</button>
         </div>
         <table class="curve-table">
-          <thead><tr>
-            <th>Außentemperatur</th><th>Ziel-Temperatur</th><th></th>
-          </tr></thead>
-          <tbody id="curve-rows">${rows}</tbody>
+          <thead><tr><th>Außentemperatur</th><th>Zuschlag</th><th></th></tr></thead>
+          <tbody id="curve-rows">${startRows.map(rowHtml).join("")}</tbody>
         </table>
         <div class="btn-row">
           <button class="btn btn-secondary" id="add-curve-row">+ Punkt</button>
+          <button class="btn btn-secondary" id="curve-reset-flat">↺ Empfohlene Kurve</button>
           <button class="btn btn-primary" id="save-curve">💾 Raumtemperatur-Kurve speichern</button>
         </div>
       </div>
@@ -68,159 +83,172 @@
         <div class="card-title">Vorschau</div>
         <canvas id="curve-canvas" width="700" height="260"
           style="max-width:100%;border:1px solid var(--divider-color,#e0e0e0);border-radius:8px"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title">🏠 So warm wird es in deinen Zimmern</div>
+        <p class="curve-sim-hint">
+          Wohlfühltemperatur des Zimmers + Zuschlag der Kurve (ohne Zeitplan-Absenkung, Fenster oder Boost).
+        </p>
+        <div class="curve-sim-row">
+          <label for="sim-outdoor">Draußen:</label>
+          <input type="range" id="sim-outdoor" min="-20" max="25" step="0.5"
+            value="${ihcEsc(Number.isFinite(otNum) ? Math.max(-20, Math.min(25, Math.round(otNum * 2) / 2)) : 0)}">
+          <span id="sim-outdoor-val" class="curve-sim-val">0 °C</span>
+          <span id="sim-corr-val" class="curve-sim-corr"></span>
+        </div>
+        <div id="sim-rooms" class="curve-sim-rooms"></div>
       </div>`;
 
-    content.querySelectorAll("[data-action='del-row']").forEach(btn =>
-      btn.addEventListener("click", () => { btn.closest("tr").remove(); this._drawCurve(content); })
-    );
-
-    content.querySelector("#add-curve-row").addEventListener("click", () => {
-      const tbody = content.querySelector("#curve-rows");
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><input type="number" class="curve-outdoor" value="5" step="1" min="-30" max="40"> °C</td>
-        <td><input type="number" class="curve-target"  value="21" step="0.5" min="10" max="35"> °C</td>
-        <td><button class="btn btn-danger btn-icon" data-action="del-row">✕</button></td>`;
-      tbody.appendChild(tr);
-      tr.querySelector("[data-action='del-row']").addEventListener("click", () => { tr.remove(); this._drawCurve(content); });
-      this._drawCurve(content);
-    });
-
-    content.querySelectorAll(".curve-outdoor,.curve-target").forEach(inp =>
-      inp.addEventListener("input", () => this._drawCurve(content))
-    );
-
-    content.querySelector("#save-curve").addEventListener("click", () => {
-      const pts = this._collectCurvePoints(content);
-      if (pts.length < 2) { this._toast("❌ Mindestens 2 Punkte erforderlich"); return; }
-      this._callService("update_global_settings", { heating_curve: { points: pts } });
-      this._toast("✓ Raumtemperatur-Kurve gespeichert");
-    });
-
-    this._drawCurve(content);
-
-    // ── v1.7 Heizkurven-Simulation ─────────────────────────────────────────
-    const simCard = document.createElement("div");
-    simCard.className = "card";
-    simCard.style.marginTop = "16px";
-    simCard.innerHTML = `
-      <div class="card-title">🔬 Simulation – Was-Wenn?</div>
-      <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 12px">
-        Schieberegler für Außentemperatur → zeigt die berechnete Ziel-Temperatur laut aktueller Raumtemperatur-Kurve.
-      </p>
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px">
-        <label style="font-size:13px;font-weight:600;min-width:120px">Außentemp:</label>
-        <input type="range" id="sim-outdoor" min="-20" max="25" step="0.5" value="0"
-          style="flex:1;min-width:160px;accent-color:var(--primary-color)">
-        <span id="sim-outdoor-val" style="font-size:15px;font-weight:700;min-width:50px;text-align:right">0 °C</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px">
-        <label style="font-size:13px;color:var(--secondary-text-color);min-width:120px">Ziel-Temperatur:</label>
-        <span id="sim-target-val" style="font-size:26px;font-weight:700;color:var(--primary-color)">—</span>
-      </div>
-      <div id="sim-room-offsets" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>`;
-    content.appendChild(simCard);
-
-    const rooms = this._getRoomData();
-    const roomList = Object.values(rooms);
-
-    const calcCurveTemp = (outdoorTemp) => {
-      const pts = this._collectCurvePoints(content);
-      if (pts.length < 2) return null;
-      // Clamp to range
-      if (outdoorTemp <= pts[0].outdoor_temp) return pts[0].target_temp;
-      if (outdoorTemp >= pts[pts.length - 1].outdoor_temp) return pts[pts.length - 1].target_temp;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const lo = pts[i], hi = pts[i + 1];
-        if (outdoorTemp >= lo.outdoor_temp && outdoorTemp <= hi.outdoor_temp) {
-          const t = (outdoorTemp - lo.outdoor_temp) / (hi.outdoor_temp - lo.outdoor_temp);
-          return lo.target_temp + t * (hi.target_temp - lo.target_temp);
-        }
+    const tbody = content.querySelector("#curve-rows");
+    const roomList = Object.values(this._getRoomData());
+    const setRows = rows => {
+      tbody.innerHTML = rows.map(rowHtml).join("");
+      bindRows();
+      refresh();
+    };
+    const refresh = () => {
+      const pts = this._collectCurveRows(content).filter(p => p.ok).sort((p1, p2) => p1.o - p2.o);
+      this._drawCurve(content, pts, REF);
+      // steep-curve warning (the typical pre-2.9.0 curve was an absolute target and is too steep now)
+      const cold = interp(pts, -10), warm = interp(pts, 20);
+      const steep = cold > 2 || warm < -2;
+      const box = content.querySelector("#curve-steep");
+      box.hidden = !steep;
+      if (steep) {
+        const comforts = roomList.map(r => parseFloat(r.comfort_temp)).filter(Number.isFinite);
+        const base = comforts.length ? Math.max(...comforts) : 21;
+        content.querySelector("#curve-steep-text").textContent = cold > 2
+          ? `⚠️ Sehr steile Kurve: bei −10 °C draußen heizt jedes Zimmer ${fmtK(r1(cold))} über seine Wohlfühltemperatur – ein Zimmer mit ${base.toFixed(1)} °C also auf ${(base + r1(cold)).toFixed(1)} °C. Üblich sind +0,5 bis +1,5 K. Bis Version 2.8 war die Kurve selbst die Zieltemperatur, dafür passte eine steile Kurve – jetzt nicht mehr.`
+          : `⚠️ Sehr steile Kurve: bei 20 °C draußen senkt IHC jedes Zimmer um ${fmtK(r1(-warm)).replace("+", "")} ab. Üblich ist höchstens −1 K.`;
       }
-      return null;
+      // per-room preview
+      const x = parseFloat(content.querySelector("#sim-outdoor").value);
+      const corr = r1(interp(pts, x));
+      content.querySelector("#sim-outdoor-val").textContent = `${x.toFixed(1)} °C`;
+      content.querySelector("#sim-corr-val").textContent = `Zuschlag ${fmtK(corr)}`;
+      content.querySelector("#sim-rooms").innerHTML = roomList.length ? roomList.map(r => {
+        const comfort = parseFloat(r.comfort_temp);
+        const offset = parseFloat(r.room_offset) || 0;
+        if (r.comfort_temp_entity) {
+          return `<div class="curve-sim-room"><span>${this._esc(r.name)}</span><span class="curve-sim-note">folgt ${this._esc(r.comfort_temp_entity)}</span></div>`;
+        }
+        const floor = Math.max(parseFloat(r.min_temp) || 5, parseFloat(r.absolute_min_temp) || 0);
+        const ceil = parseFloat(r.max_temp) || 30;
+        const eff = Math.min(ceil, Math.max(floor, comfort + corr)) + offset;
+        return `<div class="curve-sim-room">
+          <span>${this._esc(r.name)}</span>
+          <span class="curve-sim-note">${ihcEsc(comfort.toFixed(1))} °C${offset ? ` ${offset > 0 ? "+" : "−"} ${ihcEsc(Math.abs(offset).toFixed(1))} Versatz` : ""}</span>
+          <strong>${ihcEsc(eff.toFixed(1))} °C</strong>
+        </div>`;
+      }).join("") : `<em class="curve-sim-note">Noch keine Zimmer angelegt.</em>`;
     };
-
-    const updateSim = () => {
-      const outdoorVal = parseFloat(simCard.querySelector("#sim-outdoor").value);
-      simCard.querySelector("#sim-outdoor-val").textContent = outdoorVal.toFixed(1) + " °C";
-      const base = calcCurveTemp(outdoorVal);
-      if (base == null) { simCard.querySelector("#sim-target-val").textContent = "—"; return; }
-      simCard.querySelector("#sim-target-val").textContent = base.toFixed(1) + " °C";
-      // Show per-room effective target
-      const offsets = simCard.querySelector("#sim-room-offsets");
-      offsets.innerHTML = roomList.map(r => {
-        const offset = parseFloat(r.room_offset ?? 0);
-        const eff = (base + offset).toFixed(1);
-        return `<span style="font-size:11px;padding:3px 8px;border-radius:8px;background:var(--secondary-background-color);border:1px solid var(--divider-color)">
-          ${this._esc(r.name)}: <strong>${ihcEsc(eff)} °C</strong>${offset !== 0 ? ` <span style="color:var(--secondary-text-color)">(${offset > 0 ? "+" : ""}${ihcEsc(offset)})</span>` : ""}
-        </span>`;
-      }).join("");
+    const bindRows = () => {
+      tbody.querySelectorAll("[data-action='del-row']").forEach(btn =>
+        btn.addEventListener("click", () => { btn.closest("tr").remove(); refresh(); }));
+      tbody.querySelectorAll("input").forEach(inp => inp.addEventListener("input", refresh));
     };
+    bindRows();
 
-    simCard.querySelector("#sim-outdoor").addEventListener("input", updateSim);
-    // Recompute when curve points change
-    content.querySelectorAll(".curve-outdoor,.curve-target").forEach(inp =>
-      inp.addEventListener("input", updateSim)
-    );
-    updateSim();
+    content.querySelector("#sim-outdoor").addEventListener("input", refresh);
+    content.querySelector("#add-curve-row").addEventListener("click", () => {
+      const used = new Set(this._collectCurveRows(content).map(p => p.o));
+      const o = [-15, -5, 5, 15, -25, 25, 0, -10, -20, 20].find(v => !used.has(v)) ?? 5;
+      const pts = this._collectCurveRows(content).filter(p => p.ok).sort((p1, p2) => p1.o - p2.o);
+      const tr = document.createElement("tbody");
+      tr.innerHTML = rowHtml({ o, d: r1(interp(pts, o)) });
+      const row = tr.firstElementChild;
+      const after = [...tbody.rows].find(rw => parseFloat(rw.querySelector(".curve-outdoor").value) > o);
+      tbody.insertBefore(row, after || null);
+      row.querySelector("[data-action='del-row']").addEventListener("click", () => { row.remove(); refresh(); });
+      row.querySelectorAll("input").forEach(inp => inp.addEventListener("input", refresh));
+      refresh();
+    });
+    const loadFlat = () => setRows(FLAT.map(([o, d]) => ({ o, d })));
+    content.querySelector("#curve-load-flat").addEventListener("click", () => {
+      loadFlat();
+      this._toast("Empfohlene Kurve geladen – mit „Speichern“ übernehmen");
+    });
+    content.querySelector("#curve-reset-flat").addEventListener("click", loadFlat);
+
+    content.querySelector("#save-curve").addEventListener("click", async () => {
+      const rows = this._collectCurveRows(content);
+      tbody.querySelectorAll("input").forEach(i => i.classList.remove("invalid"));
+      const bad = rows.filter(p => !p.ok);
+      const seen = new Set();
+      rows.forEach(p => { if (p.ok && seen.has(p.o)) { bad.push(p); } seen.add(p.o); });
+      if (bad.length) {
+        bad.forEach(p => p.inputs.forEach(i => i.classList.add("invalid")));
+        this._toast("⚠️ Bitte die rot markierten Punkte prüfen (Außentemperatur −30 bis 40 °C, jede nur einmal; Zuschlag −5 bis +5 K)");
+        return;
+      }
+      if (rows.length < 2) { this._toast("❌ Mindestens 2 Punkte erforderlich"); return; }
+      const points = rows.sort((p1, p2) => p1.o - p2.o)
+        .map(p => ({ outdoor_temp: p.o, target_temp: r1(anchor + (p.o === REF ? 0 : p.d)) }));
+      if (await this._callService("update_global_settings", { heating_curve: { points } })) {
+        this._toast("✓ Raumtemperatur-Kurve gespeichert");
+      }
+    });
+
+    refresh();
   }
 
-  _collectCurvePoints(content) {
-    const outs = [...content.querySelectorAll(".curve-outdoor")].map(i => parseFloat(i.value));
-    const tgts = [...content.querySelectorAll(".curve-target")].map(i => parseFloat(i.value));
-    return outs
-      .map((o, i) => ({ outdoor_temp: o, target_temp: tgts[i] }))
-      .filter(p => !isNaN(p.outdoor_temp) && !isNaN(p.target_temp))
-      .sort((a, b) => a.outdoor_temp - b.outdoor_temp);
+  /** Rows of the curve table: { o, d, ok, inputs } (o = outdoor °C, d = correction K). */
+  _collectCurveRows(content) {
+    return [...content.querySelectorAll("#curve-rows tr")].map(tr => {
+      const oi = tr.querySelector(".curve-outdoor"), di = tr.querySelector(".curve-delta");
+      const o = parseFloat(oi?.value), d = parseFloat(di?.value);
+      const ok = Number.isFinite(o) && Number.isFinite(d) && o >= -30 && o <= 40 && d >= -5 && d <= 5;
+      return { o, d, ok, inputs: [oi, di].filter(Boolean) };
+    });
   }
 
-  _drawCurve(content) {
+  _drawCurve(content, pts, ref = 10) {
     const canvas = content.querySelector("#curve-canvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const pts = this._collectCurvePoints(content);
-    if (pts.length < 2) return;
     const W = canvas.width, H = canvas.height, PAD = 44;
     ctx.clearRect(0, 0, W, H);
-    const minX = Math.min(...pts.map(p => p.outdoor_temp)) - 3;
-    const maxX = Math.max(...pts.map(p => p.outdoor_temp)) + 3;
-    const minY = Math.min(...pts.map(p => p.target_temp)) - 1;
-    const maxY = Math.max(...pts.map(p => p.target_temp)) + 1;
+    if (!pts || pts.length < 2) return;
+    const minX = Math.min(-20, ...pts.map(p => p.o)) - 2;
+    const maxX = Math.max(25, ...pts.map(p => p.o)) + 2;
+    const minY = Math.min(-1, Math.floor(Math.min(...pts.map(p => p.d)))) - 0.5;
+    const maxY = Math.max(2, Math.ceil(Math.max(...pts.map(p => p.d)))) + 0.5;
     const tx = v => PAD + ((v - minX) / (maxX - minX)) * (W - 2 * PAD);
     const ty = v => H - PAD - ((v - minY) / (maxY - minY)) * (H - 2 * PAD);
-    ctx.strokeStyle = "#e0e0e0"; ctx.lineWidth = 1;
-    for (let t = Math.ceil(minX); t <= maxX; t += 5) {
-      ctx.beginPath(); ctx.moveTo(tx(t), PAD); ctx.lineTo(tx(t), H - PAD); ctx.stroke();
-      ctx.fillStyle = "#9e9e9e"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(t + "°", tx(t), H - 6);
+    const grid = "#e0e0e0", label = "#9e9e9e";
+    ctx.lineWidth = 1; ctx.font = "11px sans-serif";
+    for (let t = Math.ceil(minX / 5) * 5; t <= maxX; t += 5) {
+      ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(tx(t), PAD); ctx.lineTo(tx(t), H - PAD); ctx.stroke();
+      ctx.fillStyle = label; ctx.textAlign = "center"; ctx.fillText(t + "°", tx(t), H - 6);
     }
-    for (let t = Math.ceil(minY); t <= maxY; t += 1) {
+    const yStep = maxY - minY > 8 ? 2 : 1;
+    for (let t = Math.ceil(minY); t <= maxY; t += yStep) {
+      ctx.strokeStyle = t === 0 ? "#9e9e9e" : grid; ctx.lineWidth = t === 0 ? 1.5 : 1;
       ctx.beginPath(); ctx.moveTo(PAD, ty(t)); ctx.lineTo(W - PAD, ty(t)); ctx.stroke();
-      ctx.fillStyle = "#9e9e9e"; ctx.textAlign = "right";
-      ctx.fillText(t + "°", PAD - 5, ty(t) + 4);
+      ctx.fillStyle = label; ctx.textAlign = "right";
+      ctx.fillText((t > 0 ? "+" : "") + t + " K", PAD - 5, ty(t) + 4);
     }
-    // Curve
+    // the curve itself, extended flat to the edges (the backend clamps there too)
     const grad = ctx.createLinearGradient(0, PAD, 0, H - PAD);
     grad.addColorStop(0, "#e53935"); grad.addColorStop(1, "#43a047");
     ctx.strokeStyle = grad; ctx.lineWidth = 2.5; ctx.beginPath();
-    pts.forEach((p, i) => i === 0 ? ctx.moveTo(tx(p.outdoor_temp), ty(p.target_temp))
-                                   : ctx.lineTo(tx(p.outdoor_temp), ty(p.target_temp)));
+    ctx.moveTo(tx(minX), ty(pts[0].d));
+    pts.forEach(p => ctx.lineTo(tx(p.o), ty(p.d)));
+    ctx.lineTo(tx(maxX), ty(pts[pts.length - 1].d));
     ctx.stroke();
     pts.forEach(p => {
-      ctx.fillStyle = "#e53935"; ctx.beginPath();
-      ctx.arc(tx(p.outdoor_temp), ty(p.target_temp), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.o === ref ? "#1e88e5" : "#e53935"; ctx.beginPath();
+      ctx.arc(tx(p.o), ty(p.d), p.o === ref ? 6 : 5, 0, Math.PI * 2); ctx.fill();
     });
-    // Current marker
+    // current outdoor temperature
     const ot = this._stSuffix("sensor", "ihc_aussentemperatur");
-    if (ot && !isNaN(parseFloat(ot.state))) {
-      const v = parseFloat(ot.state);
-      if (v >= minX && v <= maxX) {
-        ctx.strokeStyle = "#1e88e5"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-        ctx.beginPath(); ctx.moveTo(tx(v), PAD); ctx.lineTo(tx(v), H - PAD); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = "#1e88e5"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("Jetzt", tx(v), PAD - 5);
-      }
+    const v = ot ? parseFloat(ot.state) : NaN;
+    if (Number.isFinite(v) && v >= minX && v <= maxX) {
+      ctx.strokeStyle = "#1e88e5"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(tx(v), PAD); ctx.lineTo(tx(v), H - PAD); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#1e88e5"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(this._tr("Jetzt"), tx(v), PAD - 8);
     }
   }
 

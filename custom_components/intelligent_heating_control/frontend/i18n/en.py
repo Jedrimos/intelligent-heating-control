@@ -695,6 +695,146 @@ EXACT = {
     "Modus zurück auf Auto": "Mode back to auto", "Ungültiger Wert": "Invalid value",
 }
 
+# ── Settings tab, rebuilt in 2.9.0 (sections, cards, search, unsaved bar, backup) ──
+EXACT.update({
+    "Grundlagen": "Basics", "Heizsaison": "Heating season", "Alltag": "Everyday life", "Sparen & Energie": "Saving & energy",
+    "Technik": "Technical", "Sicherung": "Backup", "Lastabwurf": "Load shedding",
+    "Keine passende Einstellung gefunden.": "No matching setting found.",
+    "Weitere Treffer in der Expertenansicht – oben rechts auf 🛠️ Experte umschalten.": "More results in the expert view – switch to 🛠️ Expert at the top right.",
+    "Einstellung suchen …": "Search settings …", "Einstellung suchen": "Search settings",
+    "Außensensor": "Outdoor sensor", "per eigenem Schalter gesteuert": "controlled by your own switch", "eigener Sensor ✓": "own sensor ✓",
+    "Einfache Ansicht: Profi-Funktionen (Energiepreise, Solar, Rollläden, Kalkschutz, Kessel-Relais …) sind ausgeblendet – oben rechts auf":
+        "Simple view: pro features (energy prices, solar, shutters, limescale protection, boiler relay …) are hidden – switch at the top right to",
+    "Einmal einrichten: deine Heizung, woher IHC die Außentemperatur bekommt und die Temperaturen für Sonderfälle.":
+        "Set up once: your heating, where IHC gets the outdoor temperature from, and the temperatures for special cases.",
+    "Heizungsart und Zähler – damit Verbrauch und Kosten stimmen.": "Heating type and meter – so consumption and costs are right.",
+    "Außentemperatur & Wetter": "Outdoor temperature & weather",
+    "Außenthermometer und Wettervorhersage – beides optional, IHC sucht sich sonst selbst etwas.":
+        "Outdoor thermometer and weather forecast – both optional, otherwise IHC finds something itself.",
+    "Temperaturen für Sonderfälle": "Temperatures for special cases",
+    "Abwesend, Urlaub, Frostschutz – und was „Aus“ für die Thermostate bedeutet.": "Away, vacation, frost protection – and what “Off” means for the thermostats.",
+    "Von Hand verstellt – zurück auf den Plan nach (min)": "Changed by hand – back to the plan after (min)",
+    "Ein von Hand verstellter Wert gilt bis zum nächsten Zeitplan-Wechsel – mit einer Zeit hier höchstens so lange. 0 = nur beim Zeitplan-Wechsel.":
+        "A value changed by hand applies until the next schedule change – with a time here at most this long. 0 = only at the schedule change.",
+    "Wann überhaupt geheizt wird: Sommerpause, Heizperiode und Kälteeinbrüche.": "When heating happens at all: summer break, heating period and cold snaps.",
+    "Sommerpause & Heizperiode": "Summer break & heating period",
+    "Ist es draußen warm genug, bleibt die Heizung aus – ganz automatisch.": "When it is warm enough outside, the heating stays off – fully automatic.",
+    "→ Sommerautomatik inaktiv": "→ summer automation inactive", "Aktiv": "Active", "IHC entscheidet selbst.": "IHC decides by itself.",
+    "Optional: Entity (input_boolean.* oder binary_sensor.*) die die Heizperiode manuell steuert und die Automatik übersteuert.":
+        "Optional: entity (input_boolean.* or binary_sensor.*) that controls the heating period manually and overrides the automation.",
+    "Meldet sich, wenn ein Zimmer eigentlich heizen würde, die Heizperiode das aber gerade verhindert (Sommerautomatik-Blocks lösen bewusst keine Benachrichtigung aus).":
+        "Notifies you when a room would actually heat but the heating period prevents it (summer automation blocks deliberately do not notify).",
+    "Kommt eine kalte Nacht, startet die Heizung früher und die Sommerpause wird ausgesetzt.": "When a cold night is coming, the heating starts earlier and the summer break is suspended.",
+    "Fällt die Vorhersage für die Nacht unter die Kälteschwelle, setzt IHC die Sommerpause für heute aus und heizt früher vor. Nutzt die Wettervorhersage aus Grundlagen → Außentemperatur & Wetter.":
+        "If the forecast for the night drops below the cold threshold, IHC suspends the summer break for today and preheats earlier. Uses the weather forecast from Basics → Outdoor temperature & weather.",
+    "Anwesenheit, Nacht, Urlaub, Gäste und Fenster – IHC richtet sich nach eurem Tagesablauf.": "Presence, night, vacation, guests and windows – IHC follows your daily routine.",
+    "Ist niemand zu Hause, senkt IHC auf die Abwesend-Temperatur ab.": "When nobody is home, IHC lowers to the away temperature.",
+    "Personen": "People", "zuhause": "home", "weg": "away", "fehlt": "missing",
+    "Schalter (input_boolean)": "Switches (input_boolean)", "Weitere eingetragene": "Other configured",
+    "Ohne Auswahl automatisch alle HA-Personen nutzen": "Without a selection, use all HA people automatically",
+    "Gilt nur, solange oben niemand ausgewählt ist.": "Only applies while nobody is selected above.",
+    "Kein ETA erkannt im konfigurierten Fenster": "No ETA detected within the configured window",
+    "Nacht & Vorheizen": "Night & preheating", "Nachts etwas kühler, morgens rechtzeitig warm.": "A little cooler at night, warm in time in the morning.",
+    "Vorheizzeit lernen": "Learn preheat time", "(adaptiv)": "(adaptive)", "Deaktiviert – nur feste Vorlaufzeit": "Disabled – fixed lead time only",
+    "IHC misst, wie lange jedes Zimmer zum Aufheizen braucht, und passt die Vorheiz-Vorlaufzeit pro Zimmer an. Braucht eine Vorheiz-Vorlaufzeit über 0 min.":
+        "IHC measures how long each room takes to warm up and adapts the preheat lead time per room. Needs a preheat lead time above 0 min.",
+    "Urlaub & Feiertage": "Vacation & holidays", "Urlaubszeitraum oder Urlaubskalender, Feiertage und Ferien.": "Vacation period or vacation calendar, public and school holidays.",
+    "Im Urlaub hält IHC die Urlaubs-Temperatur – im eingetragenen Zeitraum oder solange im Urlaubskalender ein passender Termin läuft.":
+        "On vacation IHC keeps the vacation temperature – within the entered period or while a matching event runs in the vacation calendar.",
+    "Kalender aus HA: läuft ein Termin mit dem Stichwort im Titel, schaltet IHC auf Urlaub.": "Calendar from HA: while an event with the keyword in its title runs, IHC switches to vacation.",
+    "Stichwort im Termin": "Keyword in the event", "Standard: „urlaub“.": "Default: “urlaub”.",
+    "Läuft ein Termin, gilt der Feiertagsmodus. Auch als Zeitplan-Bedingung „Feiertag/Ferien“ nutzbar.": "While an event runs, the holiday mode applies. Also usable as the schedule condition “Holiday/school holidays”.",
+    "Zeitraum löschen": "Delete period",
+    "Besuch da? Alle Zimmer auf Wohlfühltemperatur – für eine feste Dauer.": "Visitors? All rooms at comfort temperature – for a fixed duration.",
+    "Alle Zimmer heizen auf ihre Wohlfühltemperatur, Zeitpläne pausieren. Zimmer mit einer Zeitplan-Variante „Gäste-Modus“ folgen stattdessen dieser. Nach Ablauf der Dauer läuft alles wieder normal.":
+        "All rooms heat to their comfort temperature, schedules pause. Rooms with a schedule variant “Guest mode” follow it instead. After the duration everything runs normally again.",
+    "Gäste-Modus jetzt starten": "Start guest mode now",
+    "Offene Fenster erkennen – auch ohne Fensterkontakt – und ans Schließen erinnern.": "Detect open windows – even without a window contact – and remind you to close them.",
+    "Wohlfühlen: warm aufwachen, persönliches Wärmeempfinden und gute Luft.": "Feeling good: wake up warm, personal warmth preferences and good air.",
+    "Aufwachen & Wärmeempfinden": "Waking up & warmth preferences",
+    "Warm aufwachen, wer es wärmer mag und „Mir ist kalt/warm“.": "Wake up warm, who likes it warmer, and “I'm cold/warm”.",
+    "Wirkt sich nur auf Zimmer mit Feuchtesensor aus: fühlt sich der Raum laut Luftfeuchte kälter an als der Sensor misst (trockene Luft), wird der Sollwert leicht angehoben – gedeckelt durch die Max. Anhebung. Reine Komfort-Feinjustierung, ersetzt nicht den Raumsensor.":
+        "Only affects rooms with a humidity sensor: if the room feels colder than measured because of the humidity (dry air), the setpoint is raised slightly – capped by the max. increase. Pure comfort fine-tuning, does not replace the room sensor.",
+    "Lüften & Schimmel": "Ventilation & mould", "Lüftungshinweise aus Feuchte und CO₂, Schimmelschutz.": "Ventilation hints from humidity and CO₂, mould protection.",
+    "CO₂- und Feuchtesensoren trägst du pro Zimmer ein: Zimmer → ⚙️ Einstellungen.": "CO₂ and humidity sensors are set per room: Rooms → ⚙️ Settings.",
+    "Bei Schimmelgefahr heizt IHC das Zimmer 1 °C wärmer.": "At mould risk IHC heats the room 1 °C warmer.",
+    "Weniger verbrauchen: Spar-Regler, Restwärme, Berichte – für Profis außerdem Strompreis, Solar und Rollläden.":
+        "Use less: saving slider, residual heat, reports – for pros also electricity price, solar and shutters.",
+    "Ein Regler für alle Zimmer, Restwärme nutzen und Berichte.": "One slider for all rooms, residual heat and reports.",
+    "Strompreis & Solar": "Electricity price & solar", "Fester oder dynamischer Strompreis, PV-Überschuss und Hausbatterie.": "Fixed or dynamic electricity price, PV surplus and home battery.",
+    "💡 Aktuelle Messwerte (Laufzeit, Energie, Solar, Preis, Batterie) stehen im Tab": "💡 Current readings (runtime, energy, solar, price, battery) are in the tab",
+    "Rollläden": "Shutters", "Wie bei Loxone: Sonne nutzen, beschatten, nachts dämmen, Sturmschutz.": "Like Loxone: use the sun, shade, insulate at night, storm protection.",
+    "Nutzt die Wettervorhersage (Grundlagen → Außentemperatur & Wetter). Sicherheits-Override, übersteuert die normale Solarlogik.":
+        "Uses the weather forecast (Basics → Outdoor temperature & weather). Safety override, overrides the normal solar logic.",
+    "Elektrische Heizung: kurz zurücknehmen, wenn die Hausleistung zu hoch ist.": "Electric heating: back off briefly when the house power is too high.",
+    "Zimmer nacheinander statt alle gleichzeitig hochfahren.": "Warm up rooms one after another instead of all at once.",
+    "Für Bastler: Ventilpflege, Kessel-Relais, Durchfluss, Gruppen und Statistik.": "For tinkerers: valve care, boiler relay, minimum flow, groups and statistics.",
+    "Ventile & Wartung": "Valves & maintenance", "Kalkschutz, klemmende Ventile, Neustart und Aufheiz-Überwachung.": "Limescale protection, stuck valves, restart and warm-up monitoring.",
+    "Uhrzeit": "Time",
+    "Meldet sich, wenn ein Zimmer weit länger als seine gelernte Aufheizzeit heizt, ohne tatsächlich wärmer zu werden (Luft im System, Kessel feuert nicht, Tür zu).":
+        "Notifies you when a room heats far longer than its learned warm-up time without actually getting warmer (air in the system, boiler not firing, door closed).",
+    "Zusätzliches Ein/Aus-Signal für Kessel oder Pumpe, sobald ein Zimmer Wärme will.": "Additional on/off signal for a boiler or pump as soon as a room wants heat.",
+    "Ein Zimmer bleibt leicht offen, damit immer etwas Wasser fließt.": "One room stays slightly open so some water always flows.",
+    "Anzeige & Statistik": "Display & statistics", "Was das Dashboard zeigt und wie Heizgradtage gerechnet werden.": "What the dashboard shows and how heating degree days are calculated.",
+    "Zeigt in jeder Zimmer-Karte, wie lange die Heizung heute schon gelaufen ist (in Minuten).": "Shows in every room card how long the heating has run today (in minutes).",
+    "Mehrere Zimmer mit einem Klick umschalten – z. B. eine Etage.": "Switch several rooms with one click – e.g. a floor.",
+    "Ein Klick auf einen Modus setzt ihn einmalig in allen Zimmern der Gruppe. Danach kann jedes Zimmer wieder einzeln verstellt werden.":
+        "Clicking a mode sets it once in all rooms of the group. Afterwards every room can be changed individually again.",
+    "Konfiguration sichern und wiederherstellen, Statistik zurücksetzen.": "Back up and restore the configuration, reset statistics.",
+    "Backup & Wiederherstellen": "Backup & restore", "Alle Einstellungen, Zimmer, Zeitpläne und Gruppen als Datei.": "All settings, rooms, schedules and groups as a file.",
+    "Sichern": "Back up", "Wiederherstellen": "Restore",
+    "Lädt die komplette Konfiguration als JSON-Datei herunter.": "Downloads the complete configuration as a JSON file.",
+    "Spielt eine Sicherung in einem Schritt ein und ersetzt die aktuelle Konfiguration. Ist die Datei unbrauchbar, bleibt alles, wie es ist.":
+        "Restores a backup in one step and replaces the current configuration. If the file is unusable, everything stays as it is.",
+    "Statistik von heute zurücksetzen": "Reset today's statistics",
+    "Laufzeiten und Energiedaten von heute. Einstellungen bleiben erhalten.": "Today's runtimes and energy data. Settings are kept.",
+    "Nicht gespeichert:": "Not saved:", "Alle speichern": "Save all",
+    "sensor.aussenfeuchte (leer = deaktiviert)": "sensor.outdoor_humidity (empty = disabled)",
+    "sensor.solar_power (leer = aus)": "sensor.solar_power (empty = off)", "sensor.strompreis (leer = aus)": "sensor.electricity_price (empty = off)",
+    # toasts and dialogs
+    "Es gibt nicht gespeicherte Einstellungen. Trotzdem verlassen?": "There are unsaved settings. Leave anyway?",
+    "Bitte die rot markierten Felder prüfen": "Please check the fields marked red",
+    "Die Grenze „aktiv“ muss unter der Grenze „inaktiv“ liegen": "The “active” limit must be below the “inactive” limit",
+    "Bitte Von- und Bis-Datum angeben (oder beide leer lassen)": "Please enter a from and to date (or leave both empty)",
+    "Das Von-Datum muss vor dem Bis-Datum liegen": "The from date must be before the to date",
+    "Urlaubszeitraum gelöscht": "Vacation period deleted", "Gäste-Modus beendet": "Guest mode ended", "Gäste-Modus aktiviert": "Guest mode enabled",
+    "Laufzeit- und Energiestatistiken für heute zurücksetzen?": "Reset today's runtime and energy statistics?",
+    "Statistiken zurückgesetzt": "Statistics reset", "Konfiguration heruntergeladen": "Configuration downloaded",
+    "Bitte zuerst eine Sicherungsdatei auswählen.": "Please choose a backup file first.", "Die Datei ist kein gültiges JSON.": "The file is not valid JSON.",
+    "Das ist keine IHC-Sicherung.": "This is not an IHC backup.", "Wird eingespielt …": "Restoring …",
+    "Konfiguration wiederhergestellt": "Configuration restored",
+    "Wiederherstellen fehlgeschlagen – es wurde nichts geändert.": "Restore failed – nothing was changed.",
+    "Gruppe gelöscht": "Group deleted", "Bitte Gruppenname eingeben": "Please enter a group name", "Gruppe erstellt": "Group created",
+    "Gruppe gespeichert": "Group saved",
+    "Heizung gespeichert": "Heating saved", "Außentemperatur & Wetter gespeichert": "Outdoor temperature & weather saved",
+    "Temperaturen gespeichert": "Temperatures saved", "Sommerpause & Heizperiode gespeichert": "Summer break & heating period saved",
+    "Kälteprognose gespeichert": "Cold forecast saved", "Anwesenheit gespeichert": "Presence saved", "Nacht & Vorheizen gespeichert": "Night & preheating saved",
+    "Urlaub & Feiertage gespeichert": "Vacation & holidays saved", "Standarddauer gespeichert": "Default duration saved", "Fenster gespeichert": "Windows saved",
+    "Aufwachen & Wärmeempfinden gespeichert": "Waking up & warmth preferences saved", "Lüften & Schimmel gespeichert": "Ventilation & mould saved",
+    "Strompreis & Solar gespeichert": "Electricity price & solar saved", "Rollläden gespeichert": "Shutters saved", "Peak Shaving gespeichert": "Peak shaving saved",
+    "Ventile & Wartung gespeichert": "Valves & maintenance saved", "Kessel-Relais gespeichert": "Boiler relay saved", "Heizgradtage gespeichert": "Degree days saved",
+    "Laufzeit-Anzeige aktiviert": "Runtime display enabled", "Laufzeit-Anzeige deaktiviert": "Runtime display disabled",
+    "Kostenanzeige aktiviert": "Cost display enabled", "Kostenanzeige deaktiviert": "Cost display disabled",
+})
+
+# ── Room temperature curve tab as weather correction (2.9.0) ──
+EXACT.update({
+    "Raumtemperatur-Kurve – Wetter-Zuschlag": "Room temperature curve – weather correction",
+    "Die Temperatur stellst du": "You set the temperature", "pro Zimmer": "per room",
+    "ein (Wohlfühltemperatur). Die Kurve legt nur fest, wie viel IHC bei Kälte draufgibt – kalte Wände fühlen sich kühler an. Bei 10 °C draußen ist der Zuschlag immer 0, ist es wärmer, senkt IHC etwas ab. Üblich sind +0,5 bis +1,5 K bei −10 °C.":
+        "(comfort temperature). The curve only decides how much IHC adds when it is cold – cold walls feel cooler. At 10 °C outside the correction is always 0; when it is warmer, IHC lowers a little. Typical: +0.5 to +1.5 K at −10 °C.",
+    "Jetzt: draußen": "Now: outside", "→ Zuschlag": "→ correction", "Jetzt": "Now",
+    "Empfohlene flache Kurve übernehmen": "Use the recommended flat curve", "Zuschlag": "Correction", "Bezugspunkt": "Reference point",
+    "Empfohlene Kurve": "Recommended curve", "So warm wird es in deinen Zimmern": "How warm your rooms will be",
+    "Wohlfühltemperatur des Zimmers + Zuschlag der Kurve (ohne Zeitplan-Absenkung, Fenster oder Boost).":
+        "The room's comfort temperature + the curve's correction (without schedule setback, windows or boost).",
+    "Draußen:": "Outside:", "Punkt löschen": "Delete point", "Noch keine Zimmer angelegt.": "No rooms yet.",
+    "Empfohlene Kurve geladen – mit „Speichern“ übernehmen": "Recommended curve loaded – click “Save” to apply it",
+    "Bitte die rot markierten Punkte prüfen (Außentemperatur −30 bis 40 °C, jede nur einmal; Zuschlag −5 bis +5 K)":
+        "Please check the points marked red (outdoor temperature −30 to 40 °C, each only once; correction −5 to +5 K)",
+    "Mindestens 2 Punkte erforderlich": "At least 2 points required",
+})
+
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
     (r"^(.+) °C \(außerhalb der Heizzeiten\)$", r"$1 °C (outside heating times)"),
@@ -762,6 +902,21 @@ PATTERNS = [
     (r"^Ab (.+) Uhr$", r"From $1"),
     (r"^(.+) Zimmer angelegt – HA lädt die Entitäten neu$", r"$1 rooms created – HA is reloading the entities"),
     (r"^„(.+)“ angelegt – HA lädt die Entitäten neu$", r"“$1” created – HA is reloading the entities"),
+    (r"^❄️ Aktiv – (.+)$", r"❄️ Active – $1"),
+    (r"^Damit rechnet IHC Wärme in das um, was du bezahlst \(Gas-kWh bzw\. Strom-kWh\)\. Vorlauf jetzt geschätzt: (.+) °C\.$", r"IHC converts heat into what you pay for (gas kWh or electricity kWh). Flow temperature estimated now: $1 °C."),
+    (r"^Damit rechnet IHC Wärme in das um, was du bezahlst \(Gas-kWh bzw\. Strom-kWh\)\.$", r"IHC converts heat into what you pay for (gas kWh or electricity kWh)."),
+    (r"^Bitte die rot markierten Felder prüfen \(erlaubt: (.+) bis (.+)\)$", r"Please check the fields marked red (allowed: $1 to $2)"),
+    (r"^Gäste-Modus aktiviert \((\d+) h\)$", r"Guest mode enabled ($1 h)"),
+    (r"^Export fehlgeschlagen: (.*)$", r"Export failed: $1"),
+    (r"^Sicherung vom (.+) mit (\d+) Zimmer\(n\) einspielen\? Die aktuelle Konfiguration wird komplett ersetzt\.$", r"Restore the backup from $1 with $2 room(s)? The current configuration will be replaced completely."),
+    (r"^✅ Wiederhergestellt \((\d+) Zimmer\)\. IHC startet neu …$", r"✅ Restored ($1 rooms). IHC is restarting …"),
+    (r"^⚠️ Sehr steile Kurve: bei −10 °C draußen heizt jedes Zimmer (\S+ K) über seine Wohlfühltemperatur – ein Zimmer mit (\S+) °C also auf (\S+) °C\. Üblich sind \+0,5 bis \+1,5 K\. Bis Version 2\.8 war die Kurve selbst die Zieltemperatur, dafür passte eine steile Kurve – jetzt nicht mehr\.$",
+     r"⚠️ Very steep curve: at −10 °C outside every room heats $1 above its comfort temperature – a room set to $2 °C goes to $3 °C. Typical is +0.5 to +1.5 K. Up to version 2.8 the curve itself was the target temperature, which suited a steep curve – not any more."),
+    (r"^⚠️ Sehr steile Kurve: bei 20 °C draußen senkt IHC jedes Zimmer um (\S+ K) ab\. Üblich ist höchstens −1 K\.$",
+     r"⚠️ Very steep curve: at 20 °C outside IHC lowers every room by $1. Typical is at most −1 K."),
+    (r"^Zuschlag ([+−±]\S+ K)$", r"Correction $1"),
+    (r"^(\S+) °C ([+−]) (\S+) Versatz$", r"$1 °C $2 $3 offset"),
+    (r"^folgt ([a-z_]+\.\S+)$", r"follows $1"),
     (r"^(.+) gespeichert$", r"$1 saved"),
     (r"^Boost (\d+) min für (.+)$", r"Boost $1 min for $2"),
     (r'^Zimmer "(.+)" nicht gefunden$', r"Room “$1” not found"),

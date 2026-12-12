@@ -2368,7 +2368,24 @@ reload:
 
 export_config:
   name: Konfiguration exportieren
-  description: Exportiert die aktuelle IHC-Konfiguration als JSON in eine persistente Benachrichtigung.
+  description: >-
+    Exportiert die komplette IHC-Konfiguration (Einstellungen, Zimmer, Gruppen). Mit
+    Antwort (z. B. in einem Skript mit response_variable) kommt das Backup als Antwort
+    zurück, sonst erscheint es als JSON in einer persistenten Benachrichtigung.
+
+import_config:
+  name: Konfiguration wiederherstellen
+  description: >-
+    Spielt ein mit export_config erstelltes Backup in einem Schritt ein und ersetzt die
+    aktuelle Konfiguration komplett. Ist das Backup unbrauchbar, bleibt alles unverändert.
+    Ältere Panel-Backups (global_settings + rooms) werden ebenfalls angenommen.
+  fields:
+    backup:
+      name: Backup
+      description: Inhalt der Backup-Datei (JSON-Objekt mit "config").
+      required: true
+      selector:
+        object:
 
 activate_guest_mode:
   name: Gäste-Modus aktivieren

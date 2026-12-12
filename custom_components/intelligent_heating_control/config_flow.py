@@ -329,7 +329,6 @@ from .const import (
     DEFAULT_VACATION_TEMP,
     DEFAULT_MIN_TEMP,
     DEFAULT_MAX_TEMP,
-    DEFAULT_HEATING_CURVE,
     DEFAULT_HEATING_CURVE_FLAT,
     DEFAULT_WINDOW_REACTION_TIME,
     DEFAULT_WINDOW_CLOSE_DELAY,
@@ -1084,7 +1083,7 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
         """Edit the heating curve as a text field (JSON-like)."""
         cfg = dict(self._config_entry.data)
         cfg.update(self._options)
-        current_curve = cfg.get(CONF_HEATING_CURVE, {}).get(CONF_CURVE_POINTS, DEFAULT_HEATING_CURVE)
+        current_curve = cfg.get(CONF_HEATING_CURVE, {}).get(CONF_CURVE_POINTS, DEFAULT_HEATING_CURVE_FLAT)
         errors: dict = {}
 
         if user_input is not None:

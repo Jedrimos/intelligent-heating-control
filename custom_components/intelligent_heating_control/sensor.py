@@ -17,6 +17,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    CURVE_REFERENCE_OUTDOOR,
     CONF_MIN_FLOW_ROOM,
     CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
     DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED,
@@ -502,12 +503,10 @@ class IHCCurveTargetSensor(_IHCBase, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        cfg = self.coordinator.get_config()
-        curve_data = cfg.get("heating_curve") or {}
-        if not isinstance(curve_data, dict):
-            curve_data = {}
         return {
-            "curve_points": curve_data.get("points", []),
+            # v2.9.0: the curve in use (flat default when none is saved), not the raw option
+            "curve_points": self.coordinator.heating_curve_points(),
+            "reference_outdoor": CURVE_REFERENCE_OUTDOOR,
             # v2.9.0 – the state is the raw curve value; what rooms get is this correction
             # on top of their own Wohlfühltemperatur (0 at 10 °C outside)
             "weather_correction": (self.coordinator.data or {}).get("curve_correction"),

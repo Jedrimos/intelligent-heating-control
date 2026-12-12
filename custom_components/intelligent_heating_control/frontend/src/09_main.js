@@ -135,6 +135,7 @@ class IHCPanel extends HTMLElement {
       };
       paintModeBtn();
       modeBtn.addEventListener("click", () => {
+        if (!this._confirmLeaveSettings()) return;   // re-render would drop unsaved input
         this._setUiMode(this._uiMode() === "simple" ? "expert" : "simple");
         paintModeBtn();
         if (this._uiMode() === "simple" && ["analyse", "curve"].includes(this._activeTab)) {
@@ -189,6 +190,7 @@ class IHCPanel extends HTMLElement {
     // Tab switching – NO full re-render, only update active class + content
     panel.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("click", () => {
+        if (tab.dataset.tab !== this._activeTab && !this._confirmLeaveSettings()) return;
         this._activeTab = tab.dataset.tab;
         this._updateActiveTab();
         this._renderTabContent();

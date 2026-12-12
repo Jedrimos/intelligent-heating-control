@@ -7,6 +7,16 @@ from typing import List
 _LOGGER = logging.getLogger(__name__)
 
 
+def same_curve(a: List[dict], b: List[dict]) -> bool:
+    """True if two point lists describe the same curve (order, int/float don't matter)."""
+    def norm(pts):
+        return sorted((round(float(p["outdoor_temp"]), 2), round(float(p["target_temp"]), 2)) for p in pts)
+    try:
+        return norm(a) == norm(b)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 class HeatingCurve:
     """
     Maps outdoor temperature to a base heating target temperature using

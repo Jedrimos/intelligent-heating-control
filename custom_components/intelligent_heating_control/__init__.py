@@ -7,8 +7,8 @@ from typing import Any
 from homeassistant.components import frontend
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.exceptions import Unauthorized
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
 from .const import (
     SERVICE_COPY_SCHEDULE,
@@ -46,6 +46,7 @@ from .const import (
     SERVICE_BOOST_ROOM,
     SERVICE_RELOAD,
     SERVICE_EXPORT_CONFIG,
+    SERVICE_IMPORT_CONFIG,
     SERVICE_ACTIVATE_GUEST_MODE,
     SERVICE_DEACTIVATE_GUEST_MODE,
     SERVICE_RESET_STATS,
@@ -66,6 +67,7 @@ from .const import (
     CONF_GROUP_NAME,
     CONF_GROUP_ROOMS,
     CONF_ROOM_ID,
+    CONF_ROOMS,
     CONF_ROOM_NAME,
     CONF_TEMP_SENSOR,
     CONF_TEMP_SENSORS,
@@ -258,7 +260,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     for service in [
         SERVICE_ADD_ROOM, SERVICE_ADD_ROOMS, SERVICE_REMOVE_ROOM, SERVICE_UPDATE_ROOM,
         SERVICE_SET_ROOM_MODE, SERVICE_SET_SYSTEM_MODE, SERVICE_BOOST_ROOM,
-        SERVICE_RELOAD, SERVICE_EXPORT_CONFIG, SERVICE_UPDATE_GLOBAL_SETTINGS,
+        SERVICE_RELOAD, SERVICE_EXPORT_CONFIG, SERVICE_IMPORT_CONFIG, SERVICE_UPDATE_GLOBAL_SETTINGS,
         SERVICE_ACTIVATE_GUEST_MODE, SERVICE_DEACTIVATE_GUEST_MODE, SERVICE_RESET_STATS,
         SERVICE_RESET_ALL_ROOMS, SERVICE_FEEL, SERVICE_RESET_COMFORT_LEARNING,
         SERVICE_COPY_SCHEDULE, SERVICE_APPLY_SCHEDULE_SUGGESTION,
@@ -567,116 +569,122 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
     async def handle_reload(call: ServiceCall) -> None:
         await hass.config_entries.async_reload(entry.entry_id)
 
+    # All valid global setting keys – explicitly listed so arbitrary data can't be injected.
+    # v2.9.0: shared with import_config, which filters the settings of old panel backups.
+    global_setting_keys = frozenset({
+        "away_temp", "vacation_temp",
+        "summer_mode_enabled", "summer_threshold",
+        "frost_protection_temp", "off_use_frost_protection",
+        "night_setback_enabled", "night_setback_offset", "sun_entity",
+        "felt_temp_adjustment_enabled", "felt_temp_adjustment_max",
+        "preheat_minutes",
+        "presence_entities",
+        "outdoor_temp_sensor",
+        "show_panel",
+        # Heating curve
+        "heating_curve",
+        # Roadmap 1.3 – Energy
+        "solar_entity", "solar_surplus_threshold", "solar_boost_temp",
+        "solar_min_elevation", "solar_shade_position", "solar_heat_min_outdoor",
+        "solar_night_insulation_enabled", "solar_morning_mode", "solar_morning_latest_time",
+        "solar_weather_protection_enabled", "solar_wind_speed_threshold", "solar_wind_warn_threshold", "solar_weather_resume_minutes",
+        # Rollo-Backlog 2026-10-15
+        "solar_evening_privacy_mode", "solar_evening_privacy_time", "solar_evening_privacy_position",
+        "lux_on_threshold", "lux_off_threshold", "solar_cover_override_rearm_minutes",
+        "solar_glare_max_elevation", "solar_glare_position",
+        "energy_price_entity", "energy_price_threshold", "energy_price_eco_offset",
+        # Backlog 2026-10-15 – Echtes Lastmanagement
+        "load_management_enabled", "battery_soc_entity",
+        "battery_soc_low_threshold", "battery_soc_full_threshold",
+        # Vacation assistant + calendar integration
+        "vacation_start", "vacation_end",
+        "vacation_calendar", "vacation_calendar_keyword",
+        # v1.5 – Price forecast attribute
+        "price_forecast_attribute",
+        # Predictive pre-heat
+        "adaptive_preheat_enabled",
+        # v1.4 – ETA-based pre-heat
+        "eta_preheat_enabled",
+        "eta_preheat_threshold_minutes",
+        # Roadmap 2.0
+        "guest_duration_hours",
+        "vacation_return_preheat_days",
+        "weather_entity", "weather_cold_threshold", "weather_cold_boost",
+        # Ventilation advice
+        "outdoor_humidity_sensor",
+        "ventilation_advice_enabled",
+        # Static energy price (fallback when no price sensor)
+        "static_energy_price",
+        # Stuck-valve detection
+        "stuck_valve_timeout",
+        # Kalkschutz (limescale protection)
+        "limescale_protection_enabled", "limescale_interval_days",
+        "limescale_time", "limescale_duration_minutes",
+        # Startup grace period
+        "startup_grace_seconds",
+        # Outdoor temperature smoothing (moving average window)
+        "outdoor_temp_smoothing_minutes",
+        # Presence delay timers (away + arrive)
+        "presence_away_delay_minutes",
+        "presence_arrive_delay_minutes",
+        # Heating period entity (Heizperiode input_boolean / binary_sensor) + automatic detection
+        "heating_period_entity",
+        "heating_period_auto_enabled", "heating_period_auto_low_temp",
+        "heating_period_auto_high_temp", "heating_period_auto_days",
+        "heating_period_notify_enabled",
+        # Summer mode external entity + forecast cold-night early start
+        "summer_mode_entity",
+        "summer_mode_hysteresis_enabled", "summer_mode_hysteresis_band", "summer_mode_hysteresis_days",
+        "forecast_coldnight_enabled", "forecast_coldnight_temp", "forecast_advance_hours",
+        "forecast_lookahead_days",
+        # Optimum Start – learn heating rate per room bucketed by outdoor temp
+        "optimum_start_enabled",
+        # v1.8 – Holiday calendar
+        "holiday_calendar", "holiday_schedule_mode",
+        # v1.8 – Peak Shaving
+        "peak_shaving_enabled", "peak_shaving_delay_minutes",
+        # Backlog 2026-11-02 – Kessel-Relais-Signal
+        "boiler_switch_entity", "boiler_min_on_seconds", "boiler_min_off_seconds",
+        "mold_boost_exceeds_preset_max",
+        # Fester Timeout für manuelle Zimmer-Übersteuerung
+        "manual_override_timeout_minutes",
+        # Warmup-Stall-Watchdog
+        "warmup_stall_notify_enabled",
+        # v2.6 – Sensorlose Fenstererkennung
+        "window_auto_detect_enabled", "window_auto_detect_drop", "afterheat_enabled", "monthly_report_enabled",
+        # v2.8
+        "weekly_report_enabled", "solar_gain_forecast_enabled", "solar_gain_offset", "solar_gain_include_partly",
+        "load_shed_power_entity", "load_shed_limit_w", "load_shed_offset",
+        "outdoor_running_mean_enabled", "setback_limit_enabled", "min_flow_room",
+        "window_auto_detect_minutes", "window_auto_detect_hold_minutes",
+        # v2.6 – Sparen / virtuelle Anwesenheit
+        "saving_offset", "window_reminder_minutes", "presence_auto_persons",
+        # v2.6 – Komfort
+        "wakeup_alarm_entities", "wakeup_preheat_minutes", "wakeup_comfort_minutes",
+        "person_preferences", "feel_duration_minutes", "feel_learning_enabled",
+        # v2.6 – Verbrauch
+        "heating_system", "heating_efficiency", "design_flow_temp", "flow_temp_sensor", "energy_meter_entity",
+        # Heizgradtage
+        "degree_day_base_temp", "degree_day_threshold_temp",
+    })
+
     async def handle_update_global_settings(call: ServiceCall) -> None:
-        # All valid global setting keys – explicitly listed so arbitrary data can't be injected
-        allowed = {
-            "away_temp", "vacation_temp",
-            "summer_mode_enabled", "summer_threshold",
-            "frost_protection_temp", "off_use_frost_protection",
-            "night_setback_enabled", "night_setback_offset", "sun_entity",
-            "felt_temp_adjustment_enabled", "felt_temp_adjustment_max",
-            "preheat_minutes",
-            "presence_entities",
-            "outdoor_temp_sensor",
-            "show_panel",
-            # Heating curve
-            "heating_curve",
-            # Roadmap 1.3 – Energy
-            "solar_entity", "solar_surplus_threshold", "solar_boost_temp",
-            "solar_min_elevation", "solar_shade_position", "solar_heat_min_outdoor",
-            "solar_night_insulation_enabled", "solar_morning_mode", "solar_morning_latest_time",
-            "solar_weather_protection_enabled", "solar_wind_speed_threshold", "solar_wind_warn_threshold", "solar_weather_resume_minutes",
-            # Rollo-Backlog 2026-10-15
-            "solar_evening_privacy_mode", "solar_evening_privacy_time", "solar_evening_privacy_position",
-            "lux_on_threshold", "lux_off_threshold", "solar_cover_override_rearm_minutes",
-            "solar_glare_max_elevation", "solar_glare_position",
-            "energy_price_entity", "energy_price_threshold", "energy_price_eco_offset",
-            # Backlog 2026-10-15 – Echtes Lastmanagement
-            "load_management_enabled", "battery_soc_entity",
-            "battery_soc_low_threshold", "battery_soc_full_threshold",
-            # Vacation assistant + calendar integration
-            "vacation_start", "vacation_end",
-            "vacation_calendar", "vacation_calendar_keyword",
-            # v1.5 – Price forecast attribute
-            "price_forecast_attribute",
-            # Predictive pre-heat
-            "adaptive_preheat_enabled",
-            # v1.4 – ETA-based pre-heat
-            "eta_preheat_enabled",
-            "eta_preheat_threshold_minutes",
-            # Roadmap 2.0
-            "guest_duration_hours",
-            "vacation_return_preheat_days",
-            "weather_entity", "weather_cold_threshold", "weather_cold_boost",
-            # Ventilation advice
-            "outdoor_humidity_sensor",
-            "ventilation_advice_enabled",
-            # Static energy price (fallback when no price sensor)
-            "static_energy_price",
-            # Stuck-valve detection
-            "stuck_valve_timeout",
-            # Kalkschutz (limescale protection)
-            "limescale_protection_enabled", "limescale_interval_days",
-            "limescale_time", "limescale_duration_minutes",
-            # Startup grace period
-            "startup_grace_seconds",
-            # Outdoor temperature smoothing (moving average window)
-            "outdoor_temp_smoothing_minutes",
-            # Presence delay timers (away + arrive)
-            "presence_away_delay_minutes",
-            "presence_arrive_delay_minutes",
-            # Heating period entity (Heizperiode input_boolean / binary_sensor) + automatic detection
-            "heating_period_entity",
-            "heating_period_auto_enabled", "heating_period_auto_low_temp",
-            "heating_period_auto_high_temp", "heating_period_auto_days",
-            "heating_period_notify_enabled",
-            # Summer mode external entity + forecast cold-night early start
-            "summer_mode_entity",
-            "summer_mode_hysteresis_enabled", "summer_mode_hysteresis_band", "summer_mode_hysteresis_days",
-            "forecast_coldnight_enabled", "forecast_coldnight_temp", "forecast_advance_hours",
-            "forecast_lookahead_days",
-            # Optimum Start – learn heating rate per room bucketed by outdoor temp
-            "optimum_start_enabled",
-            # v1.8 – Holiday calendar
-            "holiday_calendar", "holiday_schedule_mode",
-            # v1.8 – Peak Shaving
-            "peak_shaving_enabled", "peak_shaving_delay_minutes",
-            # Backlog 2026-11-02 – Kessel-Relais-Signal
-            "boiler_switch_entity", "boiler_min_on_seconds", "boiler_min_off_seconds",
-            "mold_boost_exceeds_preset_max",
-            # Fester Timeout für manuelle Zimmer-Übersteuerung
-            "manual_override_timeout_minutes",
-            # Warmup-Stall-Watchdog
-            "warmup_stall_notify_enabled",
-            # v2.6 – Sensorlose Fenstererkennung
-            "window_auto_detect_enabled", "window_auto_detect_drop", "afterheat_enabled", "monthly_report_enabled",
-            # v2.8
-            "weekly_report_enabled", "solar_gain_forecast_enabled", "solar_gain_offset", "solar_gain_include_partly",
-            "load_shed_power_entity", "load_shed_limit_w", "load_shed_offset",
-            "outdoor_running_mean_enabled", "setback_limit_enabled", "min_flow_room",
-            "window_auto_detect_minutes", "window_auto_detect_hold_minutes",
-            # v2.6 – Sparen / virtuelle Anwesenheit
-            "saving_offset", "window_reminder_minutes", "presence_auto_persons",
-            # v2.6 – Komfort
-            "wakeup_alarm_entities", "wakeup_preheat_minutes", "wakeup_comfort_minutes",
-            "person_preferences", "feel_duration_minutes", "feel_learning_enabled",
-            # v2.6 – Verbrauch
-            "heating_system", "heating_efficiency", "design_flow_temp", "flow_temp_sensor", "energy_meter_entity",
-            # Heizgradtage
-            "degree_day_base_temp", "degree_day_threshold_temp",
-        }
-        updates = {k: v for k, v in call.data.items() if k in allowed}
+        updates = {k: v for k, v in call.data.items() if k in global_setting_keys}
         if updates:
             await coordinator.async_update_global_settings(updates)
 
-    async def handle_export_config(call: ServiceCall) -> None:
-        """Roadmap 1.5: Export full config as a persistent notification."""
+    async def handle_export_config(call: ServiceCall):
+        """Export the complete configuration.
+
+        v2.9.0: with ``return_response`` (the panel's backup download) the backup is
+        returned in the format import_config restores; without it, it is shown as a
+        persistent notification as before.
+        """
         import json
-        cfg = coordinator.get_config()
-        # Remove large runtime data, keep only config
-        safe = {k: v for k, v in cfg.items() if k not in ("rooms",)}
-        safe["rooms"] = coordinator.get_rooms()
-        payload = json.dumps(safe, indent=2, default=str)
+        backup = coordinator.build_backup()
+        if call.return_response:
+            return backup
+        payload = json.dumps(backup, indent=2, default=str)
         await hass.services.async_call(
             "persistent_notification",
             "create",
@@ -686,6 +694,40 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
                 "notification_id": f"{DOMAIN}_config_export",
             },
         )
+        return None
+
+    async def handle_import_config(call: ServiceCall) -> None:
+        """v2.9.0 – restore a backup in ONE options update (all or nothing).
+
+        The panel used to delete every room and re-add them one by one from its own
+        display data: a room that failed halfway left the installation without rooms,
+        and fields the panel does not show were lost. Old panel backups
+        (``global_settings`` + ``rooms``) are still accepted and converted here.
+        """
+        backup = dict(call.data.get("backup") or {})
+        if "config" not in backup and ("global_settings" in backup or "rooms" in backup):
+            settings = backup.get("global_settings") or {}
+            try:
+                rooms = []
+                for r in backup.get("rooms") or []:
+                    if not isinstance(r, dict) or not r.get(CONF_ROOM_NAME):
+                        continue
+                    # panel display data: empty values (null) fall back to the defaults
+                    room_cfg = _build_room_config({k: v for k, v in r.items() if v is not None})
+                    rid = r.get(CONF_ROOM_ID) or r.get("room_id")
+                    if rid:
+                        room_cfg[CONF_ROOM_ID] = str(rid)
+                    rooms.append(room_cfg)
+            except (TypeError, ValueError) as exc:
+                raise HomeAssistantError(f"Backup unreadable: {exc}") from exc
+            cfg = dict(coordinator.get_config())
+            cfg.update({k: v for k, v in settings.items() if k in global_setting_keys})
+            cfg[CONF_ROOMS] = rooms
+            backup = {"config": cfg}
+        try:
+            await coordinator.async_import_backup(backup)
+        except ValueError as exc:
+            raise HomeAssistantError(f"Backup unreadable: {exc}") from exc
 
     async def handle_activate_guest_mode(call: ServiceCall) -> None:
         duration = call.data.get("duration_hours")
@@ -776,13 +818,17 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
     async_register_admin_service(hass, DOMAIN, SERVICE_RELOAD, handle_reload)
     async_register_admin_service(hass, DOMAIN, SERVICE_UPDATE_GLOBAL_SETTINGS, handle_update_global_settings)
     async_register_admin_service(hass, DOMAIN, SERVICE_RESET_STATS, handle_reset_stats)
+    async_register_admin_service(hass, DOMAIN, SERVICE_IMPORT_CONFIG, handle_import_config)
 
     # Day-to-day operational services stay open to any authenticated user,
     # same as HA's own built-in climate services.
     hass.services.async_register(DOMAIN, SERVICE_SET_ROOM_MODE, handle_set_room_mode)
     hass.services.async_register(DOMAIN, SERVICE_SET_SYSTEM_MODE, handle_set_system_mode)
     hass.services.async_register(DOMAIN, SERVICE_BOOST_ROOM, handle_boost_room)
-    hass.services.async_register(DOMAIN, SERVICE_EXPORT_CONFIG, handle_export_config)
+    hass.services.async_register(
+        DOMAIN, SERVICE_EXPORT_CONFIG, handle_export_config,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
     hass.services.async_register(DOMAIN, SERVICE_ACTIVATE_GUEST_MODE, handle_activate_guest_mode)
     hass.services.async_register(DOMAIN, SERVICE_DEACTIVATE_GUEST_MODE, handle_deactivate_guest_mode)
     hass.services.async_register(DOMAIN, SERVICE_RESET_ALL_ROOMS, handle_reset_all_rooms)

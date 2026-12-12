@@ -19,7 +19,8 @@ Siehe [ROADMAP.md](ROADMAP.md) – 3.0.0 wird der Heizkörper- & Anlagen-Manager
 Zeitpläne mit Modi und Plan-Varianten, Rechenfehler bei der Zieltemperatur behoben, dazu eine
 Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hier mit drin).
 Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
-`tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests/test_schedule_variants.py`).
+`tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests_ha/test_backup.py`,
+`tests_ha/test_curve.py`, `tests/test_schedule_variants.py`).
 
 ### ⚠️ Bitte nach dem Update prüfen
 - **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
@@ -31,7 +32,15 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   Wohlfühltemperatur, ist es kälter, kommt der Unterschied der Kurve dazu (kalte Wände), ist es
   wärmer, geht er ab. Nur die Form der Kurve zählt, nicht ihre Höhe. Das Dashboard zeigt neben
   der Außentemperatur diese Korrektur in K statt des Kurvenwerts. Der Sensor
-  „IHC Heizkurven-Zieltemperatur“ bleibt unverändert (neues Attribut `weather_correction`).
+  „IHC Heizkurven-Zieltemperatur“ bleibt unverändert (neue Attribute `weather_correction`,
+  `reference_outdoor`; `curve_points` zeigt jetzt die wirksame Kurve).
+- **Eine eigene, steile Kurve ist jetzt zu steil:** Bis 2.8 war die Kurve selbst die
+  Zieltemperatur – eine Kurve von 19 °C (bei 10 °C) auf 23,5 °C (bei −10 °C) gibt jetzt jedem
+  Zimmer bei −10 °C **4,5 K zusätzlich** auf seine Wohlfühltemperatur. Üblich sind 0,5–1,5 K.
+  Der Kurven-Tab warnt bei solchen Kurven und lädt mit einem Klick die empfohlene flache Kurve.
+- **Ohne eigene Kurve gilt die flache Standardkurve** (+1 K bei −10 °C, 0 bei 10 °C, −0,5 K
+  bei 20 °C). Das gilt auch für Installationen, in denen noch die unveränderte alte
+  Standardkurve gespeichert ist (+2,5 K bei −10 °C) – eine selbst angepasste Kurve bleibt.
 - **IHC-Wochenplan spart jetzt außerhalb der Zeiträume:** Zwischen den Zeiträumen heizte das
   Zimmer bisher nach der Kurve, also den ganzen Tag Komfort. Jetzt gilt dort „Außerhalb der
   Heizzeiten“ (Eco, Schlafen oder Abwesend – im Zeitplan wählbar). Tage ganz ohne Plan heizen
@@ -50,6 +59,43 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   zu Hause, niemand zu Hause.
 - **Gäste-Plan:** Hat ein Zimmer eine Gruppe mit der Bedingung „Gäste-Modus“, folgt es im
   Gäste-Modus diesem Plan statt pauschal Komfort.
+
+### Einstellungen neu aufgebaut
+- **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &
+  Energie, Technik, Sicherung – jede Karte mit einem Satz, wofür sie da ist, und einem eigenen
+  Speichern-Knopf. Zusammengehöriges liegt zusammen (z. B. Lüften und Schimmelschutz, Urlaub und
+  Feiertage, Nachtabsenkung und Vorheizen), Rollläden haben eine eigene Karte.
+- **Suche und Sprungleiste:** Ein Suchfeld findet jede Einstellung, auch versteckte in der
+  Expertenansicht („weitere Treffer in der Expertenansicht“).
+- **Nicht gespeichert:** Geänderte Karten werden markiert, unten erscheint eine Leiste mit
+  „Alle speichern“, und beim Tab-Wechsel fragt IHC nach, statt Änderungen still zu verwerfen.
+- **Einfache Ansicht** zeigt nur Bereiche mit Einsteiger-Karten; was schon eingerichtet ist,
+  bleibt trotzdem sichtbar.
+- **Raumtemperatur-Kurve als Zuschlag:** Der Kurven-Tab bearbeitet die Kurve in K (10 °C = 0,
+  fester Bezugspunkt), zeigt pro Zimmer die tatsächliche Temperatur bei frei wählbarer
+  Außentemperatur und warnt bei zu steilen Kurven. Vorher zeigte die Vorschau für alle Zimmer
+  den Kurvenwert, nicht deren Wohlfühltemperatur.
+- **Backup & Wiederherstellen:** Die Sicherung enthält jetzt die echte Konfiguration aus dem
+  Backend (neuer Rückgabewert von `export_config`) statt der Anzeigewerte im Browser.
+  Wiederherstellen läuft über den neuen Dienst `import_config` in einem Schritt: Vorher wurden
+  erst alle Zimmer gelöscht und dann einzeln angelegt (ein Neustart pro Zimmer) – ein Fehler
+  mittendrin hinterließ eine halbe Konfiguration. Ist die Datei unbrauchbar, bleibt jetzt alles,
+  wie es ist. Alte Sicherungen aus dem Panel werden umgerechnet.
+
+### Behoben – Einstellungen
+- **„Gespeichert“ erschien auch, wenn das Speichern fehlschlug.** Die Meldung kommt jetzt erst
+  nach Erfolg, sonst bleibt die Karte als ungespeichert markiert.
+- **Ungültige Zahlen wurden still durch 0 oder einen Standardwert ersetzt** (z. B. ein leeres
+  Feld). Jetzt wird das Feld rot markiert, die Meldung nennt den erlaubten Bereich, und es wird
+  nichts gespeichert.
+- **Anwesenheit: Einträge anderer Art gingen beim Speichern verloren** – eingetragene
+  `binary_sensor`, `group` usw. oder eine gerade fehlende Entität wurden nicht angezeigt und beim
+  Speichern entfernt. Sie erscheinen jetzt unter „Weitere eingetragene“.
+- Ein fester Strompreis ließ sich nicht wieder entfernen (ein leeres Feld wurde ignoriert).
+- Toter Knopf „Kurvenkorrektur zurücksetzen“ entfernt (hatte keine Funktion).
+- Eingabe- und Auswahlfelder wurden in manchen Karten auf die ganze Zeilenhöhe gestreckt.
+- Englische Oberfläche: alle Texte der Einstellungen und des Kurven-Tabs übersetzt; die
+  Rückfrage beim Verlassen bleibt im deutschen Panel deutsch.
 
 ### Behoben – Rechen- und Ablauffehler
 - **Gruppen mit Bedingung wirkten nur, wenn sie oben standen:** Eine „Gäste“-Gruppe unter dem
