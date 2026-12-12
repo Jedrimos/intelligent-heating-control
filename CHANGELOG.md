@@ -153,6 +153,11 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   „JavaScript“-Ressource laden (YAML-Modus) – die zweite brach mit „already declared“ ab.
   Automatisch als Modul registriert (Standard) war das schon vorher in Ordnung.
 
+### Aufgeräumt
+- Über 100 ungenutzte Importe im Backend, rund 60 Übersetzungen für längst entfernte Oberflächen
+  (alter Einstellungen-Tab, alter Kurven-Tab, alter Zeitplan-Editor), tote CSS-Regeln und eine
+  nie aufgerufene Methode entfernt. Keine Funktionsänderung.
+
 ---
 
 ## [2.8.6] - 2026-12-11

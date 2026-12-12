@@ -222,9 +222,6 @@ const STYLES = `
     font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
     color: var(--secondary-text-color);
   }
-  .room-temp-diff {
-    font-size: 11px; margin-left: 4px; line-height: 1.1;
-  }
 
   /* Demand bar – taller, gradient fill */
   .demand-wrap { margin-bottom: 6px; }
@@ -250,7 +247,6 @@ const STYLES = `
   .room-alert.alert-warn { background: #fff3e0; color: #e65100; }
   .room-alert.alert-info { background: #e3f2fd; color: #1565c0; }
   .room-alert.alert-danger { background: #fce4ec; color: #c62828; }
-  .room-alert.alert-eco { background: #e8f5e9; color: #2e7d32; }
   .room-alert.alert-override { background: #fff8e1; color: #f57f17; }
 
   /* TRV chips */
@@ -305,7 +301,6 @@ const STYLES = `
   .badge-eco    { background: #e0f2f1; color: #00695c; }
   .badge-away   { background: #fff3e0; color: #e65100; }
   .badge-boost  { background: #fbe9e7; color: #bf360c; animation: ihc-heat-pulse 1.5s ease-in-out infinite; }
-  .badge-summer { background: #fffde7; color: #f57f17; }
   .badge-sleep  { background: #ede7f6; color: #4527a0; }
 
   /* ── System banners ─────────────────────────────────────────────────────── */
@@ -333,18 +328,9 @@ const STYLES = `
   }
   .room-list-item:hover { background: var(--secondary-background-color, #f9f9f9); }
   .room-list-item:last-child { border-bottom: none; }
-  .room-list-indicator {
-    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
-    background: var(--divider-color, #e0e0e0);
-  }
-  .room-list-indicator.heating { background: #ef5350; }
-  .room-list-indicator.ok { background: #66bb6a; }
-  .room-list-indicator.window { background: #42a5f5; }
-  .room-list-indicator.off { background: #bdbdbd; }
   .room-list-left { flex: 1; min-width: 0; }
   .room-list-name { font-weight: 600; font-size: 14px; color: var(--primary-text-color); }
   .room-list-meta { font-size: 11px; color: var(--secondary-text-color); margin-top: 2px; }
-  .room-list-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
   /* ── Forms ──────────────────────────────────────────────────────────────── */
   .form-group { margin-bottom: 14px; }
@@ -399,14 +385,8 @@ const STYLES = `
   .btn-icon { padding: 6px 8px; font-size: 15px; }
   .btn-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
 
-  /* ── Settings sections ──────────────────────────────────────────────────── */
-  .settings-section { margin-bottom: 20px; }
-  .settings-section-title {
-    font-size: 10px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.9px; color: var(--secondary-text-color); margin-bottom: 10px;
-  }
+  /* ── Settings grid ──────────────────────────────────────────────────────── */
   .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-  .settings-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .settings-item { display: flex; flex-direction: column; gap: 4px; }
   .settings-item label { font-size: 11px; font-weight: 600; color: var(--secondary-text-color); }
   /* v2.9.0: .form-input/.form-select have flex:1 for rows – in this column layout that
@@ -623,29 +603,7 @@ const STYLES = `
     padding: 9px 13px; border-radius: 6px; font-size: 12px; margin-bottom: 14px;
     line-height: 1.5; color: var(--primary-text-color);
   }
-
-  /* ── Spinner ────────────────────────────────────────────────────────────── */
-  .spinner {
-    display: inline-block; width: 16px; height: 16px;
-    border: 2px solid var(--divider-color, #e0e0e0);
-    border-top-color: var(--primary-color); border-radius: 50%;
-    animation: spin 0.7s linear infinite; vertical-align: middle;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
   hr.divider { border: none; border-top: 1px solid var(--divider-color, #e0e0e0); margin: 14px 0; }
-
-  /* Quick mode chips (legacy, kept for compat) */
-  .mode-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
-  .mode-chip {
-    padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
-    border: 1.5px solid var(--divider-color); cursor: pointer; transition: all 0.15s;
-    color: var(--secondary-text-color); background: transparent;
-    display: inline-flex; align-items: center; gap: 3px;
-  }
-  .mode-chip:hover { border-color: var(--primary-color); color: var(--primary-color); }
-  .mode-chip.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
-  .mode-chip.boost { border-color: #ff7043; color: #ff7043; }
-  .mode-chip.boost:hover, .mode-chip.boost.active { background: #ff7043; color: white; }
 
   /* ── Entity picker ──────────────────────────────────────────────────────── */
   .ep-wrap { position: relative; }
@@ -695,7 +653,7 @@ const STYLES = `
     .status-grid { grid-template-columns: repeat(2, 1fr); }
     .wx-tile { flex-direction: column; gap: 8px; }
     .wx-days { border-left: 0; padding-left: 0; border-top: 1px solid var(--divider-color, #e5e5e5); padding-top: 6px; }
-    .settings-grid, .settings-grid-2 { grid-template-columns: 1fr; }
+    .settings-grid { grid-template-columns: 1fr; }
     .set-search { flex: 1 1 100%; }
     .set-section { scroll-margin-top: 150px; }
     /* phone: two lines per period – "from to ✕" / "mode offset" (v2.9.0, was overflowing) */

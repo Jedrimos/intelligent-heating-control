@@ -166,8 +166,10 @@ Pro Zimmer konfigurierbar:
 
 **IHC Panel → Raumtemperatur-Kurve** (Expertenansicht) – die Temperatur selbst stellst du pro Zimmer
 ein (Wohlfühltemperatur). Die Kurve legt nur fest, wie viel IHC bei Kälte draufgibt, weil sich kalte
-Wände kühler anfühlen. Sie wird als Zuschlag in K bearbeitet, bei 10 °C draußen ist er immer 0. Eine
-Vorschau zeigt pro Zimmer die tatsächliche Temperatur, eine zu steile Kurve wird markiert.
+Wände kühler anfühlen. Sie wird als Zuschlag in K bearbeitet, bei 10 °C draußen ist er immer 0.
+Daneben steht dieselbe Kurve in °C für ein wählbares Beispiel-Zimmer – wer lieber in Grad denkt,
+trägt sie dort ein. Eine Vorschau zeigt pro Zimmer die tatsächliche Temperatur, eine zu steile Kurve
+wird markiert.
 
 Standardkurve (flach, seit 2.9.0):
 
@@ -462,7 +464,7 @@ Das Plugin registriert ein eigenes Panel unter dem Seitenleisten-Eintrag **IHC**
   mit Suche, Sprungleiste und Hinweis auf nicht gespeicherte Änderungen
 
 #### 📈 Raumtemperatur-Kurve
-- Stützpunkte als Zuschlag in K bearbeiten (10 °C draußen = 0)
+- Stützpunkte als Zuschlag in K bearbeiten (10 °C draußen = 0) – oder als °C eines Beispiel-Zimmers
 - Vorschau pro Zimmer: Wohlfühltemperatur + Zuschlag bei frei wählbarer Außentemperatur
 - Warnung bei zu steiler Kurve, Knopf für die empfohlene flache Kurve
 - Aktueller Außentemperatur-Marker

@@ -410,33 +410,6 @@
     }, 50);
   }
 
-  /** Binds the add/remove buttons for comfort-extend entry rows. */
-  _bindComfortExtendAdder(listId, addBtnId) {
-    setTimeout(() => {
-      const list = this.shadowRoot.querySelector(`#${listId}`);
-      if (!list) return;
-      // Bind existing remove buttons
-      list.querySelectorAll(".remove-ce-entry").forEach(btn => {
-        btn.addEventListener("click", () => btn.closest(".ce-row").remove());
-      });
-      const addBtn = this.shadowRoot.querySelector(`#${addBtnId}`);
-      if (addBtn) {
-        addBtn.addEventListener("click", () => {
-          const row = document.createElement("div");
-          row.className = "entity-row ce-row";
-          row.innerHTML = `
-            <input type="text" class="form-input" placeholder="entity_id" value="" autocomplete="off" data-ce-field="entity"
-              data-ep-domains="media_player,switch,binary_sensor,input_boolean,person,device_tracker">
-            <input type="text" class="form-input" style="max-width:90px" placeholder="on" value="on" data-ce-field="state">
-            <button class="btn btn-danger btn-icon remove-ce-entry">✕</button>`;
-          row.querySelector(".remove-ce-entry").addEventListener("click", () => row.remove());
-          list.appendChild(row);
-          this._attachEntityPickers(row);
-        });
-      }
-    }, 50);
-  }
-
   /** Binds the add/remove buttons for sleep-temperature-profile point rows. */
   _bindSleepProfileAdder(listId, addBtnId) {
     setTimeout(() => {

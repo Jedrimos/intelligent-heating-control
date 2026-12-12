@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 from homeassistant.const import STATE_ON
 from homeassistant.util import dt as dt_util

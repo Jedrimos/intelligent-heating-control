@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any, Dict, Optional
+from typing import Optional
 
 # States that mean "sensor has no real value yet"
 _UNKNOWN_STATES = frozenset(("unknown", "unavailable"))
@@ -18,10 +18,8 @@ from .const import (
     CONF_WINDOW_SENSORS,
     CONF_WINDOW_REACTION_TIME,
     CONF_WINDOW_CLOSE_DELAY,
-    CONF_WINDOW_RESTORE_MODE,
     DEFAULT_WINDOW_REACTION_TIME,
     DEFAULT_WINDOW_CLOSE_DELAY,
-    DEFAULT_WINDOW_RESTORE_MODE,
     CONF_WINDOW_TILT_MODE,
     DEFAULT_WINDOW_TILT_MODE,
     CONF_WINDOW_TILT_OPEN_AFTER_MINUTES,

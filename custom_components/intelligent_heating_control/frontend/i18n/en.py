@@ -132,7 +132,6 @@ EXACT = {
     "Restwärme nutzen: der Heizkörper heizt noch nach": "Using residual heat: the radiator is still giving off heat",
     "Ventil früher zu – die Restwärme des Heizkörpers bringt den Raum auf Soll": "Valve closed early – the radiator's residual heat brings the room to its target",
     "wird pro Zimmer gelernt – Ventil schließt früher ✓": "learned per room – valve closes earlier ✓",
-    "aus (unten unter Temperaturen einschaltbar)": "off (can be enabled below under Temperatures)",
     "IHC lernt pro Zimmer, wie weit die Temperatur nach dem Schließen des Ventils noch steigt, und schließt es entsprechend früher – nicht mehr zu warm, weniger Verbrauch. Braucht ein Raumthermometer, greift nach 3 gemessenen Heizphasen.": "IHC learns per room how far the temperature keeps rising after the valve closes, and closes it that much earlier – no more overheating, less energy. Needs a room thermometer, starts after 3 measured heating phases.",
     "Ausgeschaltet (Einstellungen → Temperaturen).": "Switched off (Settings → Temperatures).",
     "Braucht ein Raumthermometer – die Temperatur am Thermostat sitzt direkt am Heizkörper und sagt darüber nichts aus.": "Needs a room thermometer – the thermostat's sensor sits right at the radiator and can't measure this.",
@@ -158,7 +157,6 @@ EXACT = {
     "Deaktiviert (Standard)": "Disabled (default)", "Deaktiviert (Momentanwert)": "Disabled (instant value)",
     "Deaktiviert (ohne Entity: immer an)": "Disabled (no entity: always on)",
     "Deaktiviert – nur fixer Vorlauf-Wert": "Disabled – fixed lead time only",
-    "Deaktiviert – einstellbar unter": "Disabled – can be enabled under",
     "Ja": "Yes", "Nein": "No", "oder": "or", "ohne": "without", "alle": "all", "auf": "to", "vor": "before",
     "Ist": "Current", "Soll": "Target", "Ist °C": "Current °C", "Soll °C": "Target °C",
     "Modus": "Mode", "Modus:": "Mode:", "Schwelle": "Threshold", "Messungen": "Measurements",
@@ -239,8 +237,6 @@ EXACT = {
     "Erinnern, wenn ein Fenster länger offen ist (min)": "Remind me when a window stays open (min)",
     "Nur bei unter 15 °C draußen. 0 = aus. Löst auch das Event": "Only below 15 °C outside. 0 = off. Also fires the event",
     "für eigene Automationen aus.": "for your own automations.",
-    "Abwesenheit automatisch aus HA-Personen": "Absence automatically from HA persons",
-    "Nur wenn unter „Anwesenheitserkennung“ nichts eingetragen ist.": "Only if nothing is configured under “Presence detection”.",
     # ── Simple-mode hints ──────────────────────────────────────────────────
     "Einfache Ansicht: Profi-Funktionen (Energiepreise, Solar, Kalkschutz, Kessel-Relais …) sind ausgeblendet – oben rechts auf":
         "Simple view: pro features (energy prices, solar, valve exercise, boiler relay …) are hidden – switch to",
@@ -267,24 +263,21 @@ EXACT = {
     "Zimmer mit Anforderung": "Rooms with demand", "Heizkurve Zieltemperatur": "Heating curve target",
     "Außenluftfeuchtigkeit": "Outdoor humidity", "Energie & Laufzeit": "Energy & runtime", "Heizlaufzeit heute": "Heating runtime today",
     "Energie heute": "Energy today", "Effizienz-Score": "Efficiency score", "Statistik zurücksetzen": "Reset statistics",
-    "Statistiken zurücksetzen": "Reset statistics", "Zimmer-Status": "Room status", "Anforderung": "Demand", "Feuchte": "Humidity",
-    "System & Sensoren": "System & sensors", "Durchschn. Ventilöffnung": "Avg. valve opening", "CO₂-Konzentration": "CO₂ concentration",
+    "Zimmer-Status": "Room status", "Anforderung": "Demand", "Feuchte": "Humidity",
+    "Durchschn. Ventilöffnung": "Avg. valve opening", "CO₂-Konzentration": "CO₂ concentration",
     "CO₂ ppm": "CO₂ ppm", "Ø Aufheizzeit": "Ø warm-up time", "Abkühlrate": "Cooling rate", "°C/h je °C Δ innen/außen": "°C/h per °C Δ in/out",
-    "(lernbasiert)": "(learned)", "Optimum Start – Lernkurve": "Optimum start – learning curve",
-    "Simulation – Was-Wenn?": "Simulation – what if?", "Ziel-Temperatur": "Target temperature", "Ziel-Temperatur:": "Target temperature:",
+    "Optimum Start – Lernkurve": "Optimum start – learning curve",
+    "Ziel-Temperatur": "Target temperature", "Ziel-Temperatur:": "Target temperature:",
     "Außentemp:": "Outdoor temp:", "→ Ziel": "→ target",
-    "Schieberegler für Außentemperatur → zeigt die berechnete Ziel-Temperatur laut aktueller Raumtemperatur-Kurve.":
-        "Slider for outdoor temperature → shows the calculated target according to the current heating curve.",
     "Gleitender Durchschnitt (EMA) der Heizanforderung nach Wochentag und Uhrzeit. Wird über mehrere Wochen gelernt. Blau = niedrige, Rot = hohe Anforderung.":
         "Moving average (EMA) of heating demand by weekday and hour. Learned over several weeks. Blue = low, red = high demand.",
-    "Heizkurven-Sollwert (→ TRV-Setpoint)": "Heating curve setpoint (→ TRV setpoint)", "ohne AT-Korrektur": "without outdoor correction",
+    "ohne AT-Korrektur": "without outdoor correction",
     "Die Kurve sorgt für die Wetter-Korrektur: Bei 10 °C draußen heizt jedes Zimmer genau auf seine Wohlfühltemperatur. Ist es kälter, hebt IHC um den Unterschied der Kurve gegenüber 10 °C an (kalte Wände), ist es wärmer, senkt IHC ab. Nur die Form der Kurve zählt, nicht ihre Höhe. Jetzt: Außen": "The curve provides the weather correction: at 10 °C outside every room heats exactly to its comfort temperature. When it is colder, IHC raises the target by the curve's difference to 10 °C (cold walls); when it is warmer, IHC lowers it. Only the shape of the curve matters, not its height. Now: outside",
     "→ Korrektur": "→ correction",
-    "+ Punkt": "+ Point", "Heizkurve speichern": "Save heating curve", "Kurvenkorrektur zurücksetzen": "Reset curve correction",
+    "+ Punkt": "+ Point",
     "Adaptive Heizkurven-Offset zurück auf 0": "Reset adaptive heating curve offset to 0",
     "Setzt gelernte oder berechnete Werte zurück auf den Ausgangszustand.": "Resets learned or calculated values to their initial state.",
     "Zurücksetzen": "Reset", "IHC 1": "IHC 1",
-    "Laufzeiten + Energiedaten heute": "Runtimes + energy data today",
     # ── Rooms tab / detail ─────────────────────────────────────────────────
     "Zimmer verwalten": "Manage rooms", "Zeitplan": "Schedule", "Wochenansicht": "Week view", "Verlauf": "History",
     "Zimmer-Modus": "Room mode", "Temperatursensor": "Temperature sensor",
@@ -299,7 +292,7 @@ EXACT = {
     "Uhrzeit · Temperatur – z.B. 22:00/19°C, 02:00/16°C, 06:00/18°C. Leer lassen für den festen Schlaf-Abzug oben.":
         "Time · temperature – e.g. 22:00/19°C, 02:00/16°C, 06:00/18°C. Leave empty for the fixed sleep reduction above.",
     "Erweitert & Grenzen": "Advanced & limits", "Lüftung & Schimmelschutz": "Ventilation & mould protection",
-    "Energieerfassung": "Energy tracking", "Anwesenheit": "Presence", "TRV-Sensor & Kalibrierung": "TRV sensor & calibration",
+    "Anwesenheit": "Presence", "TRV-Sensor & Kalibrierung": "TRV sensor & calibration",
     "Aggressiver Modus": "Aggressive mode", "Temperaturschwellen": "Temperature thresholds", "PIR-Sensor (Zimmerpräsenz)": "PIR sensor (room presence)",
     "Dynamische Sollwert-Entitäten": "Dynamic setpoint entities", "Komfort-Verlängerung": "Comfort extension",
     "Rollläden automatisch steuern": "Control shutters automatically",
@@ -318,7 +311,7 @@ EXACT = {
     "Obergrenze des Temperatur-Schiebereglers im HA Climate-Baustein": "Upper limit of the temperature slider in the HA climate card",
     "Feuchtigkeitssensor": "Humidity sensor", "Schimmelschutz": "Mould protection", "Schimmelschutz-Schwelle (%)": "Mould protection threshold (%)",
     "CO₂-Sensor": "CO₂ sensor", "CO₂ Gut-Schwelle (ppm)": "CO₂ good threshold (ppm)", "CO₂ Lüften-Schwelle (ppm)": "CO₂ ventilate threshold (ppm)",
-    "Heizleistung (kW)": "Heat output (kW)", "HKV-Sensor": "Heat cost allocator sensor", "HKV-Faktor (kWh/Einheit)": "Allocator factor (kWh/unit)",
+    "HKV-Sensor": "Heat cost allocator sensor", "HKV-Faktor (kWh/Einheit)": "Allocator factor (kWh/unit)",
     "Leer = immer anwesend": "Empty = always present", "Boost-Dauer (min)": "Boost duration (min)", "Boost-Zieltemperatur (°C)": "Boost target (°C)",
     "0 = deaktiviert, nutzt stattdessen die Komfort-Temperatur.": "0 = disabled, uses the comfort temperature instead.",
     "Boost starten": "Start boost", "Aktiviert den nativen HA-Boost-Modus auf den TRVs des Zimmers für die gewünschte Dauer, oder eine feste Zieltemperatur wenn unten gesetzt.":
@@ -358,15 +351,14 @@ EXACT = {
     "Familie mit Schulkindern": "Family with school children", "Immer zu Hause": "Always at home",
     "Schlafzimmer (kurz morgens + abends)": "Bedroom (short mornings + evenings)", "Bad (morgens + abends warm)": "Bathroom (warm mornings + evenings)",
     "Modus wählt die Zimmer-Preset-Temperatur (Komfort / Eco / Schlaf / Abwesend).": "The mode picks the room preset temperature (comfort / eco / sleep / away).",
-    "= eigene Temperatur eingeben.": "= enter your own temperature.", "Außerhalb des Zeitplans:": "Outside the schedule:",
-    "Raumtemperatur-Kurve + Zimmer-Offset": "heating curve temp + room offset", "+ Gruppe hinzufügen": "+ Add group",
+    "+ Gruppe hinzufügen": "+ Add group",
     "Zeitpläne speichern": "Save schedules", "Noch keine Gruppen.": "No groups yet.", "Gruppe löschen": "Delete group",
-    "Aktive Tage:": "Active days:", "+ Zeitraum": "+ Period", "Name (optional)": "Name (optional)", "z.B. Winter, Gäste, Sommer…": "e.g. winter, guests, summer…",
-    "Bedingung (optional) — Gruppe nur aktiv wenn:": "Condition (optional) — group only active if:", "Zustand =": "State =",
+    "Aktive Tage:": "Active days:", "+ Zeitraum": "+ Period", "Name (optional)": "Name (optional)",
+    "Zustand =": "State =",
     "Modus / Temp": "Mode / temp", "Komfort-Temperatur": "Comfort temperature", "Eco-Temperatur": "Eco temperature",
     "Schlaf-Temperatur": "Sleep temperature", "Abwesend-Temperatur": "Away temperature",
     "HA Zeitpläne (schedule.*)": "HA schedules (schedule.*)", "HA Zeitpläne speichern": "Save HA schedules",
-    "+ Zeitplan hinzufügen": "+ Add schedule", "Fallback wenn kein HA-Zeitplan aktiv": "Fallback when no HA schedule is active",
+    "+ Zeitplan hinzufügen": "+ Add schedule",
     "Modus wenn kein schedule.* gerade eingeschaltet ist": "Mode when no schedule.* is currently on",
     "Entität (schedule.*) + Modus · Zeile 2: Bedingung + Zustand (optional)": "Entity (schedule.*) + mode · line 2: condition + state (optional)",
     "IHC Zeitplan-Gruppen": "IHC schedule groups", "Immer aktiv": "Always active",
@@ -374,7 +366,7 @@ EXACT = {
         "IHC schedules coloured by temperature (blue=cold → red=warm). Grey = condition not met. HA schedules pale by mode.",
     "Verbindet": "Links", "Wenn kein Zeitplan aktiv": "When no schedule is active",
     # ── Settings ───────────────────────────────────────────────────────────
-    "Hardware & Steuerung": "Hardware & control", "Außentemperatur-Sensor": "Outdoor temperature sensor",
+    "Außentemperatur-Sensor": "Outdoor temperature sensor",
     "Für Raumtemperatur-Kurve, Sommerautomatik und Heizperiode.": "For heating curve, summer mode and heating season.",
     "Leer lassen geht auch:": "Leaving it empty works too:", "dann nimmt IHC automatisch die Temperatur aus der Wettervorhersage.": "IHC then uses the temperature from the weather forecast automatically.",
     "Außentemperatur-Glättung (Minuten)": "Outdoor temperature smoothing (minutes)", "Wettervorhersage-Entität": "Weather forecast entity",
@@ -386,7 +378,6 @@ EXACT = {
     "Bei Kältewarnung werden alle Zimmer um diesen Wert zusätzlich aufgeheizt (0 = kein Boost).": "During a cold warning all rooms are heated this much more (0 = no boost).",
     "Gleitender Mittelwert über die letzten N Minuten (0 = aus). Verhindert dass schnelle Sonne/Wolken-Wechsel die Raumtemperatur-Kurve und die TRVs oszillieren lassen. Empfohlen: 20–30 Minuten.":
         "Moving average over the last N minutes (0 = off). Prevents quick sun/cloud changes from making the heating curve and TRVs oscillate. Recommended: 20–30 minutes.",
-    "Hardware speichern": "Save hardware", "Temperaturen & Sommerautomatik": "Temperatures & summer mode",
     "Abwesend-Temperatur (°C)": "Away temperature (°C)", "Urlaubs-Temperatur (°C)": "Vacation temperature (°C)",
     "Frostschutz-Temperatur (°C)": "Frost protection temperature (°C)", "Sommerautomatik": "Summer mode",
     "Globale Mindesttemperatur wenn niemand zuhause ist (Anwesenheitserkennung aktiv oder Systemmodus = Abwesend).": "Global minimum temperature when nobody is home (presence detection or system mode = away).",
@@ -432,21 +423,19 @@ EXACT = {
     "Basistemperatur": "Base temperature",
     "Speist sensor.ihc_heizgradtage (kumulativ – HA liefert daraus Monats-/Jahressummen). Gradtag = Basis − Tagesmittel Außentemp., nur an Tagen mit Tagesmittel unter der Schwelle.":
         "Feeds sensor.ihc_heizgradtage (cumulative – HA derives monthly/yearly totals). Degree day = base − daily mean outdoor temp, only on days with a mean below the threshold.",
-    "Temperaturen speichern": "Save temperatures", "Kälteprognose – Frühstart": "Cold forecast – early start",
+    "Kälteprognose – Frühstart": "Cold forecast – early start",
     "Kälteprognose-Frühstart": "Cold forecast early start", "Kälteschwelle Nacht (°C)": "Night cold threshold (°C)",
     "Unter dieser Nachttemperatur-Prognose wird der Frühstart ausgelöst.": "Below this forecast night temperature the early start is triggered.",
     "Frühstart-Vorlaufzeit (Stunden)": "Early start lead time (hours)", "Um wie viele Stunden früher soll die Heizung anspringen. Empfehlung: 2–4 Stunden.": "How many hours earlier heating should start. Recommended: 2–4 hours.",
     "Vorschau-Tage": "Preview days", "1 = nur heute Nacht (bisheriges Verhalten). 2–3 reagieren schon auf einen Kälteeinbruch, der erst in 1–2 Tagen kommt.":
         "1 = tonight only (previous behaviour). 2–3 react to a cold snap coming in 1–2 days.",
-    "Wenn die Wetterprognose heute Nacht unter den Schwellwert fällt: Sommerautomatik für heute deaktiviert und Heizung startet automatisch früher (Vorheizzeit verlängert). Erfordert eine konfigurierte Wetter-Entity unter":
-        "If tonight's forecast falls below the threshold: summer mode is suspended for today and heating starts earlier (longer pre-heat). Requires a weather entity under",
-    "Kälteprognose speichern": "Save cold forecast", "Nachtabsenkung & Vorheizen": "Night setback & pre-heat", "Nachtabsenkung": "Night setback",
+    "Nachtabsenkung": "Night setback",
     "Senkt alle Zimmertemperaturen nachts automatisch ab um Energie zu sparen.": "Lowers all room temperatures at night automatically to save energy.",
     "Absenkungsbetrag (°C)": "Setback amount (°C)", "Um diesen Betrag werden alle Zieltemperaturen in der Nacht reduziert.": "All targets are reduced by this amount at night.",
     "Sonnen-Entität": "Sun entity", "Wird für die Nacht-Erkennung genutzt. Standard": "Used to detect night. Default", "ist in HA immer vorhanden.": "always exists in HA.",
     "Vorheiz-Vorlaufzeit (min)": "Pre-heat lead time (min)", "Heizung startet so viele Minuten": "Heating starts this many minutes",
     "dem Zeitplan-Beginn – damit das Zimmer schon warm ist wenn du aufstehst. 0 = deaktiviert.": "before the schedule starts – so the room is warm when you get up. 0 = disabled.",
-    "Nacht/Vorheizen speichern": "Save night/pre-heat", "Anwesenheitserkennung": "Presence detection",
+    "Anwesenheitserkennung": "Presence detection",
     "Wähle die Personen oder Geräte aus die überwacht werden sollen. Wenn": "Choose the persons or devices to monitor. When",
     "ausgewählten Personen abwesend sind, schaltet IHC automatisch auf den": "selected persons are away, IHC switches automatically to",
     "– die Heizung spart Energie. Sobald jemand wieder": "– the heating saves energy. As soon as someone is",
@@ -456,7 +445,6 @@ EXACT = {
     "Aktuell ✓ jemand zuhause": "Currently ✓ someone home", "Auto-Away Verzögerung (min)": "Auto-away delay (min)",
     "Wie lange alle Personen abwesend sein müssen bevor IHC auf Abwesend-Modus schaltet. 0 = sofort.": "How long all persons have to be away before IHC switches to away mode. 0 = immediately.",
     "Ankunfts-Verzögerung (min)": "Arrival delay (min)", "Wartezeit nach Ankunft bevor Komfortmodus aktiv wird (0 = sofort).": "Waiting time after arrival before comfort mode starts (0 = immediately).",
-    "Manuelle Zimmer-Übersteuerung – fester Timeout (min)": "Manual room override – fixed timeout (min)",
     "Setzt ein manuell übersteuertes Zimmer nach dieser Zeit automatisch zurück auf den Zeitplan, unabhängig vom bestehenden Reset bei Zeitplan-Wechsel. 0 = aus.":
         "Resets a manually overridden room to the schedule after this time, independent of the reset at a schedule change. 0 = off.",
     "ETA-Vorheizen": "ETA pre-heat", "ETA-basiertes Vorheizen": "ETA-based pre-heat",
@@ -464,12 +452,10 @@ EXACT = {
         "When one of the persons above is about to come home, IHC pre-heats the rooms automatically – even if no schedule is active.",
     "Vorheizen ab (min vor Ankunft)": "Pre-heat from (min before arrival)", "Vorheizen startet wenn Ankunft ≤ diesem Wert (Standard: 90 min)": "Pre-heat starts when arrival ≤ this value (default: 90 min)",
     "Benötigt:": "Requires:", "Integration in HA (liefert": "integration in HA (provides",
-    "Anwesenheit speichern": "Save presence",
     "Aktiviert einen temporären Komfort-Modus für Gäste: alle Zimmer werden auf volle Komfortheizung geschaltet – unabhängig von Zeitplänen. Nach Ablauf der Dauer kehrt IHC automatisch zum normalen Betrieb zurück.":
         "Activates a temporary comfort mode for guests: all rooms heat to full comfort – regardless of schedules. After the duration IHC returns to normal operation automatically.",
     "Standarddauer (Stunden)": "Default duration (hours)", "Wie lange der Gäste-Modus aktiv bleibt. 0 = unbegrenzt (bis manuell beendet). Max 168 h (7 Tage).":
         "How long guest mode stays active. 0 = unlimited (until ended manually). Max 168 h (7 days).",
-    "Gäste-Modus aktivieren": "Activate guest mode", "Standarddauer speichern": "Save default duration",
     "Energie & Solar": "Energy & solar", "Laufzeit im Dashboard anzeigen": "Show runtime on the dashboard",
     "Zeigt in jedem Zimmer-Karte wie lange die Heizung heute schon gelaufen ist (in Minuten).": "Shows on each room card how long the heating ran today (minutes).",
     "Kosten/kWh im Dashboard anzeigen": "Show cost/kWh on the dashboard", "Zeigt geschätzte Kilowattstunden und (wenn Preis konfiguriert) die Kosten des Tages.":
@@ -478,13 +464,11 @@ EXACT = {
     "Wenn kein dynamischer Preis-Sensor vorhanden: fester Preis für die Kostenanzeige (Gas ≈ 0,09 €/kWh, Fernwärme ≈ 0,11 €/kWh).":
         "Without a dynamic price sensor: fixed price for the cost display (gas ≈ 0.09 €/kWh, district heating ≈ 0.11 €/kWh).",
     "Aktuelle Messwerte (Laufzeit, Energie, Solar, Preis, Batterie) sind im Tab": "Current readings (runtime, energy, solar, price, battery) are in the tab",
-    "zu sehen.": "",
     "Solarüberschuss-Heizung": "Solar surplus heating", "Wenn die Photovoltaik-Anlage mehr Strom produziert als verbraucht wird, heizt IHC etwas kräftiger – so nutzt du den Überschuss sinnvoll.":
         "When the PV system produces more power than is used, IHC heats a bit more – making good use of the surplus.",
     "Solar-Leistungssensor": "Solar power sensor", "Sensor der die aktuelle Erzeugungsleistung in Watt liefert.": "Sensor providing the current generation in watts.",
     "Überschuss-Schwelle (W)": "Surplus threshold (W)", "Erst ab diesem Überschuss wird der Heizboost aktiviert.": "The heating boost starts only above this surplus.",
     "Heizboost bei Solar (°C)": "Solar heating boost (°C)", "Alle Zieltemperaturen werden um diesen Wert angehoben wenn Solar-Überschuss vorhanden ist.": "All targets are raised by this value while there is solar surplus.",
-    "Rollladen-Automatik (wie Loxone)": "Shutter automation (like Loxone)",
     "Pro Zimmer aktivieren (Zimmer → ⚙️ Einstellungen → Rollläden). Tagesablauf in der Heizsaison: nachts zu (Wärmedämmung) → morgens zu, bis die Sonne auf die Fassade kommt → Sonne nutzen, erst bei Überhitzung beschatten → abends wieder zu. Im Sommer wird vorsorglich beschattet. Bewölkung erkennt IHC über den Helligkeitssensor des Zimmers oder – ohne Sensor – über die Wettervorhersage.":
         "Enable per room (Rooms → ⚙️ Settings → Shutters). Daily routine in the heating season: closed at night (insulation) → closed in the morning until the sun reaches the facade → use the sun, shade only when overheating → closed again in the evening. Pre-emptive shading in summer. IHC detects clouds via the room's brightness sensor or – without one – via the weather forecast.",
     "Nachts schließen (Wärmedämmung, nur Heizsaison)": "Close at night (insulation, heating season only)",
@@ -516,13 +500,12 @@ EXACT = {
     "Batterie niedrig ab (%)": "Battery low below (%)", "Batterie voll genug ab (%)": "Battery full enough from (%)", "Solar-Boost wird erst ab diesem Ladestand freigegeben.": "Solar boost is only allowed above this charge level.",
     "Koppelt den Solar-Boost und den Strompreis-Offset oben an den Batteriestand, statt beide isoliert reagieren zu lassen: Solar-Boost erst wenn die Batterie ausreichend voll ist, Eco-Absenkung auch bei niedrigem Batteriestand ohne aktuellen Solarüberschuss. Ohne diese Einstellung verhalten sich Solar-Boost/Preis-Offset exakt wie bisher.":
         "Couples the solar boost and price offset above to the battery level instead of reacting in isolation: solar boost only when the battery is full enough, eco reduction also at a low battery without solar surplus. Without this setting both behave exactly as before.",
-    "Energie / Solar speichern": "Save energy / solar", "Lüftungsempfehlung": "Ventilation advice", "Lüftungsempfehlungen": "Ventilation advice",
+    "Lüftungsempfehlung": "Ventilation advice", "Lüftungsempfehlungen": "Ventilation advice",
     "IHC analysiert Luftfeuchtigkeit und CO₂-Werte und zeigt im Dashboard einen Lüftungshinweis an (🪟 oder 🌬️) wenn Lüften empfohlen wird. Je mehr Sensoren konfiguriert sind desto präziser die Empfehlung – aber alles optional.":
         "IHC analyses humidity and CO₂ values and shows a ventilation hint on the dashboard (🪟 or 🌬️) when airing is recommended. The more sensors, the more precise – but everything is optional.",
     "Außenfeuchte-Sensor": "Outdoor humidity sensor", "Wird genutzt um zu prüfen ob Lüften bei hoher Außenfeuchte (Nebel, Regen) sinnvoll ist. Verhindert unnötige Empfehlungen.":
         "Used to check whether airing makes sense at high outdoor humidity (fog, rain). Prevents unnecessary advice.",
-    "CO₂- und Feuchtigkeitssensoren pro Zimmer im Zimmer-Bearbeitungsdialog (🚪 Zimmer-Tab) konfigurieren.": "Configure CO₂ and humidity sensors per room (🚪 Rooms tab).",
-    "Lüftung speichern": "Save ventilation", "Intelligente Regelung": "Smart control", "Adaptives Vorheizen": "Adaptive pre-heat",
+    "Adaptives Vorheizen": "Adaptive pre-heat",
     "IHC misst bei jedem Aufheizzyklus wie lange es dauert bis der Raum die Solltemperatur erreicht. Aus diesen Messungen berechnet es automatisch den optimalen Startzeitpunkt – damit die Heizung genau dann fertig ist wenn der Zeitplan beginnt.":
         "IHC measures in every heating cycle how long the room needs to reach its target. From this it calculates the optimal start time – so heating is done exactly when the schedule begins.",
     "globale Vorheizzeit > 0 min (Einstellung darunter).": "global pre-heat time > 0 min (setting below).", "Optimum Start": "Optimum start",
@@ -533,38 +516,31 @@ EXACT = {
     "Wirkt sich nur auf Zimmer mit Feuchtesensor aus: fühlt sich der Raum laut Luftfeuchte kälter an als der Sensor misst (trockene Luft), wird der Sollwert leicht angehoben – gedeckelt durch den Wert rechts. Reine Komfort-Feinjustierung, ersetzt nicht den Raumsensor.":
         "Only affects rooms with a humidity sensor: if the room feels colder than measured (dry air), the target is raised slightly – capped by the value on the right. Pure comfort fine-tuning, does not replace the room sensor.",
     "Obergrenze für die Sollwert-Anhebung durch die gefühlte Temperatur.": "Upper limit for the setpoint raise from the felt temperature.",
-    "Feiertags-/Ferienkalender": "Public / school holiday calendar", "HA-Kalender-Entität. Wenn ein Termin aktiv → Wochenend-Zeitplan oder Komfortmodus.": "HA calendar entity. When an event is active → weekend schedule or comfort mode.",
+    "Feiertags-/Ferienkalender": "Public / school holiday calendar",
     "calendar.feiertage (leer = aus)": "calendar.holidays (empty = off)", "Feiertagsmodus": "Holiday mode", "Wochenend-Zeitplan nutzen": "Use weekend schedule", "Komforttemperatur halten": "Keep comfort temperature",
     "Startup-Gnadenfrist (s)": "Startup grace period (s)", "Sekunden nach HA-Start bevor Zigbee/Z-Wave-Sensoren als ungültig gelten (Standard: 60s). Verhindert Fehlalarme beim Neustart.":
         "Seconds after HA starts before Zigbee/Z-Wave sensors count as invalid (default: 60s). Prevents false alarms on restart.",
-    "Intelligente Regelung speichern": "Save smart control", "Kalkschutz & Stuck-Valve-Erkennung": "Valve exercise & stuck valve detection",
     "Verhindert das Festfressen von TRV-Ventilen durch Kalk. Bewegt die Ventile regelmäßig durch den vollen Hub.": "Prevents TRV valves from seizing due to limescale. Moves the valves through their full stroke regularly.",
     "Kalkschutz aktiviert": "Valve exercise enabled", "Öffnet alle TRV-Ventile vollständig für kurze Zeit in regelmäßigen Abständen.": "Opens all TRV valves fully for a short time at regular intervals.",
     "Intervall (Tage)": "Interval (days)", "Alle N Tage wird die Übung durchgeführt (Standard: 14 Tage).": "The exercise runs every N days (default: 14 days).",
-    "Uhrzeit (HH:MM)": "Time (HH:MM)", "Zeitfenster (±15 min) für die Ventil-Übung. Wähle eine Zeit wenn niemand zuhause friert.": "Time window (±15 min) for the valve exercise. Pick a time when nobody gets cold at home.",
+    "Zeitfenster (±15 min) für die Ventil-Übung. Wähle eine Zeit wenn niemand zuhause friert.": "Time window (±15 min) for the valve exercise. Pick a time when nobody gets cold at home.",
     "Dauer (min)": "Duration (min)", "Wie lange die Ventile vollständig geöffnet bleiben (Standard: 5 min).": "How long the valves stay fully open (default: 5 min).",
     "Stuck-Valve Timeout (s)": "Stuck valve timeout (s)", "Sekunden bis ein klemmendes Ventil als Fehler gemeldet wird (Standard: 1800 = 30 min). Erkannte Fehler erscheinen als binary_sensor.":
         "Seconds until a stuck valve is reported (default: 1800 = 30 min). Detected faults appear as a binary_sensor.",
-    "Kalkschutz speichern": "Save valve exercise", "Peak Shaving – Heizungsstaffelung": "Peak shaving – staggered heating", "Peak Shaving aktiviert": "Peak shaving enabled",
+    "Peak Shaving – Heizungsstaffelung": "Peak shaving – staggered heating", "Peak Shaving aktiviert": "Peak shaving enabled",
     "Verhindert Lastspitzen beim Hochfahren der Heizung. Räume mit niedrigerer Priorität werden gestaffelt zugeschaltet, statt alle gleichzeitig.": "Prevents load peaks when heating starts. Lower-priority rooms are switched on staggered instead of all at once.",
     "Staffelungsverzögerung (min)": "Staggering delay (min)", "Nach dem Einschalten der Heizung werden Räume mit niedrigerer Anforderung erst nach dieser Zeit voll gezählt.": "After heating starts, rooms with lower demand only count fully after this time.",
-    "Peak Shaving speichern": "Save peak shaving", "Kessel-/Pumpen-Relais": "Boiler / pump relay", "Kessel-/Pumpen-Schalter": "Boiler / pump switch",
+    "Kessel-/Pumpen-Relais": "Boiler / pump relay", "Kessel-/Pumpen-Schalter": "Boiler / pump switch",
     "Zusätzlich zur TRV-Steuerung: schaltet einen externen Kessel-/Pumpen-Schalter ein/aus, je nachdem ob irgendein Zimmer gerade Wärme anfordert. Die TRVs regeln weiterhin jedes Zimmer einzeln – das hier ist nur ein zusätzliches Ausgangssignal für Nutzer mit TRVs UND einem Wärmeerzeuger mit Ein/Aus-Signal.":
         "In addition to TRV control: switches an external boiler/pump switch on/off depending on whether any room calls for heat. The TRVs still regulate each room – this is just an extra output for users with TRVs AND a heat source with an on/off signal.",
     "Mindest-Einschaltzeit (s)": "Minimum on time (s)", "Mindest-Ausschaltzeit (s)": "Minimum off time (s)", "Schützt die Hardware vor Kurztakten.": "Protects the hardware from short cycling.",
-    "Kessel-Relais speichern": "Save boiler relay", "Schimmelschutz & Maximaltemperatur": "Mould protection & maximum temperature",
     "Schimmelschutz darf Preset-Maximum überschreiten": "Mould protection may exceed the preset maximum",
     "Nein – Eco-/Schlaf-/Abwesend-Maximum bleibt hart": "No – eco/sleep/away maximum stays strict", "Ja – +1 °C Aufschlag bei Schimmelrisiko erlaubt": "Yes – +1 °C extra allowed at mould risk",
     "Urlaubs-Assistent": "Vacation assistant", "Urlaub von": "Vacation from", "Urlaub bis (inkl.)": "Vacation until (incl.)",
-    "Schaltet auf Urlaub wenn heutiges Datum im eingegebenen Zeitraum liegt.": "Switches to vacation when today is within the period.",
     "Rückkehr-Vorheizung (Tage)": "Return pre-heat (days)", "N Tage vor Ende auf Auto schalten (0 = aus)": "Switch to auto N days before the end (0 = off)",
     "Urlaubs-Kalender": "Vacation calendar", "calendar.urlaub (leer = aus)": "calendar.vacation (empty = off)",
-    "Kalender-Entität aus HA. Termine die das Schlüsselwort „urlaub\" im Namen enthalten schalten automatisch den Urlaubs-Modus ein.": "Calendar entity from HA. Events whose title contains the keyword switch vacation mode on automatically.",
-    "Urlaubs-Kalender Stichwort": "Vacation calendar keyword", "Stichwort im Termintext das den Urlaubs-Kalender oben auslöst (Standard: „urlaub\").": "Keyword in the event text that triggers the vacation calendar above (default: “urlaub”).",
-    "Urlaub speichern": "Save vacation", "Urlaub löschen": "Clear vacation", "Backup & Restore": "Backup & restore",
-    "Speichert die gesamte Konfiguration (Einstellungen + alle Zimmer) als JSON-Datei direkt im Browser.": "Saves the whole configuration (settings + all rooms) as a JSON file in the browser.",
+    "Backup & Restore": "Backup & restore",
     "Konfiguration herunterladen": "Download configuration", "Export": "Export", "Import": "Import", "Importieren": "Import",
-    "JSON-Backup einspielen.": "Restore a JSON backup.", "Achtung:": "Warning:", "Bestehende Zimmer werden ersetzt.": "Existing rooms will be replaced.",
     "Heizgruppen": "Heating groups", "Zusammenfassen von Zimmern zu Gruppen für schnelle Modus-Änderungen. Ideal für Etagen, Wohnbereiche oder Schlafzimmer.":
         "Combine rooms into groups for quick mode changes. Ideal for floors, living areas or bedrooms.",
     "Leer lassen (empfohlen):": "Leave empty (recommended):", "Leer lassen für automatische Erkennung": "Leave empty for automatic detection",
@@ -611,7 +587,7 @@ EXACT = {
     "Komfort": "Comfort", "Daraus lernen": "Learn from it", "IHC hat erkannt": "IHC detected", "Ventilstellung": "Valve position", "Aus-Modus": "Off mode",
     "Raumfühler im Thermostat": "Room sensor in the thermostat", "Das Thermostat regelt mit der echten Raumtemperatur.": "The thermostat regulates with the real room temperature.",
     "Keine Personen in Home Assistant angelegt.": "No persons set up in Home Assistant.",
-    "Komfort-Einstellungen gespeichert": "Comfort settings saved", "Heizung gespeichert": "Heating saved", "Zurückgesetzt": "Reset",
+    "Heizung gespeichert": "Heating saved", "Zurückgesetzt": "Reset",
     "Gelerntes Wärmeempfinden zurückgesetzt": "Learned comfort preferences reset", "Warm aufwachen (Wecker)": "Wake up warm (alarm)",
     "warm aufwachen": "wake up warm",
     "Sonoff: valve_opening_degree ist ein Grenzwert, keine Ventilstellung": "Sonoff: valve_opening_degree is a limit, not a valve position",
@@ -696,7 +672,7 @@ EXACT = {
     "Spar-Einstellungen gespeichert": "Saving settings saved", "Einfache Ansicht – nur das Wichtigste": "Simple view – only the essentials",
     "Expertenansicht – alle Einstellungen sichtbar": "Expert view – all settings visible", "Bitte einen Zimmernamen eingeben": "Please enter a room name",
     "Bitte mindestens ein Thermostat auswählen": "Please choose at least one thermostat", "Nichts ausgewählt": "Nothing selected",
-    "Modus zurück auf Auto": "Mode back to auto", "Ungültiger Wert": "Invalid value",
+    "Modus zurück auf Auto": "Mode back to auto",
 }
 
 # ── Settings tab, rebuilt in 2.9.0 (sections, cards, search, unsaved bar, backup) ──
@@ -951,6 +927,5 @@ WORDS = [
     ("Anforderung", "demand"), ("Speichern", "Save"), ("speichern", "save"), ("gespeichert", "saved"), ("gelöscht", "deleted"),
     ("Zimmermodus", "room mode"), ("übersteuert", "overridden"), ("Fehler", "error"), ("Batterie", "battery"),
     ("Thermostat", "thermostat"), ("Thermostate", "thermostats"), ("Uhr", ""), ("niemand da", "nobody there"),
-    ("Schimmel", "mould"), ("Lüften", "ventilate"), ("Ventil", "valve"), ("Außen", "outside"), 
-    
+    ("Schimmel", "mould"), ("Lüften", "ventilate"), ("Ventil", "valve"), ("Außen", "outside"),
 ]

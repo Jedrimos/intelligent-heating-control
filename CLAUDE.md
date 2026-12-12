@@ -13,7 +13,7 @@ die eine intelligente, raumbasierte Heizungssteuerung realisiert.
 - **Domain:** `intelligent_heating_control`
 - **Version:** `2.9.0`
 - **Repository:** https://github.com/Jedrimos/intelligent-heating-control
-- **Aktiver Entwicklungs-Branch:** `claude/fix-ihc-climate-heating-l9eLh`
+- **Entwicklungs-Branch:** wird pro Session vorgegeben (`claude/<thema>-<id>`), siehe Kapitel 7
 - **Dateipfad:** `/home/user/intelligent-heating-control/`
 - **Integration-Pfad:** `custom_components/intelligent_heating_control/`
 
@@ -450,21 +450,21 @@ Integration neu laden (keine Parameter).
 
 ## 7. Git-Workflow
 
-Der aktive Branch heißt `claude/fix-ihc-climate-heating-l9eLh`.
-Branches beginnen immer mit `claude/` + Session-ID. Push scheitert mit HTTP 403 wenn Branchname falsch.
+Der Branch wird pro Session vorgegeben und beginnt immer mit `claude/`. Push scheitert mit
+HTTP 403, wenn der Branchname falsch ist. Im Folgenden steht `<branch>` für diesen Namen.
 
 ```bash
 # Auf korrekten Branch wechseln / erstellen
-git checkout claude/fix-ihc-climate-heating-l9eLh
+git checkout <branch>
 # oder erstellen falls nötig:
-git checkout -b claude/fix-ihc-climate-heating-l9eLh
+git checkout -b <branch>
 
 # Commiten
 git add custom_components/intelligent_heating_control/DATEI.py
 git commit -m "fix: beschreibung der änderung"
 
 # Pushen (IMMER so, nie abkürzen)
-git push -u origin claude/fix-ihc-climate-heating-l9eLh
+git push -u origin <branch>
 ```
 
 **Niemals auf `main` pushen.**
@@ -688,7 +688,7 @@ grep -rn "2\.1\.0" --include="*.md" --include="*.js" --include="*.json" --includ
 
 ---
 
-## 11. Bekannte offene Punkte / Roadmap
+## 11a. Frühe Roadmap (historisch, Stand bis 1.2 – aktueller Stand unter „11. … (aktualisiert)“)
 
 ### Implementiert (✅)
 - Zeitpläne und Kalender als Zimmer-Sub-Tabs statt globale Tabs
@@ -869,8 +869,8 @@ Falls du diesen Chat frisch öffnest ohne Verlauf, tue folgendes:
 # 1. Ins Projekt wechseln
 cd /home/user/intelligent-heating-control
 
-# 2. Auf richtigen Branch wechseln
-git checkout claude/fix-ihc-climate-heating-l9eLh
+# 2. Auf den für diese Session vorgegebenen Branch wechseln
+git checkout <branch>
 
 # 3. Aktuellen Status sehen
 git status
