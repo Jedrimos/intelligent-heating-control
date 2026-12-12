@@ -218,7 +218,6 @@ from .const import (
     DEFAULT_VACATION_TEMP,
     DEFAULT_MIN_TEMP,
     DEFAULT_MAX_TEMP,
-    DEFAULT_HEATING_CURVE,
     DEFAULT_HEATING_CURVE_FLAT,
     DEFAULT_WINDOW_REACTION_TIME,
     ROOM_MODE_AUTO,
@@ -378,7 +377,7 @@ from .const import (
     CONF_GROUP_NAME,
     CONF_GROUP_ROOMS,
 )
-from .heating_curve import HeatingCurve, same_curve as _same_curve
+from .heating_curve import HeatingCurve
 from .window_auto_detect import new_state as window_auto_new_state, update_auto_window
 from . import comfort_learning
 from .heating_controller import HeatingController
@@ -722,16 +721,13 @@ class IHCCoordinator(
 
         # Heating curve – fall back to the flat default if none (or < 2 points) is saved.
         # v2.9.0: the curve is only the weather correction on top of each room's
-        # Wohlfühltemperatur (0 at 10 °C outside). The old steep default (+2.5 K at
-        # -10 °C) was meant as an absolute target for all rooms; an installation that
-        # still has it unchanged gets the flat curve instead (+1 K at -10 °C).
+        # Wohlfühltemperatur (0 at 10 °C outside). An unchanged old steep default was
+        # replaced once by async_migrate_entry (__init__.py).
         curve_cfg = opts.get(CONF_HEATING_CURVE, {})
         curve_points = curve_cfg.get(CONF_CURVE_POINTS) if isinstance(curve_cfg, dict) else None
         if not isinstance(curve_points, list) or len(curve_points) < 2:
             if curve_points:
                 _LOGGER.warning("IHC: Heating curve has < 2 points, using defaults")
-            curve_points = DEFAULT_HEATING_CURVE_FLAT
-        elif _same_curve(curve_points, DEFAULT_HEATING_CURVE):
             curve_points = DEFAULT_HEATING_CURVE_FLAT
         self._heating_curve = HeatingCurve(curve_points)
 
@@ -1094,6 +1090,12 @@ class IHCCoordinator(
             if self._vacation_auto_active:
                 self._vacation_auto_active = False
                 self._vacation_dismissed_range = self._vacation_range_key()
+            # ... but picking "Urlaub" by hand again inside the range (e.g. after a guest
+            # evening during the trip) hands it back to the assistant, so the end of the range
+            # and the return pre-heat still switch back to auto.
+            if mode == SYSTEM_MODE_VACATION and self._today_in_vacation_range():
+                self._vacation_auto_active = True
+                self._vacation_dismissed_range = None
         self._system_mode = mode
         # Re-check window states immediately so already-open windows are detected
         # on the very first update cycle after a mode change (e.g. OFF → AUTO).
@@ -2957,7 +2959,7 @@ class IHCCoordinator(
             and room_mode not in (ROOM_MODE_OFF, ROOM_MODE_MANUAL, ROOM_MODE_COMFORT)
         ):
             optimum_stop_info = self.get_optimum_stop_info(
-                room_id, current_temp, outdoor_temp, room, target_temp
+                room_id, current_temp, outdoor_temp, room, target_temp, deadband
             )
             if optimum_stop_info.get("active"):
                 demand = 0.0

@@ -629,9 +629,16 @@ Beide Stellen sind immer gemeinsam zu ändern:
   werden umgerechnet). Nie wieder Zimmer einzeln löschen/anlegen.
 - **Raumtemperatur-Kurve (seit 2.9.0, `07_tab_curve.js`):** bearbeitet als Zuschlag in K um den
   Bezugspunkt `CURVE_REFERENCE_OUTDOOR` (10 °C = 0), gespeichert weiterhin als absolute Punkte
-  (Höhe des alten Werts bei 10 °C bleibt). Ohne gespeicherte Kurve und bei unveränderter alter
-  Standardkurve gilt `DEFAULT_HEATING_CURVE_FLAT` (`coordinator._rebuild_from_config`,
-  `heating_curve.same_curve`). Der Kurven-Sensor liefert die wirksame Kurve (`heating_curve_points()`).
+  (Höhe des alten Werts bei 10 °C bleibt). Ohne gespeicherte Kurve gilt
+  `DEFAULT_HEATING_CURVE_FLAT` (`coordinator._rebuild_from_config`); eine unveränderte alte
+  Standardkurve ersetzt EINMALIG die Config-Entry-Migration 1.1 → 1.2 (`async_migrate_entry` in
+  `__init__.py`, `MINOR_VERSION = 2` im ConfigFlow) – nie bei jedem Laden vergleichen, sonst
+  verliert ein Nutzer die alte Form, wenn er sie bewusst speichert. Der Kurven-Sensor liefert die
+  wirksame Kurve (`heating_curve_points()`).
+- **Import-Prüfung:** `import_config` prüft vor dem Einspielen (`_backup_problem` in `__init__.py`):
+  Listen-/Objekt-Felder eines Zimmers müssen Listen/Objekte sein, Zahlen Zahlen (auch als Text),
+  Zeitpläne/Kurve/Gruppen ihre Struktur haben. Text-/Ja-Nein-Felder bleiben großzügig (ältere
+  Versionen speicherten dort andere Formen).
 - **`this._tr(text)`** übersetzt nur bei nicht-deutscher Oberfläche (für `confirm()`-Texte usw.);
   neue Texte trotzdem in `frontend/i18n/en.py` eintragen.
 - **Auto-Erkennung:** `_discoverRooms()` (02_utils.js) gruppiert climate/Temperatur/Feuchte/Fenster
@@ -1554,8 +1561,10 @@ erst ausgewertet:
 31. **Sicherheits-Gate**: Ist ≥ Soll − Totband → Demand zwingend 0
 32. **Optimum-Stop**: Nachlaufwärme reicht voraussichtlich → Demand zwingend 0 (übersprungen bei
     Zimmermodus Aus/Manuell/Komfort). Seit 2.9.0 nur, wenn die vorhergesagte Temperatur am
-    Zeitraum-Ende ≥ aktueller Sollwert − `OPTIMUM_STOP_MAX_DROP` (0,5 K) – vorher reichte der
-    (niedrigere) Sollwert des nächsten Zeitraums
+    Zeitraum-Ende ≥ aktueller Sollwert − Totband − `OPTIMUM_STOP_MAX_DROP` (0,5 K) – vorher
+    reichte der (niedrigere) Sollwert des nächsten Zeitraums. Ohne das Totband konnte er nie
+    greifen (er läuft nur bei Demand > 0, also unter Soll − Totband). Der Nachfolger ist der
+    Zeitraum, der zum Ende-Zeitpunkt laut Plan gilt (sonst „Außerhalb der Heizzeiten“)
 33. (Phase 5) **Peak Shaving**: untere 50 % der anfordernden Zimmer auf max. 30 % gedeckelt, nur
     für die konfigurierte Verzögerung nach Heizstart
 

@@ -39,8 +39,9 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   Zimmer bei −10 °C **4,5 K zusätzlich** auf seine Wohlfühltemperatur. Üblich sind 0,5–1,5 K.
   Der Kurven-Tab warnt bei solchen Kurven und lädt mit einem Klick die empfohlene flache Kurve.
 - **Ohne eigene Kurve gilt die flache Standardkurve** (+1 K bei −10 °C, 0 bei 10 °C, −0,5 K
-  bei 20 °C). Das gilt auch für Installationen, in denen noch die unveränderte alte
-  Standardkurve gespeichert ist (+2,5 K bei −10 °C) – eine selbst angepasste Kurve bleibt.
+  bei 20 °C). Installationen, in denen noch die unveränderte alte Standardkurve gespeichert
+  ist (+2,5 K bei −10 °C), bekommen beim Update einmalig die flache Kurve – eine selbst
+  angepasste Kurve bleibt, und wer die alte Form danach bewusst wieder speichert, behält sie.
 - **IHC-Wochenplan spart jetzt außerhalb der Zeiträume:** Zwischen den Zeiträumen heizte das
   Zimmer bisher nach der Kurve, also den ganzen Tag Komfort. Jetzt gilt dort „Außerhalb der
   Heizzeiten“ (Eco, Schlafen oder Abwesend – im Zeitplan wählbar). Tage ganz ohne Plan heizen
@@ -80,7 +81,9 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   Wiederherstellen läuft über den neuen Dienst `import_config` in einem Schritt: Vorher wurden
   erst alle Zimmer gelöscht und dann einzeln angelegt (ein Neustart pro Zimmer) – ein Fehler
   mittendrin hinterließ eine halbe Konfiguration. Ist die Datei unbrauchbar, bleibt jetzt alles,
-  wie es ist. Alte Sicherungen aus dem Panel werden umgerechnet.
+  wie es ist – auch, wenn darin z. B. ein Zeitplan kein Zeitplan ist oder eine Zahl keine Zahl
+  (vorher landete so etwas in der Konfiguration und brach jeden Durchlauf ab). Alte Sicherungen
+  aus dem Panel werden umgerechnet.
 
 ### Behoben – Einstellungen
 - **„Gespeichert“ erschien auch, wenn das Speichern fehlschlug.** Die Meldung kommt jetzt erst
@@ -107,7 +110,9 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 - **Optimum-Stop schaltete zu früh ab:** Er beendete das Heizen schon, wenn die Restwärme bis
   zum nächsten, niedrigeren Zeitraum reichte – der laufende Komfort-Zeitraum wurde dadurch bis
   zu 1,5 Stunden vor seinem Ende kühler. Jetzt nur noch, wenn die Temperatur bis zum Ende
-  höchstens 0,5 K unter den aktuellen Sollwert fällt.
+  höchstens 0,5 K unter die untere Grenze des Totbands um den aktuellen Sollwert fällt. Was nach
+  dem Zeitraum kommt, liest IHC jetzt für genau diesen Zeitpunkt aus dem Plan – vorher galt ein
+  Zeitraum an einem anderen Tag als direkter Nachfolger, wenn er zur selben Uhrzeit begann.
 - **Manuell endete durch Gruppen, deren Bedingung gar nicht erfüllt war** (ein Zeitraumwechsel
   in einer inaktiven Gruppe zählte als Zeitplanwechsel).
 - Zeitplan-Bedingungen reagieren sofort, wenn sich die Bedingungs-Entität ändert.
@@ -130,7 +135,8 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 - **Früher aus dem Urlaub zurück wurde nicht respektiert:** Wer den automatischen Urlaub von
   Hand beendete, war eine Minute später wieder im Urlaubsmodus. Ein von Hand beendeter
   Urlaubszeitraum bleibt jetzt beendet (übersteht auch einen Neustart); ein neuer Zeitraum wird
-  wieder automatisch aktiv.
+  wieder automatisch aktiv. Wer innerhalb des Zeitraums später doch wieder „Urlaub“ wählt,
+  bekommt wieder das automatische Ende und das Vorheizen vor der Rückkehr.
 - **Rollladen wurde nach dem Verstellen von Hand sofort zurückgefahren:** Die
   Handbetrieb-Erkennung griff nur, wenn ein IHC-Befehl nie ankam. Den üblichen Fall – Rollladen
   hat IHCs Position erreicht und wird danach von Hand bewegt – erkennt IHC jetzt und lässt ihn

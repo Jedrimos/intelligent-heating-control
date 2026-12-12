@@ -10,7 +10,13 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 
+from .heating_curve import same_curve
 from .const import (
+    CONF_CURVE_POINTS,
+    CONF_GROUPS,
+    CONF_HEATING_CURVE,
+    DEFAULT_HEATING_CURVE,
+    DEFAULT_HEATING_CURVE_FLAT,
     SERVICE_COPY_SCHEDULE,
     SERVICE_APPLY_SCHEDULE_SUGGESTION,
     CONF_DIRECT_VALVE_CONTROL,
@@ -217,6 +223,29 @@ def async_register_admin_service(hass: HomeAssistant, domain: str, service: str,
         await handler(call)
 
     hass.services.async_register(domain, service, _admin_handler)
+
+
+def _flat_if_old_default(curve):
+    """The flat curve if ``curve`` is the unchanged pre-2.9.0 default, else None."""
+    pts = curve.get(CONF_CURVE_POINTS) if isinstance(curve, dict) else None
+    if isinstance(pts, list) and same_curve(pts, DEFAULT_HEATING_CURVE):
+        return {**curve, CONF_CURVE_POINTS: [dict(p) for p in DEFAULT_HEATING_CURVE_FLAT]}
+    return None
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """1.1 -> 1.2 (v2.9.0): the room temperature curve is only the weather correction on
+    top of each room's Wohlfühltemperatur now. The old steep default (+2.5 K at -10 °C)
+    was meant as an absolute target for all rooms; an installation that still has it
+    unchanged gets the flat curve. Once - a user who saves that shape later keeps it."""
+    if entry.version == 1 and entry.minor_version < 2:
+        options = dict(entry.options)
+        flat = _flat_if_old_default({**entry.data, **entry.options}.get(CONF_HEATING_CURVE))
+        if flat is not None:
+            options[CONF_HEATING_CURVE] = flat
+            _LOGGER.info("IHC: unchanged old default curve replaced by the flat curve")
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -696,6 +725,60 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         )
         return None
 
+    def _is_number_text(val) -> bool:
+        if not isinstance(val, str):
+            return False
+        try:
+            float(val)
+        except ValueError:
+            return False
+        return True
+
+    def _backup_problem(cfg: dict) -> str | None:
+        """Why a backup configuration cannot be used, or None. List and object fields
+        must have the type a newly created room has, numbers must be numbers - otherwise
+        a backup with e.g. ``schedules: "x"`` was stored and then broke every update
+        cycle. Text/bool fields stay lenient: older versions stored them in other forms."""
+        template = _build_room_config({CONF_ROOM_NAME: "x"})
+        for room in cfg.get(CONF_ROOMS) or []:
+            if not isinstance(room, dict):
+                return "room is not an object"
+            name = room.get(CONF_ROOM_NAME)
+            for key, default in template.items():
+                val = room.get(key)
+                if val is None:
+                    continue
+                if isinstance(default, (list, dict)):
+                    ok = isinstance(val, type(default))
+                elif isinstance(default, bool):
+                    ok = isinstance(val, (bool, int, str))
+                elif isinstance(default, (int, float)):
+                    ok = isinstance(val, (int, float)) or _is_number_text(val)
+                else:
+                    # Text fields: older versions / update_room also stored lists here.
+                    ok = not isinstance(val, dict)
+                if not ok:
+                    return f"room {name}: field {key} has the wrong type"
+            for group in room.get(CONF_SCHEDULES) or []:
+                if not isinstance(group, dict) or not isinstance(group.get("periods", []), list) \
+                        or not all(isinstance(p, dict) and isinstance(p.get("start"), str)
+                                   and isinstance(p.get("end"), str) for p in group.get("periods", [])):
+                    return f"room {name}: schedule is not valid"
+            if not all(isinstance(e, dict) and isinstance(e.get("entity"), str)
+                       for e in room.get(CONF_HA_SCHEDULES) or []):
+                return f"room {name}: HA schedule entry is not valid"
+        curve = cfg.get(CONF_HEATING_CURVE)
+        if curve is not None:
+            pts = curve.get(CONF_CURVE_POINTS) if isinstance(curve, dict) else None
+            if not isinstance(pts, list) or not all(
+                    isinstance(p, dict) and isinstance(p.get("outdoor_temp"), (int, float))
+                    and isinstance(p.get("target_temp"), (int, float)) for p in pts):
+                return "room temperature curve is not valid"
+        groups = cfg.get(CONF_GROUPS)
+        if groups is not None and not (isinstance(groups, list) and all(isinstance(g, dict) for g in groups)):
+            return "groups are not valid"
+        return None
+
     async def handle_import_config(call: ServiceCall) -> None:
         """v2.9.0 – restore a backup in ONE options update (all or nothing).
 
@@ -704,12 +787,20 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         and fields the panel does not show were lost. Old panel backups
         (``global_settings`` + ``rooms``) are still accepted and converted here.
         """
-        backup = dict(call.data.get("backup") or {})
+        raw = call.data.get("backup")
+        if not isinstance(raw, dict):
+            raise HomeAssistantError("Backup unreadable: not an object")
+        backup = dict(raw)
         if "config" not in backup and ("global_settings" in backup or "rooms" in backup):
-            settings = backup.get("global_settings") or {}
+            settings = backup.get("global_settings")
+            settings = {} if settings is None else settings
+            old_rooms = backup.get("rooms")
+            old_rooms = [] if old_rooms is None else old_rooms
+            if not isinstance(settings, dict) or not isinstance(old_rooms, list):
+                raise HomeAssistantError("Backup unreadable: global_settings/rooms have the wrong type")
             try:
                 rooms = []
-                for r in backup.get("rooms") or []:
+                for r in old_rooms:
                     if not isinstance(r, dict) or not r.get(CONF_ROOM_NAME):
                         continue
                     # panel display data: empty values (null) fall back to the defaults
@@ -723,7 +814,15 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             cfg = dict(coordinator.get_config())
             cfg.update({k: v for k, v in settings.items() if k in global_setting_keys})
             cfg[CONF_ROOMS] = rooms
+            # pre-2.9.0 backup: same curve migration as async_migrate_entry
+            flat = _flat_if_old_default(cfg.get(CONF_HEATING_CURVE))
+            if flat is not None:
+                cfg[CONF_HEATING_CURVE] = flat
             backup = {"config": cfg}
+        if isinstance(backup.get("config"), dict):
+            problem = _backup_problem(backup["config"])
+            if problem:
+                raise HomeAssistantError(f"Backup unreadable: {problem}")
         try:
             await coordinator.async_import_backup(backup)
         except ValueError as exc:

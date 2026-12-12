@@ -6,7 +6,12 @@ fields the panel does not show were lost."""
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.intelligent_heating_control.const import DOMAIN
+from custom_components.intelligent_heating_control.const import (
+    DEFAULT_HEATING_CURVE,
+    DEFAULT_HEATING_CURVE_FLAT,
+    DOMAIN,
+)
+from custom_components.intelligent_heating_control.heating_curve import same_curve
 from .conftest import room, trv
 
 PLAN = [{"days": ["mon"], "periods": [{"start": "06:00", "end": "08:00", "mode": "comfort"}],
@@ -51,7 +56,14 @@ async def test_unusable_backup_changes_nothing(hass, setup_ihc):
     trv(hass, "climate.trv_wz")
     await setup_ihc([room()], away_temp=15.5)
     for bad in ({"config": {"rooms": [{"comfort_temp": 21}]}},      # room without name
-                {"config": "nope"}, {}):
+                {"config": "nope"}, {}, "nope",
+                {"config": {"rooms": [{"name": "x", "schedules": "x"}]}},
+                {"config": {"rooms": [{"name": "x", "comfort_temp": "warm"}]}},
+                {"config": {"rooms": [{"name": "x", "schedules": [{"periods": [{"start": 6}]}]}]}},
+                {"config": {"rooms": [], "heating_curve": {"points": "x"}}},
+                {"config": {"rooms": [], "groups": "x"}},
+                {"global_settings": [], "rooms": []},
+                {"global_settings": {}, "rooms": "x"}):
         with pytest.raises(HomeAssistantError):
             await _call(hass, "import_config", {"backup": bad})
     cfg = _cfg(hass)
@@ -65,13 +77,15 @@ async def test_old_panel_backup_is_converted(hass, setup_ihc):
     trv(hass, "climate.trv_wz")
     await setup_ihc([room()])
     old = {"version": "1.2.0",
-           "global_settings": {"away_temp": 14.0, "total_demand": 55, "rooms": "junk"},
+           "global_settings": {"away_temp": 14.0, "total_demand": 55, "rooms": "junk",
+                               "heating_curve": {"points": list(DEFAULT_HEATING_CURVE)}},
            "rooms": [{"room_id": "b1", "name": "Bad", "comfort_temp": 22.5, "boost_temp": None,
                       "valve_entities": ["climate.trv_wz"], "current_temp": 20.1, "demand": 30}]}
     await _call(hass, "import_config", {"backup": old})
     await hass.async_block_till_done()
     cfg = _cfg(hass)
     assert cfg["away_temp"] == 14.0 and "total_demand" not in cfg
+    assert same_curve(cfg["heating_curve"]["points"], DEFAULT_HEATING_CURVE_FLAT)   # old default
     assert [(r["id"], r["name"], r["comfort_temp"]) for r in cfg["rooms"]] == [("b1", "Bad", 22.5)]
     assert "demand" not in cfg["rooms"][0]
     assert hass.states.get("climate.ihc_wohnzimmer") is None

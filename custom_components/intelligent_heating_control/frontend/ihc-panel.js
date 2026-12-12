@@ -41,6 +41,7 @@ const IHC_I18N_EN = {
 "Absolute Mindesttemperatur (°C)": "Absolute minimum temperature (°C)",
 "Absolute Untergrenze für Abwesend- und Urlaubsmodus. Im Modus „Aus\" wird dieser Wert nur genutzt wenn die Option unten aktiviert ist.": "Absolute lower limit for away and vacation mode. In “Off” mode it is only used if the option below is enabled.",
 "Abwesend": "Away",
+"Abwesend (Bedingung nicht erfüllt)": "Away (condition not met)",
 "Abwesend Abzug (°C)": "Away reduction (°C)",
 "Abwesend Maximum (°C)": "Away maximum (°C)",
 "Abwesend, Urlaub, Frostschutz – und was „Aus“ für die Thermostate bedeutet.": "Away, vacation, frost protection – and what “Off” means for the thermostats.",
@@ -227,6 +228,7 @@ const IHC_I18N_EN = {
 "Echtes Lastmanagement": "Real load management",
 "Ecke rF": "Corner RH",
 "Eco": "Eco",
+"Eco (Bedingung nicht erfüllt)": "Eco (condition not met)",
 "Eco Abzug (°C)": "Eco reduction (°C)",
 "Eco Maximum (°C)": "Eco maximum (°C)",
 "Eco-Absenkung bei hohem Preis (°C)": "Eco reduction at high prices (°C)",
@@ -474,6 +476,7 @@ const IHC_I18N_EN = {
 "Kindersicherung aktiv": "Child lock active",
 "Klicken für Zeitplan, Verlauf & Details": "Click for schedule, history & details",
 "Komfort": "Comfort",
+"Komfort (Bedingung nicht erfüllt)": "Comfort (condition not met)",
 "Komfort-Einstellungen gespeichert": "Comfort settings saved",
 "Komfort-Sollwert Entity": "Comfort setpoint entity",
 "Komfort-Temperatur": "Comfort temperature",
@@ -673,6 +676,7 @@ const IHC_I18N_EN = {
 "Schimmelschutz und Lüftungsempfehlung sind aktiv.": "Mould protection and ventilation advice are active.",
 "Schimmelschutz-Schwelle (%)": "Mould protection threshold (%)",
 "Schlaf": "Sleep",
+"Schlaf (Bedingung nicht erfüllt)": "Sleep (condition not met)",
 "Schlaf Abzug (°C)": "Sleep reduction (°C)",
 "Schlaf Maximum (°C)": "Sleep maximum (°C)",
 "Schlaf-Temperatur": "Sleep temperature",
@@ -5354,7 +5358,7 @@ class IHCPanel extends HTMLElement {
   _renderRoomCalendarInline(room, container) {
     const HOURS = Array.from({ length: 24 }, (_, h) => h);
     const tempToColor = (temp) => {
-      if (temp === null) return "var(--secondary-background-color, #f5f5f5)";
+      if (temp == null || isNaN(temp)) return "var(--secondary-background-color, #f5f5f5)";
       const lo = 14, hi = 24;
       const t = Math.max(0, Math.min(1, (temp - lo) / (hi - lo)));
       return `rgb(${Math.round(30 + t * 200)},${Math.round(100 - t * 60)},${Math.round(200 - t * 180)})`;
@@ -5363,17 +5367,22 @@ class IHCPanel extends HTMLElement {
     // mode (weather-adjusted), plan variants replace the normal plan per day, an overnight
     // period's tail belongs to the day it started, gaps on a planned day show the
     // "Außerhalb der Heizzeiten" temperature.
-    const modeTemp = (m, p) => {
+    // Without the backend's *_temp_eff values (older backend, first seconds after a
+    // restart) a mode period shows its mode instead of a made-up temperature: the stored
+    // "temperature" of a mode period is stale, and 0 °C was shown before.
+    const modeTemp = (m) => {
       const t = { comfort: room.comfort_temp_eff ?? room.comfort_temp, eco: room.eco_temp_eff,
                   sleep: room.sleep_temp_eff, away: room.away_temp_eff }[m];
-      return t != null ? Math.round(t * 10) / 10 : (p ? (p.temperature ?? null) : null);
+      return t != null ? Math.round(t * 10) / 10 : null;
     };
     const periodTemp = (p) => {
       const m = p.mode || "manual";
       if (m === "manual") return p.temperature ?? null;
-      return Math.round(((modeTemp(m, p) ?? 0) + (parseFloat(p.offset) || 0)) * 10) / 10;
+      const t = modeTemp(m);
+      if (t == null) return { mode: m };
+      return Math.round((t + (parseFloat(p.offset) || 0)) * 10) / 10;
     };
-    const offTemp = modeTemp(room.ha_schedule_off_mode || "eco", null);
+    const offTemp = modeTemp(room.ha_schedule_off_mode || "eco");
     const span = (p) => {
       const [sh, sm] = (p.start || "0:0").split(":").map(Number);
       const [eh, em] = (p.end   || "0:0").split(":").map(Number);
@@ -5448,9 +5457,14 @@ class IHCPanel extends HTMLElement {
         const valInactive = ihcGridInactive[di][h];
         const haActive    = haGrids.find(hg => hg.grid[di][h] != null);
         let bg, label = "", opacity = "1";
-        const isOff = val != null && typeof val === "object";
+        const isOff = val != null && typeof val === "object" && "off" in val;
+        const isMode = val != null && typeof val === "object" && !!val.mode;
+        const fmt = (v) => typeof v === "object" ? (HA_MODE_STYLE[v.mode] || HA_MODE_STYLE.comfort).label : `${v} °C`;
         if (isOff) {
           bg = tempToColor(val.off); opacity = "0.45";
+        } else if (isMode) {
+          const s = HA_MODE_STYLE[val.mode] || HA_MODE_STYLE.comfort;
+          bg = s.color; label = s.label[0];
         } else if (val != null) {
           bg = tempToColor(val); label = val;
         } else if (valInactive != null) {
@@ -5461,7 +5475,9 @@ class IHCPanel extends HTMLElement {
         } else {
           bg = "var(--secondary-background-color, #f5f5f5)";
         }
-        const title = isOff ? `${val.off ?? "?"} °C (außerhalb der Heizzeiten)` : val != null ? `${val} °C` : valInactive != null ? `${valInactive} °C (Bedingung nicht erfüllt)` : haActive ? `HA: ${haActive.entityId} → ${haActive.mode}` : "—";
+        const title = isOff ? (val.off != null ? `${val.off} °C (außerhalb der Heizzeiten)` : "Außerhalb der Heizzeiten")
+          : val != null ? fmt(val) : valInactive != null ? `${fmt(valInactive)} (Bedingung nicht erfüllt)`
+          : haActive ? `HA: ${haActive.entityId} → ${haActive.mode}` : "—";
         return `<div title="${ihcEsc(title)}" style="flex:1;height:22px;background:${ihcEsc(bg)};opacity:${ihcEsc(opacity)};border-radius:2px;margin:1px;display:flex;align-items:center;justify-content:center;font-size:8px;color:rgba(0,0,0,0.55);font-weight:600">${ihcEsc(label)}</div>`;
       }).join("");
       return `<div style="display:flex;align-items:center;gap:0;margin-bottom:1px">

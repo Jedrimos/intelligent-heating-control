@@ -175,20 +175,43 @@ async def test_ha_schedule_variant_replaces_unconditional_entry(hass, setup_ihc,
 
 async def test_optimum_stop_keeps_the_current_target(hass, setup_ihc, freezer):
     """Optimum stop used to switch off whenever the room would coast down to the NEXT
-    (lower) target - giving up comfort for the rest of the period."""
-    at(freezer, 21, 0)
-    base(hass, t=20.4)
-    outdoor(hass, 0)
+    (lower) target - giving up comfort for the rest of the period. The first 2.9.0 fix
+    measured from the target itself and could then never trigger: it only runs with
+    demand > 0, i.e. below target - deadband. Checked in a real cycle, not by a direct call."""
+    at(freezer, 21, 0)                                   # period 17-22: 60 min left
+    base(hass, t=20.4)                                   # target 21, deadband 0.5 -> demand > 0
+    outdoor(hass, 10)                                    # curve correction 0
     coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz",
                                       schedules=[{"days": ALL, "periods": [period("17:00", "22:00")]}])],
-                                outdoor_temp_sensor="sensor.out", optimum_start_enabled=True)
-    rcfg = coord.get_room_config("wz")
-    coord.get_avg_cooling_rate = lambda rid: 0.15        # fast cooling: 3 K in the remaining hour
-    info = coord.get_optimum_stop_info("wz", 20.4, 0.0, rcfg, 21.0)
-    assert info["next_target"] is not None and info["active"] is False
-    coord.get_avg_cooling_rate = lambda rid: 0.005       # slow: stays within 0.5 K
-    info = coord.get_optimum_stop_info("wz", 20.9, 0.0, rcfg, 21.0)
-    assert info["active"] is True
+                                outdoor_temp_sensor="sensor.out", outdoor_temp_smoothing_minutes=0,
+                                optimum_start_enabled=True)
+    coord.get_avg_cooling_rate = lambda rid: 0.15        # fast: 1.6 K lost in the hour -> keep heating
+    await cycle(hass, coord)
+    wz = coord.data["rooms"]["wz"]
+    assert wz["target_temp"] == 21.0
+    assert wz["optimum_stop_active"] is False and wz["demand"] > 0
+    coord.get_avg_cooling_rate = lambda rid: 0.005       # slow: ends at 20.4 - 0.05 >= 20.0 -> stop
+    await cycle(hass, coord)
+    wz = coord.data["rooms"]["wz"]
+    assert wz["optimum_stop_active"] is True and wz["demand"] == 0
+
+
+async def test_optimum_stop_ignores_a_period_on_another_day(hass, setup_ihc, freezer):
+    """The successor used to be found by comparing clock strings: Wednesday's 22:00 period
+    counted as the direct follow-up of Tuesday's period ending at 22:00, so the room seemed
+    to stay warm and optimum stop never coasted. After Tuesday 22:00 the room drops to eco."""
+    at(freezer, 21, 0)                                   # Tuesday, period 17-22: 60 min left
+    base(hass, t=20.4)
+    outdoor(hass, 10)
+    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz", schedules=[
+        {"days": ["tue"], "periods": [period("17:00", "22:00")]},
+        {"days": ["wed"], "periods": [period("22:00", "23:00")]}])],
+        outdoor_temp_sensor="sensor.out", outdoor_temp_smoothing_minutes=0,
+        optimum_start_enabled=True)
+    coord.get_avg_cooling_rate = lambda rid: 0.005
+    await cycle(hass, coord)
+    wz = coord.data["rooms"]["wz"]
+    assert wz["optimum_stop_active"] is True and wz["demand"] == 0
 
 
 async def test_plan_variant_saved_by_the_panel_survives_and_applies(hass, setup_ihc, freezer):

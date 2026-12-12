@@ -144,9 +144,11 @@ async def setup_ihc(hass: HomeAssistant):
         hw = created.get("hw") or Hw(hass)
         created["hw"] = hw
         await hass.config.async_set_time_zone("Europe/Berlin")
+        minor_version = options.pop("_minor_version", 1)      # 1 = installed before 2.9.0
         opts = {"show_panel": False, "startup_grace_seconds": 0, "rooms": rooms}
         opts.update(options)
-        entry = MockConfigEntry(domain=DOMAIN, data={"outdoor_temp_sensor": options.get("outdoor_temp_sensor", "")}, options=opts)
+        entry = MockConfigEntry(domain=DOMAIN, data={"outdoor_temp_sensor": options.get("outdoor_temp_sensor", "")},
+                                options=opts, version=1, minor_version=minor_version)
         entry.add_to_hass(hass)
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

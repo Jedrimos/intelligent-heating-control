@@ -645,6 +645,10 @@ EXACT = {
     "💡 Zeiträume mit ✏️ Manuell heizen auf eine feste Gradzahl. Mit einem Modus folgen sie der Wohlfühltemperatur und dem Wetter.":
         "💡 Periods set to ✏️ Manual heat to fixed degrees. With a mode they follow the comfort temperature and the weather.",
     "Außerhalb der Heizzeiten": "Outside heating times",
+    "Komfort (Bedingung nicht erfüllt)": "Comfort (condition not met)",
+    "Eco (Bedingung nicht erfüllt)": "Eco (condition not met)",
+    "Schlaf (Bedingung nicht erfüllt)": "Sleep (condition not met)",
+    "Abwesend (Bedingung nicht erfüllt)": "Away (condition not met)",
     "Gilt an Tagen, für die der Plan Zeiträume hat, zwischen den Zeiträumen. Tage ganz ohne Plan heizen auf die Wohlfühltemperatur.":
         "Applies between the periods on days the plan has periods for. Days without any plan heat to the comfort temperature.",
     "Außerhalb der Heizzeiten (kein HA-Zeitplan an)": "Outside heating times (no HA schedule on)",

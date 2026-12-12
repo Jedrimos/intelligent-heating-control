@@ -69,6 +69,16 @@ class VacationManagerMixin:
             self._vacation_auto_active = False
             self.hass.async_create_task(self._async_save_runtime_state())
 
+    def _today_in_vacation_range(self) -> bool:
+        """True if today lies inside the configured vacation date range."""
+        cfg = self.get_config()
+        try:
+            vac_start = date.fromisoformat(cfg.get(CONF_VACATION_START, "") or "")
+            vac_end = date.fromisoformat(cfg.get(CONF_VACATION_END, "") or "")
+        except ValueError:
+            return False
+        return vac_start <= dt_util.now().date() <= vac_end
+
     def _vacation_range_key(self) -> str:
         cfg = self.get_config()
         return f"{cfg.get(CONF_VACATION_START, '')}|{cfg.get(CONF_VACATION_END, '')}"

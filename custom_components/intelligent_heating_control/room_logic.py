@@ -332,7 +332,7 @@ class RoomLogicMixin:
         suspected = ratio >= THERMAL_BRIDGE_RATIO_THRESHOLD and my_rate >= THERMAL_BRIDGE_MIN_RATE
         return {"suspected": suspected, "ratio": ratio}
 
-    OPTIMUM_STOP_MAX_DROP = 0.5   # K below the current target allowed at the end of a period
+    OPTIMUM_STOP_MAX_DROP = 0.5   # K below the lower deadband edge allowed at the end of a period
 
     def get_optimum_stop_info(
         self,
@@ -341,6 +341,7 @@ class RoomLogicMixin:
         outdoor_temp: Optional[float],
         room: dict,
         target_temp: Optional[float] = None,
+        deadband: float = 0.5,
     ) -> dict:
         """
         Optimum Stop – Abschaltzeit-Optimierung mit Thermischer Masse.
@@ -384,8 +385,12 @@ class RoomLogicMixin:
             # Only optimise within 90 min of period end to avoid false triggers
             return result
 
-        active_now = mgr.get_active_period(now=_now) or {}
-        next_period = mgr.get_next_period(now=_now)
+        # v2.9.0 – what follows is whatever the schedule says at the moment this period
+        # ends (asked for that moment, so a day change and that day's plan variants count).
+        # Comparing only the clock strings took a period on ANOTHER day that happens to
+        # start at the same time for the direct successor.
+        _end = _now + timedelta(minutes=minutes_until_change)
+        next_period = self._room_schedule_manager(room, _end).get_active_period(now=_end)
 
         # Resolve the period's mode to a temperature the same way _calculate_target_temp
         # does for the active period — the raw "temperature" field is only meaningful for
@@ -398,7 +403,7 @@ class RoomLogicMixin:
             ROOM_MODE_SLEEP:   sleep_base,
             ROOM_MODE_AWAY:    away_base,
         }
-        if next_period is not None and next_period.get("start") == active_now.get("end"):
+        if next_period is not None:
             next_mode = next_period.get("mode", "manual")
             if next_mode in mode_to_temp:
                 next_target = mode_to_temp[next_mode]
@@ -423,10 +428,12 @@ class RoomLogicMixin:
         result["predicted_temp"] = predicted_temp
         result["next_target"] = next_target
 
-        # v2.9.0 – stop only if the room stays within OPTIMUM_STOP_MAX_DROP of the CURRENT
-        # target until the period ends. It used to stop as soon as the room would coast down
-        # to the NEXT (lower) target, i.e. it gave up comfort for up to 90 minutes.
-        if target_temp is not None and predicted_temp >= target_temp - self.OPTIMUM_STOP_MAX_DROP:
+        # v2.9.0 – stop only if the room stays within OPTIMUM_STOP_MAX_DROP below the lower
+        # edge of the deadband of the CURRENT target until the period ends. It used to stop
+        # as soon as the room would coast down to the NEXT (lower) target, i.e. it gave up
+        # comfort for up to 90 minutes. This is only called with demand > 0, i.e. the room is
+        # already below target - deadband, so the limit must be measured from there.
+        if target_temp is not None and predicted_temp >= target_temp - deadband - self.OPTIMUM_STOP_MAX_DROP:
             result["active"] = True
 
         return result

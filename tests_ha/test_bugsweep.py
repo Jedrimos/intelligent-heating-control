@@ -114,6 +114,28 @@ async def test_vacation_return_preheat_does_not_flip_every_cycle(hass, setup_ihc
     assert coord.get_system_mode() == "vacation"
 
 
+async def test_vacation_picked_again_by_hand_still_ends_automatically(hass, setup_ihc, freezer):
+    """A guest evening during an automatic vacation, then "Urlaub" again by hand: the house
+    used to stay in vacation after the trip and the return pre-heat never ran."""
+    at(freezer, 12, day=22)
+    base(hass)
+    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")],
+                                vacation_start="2026-11-20", vacation_end="2026-11-27",
+                                vacation_return_preheat_days=2)
+    await cycle(hass, coord)
+    assert coord.get_system_mode() == "vacation"
+    coord.set_system_mode("guest")
+    await cycle(hass, coord)
+    coord.set_system_mode("vacation")
+    await cycle(hass, coord)
+    at(freezer, 12, day=26)                              # 1 day before the end -> pre-heat
+    await cycle(hass, coord)
+    assert coord.get_system_mode() == "auto"
+    at(freezer, 12, day=28)
+    await cycle(hass, coord)
+    assert coord.get_system_mode() == "auto"
+
+
 async def test_early_return_from_vacation_is_respected(hass, setup_ihc, freezer):
     """Back early: choosing "Auto" inside the vacation range used to be undone a minute
     later; a hand-picked mode used to be replaced by auto when the range ended."""
