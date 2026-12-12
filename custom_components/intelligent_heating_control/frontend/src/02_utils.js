@@ -644,6 +644,7 @@
       heating_active:            sw  ? sw.state === "on" : (a.heating_active || false),
       system_mode:               (sel && SYSTEM_MODE_LABEL_TO_KEY[sel.state]) || a.system_mode || "—",
       curve_target:              ct  ? (isNaN(parseFloat(ct.state)) ? null : parseFloat(ct.state)) : null,
+      curve_correction:          ct && typeof ct.attributes?.weather_correction === "number" ? ct.attributes.weather_correction : null,
       outdoor_temp:              ot  ? (isNaN(parseFloat(ot.state)) ? null : parseFloat(ot.state)) : null,
       rooms_demanding:           a.rooms_demanding || 0,
       summer_mode:               a.summer_mode || false,
@@ -679,6 +680,7 @@
       groups:                    a.groups || [],
       // v1.8 – Holiday calendar + Peak Shaving
       holiday_active:            a.holiday_active || false,
+      someone_home:              a.someone_home !== false,
       peak_shaving_active:       a.peak_shaving_active || false,
       // v1.8 – Hourly price forecast (from IHC Energie heute sensor)
       price_forecast:            ea.price_forecast || [],

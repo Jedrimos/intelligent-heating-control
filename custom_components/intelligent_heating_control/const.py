@@ -741,6 +741,9 @@ CONF_MIN_FLOW_ROOM: Final = "min_flow_room"          # room id that is never clo
 MAX_CLOSES_PER_CYCLE: Final = 2                      # valve "close" moves per 60 s cycle (no boiler cycling)
 # Room-temperature curve for NEW installs: the heat source's own flow curve already compensates
 # outdoor temperature; the room target only needs ~0.5 K per 10 K for colder walls.
+# v2.9.0 – the curve is the weather correction around this outdoor temperature: a room heats
+# to its own Wohlfühltemperatur at 10 °C outside, plus curve(outdoor) - curve(10 °C).
+CURVE_REFERENCE_OUTDOOR: Final = 10.0
 DEFAULT_HEATING_CURVE_FLAT: Final = [
     {"outdoor_temp": -20.0, "target_temp": 22.0},
     {"outdoor_temp": -10.0, "target_temp": 21.5},

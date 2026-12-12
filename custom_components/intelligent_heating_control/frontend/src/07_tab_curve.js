@@ -24,13 +24,34 @@
         <td><button class="btn btn-danger btn-icon" data-action="del-row">✕</button></td>
       </tr>`).join("");
 
+    // v2.9.0 – the curve is the weather correction: every room heats to its own
+    // Wohlfühltemperatur at 10 °C outside, plus (curve(outdoor) - curve(10 °C)).
+    const _interp = (x) => {
+      const pts = [...curve].sort((a, b) => a.outdoor_temp - b.outdoor_temp);
+      if (x <= pts[0].outdoor_temp) return pts[0].target_temp;
+      if (x >= pts[pts.length - 1].outdoor_temp) return pts[pts.length - 1].target_temp;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        if (x >= a.outdoor_temp && x <= b.outdoor_temp) {
+          return b.outdoor_temp === a.outdoor_temp ? a.target_temp
+            : a.target_temp + (x - a.outdoor_temp) / (b.outdoor_temp - a.outdoor_temp) * (b.target_temp - a.target_temp);
+        }
+      }
+      return pts[pts.length - 1].target_temp;
+    };
+    const _otNum = ot ? parseFloat(ot.state) : NaN;
+    const _corr = Number.isFinite(_otNum) ? Math.round((_interp(_otNum) - _interp(10)) * 10) / 10 : null;
+    const _corrTxt = _corr === null ? "—" : `${_corr > 0 ? "+" : ""}${_corr.toFixed(1)} K`;
+
     content.innerHTML = `
       <div class="card">
         <div class="card-title">📈 Raumtemperatur-Kurve</div>
         <div class="info-box">
-          Basis-Solltemperatur in Abhängigkeit der Außentemperatur.
+          Die Kurve sorgt für die Wetter-Korrektur: Bei 10 °C draußen heizt jedes Zimmer genau auf seine
+          Wohlfühltemperatur. Ist es kälter, hebt IHC um den Unterschied der Kurve gegenüber 10 °C an
+          (kalte Wände), ist es wärmer, senkt IHC ab. Nur die Form der Kurve zählt, nicht ihre Höhe.
           Jetzt: Außen <strong>${ot ? ihcEsc(ot.state) + " °C" : "—"}</strong>
-          → Ziel <strong>${ct ? ihcEsc(ct.state) + " °C" : "—"}</strong>
+          → Korrektur <strong>${ihcEsc(_corrTxt)}</strong>
         </div>
         <table class="curve-table">
           <thead><tr>

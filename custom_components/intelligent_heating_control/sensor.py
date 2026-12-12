@@ -291,6 +291,7 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "weather_entity_effective":    d.get("weather_entity_effective"),
             # v1.8 – Holiday calendar + Peak Shaving
             "holiday_active":              d.get("holiday_active", False),
+            "someone_home":                d.get("someone_home", True),
             "holiday_schedule_mode":       d.get("holiday_schedule_mode", "weekend"),
             "peak_shaving_active":         d.get("peak_shaving_active", False),
             # v1.7 – Heizgruppen (read by frontend panel)
@@ -507,6 +508,9 @@ class IHCCurveTargetSensor(_IHCBase, SensorEntity):
             curve_data = {}
         return {
             "curve_points": curve_data.get("points", []),
+            # v2.9.0 – the state is the raw curve value; what rooms get is this correction
+            # on top of their own Wohlfühltemperatur (0 at 10 °C outside)
+            "weather_correction": (self.coordinator.data or {}).get("curve_correction"),
         }
 
 

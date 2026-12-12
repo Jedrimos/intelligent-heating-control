@@ -37,6 +37,10 @@
       "ha_schedule": "📅 HA Zeitplan",
       "ha_schedule_eco": "📅 HA Zeitplan (Eco)",
       "ha_schedule_sleep": "📅 HA Zeitplan (Schlaf)",
+      "ha_schedule_away": "📅 HA Zeitplan (Abwesend)",
+      "schedule_eco": "📅 Zeitplan (Eco)",
+      "schedule_sleep": "📅 Zeitplan (Schlaf)",
+      "schedule_away": "📅 Zeitplan (Abwesend)",
     };
 
     // Which system modes fully override room modes? (must be defined before roomCards map)
@@ -357,7 +361,7 @@
           <div class="hero-label">Außen</div>
           <div class="hero-value" style="font-size:20px">
             ${g.outdoor_temp != null ? ihcEsc(g.outdoor_temp) + " °C" : "—"}
-            ${g.curve_target != null ? `<span style="font-size:13px;font-weight:400;color:var(--secondary-text-color);margin-left:4px" title="Heizkurven-Sollwert (→ TRV-Setpoint)">→ ${g.curve_target.toFixed(1)} °C</span>` : ""}
+            ${g.curve_correction != null ? `<span style="font-size:13px;font-weight:400;color:var(--secondary-text-color);margin-left:4px" title="Wetter-Korrektur: so viel wärmer (+) oder kühler (−) als ihre Wohlfühltemperatur heizen die Zimmer gerade">→ ${ihcEsc((g.curve_correction > 0 ? "+" : g.curve_correction < 0 ? "−" : "±") + Math.abs(g.curve_correction).toFixed(1))} K</span>` : ""}
           </div>
           ${g.efficiency_score != null ? `<div class="hero-sub">Effizienz: <strong style="color:${g.efficiency_score >= 80 ? "#66bb6a" : g.efficiency_score >= 50 ? "#ffa726" : "#ef5350"}">${g.efficiency_score.toFixed(0)} %</strong></div>` : ""}
         </div>

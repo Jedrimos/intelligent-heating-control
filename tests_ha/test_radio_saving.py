@@ -8,14 +8,16 @@ BERLIN = ZoneInfo("Europe/Berlin")
 
 
 async def test_target_hovering_at_rounding_boundary_is_not_sent_back_and_forth(hass, setup_ihc, freezer):
-    """Default curve: 10 °C → 20.5, 0 °C → 22.0, so 8.33 °C outside is exactly 20.75 °C.
+    """Default curve: 10 °C → 20.5, 0 °C → 22.0, so 8.33 °C outside is exactly 20.75 °C
+    (Wohlfühltemperatur 20.5 = the curve's own value at 10 °C, so target == curve).
     The outdoor temperature wobbling around that point used to send 20.5/21.0/20.5/..."""
     t = datetime(2026, 11, 24, 12, 0, tzinfo=BERLIN)
     freezer.move_to(t)
     trv(hass, "climate.trv_wz")
     temp_sensor(hass, "sensor.t_wz", 19.0)
     temp_sensor(hass, "sensor.out", 8.3)
-    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")], outdoor_temp_sensor="sensor.out", outdoor_temp_smoothing_minutes=0)
+    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz", comfort_temp=20.5)],
+                                outdoor_temp_sensor="sensor.out", outdoor_temp_smoothing_minutes=0)
     await cycle(hass, coord, 2)
     hw.clear()
     for i in range(10):

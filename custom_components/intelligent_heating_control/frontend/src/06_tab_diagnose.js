@@ -238,10 +238,11 @@
               <label>Zimmer mit Anforderung</label>
               <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${ihcEsc(g.rooms_demanding)}</div>
             </div>
-            ${g.curve_target != null ? `
+            ${g.curve_correction != null ? `
             <div class="settings-item">
-              <label>Raumtemperatur-Kurve Zieltemperatur</label>
-              <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${g.curve_target.toFixed(1)} °C</div>
+              <label>Wetter-Korrektur (Raumtemperatur-Kurve)</label>
+              <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${ihcEsc((g.curve_correction > 0 ? "+" : g.curve_correction < 0 ? "−" : "±") + Math.abs(g.curve_correction).toFixed(1))} K</div>
+              <span class="form-hint">auf die Wohlfühltemperatur jedes Zimmers · 0 bei 10 °C draußen</span>
             </div>` : ""}
             ${g.solar_power != null ? `
             <div class="settings-item">

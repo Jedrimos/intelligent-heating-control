@@ -317,7 +317,7 @@ class SolarCoverManagerMixin:
             return False  # can't tell - fail open, don't block automation on an unreadable cover
         pending = self._cover_cmd_pending.get(cover)
         if pending is None:
-            # v2.8.7 – the usual manual case: the cover reached IHC's position and was moved
+            # v2.9.0 – the usual manual case: the cover reached IHC's position and was moved
             # by hand afterwards. Only a command that never arrived used to count, so IHC
             # drove the cover straight back on the next cycle.
             confirmed = self._cover_confirmed.get(cover)

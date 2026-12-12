@@ -449,9 +449,10 @@ const STYLES = `
     color: var(--secondary-text-color);
   }
   .day-chip.selected { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-  .period-row { display: grid; grid-template-columns: 90px 90px 70px 60px 34px;
+  .period-row { display: grid; grid-template-columns: 92px 92px minmax(0, 1fr) 60px 34px;
                 gap: 5px; align-items: center; margin-bottom: 5px; }
-  .period-header { display: grid; grid-template-columns: 90px 90px 70px 60px 34px;
+  .period-row .form-select, .period-row .form-input { min-width: 0; }
+  .period-header { display: grid; grid-template-columns: 92px 92px minmax(0, 1fr) 60px 34px;
                    gap: 5px; font-size: 10px; font-weight: 700; color: var(--secondary-text-color);
                    margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
   .sched-block {
@@ -610,7 +611,15 @@ const STYLES = `
     .wx-tile { flex-direction: column; gap: 8px; }
     .wx-days { border-left: 0; padding-left: 0; border-top: 1px solid var(--divider-color, #e5e5e5); padding-top: 6px; }
     .settings-grid, .settings-grid-2 { grid-template-columns: 1fr; }
-    .period-row, .period-header { grid-template-columns: 80px 80px 65px 55px 30px; gap: 4px; }
+    /* phone: two lines per period – "from to ✕" / "mode offset" (v2.9.0, was overflowing) */
+    .period-row, .period-header { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px; gap: 4px;
+      grid-template-areas: "s e x" "m m o"; }
+    .period-row { padding-bottom: 6px; border-bottom: 1px dashed var(--divider-color, #e0e0e0); }
+    .period-row > :nth-child(1), .period-header > :nth-child(1) { grid-area: s; }
+    .period-row > :nth-child(2), .period-header > :nth-child(2) { grid-area: e; }
+    .period-row > :nth-child(3), .period-header > :nth-child(3) { grid-area: m; }
+    .period-row > :nth-child(4), .period-header > :nth-child(4) { grid-area: o; }
+    .period-row > :nth-child(5), .period-header > :nth-child(5) { grid-area: x; }
     .btn { min-height: 42px; }
     .form-input, .form-select { min-height: 42px; font-size: 16px; }
     .card { padding: 12px 14px; }

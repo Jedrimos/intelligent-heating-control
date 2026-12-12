@@ -119,7 +119,7 @@ class PresenceManagerMixin:
                     if elapsed < arrive_delay:
                         return
                 self._presence_arrive_pending_since = None
-                # v2.8.7 – only undo IHC's own "Abwesend": a mode chosen meanwhile through a
+                # v2.9.0 – only undo IHC's own "Abwesend": a mode chosen meanwhile through a
                 # path that does not clear the flag (guest mode) used to be replaced by auto.
                 if self._system_mode == SYSTEM_MODE_AWAY:
                     _LOGGER.info("IHC: Person arrived home – restoring auto mode")

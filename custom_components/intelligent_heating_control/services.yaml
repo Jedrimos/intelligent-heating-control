@@ -397,11 +397,20 @@ add_room:
         boolean:
     schedules:
       name: IHC-Zeitpläne
+      description: >-
+        Liste von Gruppen {days, periods, name?, condition_*}. Zeiträume {start, end, mode}
+        mit mode comfort/eco/sleep/away (Temperatur des Zimmers) oder manual + temperature.
+        Bedingung: condition_type entity/calendar/guest/holiday/home/nobody_home,
+        condition_entity, condition_state (mehrere mit Komma), condition_keyword (Kalender),
+        condition_replace true = Plan-Variante (ersetzt den normalen Plan an ihren Tagen).
       required: false
       selector:
         object:
     ha_schedules:
       name: HA-Zeitpläne
+      description: >-
+        Liste von {entity: schedule.*, mode} mit denselben condition_*-Feldern wie bei den
+        IHC-Zeitplänen (condition_replace = ersetzt die Einträge ohne Bedingung).
       required: false
       selector:
         object:
@@ -798,11 +807,20 @@ update_room:
         text:
     schedules:
       name: IHC-Zeitpläne
+      description: >-
+        Liste von Gruppen {days, periods, name?, condition_*}. Zeiträume {start, end, mode}
+        mit mode comfort/eco/sleep/away (Temperatur des Zimmers) oder manual + temperature.
+        Bedingung: condition_type entity/calendar/guest/holiday/home/nobody_home,
+        condition_entity, condition_state (mehrere mit Komma), condition_keyword (Kalender),
+        condition_replace true = Plan-Variante (ersetzt den normalen Plan an ihren Tagen).
       required: false
       selector:
         object:
     ha_schedules:
       name: HA-Zeitpläne
+      description: >-
+        Liste von {entity: schedule.*, mode} mit denselben condition_*-Feldern wie bei den
+        IHC-Zeitplänen (condition_replace = ersetzt die Einträge ohne Bedingung).
       required: false
       selector:
         object:

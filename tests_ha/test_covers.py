@@ -179,7 +179,7 @@ async def test_child_lock_leaves_covers_alone(hass, setup_ihc, freezer):
 
 
 async def test_manual_move_after_cover_reached_position_is_respected(hass, setup_ihc, freezer):
-    """v2.8.7 – the usual case: the shutter reached IHC's position and is moved by hand
+    """v2.9.0 – the usual case: the shutter reached IHC's position and is moved by hand
     later. Override detection only noticed a command that never arrived, so IHC drove the
     shutter straight back on the next cycle."""
     cover(hass, position=100)

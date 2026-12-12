@@ -10,16 +10,65 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ## [Unreleased]
 
 ### Geplant
-Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- & Anlagen-Manager.
+Siehe [ROADMAP.md](ROADMAP.md) – 3.0.0 wird der Heizkörper- & Anlagen-Manager.
 
 ---
 
-## [2.8.7] - 2026-12-12
+## [2.9.0] - 2026-12-12
 
-Fehlersuche über das ganze Repository. Alle Punkte haben ein neues Testszenario
-(`tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`).
+Zeitpläne mit Modi und Plan-Varianten, Rechenfehler bei der Zieltemperatur behoben, dazu eine
+Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hier mit drin).
+Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
+`tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests/test_schedule_variants.py`).
 
-### Behoben
+### ⚠️ Bitte nach dem Update prüfen
+- **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
+  im Komfort denselben Wert aus der Raumtemperatur-Kurve (z. B. 20,5 °C), egal was im Zimmer
+  eingestellt war – sobald es eine Außentemperatur gab, und die gibt es seit 2.6.0 immer
+  (Wetter-Fallback). Zimmer mit einer niedrigeren Wohlfühltemperatur (z. B. 18 °C) werden
+  deshalb ab jetzt kühler. Wer es dort wärmer möchte: die Wohlfühltemperatur im Zimmer anheben.
+- **Die Kurve liefert nur noch die Wetter-Korrektur:** Bei 10 °C draußen gilt genau die
+  Wohlfühltemperatur, ist es kälter, kommt der Unterschied der Kurve dazu (kalte Wände), ist es
+  wärmer, geht er ab. Nur die Form der Kurve zählt, nicht ihre Höhe. Das Dashboard zeigt neben
+  der Außentemperatur diese Korrektur in K statt des Kurvenwerts. Der Sensor
+  „IHC Heizkurven-Zieltemperatur“ bleibt unverändert (neues Attribut `weather_correction`).
+- **IHC-Wochenplan spart jetzt außerhalb der Zeiträume:** Zwischen den Zeiträumen heizte das
+  Zimmer bisher nach der Kurve, also den ganzen Tag Komfort. Jetzt gilt dort „Außerhalb der
+  Heizzeiten“ (Eco, Schlafen oder Abwesend – im Zeitplan wählbar). Tage ganz ohne Plan heizen
+  weiter auf die Wohlfühltemperatur.
+
+### Neu
+- **Wochenplan mit Modi statt Gradzahlen:** Pro Zeitraum Komfort, Eco, Schlafen oder Abwesend –
+  dann gilt die Temperatur des Zimmers samt Wetter-Korrektur. „✏️ Manuell“ bleibt für eine feste
+  Gradzahl. Der Import aus HA-Zeitplänen übernimmt den Modus, statt nach Grad zu fragen, und die
+  Wochenansicht zeigt die tatsächlichen Temperaturen der Modi und der Zeit dazwischen.
+- **Plan-Varianten** („wenn die Kids da sind, gilt ein anderer Plan“): Eine Gruppe mit Bedingung
+  kann den normalen Plan an ihren Tagen ersetzen, statt ihn nur zu ergänzen. Gilt für
+  IHC-Wochenpläne und HA-Zeitplan-Einträge.
+- **Mehr Bedingungen für Zeitpläne:** Entität mit Zustand (mehrere mit Komma, z. B. `home,on`),
+  Kalender-Termin (optional mit Stichwort, z. B. „Kids“), Gäste-Modus, Feiertag/Ferien, jemand
+  zu Hause, niemand zu Hause.
+- **Gäste-Plan:** Hat ein Zimmer eine Gruppe mit der Bedingung „Gäste-Modus“, folgt es im
+  Gäste-Modus diesem Plan statt pauschal Komfort.
+
+### Behoben – Rechen- und Ablauffehler
+- **Gruppen mit Bedingung wirkten nur, wenn sie oben standen:** Eine „Gäste“-Gruppe unter dem
+  normalen Plan wurde nie wirksam. Erfüllte Bedingungen gehen jetzt immer vor.
+- **Nacht-Zeiträume (z. B. 22–06 Uhr) am falschen Tag:** Der Teil nach Mitternacht hing am
+  neuen Tag – ein Mo–Fr-Plan heizte Sonntagnacht, aber nicht Freitagnacht. Die Nacht gehört
+  jetzt zum Tag, an dem sie beginnt, auch wenn am nächsten Tag eine Plan-Variante gilt.
+- **„Außerhalb der Heizzeiten: Abwesend“ ergab Eco.**
+- **Optimum-Stop schaltete zu früh ab:** Er beendete das Heizen schon, wenn die Restwärme bis
+  zum nächsten, niedrigeren Zeitraum reichte – der laufende Komfort-Zeitraum wurde dadurch bis
+  zu 1,5 Stunden vor seinem Ende kühler. Jetzt nur noch, wenn die Temperatur bis zum Ende
+  höchstens 0,5 K unter den aktuellen Sollwert fällt.
+- **Manuell endete durch Gruppen, deren Bedingung gar nicht erfüllt war** (ein Zeitraumwechsel
+  in einer inaktiven Gruppe zählte als Zeitplanwechsel).
+- Zeitplan-Bedingungen reagieren sofort, wenn sich die Bedingungs-Entität ändert.
+- Wochenplan auf dem Handy: Zeiträume zweizeilig, nichts läuft mehr seitlich aus dem Bild.
+- Englische Oberfläche: fehlende Übersetzungen in „Was IHC in diesem Zimmer nutzt“ ergänzt.
+
+### Behoben – Fehlersuche über das ganze Repository
 - **Manuell-Modus fiel nach einem HA-Neustart auf Auto zurück:** Hat ein Zimmer eine
   HA-Zeitplan-Entität, wurde „Manuell“ beendet, sobald diese Entität einen neuen Zeitstempel
   bekam – das passiert bei jedem Neustart (Zeitplan-Helfer lädt nach IHC) und wenn sie kurz

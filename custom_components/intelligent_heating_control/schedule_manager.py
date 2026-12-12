@@ -21,6 +21,49 @@ def _parse_time(time_str: str) -> time:
     return time(int(parts[0]), int(parts[1]))
 
 
+def period_active(start: time, end: time, now_t: time, weekday: int, days: list) -> bool:
+    """Is a period of a group with these weekdays active at weekday/now_t?
+
+    v2.9.0 – an overnight period (22:00-06:00) belongs to the day it starts on: its part after
+    midnight is checked against YESTERDAY. Before, a Mon-Fri group heated Sunday night after
+    midnight (Monday 03:00) but not Friday night (Saturday 03:00)."""
+    if start <= end:
+        return weekday in days and start <= now_t < end
+    if now_t >= start:
+        return weekday in days
+    if now_t < end:
+        return (weekday - 1) % 7 in days
+    return False
+
+
+def group_covers_day(group: dict, weekday: int) -> bool:
+    """True when the group has periods on this weekday (0 = Monday)."""
+    days = [WEEKDAY_MAP.get(d, -1) for d in group.get("days", []) or []]
+    return weekday in days and bool(group.get("periods"))
+
+
+def pick_schedule_groups(groups: list, condition, weekday: Optional[int] = None) -> list:
+    """Which schedule groups/entries apply now, in priority order.
+
+    `condition(group)` returns None (no condition: always applies), True or False.
+    - A group with a met condition comes before the unconditional plan, so it wins where
+      both have a period at the same time ("ergänzt den normalen Plan").
+    - A met group marked `condition_replace` is a plan variant ("statt des normalen Plans",
+      e.g. "kids are here"): on the days it covers, the unconditional groups are dropped.
+      `weekday` None (HA schedule entities have no days) = it always covers.
+    - Groups whose condition is not met are dropped."""
+    variants, extra, always = [], [], []
+    for g in groups or []:
+        c = condition(g)
+        if c is None:
+            always.append(g)
+        elif c:
+            (variants if g.get("condition_replace") else extra).append(g)
+    if any(weekday is None or group_covers_day(g, weekday) for g in variants):
+        return variants + extra
+    return extra + always + variants
+
+
 def interpolate_sleep_profile(profile: list, now: time) -> Optional[float]:
     """Interpolate a sleep-temperature profile ([{"time": "HH:MM", "temp": float}, ...])
     for the given time-of-night, wrapping across midnight since a night profile spans
@@ -78,8 +121,22 @@ class ScheduleManager:
       ]
     """
 
-    def __init__(self, schedules: list) -> None:
+    def __init__(self, schedules: list, tail_schedules: Optional[list] = None) -> None:
         self._schedules = schedules
+        # v2.9.0 – the groups that applied YESTERDAY. The after-midnight part of an overnight
+        # period belongs to the day it started, so it is taken from these (a plan variant
+        # starting today must not cut off last night's period). None = same list (old way).
+        self._tail_schedules = tail_schedules
+
+    @staticmethod
+    def _period_info(period: dict) -> dict:
+        return {
+            "temperature": float(period.get("temperature", 21.0)),
+            "offset": float(period.get("offset", 0.0)),
+            "start": period["start"],
+            "end": period["end"],
+            "mode": period.get("mode", "manual"),
+        }
 
     def get_active_period(self, now: Optional[datetime] = None) -> Optional[dict]:
         """
@@ -93,31 +150,29 @@ class ScheduleManager:
         weekday = now.weekday()  # 0=Mon, 6=Sun
         current_time = now.time().replace(second=0, microsecond=0)
 
+        split = self._tail_schedules is not None
         for schedule in self._schedules:
             days = [WEEKDAY_MAP.get(d, -1) for d in schedule.get("days", [])]
-            if weekday not in days:
-                continue
             for period in schedule.get("periods", []):
                 try:
                     start = _parse_time(period["start"])
                     end = _parse_time(period["end"])
                 except (KeyError, ValueError):
                     continue
-
-                # Handle overnight periods (e.g. 22:00 - 06:00)
-                if start <= end:
-                    active = start <= current_time < end
-                else:
-                    active = current_time >= start or current_time < end
-
-                if active:
-                    return {
-                        "temperature": float(period.get("temperature", 21.0)),
-                        "offset": float(period.get("offset", 0.0)),
-                        "start": period["start"],
-                        "end": period["end"],
-                        "mode": period.get("mode", "manual"),
-                    }
+                if split and start > end and current_time < end:
+                    continue  # last night's part - taken from yesterday's groups below
+                if period_active(start, end, current_time, weekday, days):
+                    return self._period_info(period)
+        for schedule in (self._tail_schedules or []):
+            days = [WEEKDAY_MAP.get(d, -1) for d in schedule.get("days", [])]
+            for period in schedule.get("periods", []):
+                try:
+                    start = _parse_time(period["start"])
+                    end = _parse_time(period["end"])
+                except (KeyError, ValueError):
+                    continue
+                if start > end and current_time < end and (weekday - 1) % 7 in days:
+                    return self._period_info(period)
         return None
 
     def get_upcoming_period(self, within_minutes: int, now: Optional[datetime] = None) -> Optional[dict]:

@@ -11,7 +11,7 @@
 die eine intelligente, raumbasierte Heizungssteuerung realisiert.
 
 - **Domain:** `intelligent_heating_control`
-- **Version:** `2.8.7`
+- **Version:** `2.9.0`
 - **Repository:** https://github.com/Jedrimos/intelligent-heating-control
 - **Aktiver Entwicklungs-Branch:** `claude/fix-ihc-climate-heating-l9eLh`
 - **Dateipfad:** `/home/user/intelligent-heating-control/`
@@ -254,6 +254,14 @@ this._modalOpen         // true wenn Add/Edit-Modal offen
   condition_state: "home"          // optional, default "on"
 }]
 // IHC-Perioden haben ebenfalls `mode` (comfort/eco/sleep/away/manual); `temperature` zählt nur bei mode "manual"
+
+// Bedingungen (seit 2.9.0, IHC-Gruppen UND HA-Einträge, Editor: _conditionEditorHtml in 08_modals.js):
+{ condition_type: "entity" | "calendar" | "guest" | "holiday" | "home" | "nobody_home" | "",
+  condition_entity: "binary_sensor.kids_da",  // entity/calendar
+  condition_state: "on",                      // entity: mehrere mit Komma ("home,on")
+  condition_keyword: "Kids",                  // calendar: Stichwort in Titel/Beschreibung
+  condition_replace: true }                   // Plan-Variante: ersetzt den normalen Plan
+// Ohne condition_type, aber mit condition_entity = alter Typ "entity" (abwärtskompatibel)
 ```
 
 ### Service-Calls (Frontend → Backend)
@@ -1442,7 +1450,8 @@ erst ausgewertet:
 1. Systemmodus **Aus** (`system_off`, oder `frost_protection` je nach `CONF_OFF_USE_FROST_PROTECTION`)
 2. Systemmodus **Abwesend** (`system_away`)
 3. Systemmodus **Urlaub** (`system_vacation`)
-4. Systemmodus **Gäste** (`guest_mode`)
+4. Systemmodus **Gäste** (`guest_mode`) – seit 2.9.0 nicht, wenn das Zimmer eine Zeitplan-Gruppe
+   mit Bedingung „Gäste-Modus“ hat (`_room_has_guest_plan`): dann folgt es diesem Plan (Stufe 16/17)
 5. Systemmodus **Heizen erzwungen** (`system_heat`)
 6. **Temperaturschwelle** `CONF_ROOM_TEMP_THRESHOLD` (`temp_threshold_override`) – Sicherheits-
    Boden, läuft bewusst VOR den Anwesenheits-Checks (7/8), damit er auch bei "niemand da" greift
@@ -1456,10 +1465,22 @@ erst ausgewertet:
 14. Zimmermodus **Schlafen** (`sleep`)
 15. Zimmermodus **Manuell** (`manual` – fällt ohne gespeicherten Wert auf `auto` zurück und
     läuft dann durch Stufe 16+)
-16. **HA-Zeitplan-Entitäten** (`ha_schedule`, Einträge mit Bedingung vor denen ohne) bzw. deren
-    Fallback (`ha_schedule_eco`/`ha_schedule_sleep`, inkl. ETA-Vorheizen `preheat`)
-17. **Internes IHC-Zeitplan** (`schedule`, inkl. Vorheizfenster `preheat`)
-18. **Heizkurve** als Default (`heating_curve`) – greift nur außerhalb jedes Zeitplans
+16. **HA-Zeitplan-Entitäten** (`ha_schedule`) bzw. deren Fallback „Außerhalb der Heizzeiten“
+    (`ha_schedule_eco`/`_sleep`/`_away` = `ha_schedule_off_mode`, inkl. ETA-Vorheizen `preheat`).
+    Reihenfolge seit 2.9.0 über `schedule_manager.pick_schedule_groups()`: erfüllte Bedingung vor
+    bedingungslos, eine erfüllte **Plan-Variante** (`condition_replace`) ersetzt die bedingungslosen
+    Einträge, unerfüllte fallen weg. Bedingungen: `room_logic._schedule_condition()`
+    (`condition_type` entity/calendar+`condition_keyword`/guest/holiday/home/nobody_home)
+17. **Internes IHC-Zeitplan** (`schedule`, inkl. Vorheizfenster `preheat`) – Gruppen über
+    `_room_schedule_manager()`: Plan-Varianten wie in 16, aber nur an den Tagen, an denen die
+    Variante Zeiträume hat; ein Nacht-Zeitraum gehört zum Starttag, sein Teil nach Mitternacht
+    kommt aus den Gruppen von gestern (`ScheduleManager(tail_schedules=…)`). Zwischen den
+    Zeiträumen eines geplanten Tages: `schedule_eco`/`_sleep`/`_away` (`ha_schedule_off_mode`,
+    seit 2.9.0 – vorher fiel das auf 18 = Komfort durch)
+18. **Heizkurve** als Default (`heating_curve`) – nur ohne Zeitplan bzw. an Tagen ganz ohne Plan:
+    Wohlfühltemperatur des Zimmers. **Komfort-Formel (seit 2.9.0, `_get_room_preset_temps`):**
+    `comfort_temp + curve(außen) − curve(CURVE_REFERENCE_OUTDOOR = 10 °C)` – die Kurve liefert nur
+    die Wetter-Korrektur (`curve_correction`); vorher ersetzte ihr Wert die Wohlfühltemperatur
 
 ### B) Nachträgliche Modifikatoren (`coordinator.py` `_process_room()`, nach A, in dieser Reihenfolge)
 
@@ -1511,7 +1532,9 @@ erst ausgewertet:
 30. TRV-Ventilposition-Blending (60 % Ventil + 40 % Temperaturdelta, siehe Kapitel 13)
 31. **Sicherheits-Gate**: Ist ≥ Soll − Totband → Demand zwingend 0
 32. **Optimum-Stop**: Nachlaufwärme reicht voraussichtlich → Demand zwingend 0 (übersprungen bei
-    Zimmermodus Aus/Manuell/Komfort)
+    Zimmermodus Aus/Manuell/Komfort). Seit 2.9.0 nur, wenn die vorhergesagte Temperatur am
+    Zeitraum-Ende ≥ aktueller Sollwert − `OPTIMUM_STOP_MAX_DROP` (0,5 K) – vorher reichte der
+    (niedrigere) Sollwert des nächsten Zeitraums
 33. (Phase 5) **Peak Shaving**: untere 50 % der anfordernden Zimmer auf max. 30 % gedeckelt, nur
     für die konfigurierte Verzögerung nach Heizstart
 
