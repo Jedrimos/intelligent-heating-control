@@ -29,6 +29,7 @@ from .manual_cause import LOG_MAXLEN
 from .comfort_physics import comfort_boost, felt as comfort_felt, running_mean as en16798_running_mean
 from .comfort_physics import CORNER_FRSI, mould_level, mould_step, surface_rh
 from . import setback as setback_mod, thermal_model as thermal_model_mod
+from . import heat_load as heat_load_mod, heat_output as heat_output_mod
 from .const import CURVE_REFERENCE_OUTDOOR  # °C: where the heating curve is "neutral"
 from .const import BACKUP_FORMAT
 from . import load_shedding as load_shed_mod, occupancy as occupancy_mod, solar_forecast as solar_forecast_mod
@@ -62,6 +63,9 @@ from .solar_cover_manager import SolarCoverManagerMixin
 
 from .const import (
     DISPLAY_TARGET_HOLD_FACTOR,
+    CONF_ROOM_OFFSET,
+    CONF_ROOM_QM,
+    CONF_FLOW_TEMP_SENSOR,
     CONF_MIN_FLOW_ROOM,
     MAX_CLOSES_PER_CYCLE,
     CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
@@ -377,6 +381,9 @@ class IHCCoordinator(
         self._mould_last_ts: Dict[str, float] = {}
         self._thermal_models: Dict[str, dict] = {}
         self._thermal_last: Dict[str, tuple] = {}
+        # v3.0.0 heat-load check: mean radiator output factor while heating (heat_load.py)
+        self._heat_conditions: Dict[str, dict] = {}
+        self._heat_check_summary: dict = {}
         self._model_warmup: Dict[str, float] = {}
         self._manual_log: list = []
         self._ihc_context_ids: deque = deque(maxlen=400)
@@ -769,6 +776,7 @@ class IHCCoordinator(
         self._week = dict(data.get("week") or {})
         self._mould_index = {k: float(v) for k, v in (data.get("mould_index") or {}).items()}
         self._thermal_models = {k: dict(v) for k, v in (data.get("thermal_models") or {}).items() if isinstance(v, dict)}
+        self._heat_conditions = {k: dict(v) for k, v in (data.get("heat_conditions") or {}).items() if isinstance(v, dict)}
         self._savings_prev = dict(data.get("savings_prev") or {})
         self._manual_log = [e for e in (data.get("manual_log") or []) if isinstance(e, dict)][-LOG_MAXLEN:]
         for _e in self._manual_log:
@@ -844,7 +852,7 @@ class IHCCoordinator(
         "room_runtime_yesterday", "boost_until", "room_pre_boost_mode", "temp_history",
         "target_history", "warmup_history", "warmup_history_by_temp", "demand_heatmap",
         "cooling_rate_history", "trv_offset_samples", "afterheat_samples", "hydraulic_stats",
-        "occupancy", "mould_index", "thermal_models",
+        "occupancy", "mould_index", "thermal_models", "heat_conditions",
     )
 
     def _runtime_state_data(self) -> dict:
@@ -915,6 +923,7 @@ class IHCCoordinator(
             "week": self._week,
             "mould_index": self._mould_index,
             "thermal_models": self._thermal_models,
+            "heat_conditions": self._heat_conditions,
             "savings_prev": self._savings_prev,
             "manual_log": self._manual_log[-LOG_MAXLEN:],
             # Automatic Heizperioden-Erkennung: rolling daily averages + hysteresis state
@@ -3582,17 +3591,27 @@ class IHCCoordinator(
         # RC model, one sample per SAMPLE_MINUTES
         if temp is not None and outdoor is not None:
             valve = trv_data.get("trv_avg_valve")
-            u = valve / 100.0 if valve is not None else (1.0 if trv_data.get("trv_any_heating") else 0.0)
+            # v3.0.0 – u is the radiator's heat output share, not the raw valve opening: output
+            # vs. opening is strongly concave (30 % open ≈ 50 % heat), a linear u made rooms that
+            # usually heat half-open look much stronger than they are (optimum start, heat check)
+            u = (heat_output_mod.valve_output_share(valve) if valve is not None
+                 else (1.0 if trv_data.get("trv_any_heating") else 0.0))
             s_proxy = self._solar_proxy(room)
+            flow, ret = self._current_flow_return(outdoor)
+            factor = heat_output_mod.output_factor(flow, ret, temp)
+            sample = (now, temp, outdoor, u, s_proxy, window_open, factor, valve is not None)
             prev = self._thermal_last.get(room_id)
             if prev is None:
-                self._thermal_last[room_id] = (now, temp, outdoor, u, s_proxy, window_open)
+                self._thermal_last[room_id] = sample
             elif now - prev[0] >= thermal_model_mod.SAMPLE_MINUTES * 60:
                 if not window_open and not prev[5]:
                     self._thermal_models[room_id] = thermal_model_mod.update(
                         self._thermal_models.get(room_id), prev[1], temp, prev[2], prev[3], prev[4],
                         (now - prev[0]) / 3600)
-                self._thermal_last[room_id] = (now, temp, outdoor, u, s_proxy, window_open)
+                    self._heat_conditions[room_id] = heat_load_mod.update_conditions(
+                        self._heat_conditions.get(room_id), prev[6], prev[3], prev[7]
+                    ) or self._heat_conditions.get(room_id)
+                self._thermal_last[room_id] = sample
             model = self._thermal_models.get(room_id)
             p = thermal_model_mod.params(model)
             if p:
@@ -3617,6 +3636,69 @@ class IHCCoordinator(
             if adv:
                 out["setback_advice"] = adv
         return out
+
+    # ── v3.0.0 heat-load and radiator check (hints only, see heat_load.py) ─────────
+    def _heat_check_room(self, room: dict) -> dict:
+        room_id = room.get(CONF_ROOM_ID, "")
+        model = self._thermal_models.get(room_id) or {}
+        theta = model.get("theta") or [0, 0, 0]
+        params = {"a": theta[0], "b": theta[1], "n": model.get("n", 0)}
+        p = self._heating_params()
+        # what the room should reach on the coldest day: Wohlfühltemperatur + weather correction
+        comfort = (self._get_room_preset_temps(room, heat_output_mod.DESIGN_OUTDOOR)[0]
+                   + float(room.get(CONF_ROOM_OFFSET, 0.0) or 0.0))
+        rated = float(room.get(CONF_RADIATOR_KW, DEFAULT_RADIATOR_KW) or 0.0)
+        explicit = rated > 0 and rated != DEFAULT_RADIATOR_KW
+        return heat_load_mod.check_room(
+            params, self._heat_conditions.get(room_id), comfort, p["design_flow"], p["spread"],
+            rated_kw=rated if explicit else None, area_m2=float(room.get(CONF_ROOM_QM, 0.0) or 0.0),
+            model_samples_needed=thermal_model_mod.MIN_SAMPLES)
+
+    def _update_heat_check(self, room_data: Dict[str, dict]) -> None:
+        checks = {}
+        for room in self.get_rooms():
+            rid = room.get(CONF_ROOM_ID, "")
+            if rid not in room_data:
+                continue
+            checks[rid] = self._heat_check_room(room)
+            room_data[rid]["heat_check"] = checks[rid]
+        self._heat_check_summary = heat_load_mod.summarize(checks, self._heating_params()["design_flow"])
+
+    def build_heat_check_report(self) -> dict:
+        """Dienst heat_check_report: the check as data + a Markdown report for the installer."""
+        p = self._heating_params()
+        en = not str(self.hass.config.language or "de").lower().startswith("de")
+        system_names = {
+            "gas": ("Gas", "gas"), "oil": ("Öl", "oil"), "pellets": ("Pellets", "pellets"),
+            "heatpump": ("Wärmepumpe", "heat pump"), "district": ("Fernwärme", "district heating"),
+            "electric": ("Strom", "electric"),
+        }
+        rooms_data = (self.data or {}).get("rooms", {}) if isinstance(self.data, dict) else {}
+        rows, checks = [], {}
+        for room in self.get_rooms():
+            rid = room.get(CONF_ROOM_ID, "")
+            check = self._heat_check_room(room)
+            checks[rid] = check
+            rated = float(room.get(CONF_RADIATOR_KW, DEFAULT_RADIATOR_KW) or 0.0)
+            explicit = rated > 0 and rated != DEFAULT_RADIATOR_KW
+            hint = (rooms_data.get(rid) or {}).get("hydraulic_hint")
+            rows.append({
+                "id": rid, "name": room.get(CONF_ROOM_NAME, rid), "check": check,
+                "radiator_kw": round(self._get_room_radiator_kw(room), 2) or None, "radiator_set": explicit,
+                "area": float(room.get(CONF_ROOM_QM, 0.0) or 0.0) or None,
+                "hint": {"too_little": self._t("bekommt zu wenig Heizwasser", "gets too little hot water"),
+                         "too_much": self._t("bekommt mehr Heizwasser als nötig", "gets more hot water than needed"),
+                         }.get(hint, ""),
+            })
+        summary = heat_load_mod.summarize(checks, p["design_flow"])
+        meta = {
+            "date": dt_util.now().strftime("%Y-%m-%d"),
+            "system": system_names.get(p["system"], (p["system"], p["system"]))[1 if en else 0],
+            "design_flow": p["design_flow"], "spread": p["spread"],
+            "flow_basis": "sensor" if self.get_config().get(CONF_FLOW_TEMP_SENSOR) else "estimate",
+        }
+        return {"summary": summary, "rooms": rows, "meta": meta,
+                "markdown": heat_load_mod.report_markdown(rows, summary, meta, en=en)}
 
     def _solar_proxy(self, room: dict) -> float:
         orientation = room.get(CONF_WINDOW_ORIENTATION, "")
@@ -3942,6 +4024,7 @@ class IHCCoordinator(
             rdata_h["hydraulic_valve_avg"] = round(st["avg"]) if st else None
             rdata_h["hydraulic_hours"] = round(st["n"] / 60, 1) if st else 0
         self._flow_recommendation = flow_recommendation(hyd_input)
+        self._update_heat_check(room_data)
 
         # v2.7 – Spar-Bilanz (only while heating would be needed at all)
         self._update_savings(room_data, ctx.get("outdoor_temp"),
@@ -4075,6 +4158,7 @@ class IHCCoordinator(
             "heating_efficiency": self._heating_params()["efficiency"],
             "flow_temp_now": self._flow_temp_now,
             "flow_recommendation": self._flow_recommendation,
+            "heat_check": self._heat_check_summary,
             "savings": self._savings_summary(),
             "manual_log": list(reversed(self._manual_log[-10:])),
             "load_shed_active": self._load_shed_active,

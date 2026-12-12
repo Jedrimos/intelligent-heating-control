@@ -567,6 +567,18 @@ const STYLES = `
     .upg-comfort.form-input { width: 58px; padding: 4px; }
   }
   /* ── Aufs Handy (v3.0.0) ──────────────────────────────────────────────── */
+  .hc-verdict { border-radius: 10px; padding: 10px 12px; margin: 4px 0 8px; font-size: 13px;
+    background: color-mix(in srgb, var(--hc-c, #9e9e9e) 12%, transparent); border-left: 4px solid var(--hc-c, #9e9e9e); }
+  .hc-verdict.hc-good { --hc-c: #2e7d32; }
+  .hc-verdict.hc-ok { --hc-c: #f9a825; }
+  .hc-verdict.hc-upgrade { --hc-c: #c62828; }
+  .hc-line { font-size: 13px; margin: 4px 0; }
+  .hc-dim { color: var(--secondary-text-color); }
+  .hc-line.hc-dim { font-size: 12px; }
+  .hc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .hc-table td { padding: 3px 4px; text-align: right; }
+  .hc-table td:first-child { text-align: left; }
+  .hc-table tr:first-child td { color: var(--secondary-text-color); }
   .push-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
   .settings-item label.push-opt { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; cursor: pointer;
     font-size: 13px; font-weight: 400; color: var(--primary-text-color); }

@@ -33,6 +33,8 @@ auf dem Tisch liegen.
 - Ungespeicherte Änderungen im Zimmer werden markiert, IHC fragt vor dem Verlassen.
 - Wochenplan aller Zimmer (Heatmap) mit „Was wäre wenn“ (Gäste, Kids da, niemand zu Hause …).
 - Hinweise aufs Handy mit Knöpfen (erinnern, 1 h heizen, zurück auf Auto), Ruhezeit, nur zu Hause.
+- Heizkörper-Check für kalte Tage: reicht jeder Heizkörper bei −12 °C, nötige Vorlauftemperatur,
+  „passt eine Wärmepumpe?“, Heizlast, Bericht für den Heizungsbauer (Punkt 1 aus Teil 2).
 
 Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
 Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
@@ -51,9 +53,9 @@ Ergebnis der Heizungsbauer-Durchsicht (2026-11-29). Alles, was in die Anlage ein
 Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen über die Issue-Vorlage
 „🧪 Beta-Rückmeldung“** entscheiden, wann etwas aus der Beta kommt. Reihenfolge = Priorität:
 
-1. **Heizlast- und Heizkörper-Check** (nur Hinweise): Heizkörper-Leistung bei der aktuellen
-   Vorlauftemperatur vs. gemessener Wärmebedarf des Zimmers → „Wärmepumpen-tauglich?“, „dieser
-   Heizkörper ist zu klein“, Bericht für den Heizungsbauer (PDF/Markdown).
+1. ✅ **Heizlast- und Heizkörper-Check** (nur Hinweise, umgesetzt in Teil 1: `heat_load.py`,
+   Tab „Analyse“, Dienst `heat_check_report` mit Markdown-Bericht). Offen: PDF statt Markdown,
+   Vorlauf-/Rücklauffühler (Punkt 4) würden die Schätzung der Wassertemperaturen ersetzen.
 2. **Bedarfsgeführte Vorlauftemperatur** über OpenTherm Gateway, EMS-ESP, ebusd oder
    Wärmepumpen-Integrationen: das am meisten fordernde Zimmer bestimmt den Vorlauf, mit festen
    Ober-/Untergrenzen und Rückfall auf die Kesselkurve.

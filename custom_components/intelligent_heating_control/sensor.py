@@ -463,6 +463,7 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "energy_meter_entity":             cfg.get("energy_meter_entity", ""),
             "flow_temp_now":                   (self.coordinator.data or {}).get("flow_temp_now"),
             "flow_recommendation":             (self.coordinator.data or {}).get("flow_recommendation"),
+            "heat_check":                      (self.coordinator.data or {}).get("heat_check") or {},
             "savings":                         (self.coordinator.data or {}).get("savings"),
             "manual_log":                      (self.coordinator.data or {}).get("manual_log") or [],
             "load_shed_active":                bool((self.coordinator.data or {}).get("load_shed_active")),

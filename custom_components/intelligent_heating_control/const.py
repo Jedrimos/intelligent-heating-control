@@ -773,3 +773,6 @@ DEFAULT_PUSH_QUIET_END: Final = "07:00"
 CONF_PUSH_ONLY_HOME: Final = "push_only_home"        # only phones whose device tracker is home
 DEFAULT_PUSH_ONLY_HOME: Final = False
 SERVICE_PUSH_TEST: Final = "push_test"
+# v3.0.0 – heat-load and radiator check (heat_load.py): answer-only service with the data
+# and a Markdown report for the heating installer
+SERVICE_HEAT_CHECK_REPORT: Final = "heat_check_report"

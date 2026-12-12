@@ -305,6 +305,7 @@
         })()}
         ${room.external_sensor_sync ? row(true, "🌡️", "Raumfühler im Thermostat", "Das Thermostat regelt mit der echten Raumtemperatur.") : ""}
         ${room.wakeup_enabled ? row(true, "⏰", "Warm aufwachen", "Warm, wenn der Handy-Wecker klingelt.") : ""}
+        ${room.heat_check?.status === "too_small" ? row(false, "🔥", "Heizkörper zu klein für kalte Tage", "💡 Bei −12 °C draußen wird es hier voraussichtlich nicht warm genug. Details und ein Bericht für den Heizungsbauer: Tab „Analyse“ → Heizkörper-Check.") : ""}
         ${room.hydraulic_hint === "too_little" ? row(false, "🔧", "Bekommt zu wenig Heizwasser", "💡 Ventil oft ganz offen und trotzdem zu kalt – Voreinstellung am Ventilunterteil höher stellen (hydraulischer Abgleich).") : ""}
         ${room.hydraulic_hint === "too_much" ? row(false, "🔧", "Bekommt mehr Heizwasser als nötig", "💡 Ventil öffnet kaum – Voreinstellung am Ventilunterteil kleiner stellen, dann bleibt mehr für die anderen Zimmer.") : ""}
         ${room.afterheat_overshoot ? row(true, "♨️", `Restwärme: +${room.afterheat_overshoot} °C`, "Der Heizkörper heizt so viel nach – IHC schließt das Ventil entsprechend früher.") : ""}
@@ -530,6 +531,7 @@
         mould_index:          state.attributes.mould_index ?? null,
         mould_level:          state.attributes.mould_level || null,
         thermal_model:        state.attributes.thermal_model || null,
+        heat_check:           state.attributes.heat_check || null,
         model_warmup_minutes: state.attributes.model_warmup_minutes ?? null,
         setback_advice:       state.attributes.setback_advice || null,
         min_flow_active:      state.attributes.min_flow_active === true,
@@ -644,6 +646,7 @@
       outdoor_temp_source:       a.outdoor_temp_source || null,
       flow_temp_now:             a.flow_temp_now ?? null,
       flow_recommendation:       a.flow_recommendation || null,
+      heat_check:                a.heat_check || {},
       heating_system:            a.heating_system || "gas",
       savings:                   a.savings || null,
       manual_log:                a.manual_log || [],

@@ -51,6 +51,8 @@ Komforttemperatur, jeweils mit einstellbarer Obergrenze. Zusätzlich lernt IHC p
 | ♨️ **Restwärme nutzen** | Lernt, wie stark jeder Heizkörper nachheizt, und schließt das Ventil entsprechend früher |
 | 💶 **Spar-Bilanz & Monatsbericht** | Was IHC wodurch gespart hat (kWh/€), monatlich als Benachrichtigung |
 | 🔧 **Hydraulik-Check** | Erkennt schlecht versorgte Zimmer und eine zu hohe Vorlauftemperatur |
+| 🔥 **Heizkörper-Check** | Reicht jeder Heizkörper bei −12 °C? Nötige Vorlauftemperatur, „passt eine Wärmepumpe?“, Heizlast – gemessen statt geschätzt, mit Bericht für den Heizungsbauer |
+| 📱 **Hinweise aufs Handy** | Push über die HA-App mit Knöpfen (in 30 min erinnern, 1 h heizen, zurück auf Auto), Ruhezeit |
 | ⚠️ **Sicherheitsmodus** | Eingefrorene oder ausgefallene Raumthermometer werden erkannt, das Thermostat übernimmt |
 | 🧩 **Für Einsteiger & Bastler** | Zimmer werden automatisch aus HA-Bereichen erkannt; einfache Ansicht mit dem Nötigsten, Expertenansicht mit allem. Ohne Außensensor → Wettervorhersage, ohne Fensterkontakt → Temperatursturz-Erkennung |
 | 🩺 **Diagnose-Download** | Konfiguration + Live-Entscheidung pro Zimmer als JSON für Bug-Reports (Geräte & Dienste → IHC → ⋮) |

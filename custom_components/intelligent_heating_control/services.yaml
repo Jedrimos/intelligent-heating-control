@@ -2437,6 +2437,14 @@ dismiss_upgrade_notice:
     Der Update-Assistent öffnet sich danach nicht mehr von selbst. In den Einstellungen
     (Sicherung) bleibt er erreichbar.
 
+heat_check_report:
+  name: Heizkörper-Check (Bericht)
+  description: >-
+    Liefert als Antwort den Heizlast- und Heizkörper-Check: pro Zimmer, ob der Heizkörper an
+    kalten Tagen (-12 °C) reicht, welche Vorlauftemperatur das Zimmer dann braucht und – wenn
+    die Heizkörperleistung eingetragen ist – die Heizlast. Dazu ein Bericht für den
+    Heizungsbauer als Markdown-Text (markdown). Nur Hinweise, IHC verstellt nichts.
+
 push_test:
   name: Test-Push senden
   description: >-

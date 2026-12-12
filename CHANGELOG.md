@@ -22,7 +22,8 @@ Zeitpläne mit Modi und Plan-Varianten, Rechenfehler bei der Zieltemperatur beho
 Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hier mit drin).
 Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 `tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests_ha/test_backup.py`,
-`tests_ha/test_curve.py`, `tests_ha/test_push.py`, `tests/test_schedule_variants.py`).
+`tests_ha/test_curve.py`, `tests_ha/test_push.py`, `tests_ha/test_heat_check.py`,
+`tests/test_schedule_variants.py`, `tests/test_heat_load.py`).
 
 ### ⚠️ Bitte nach dem Update prüfen
 - **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
@@ -95,6 +96,17 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   Handy. Ein Hinweis, der schon da ist, wird nur aktualisiert und klingelt nicht erneut. Der
   Knopf „Test senden“ prüft die Einrichtung. Ohne ausgewähltes Handy ändert sich nichts – alles
   bleibt wie bisher in der Glocke von Home Assistant.
+- **Heizkörper-Check für kalte Tage (Tab „Analyse“):** IHC beantwortet aus dem, was es beim
+  Heizen lernt, ob jeder Heizkörper bei −12 °C draußen noch reicht, welche Temperatur das Zimmer
+  dann erreicht und welche Vorlauftemperatur es braucht. Daraus folgt für das ganze Haus „passt
+  eine Wärmepumpe?“ (bis 45 °C gut, bis 55 °C geeignet, darüber erst Heizkörper vergrößern – mit
+  den betroffenen Zimmern) und ob die Heizkurve an kalten Tagen tiefer liegen könnte. Die
+  Heizkörperleistung muss dafür nicht bekannt sein; ist sie eingetragen, kommt die Heizlast in
+  Watt dazu (mit Plausibilitäts-Hinweis bei unrealistischen W/m²). Zimmer, deren Thermostat keine
+  Ventilöffnung meldet, gelten nie als „zu klein“, sondern als „unsicher“. Ein Knopf lädt einen
+  Bericht für den Heizungsbauer herunter (Markdown, Dienst `heat_check_report`). Ein zu kleiner
+  Heizkörper erscheint auch im Zimmer unter „Was IHC in diesem Zimmer nutzt“. Nur Hinweise – IHC
+  verstellt nichts.
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &
@@ -158,6 +170,11 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 - **Manuell endete durch Gruppen, deren Bedingung gar nicht erfüllt war** (ein Zeitraumwechsel
   in einer inaktiven Gruppe zählte als Zeitplanwechsel).
 - Zeitplan-Bedingungen reagieren sofort, wenn sich die Bedingungs-Entität ändert.
+- **Gelerntes Raum-Modell überschätzte Heizkörper:** Es wertete die Ventilöffnung als Heizleistung
+  (30 % offen = 30 % Wärme). Ein Heizkörper gibt bei 30 % Öffnung aber schon etwa die Hälfte
+  seiner Wärme ab – Zimmer, die meist halb offen heizen, wirkten dadurch deutlich stärker, und
+  die Vorheizzeit aus dem Modell fiel zu kurz aus. Das Modell lernt jetzt mit dem Wärmeanteil
+  (wie die Verbrauchsschätzung) und passt sich in ein bis zwei Tagen neu an.
 - Wochenplan auf dem Handy: Zeiträume zweizeilig, nichts läuft mehr seitlich aus dem Bild.
 - Englische Oberfläche: fehlende Übersetzungen in „Was IHC in diesem Zimmer nutzt“ ergänzt.
 

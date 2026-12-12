@@ -1462,6 +1462,16 @@ gesetzt in Phase D Zweig 40 `_apply_direct_valve`), `load_shedding.py`, `weekly_
 DIN 4108-2, Schimmel-Index VTT-ähnlich, EN-16798-Gleitmittel), `thermal_model.py` (RLS-1R1C,
 `coordinator._update_room_science` sammelt alle 10 min, persistiert `thermal_models`,
 `_model_warmup` fließt in Optimum-Start in `room_logic`), `setback.py`. Repair `mould_risk`.
+Seit 3.0.0 ist `u` im RC-Modell der Wärmeanteil (`heat_output.valve_output_share`), nicht die
+rohe Ventilöffnung – neue Nutzer des Modells (b = Erwärmung bei voller Leistung) rechnen damit.
+**Heizkörper-Check (3.0.0):** `heat_load.py` (HA-frei). `rise = b/a` aus dem RC-Modell ×
+EN-442-Leistungsfaktor-Verhältnis (Auslegung ÷ zuletzt) → reicht der Heizkörper bei
+`DESIGN_OUTDOOR` (−12 °C), nötige Vorlauftemperatur; die Heizkörperleistung kürzt sich heraus
+und wird nur für die Heizlast in W gebraucht (nur wenn `radiator_kw` ausdrücklich gesetzt).
+Der Mittelwert des Leistungsfaktors beim Heizen steckt in `_heat_conditions` (persistiert als
+`heat_conditions`, gesammelt mit jeder RC-Probe). Ohne Ventil-Signal nie „zu klein“ (Status
+`unsure`), Haus-Urteil nur aus Zimmern mit Ventil-Signal. Ergebnis: `rdata["heat_check"]`,
+Sensor-Attribut `heat_check`, Dienst `heat_check_report` (Markdown aus `report_markdown`).
 `coordinator.resolve_room_id()` macht Services namensfähig (Sprachbefehle, Blueprint unter
 `blueprints/automation/intelligent_heating_control/ihc_voice.yaml`).
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
