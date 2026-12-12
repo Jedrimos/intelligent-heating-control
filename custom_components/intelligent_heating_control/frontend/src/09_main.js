@@ -123,7 +123,7 @@ class IHCPanel extends HTMLElement {
         </button>
         <span class="topbar-title">Intelligent Heating Control</span>
         <button class="ui-mode-toggle" id="ihc-ui-mode" title="Zwischen einfacher Ansicht und allen Einstellungen umschalten"></button>
-        <span class="topbar-version">v2.8.6</span>
+        <span class="topbar-version">v3.0.0</span>
       `;
       shadow.appendChild(topbar);
       // Einfach/Experte (v2.6): beginners only see what they need, tinkerers get everything
@@ -135,6 +135,7 @@ class IHCPanel extends HTMLElement {
       };
       paintModeBtn();
       modeBtn.addEventListener("click", () => {
+        if (!this._confirmLeaveSettings()) return;   // re-render would drop unsaved input
         this._setUiMode(this._uiMode() === "simple" ? "expert" : "simple");
         paintModeBtn();
         if (this._uiMode() === "simple" && ["analyse", "curve"].includes(this._activeTab)) {
@@ -189,6 +190,7 @@ class IHCPanel extends HTMLElement {
     // Tab switching – NO full re-render, only update active class + content
     panel.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("click", () => {
+        if (tab.dataset.tab !== this._activeTab && !this._confirmLeaveSettings()) return;
         this._activeTab = tab.dataset.tab;
         this._updateActiveTab();
         this._renderTabContent();

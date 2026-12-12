@@ -34,7 +34,6 @@ from .const import (
     CONF_SOLAR_WEATHER_RESUME_MINUTES,
     DEFAULT_SOLAR_WEATHER_RESUME_MINUTES,
     DEFAULT_SOLAR_WIND_SPEED_THRESHOLD,
-    CONF_WEATHER_ENTITY,
     CONF_SUN_ENTITY,
     CONF_COMFORT_TEMP,
     DEFAULT_COMFORT_TEMP,
@@ -100,6 +99,7 @@ SOLAR_UNSAFE_WEATHER_CONDITIONS = frozenset({
 # Rollo-Backlog (2026-10-15): tuning constants for the four extensions below.
 LUX_BUFFER_MAXLEN = 30  # ~30 min at one reading/update-cycle, matches the researched Loxone example
 COVER_OVERRIDE_CONFIRM_SECONDS = 90  # grace period for a cover to physically reach a sent position
+COVER_POSITION_TOLERANCE = 2         # % - covers often report 59/61 for a commanded 60
 EVENING_PRIVACY_MORNING_CUTOFF = dt_time(6, 0)  # "time" mode: privacy window ends here at the latest
 
 
@@ -283,7 +283,11 @@ class SolarCoverManagerMixin:
     def _record_cover_command(self, cover: str, position: int) -> None:
         """Remember a position IHC just sent, for the override-confirmation check below."""
         from homeassistant.util import dt as dt_util  # local: keep this module HA-free at import time
+        pending = self._cover_cmd_pending.get(cover)
+        if pending is not None and pending["position"] == position:
+            return  # same command again: keep the first send time, or a blocked motor is never noticed
         self._cover_cmd_pending[cover] = {"position": position, "sent_at": dt_util.utcnow()}
+        self._cover_confirmed.pop(cover, None)
 
     def _is_cover_overridden(self, cover: str) -> bool:
         """Confirmation-based manual-override detection, same idea as the existing TRV override
@@ -306,15 +310,25 @@ class SolarCoverManagerMixin:
             else:
                 return True
 
-        pending = self._cover_cmd_pending.get(cover)
-        if pending is None:
-            return False
         state = self.hass.states.get(cover)
         current_position = state.attributes.get("current_position") if state else None
         if current_position is None:
             return False  # can't tell - fail open, don't block automation on an unreadable cover
-        if current_position == pending["position"]:
+        pending = self._cover_cmd_pending.get(cover)
+        if pending is None:
+            # v3.0.0 – the usual manual case: the cover reached IHC's position and was moved
+            # by hand afterwards. Only a command that never arrived used to count, so IHC
+            # drove the cover straight back on the next cycle.
+            confirmed = self._cover_confirmed.get(cover)
+            if confirmed is not None and abs(current_position - confirmed) > COVER_POSITION_TOLERANCE:
+                self._cover_confirmed.pop(cover, None)
+                self._cover_override_since[cover] = now
+                _LOGGER.debug("IHC: cover %s moved by hand (%s -> %s)", cover, confirmed, current_position)
+                return True
+            return False
+        if abs(current_position - pending["position"]) <= COVER_POSITION_TOLERANCE:
             self._cover_cmd_pending.pop(cover, None)
+            self._cover_confirmed[cover] = pending["position"]
             return False
         if (now - pending["sent_at"]).total_seconds() < COVER_OVERRIDE_CONFIRM_SECONDS:
             return False  # still waiting for the motor to reach the sent position
@@ -498,7 +512,9 @@ class SolarCoverManagerMixin:
                 if position is None:
                     continue
                 current_position = cover_state.attributes.get("current_position") if cover_state else None
-                if current_position == position:
+                if current_position is not None and abs(current_position - position) <= COVER_POSITION_TOLERANCE:
+                    if cover not in self._cover_cmd_pending:
+                        self._cover_confirmed[cover] = position  # where IHC wants it - a later hand move counts
                     continue  # already there - avoid redundant service calls
                 self._record_cover_command(cover, position)
                 self.hass.async_create_task(

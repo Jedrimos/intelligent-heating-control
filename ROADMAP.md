@@ -9,7 +9,7 @@ auf dem Tisch liegen.
 > erschienene Release **2.0.0** (TRV-only – Heizungsschalter-/Switch-Modus, Wärmeerzeuger-Modus
 > und aktive Kühlung entfernt, erster Release seit v1.9.2) hatte mit den damals so benannten
 > Meilensteinen nichts zu tun. Diese Roadmap arbeitet deshalb mit Prioritäts-Buckets statt mit
-> Versionsversprechen. Aktueller Stand des Codes: **2.8.6**.
+> Versionsversprechen. Aktueller Stand des Codes: **3.0.0** (in Arbeit, noch nicht veröffentlicht).
 
 > **Architektur-Kontext:** IHC steuert ausschließlich **Thermostatventile (TRVs)** direkt.
 > Es gibt keinen zentralen Heizungsschalter-Modus, keine Vorlauftemperatur-PID-Regelung,
@@ -18,14 +18,23 @@ auf dem Tisch liegen.
 
 ---
 
-## 🧩 2.9.0 – offen
+## 🧩 3.0.0, Teil 1 – Zeitpläne, Einstellungen, Raumtemperatur-Kurve ✅ (umgesetzt, noch nicht veröffentlicht)
 
-Platz für neue Ideen und Rückmeldungen aus den Issues zu 2.8.0. Die großen Anlagen-Themen
-unten bleiben bewusst für 3.0.0 aufgehoben.
+- Wochenplan-Zeiträume mit Modus (Komfort/Eco/Schlafen/Abwesend) statt fester Gradzahl,
+  „Außerhalb der Heizzeiten“ wählbar, jedes Zimmer heizt auf seine eigene Wohlfühltemperatur
+  (die Raumtemperatur-Kurve liefert nur noch die Wetter-Korrektur um 10 °C).
+- Plan-Varianten („Kids da“ ersetzt den normalen Plan an ihren Tagen) und mehr Bedingungen:
+  Kalender-Termin mit Stichwort, Gäste-Modus, Feiertag/Ferien, jemand/niemand zu Hause.
+- Einstellungen neu gegliedert, Raumtemperatur-Kurve als Wetter-Zuschlag (auch in °C für ein
+  Beispiel-Zimmer), Backup in einem Schritt.
+- Fehlersuche über das ganze Repository, siehe CHANGELOG 3.0.0.
+
+Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
+Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
 
 ---
 
-## 🚀 3.0.0 – Heizkörper- & Anlagen-Manager (die große neue Version)
+## 🚀 3.0.0, Teil 2 – Heizkörper- & Anlagen-Manager (geplant)
 
 3.0.0 wird keine weitere Funktionsliste, sondern ein **neues Kapitel**: IHC versteht dann nicht
 mehr nur Zimmer und Thermostate, sondern die ganze Heizungsanlage – Heizkörper, Fußbodenheizung,

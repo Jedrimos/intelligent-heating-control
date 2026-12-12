@@ -88,7 +88,8 @@
   }
 
   _tr(text) {
-    if (!text || !/[A-Za-zÄÖÜäöüß]/.test(text)) return text;
+    // German UI = no translation (also for direct calls such as confirm(this._tr(...)))
+    if (!text || !this._i18nActive() || !/[A-Za-zÄÖÜäöüß]/.test(text)) return text;
     const m = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
     const lead = m[1], trail = m[3];
     const norm = m[2].replace(/\s+/g, " ");
@@ -644,6 +645,7 @@
       heating_active:            sw  ? sw.state === "on" : (a.heating_active || false),
       system_mode:               (sel && SYSTEM_MODE_LABEL_TO_KEY[sel.state]) || a.system_mode || "—",
       curve_target:              ct  ? (isNaN(parseFloat(ct.state)) ? null : parseFloat(ct.state)) : null,
+      curve_correction:          ct && typeof ct.attributes?.weather_correction === "number" ? ct.attributes.weather_correction : null,
       outdoor_temp:              ot  ? (isNaN(parseFloat(ot.state)) ? null : parseFloat(ot.state)) : null,
       rooms_demanding:           a.rooms_demanding || 0,
       summer_mode:               a.summer_mode || false,
@@ -679,6 +681,7 @@
       groups:                    a.groups || [],
       // v1.8 – Holiday calendar + Peak Shaving
       holiday_active:            a.holiday_active || false,
+      someone_home:              a.someone_home !== false,
       peak_shaving_active:       a.peak_shaving_active || false,
       // v1.8 – Hourly price forecast (from IHC Energie heute sensor)
       price_forecast:            ea.price_forecast || [],
@@ -715,13 +718,17 @@
 
   // ── Service Calls ──────────────────────────────────────────────────────────
 
+  // v3.0.0: returns true on success, false after showing the error – callers toast
+  // "saved" only when it really was saved.
   async _callService(service, data) {
-    if (!this._hass) return;
+    if (!this._hass) return false;
     try {
       await this._hass.callService(DOMAIN, service, data);
+      return true;
     } catch (e) {
       console.error("IHC service error:", service, e);
       this._toast("❌ Fehler: " + (e.message || "Unbekannt"));
+      return false;
     }
   }
 
@@ -912,7 +919,7 @@
         <input type="checkbox" class="presence-cb" value="${this._esc(id)}" ${ihcEsc(checked)} style="margin:0">
         ${dot}
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this._esc(label)}</span>
-        <span style="font-size:10px;color:var(--secondary-text-color);flex-shrink:0">${isHome ? "zuhause" : "weg"}</span>
+        <span style="font-size:10px;color:var(--secondary-text-color);flex-shrink:0">${!state ? "fehlt" : isHome ? "zuhause" : "weg"}</span>
       </label>`;
     };
 
@@ -920,7 +927,13 @@
     const trackers = Object.keys(this._hass.states).filter(id => id.startsWith("device_tracker.")).sort();
     const booleans = Object.keys(this._hass.states).filter(id => id.startsWith("input_boolean.")).sort();
 
-    if (!persons.length && !trackers.length && !booleans.length)
+    // v3.0.0: entries that are configured but not listed above (other domains such as
+    // binary_sensor/group, or an entity that is missing right now) stay visible and
+    // ticked - before, saving the presence card silently dropped them.
+    const listed = new Set([...persons, ...trackers, ...booleans]);
+    const others = (currentEntities || []).filter(id => id && !listed.has(id));
+
+    if (!persons.length && !trackers.length && !booleans.length && !others.length)
       return "<em style='color:var(--secondary-text-color);font-size:12px'>Keine person.* / device_tracker.* Entitäten gefunden</em>";
 
     const section = (title, ids) => ids.length === 0 ? "" : `
@@ -945,7 +958,8 @@
           </button>` : ""}`;
     }
 
-    return section("Personen", persons) + trackerBlock + section("Schalter (input_boolean)", booleans);
+    return section("Personen", persons) + trackerBlock + section("Schalter (input_boolean)", booleans)
+      + section("Weitere eingetragene", others);
   }
 
   /** Binds "+"-buttons that add entity rows to entity-list containers. */

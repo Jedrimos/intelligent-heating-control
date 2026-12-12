@@ -220,30 +220,181 @@
     this._modalOpen = false;
   }
 
+  // ── Schedule conditions / plan variants (v3.0.0) ───────────────────────
+  // Shared by IHC schedule groups and HA schedule rows. Stored fields: condition_type,
+  // condition_entity, condition_state, condition_keyword, condition_replace.
+
+  _conditionTypeOf(entry = {}) {
+    if (entry.condition_type) return entry.condition_type;
+    const e = entry.condition_entity || "";
+    return e ? (e.startsWith("calendar.") ? "calendar" : "entity") : "";
+  }
+
+  _conditionEditorHtml(entry = {}, replaceLabel = "Plan-Variante: ersetzt den normalen Plan (sonst ergänzt sie ihn)") {
+    const type = this._conditionTypeOf(entry);
+    const TYPES = [
+      ["", "Immer (normaler Plan)"],
+      ["entity", "Wenn eine Entität einen Zustand hat"],
+      ["calendar", "Wenn ein Kalender-Termin läuft"],
+      ["guest", "Wenn der Gäste-Modus an ist"],
+      ["holiday", "An Feiertagen / in den Ferien"],
+      ["home", "Wenn jemand zu Hause ist"],
+      ["nobody_home", "Wenn niemand zu Hause ist"],
+    ];
+    const opts = TYPES.map(([v, l]) => `<option value="${ihcEsc(v)}" ${type === v ? "selected" : ""}>${ihcEsc(l)}</option>`).join("");
+    const holidayCal = this._stSuffix("sensor", "ihc_gesamtanforderung")?.attributes?.holiday_calendar;
+    const holidayHint = !holidayCal
+      ? `<div class="form-hint cond-holiday-hint" style="display:${type === "holiday" ? "block" : "none"}">💡 Dafür unter ⚙️ Einstellungen einen Feiertags-/Ferienkalender wählen.</div>` : "";
+    return `
+      <div class="cond-editor">
+        <select class="form-select cond-type" style="width:100%">${opts}</select>
+        <div class="cond-entity-wrap" style="display:${type === "entity" ? "flex" : "none"};gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
+          <input type="text" class="form-input cond-entity" style="flex:2;min-width:160px" autocomplete="off"
+            placeholder="input_boolean.gaeste" value="${ihcEsc(type === "entity" ? (entry.condition_entity || "") : "")}"
+            data-ep-domains="input_boolean,binary_sensor,person,device_tracker,switch,sensor,input_select,group,zone">
+          <span style="font-size:12px;color:var(--secondary-text-color)">Zustand =</span>
+          <input type="text" class="form-input cond-state" style="width:90px" placeholder="on"
+            value="${ihcEsc(entry.condition_state || "on")}" title="Mehrere Zustände mit Komma: home,on">
+        </div>
+        <div class="cond-cal-wrap" style="display:${type === "calendar" ? "flex" : "none"};gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
+          <input type="text" class="form-input cond-calendar" style="flex:2;min-width:160px" autocomplete="off"
+            placeholder="calendar.familie" value="${ihcEsc(type === "calendar" ? (entry.condition_entity || "") : "")}"
+            data-ep-domains="calendar">
+          <input type="text" class="form-input cond-keyword" style="flex:1;min-width:110px"
+            placeholder="Stichwort, z. B. Kids" value="${ihcEsc(entry.condition_keyword || "")}">
+        </div>
+        ${holidayHint}
+        <label class="cond-replace-wrap" style="display:${type ? "flex" : "none"};gap:6px;align-items:center;margin-top:6px;font-size:12px">
+          <input type="checkbox" class="cond-replace" ${entry.condition_replace ? "checked" : ""}>
+          <span>${ihcEsc(replaceLabel)}</span>
+        </label>
+      </div>`;
+  }
+
+  /** Reads the condition fields of one .cond-editor into a clean object (no empty keys). */
+  _collectCondition(root) {
+    const ed = root.querySelector(".cond-editor");
+    const out = { condition_type: "", condition_entity: "", condition_state: "", condition_keyword: "", condition_replace: false };
+    if (!ed) return out;
+    const type = ed.querySelector(".cond-type").value;
+    if (!type) return out;
+    out.condition_type = type;
+    out.condition_replace = ed.querySelector(".cond-replace").checked;
+    if (type === "entity") {
+      out.condition_entity = ed.querySelector(".cond-entity").value.trim();
+      out.condition_state = ed.querySelector(".cond-state").value.trim() || "on";
+      if (!out.condition_entity) out.condition_type = "";
+    } else if (type === "calendar") {
+      out.condition_entity = ed.querySelector(".cond-calendar").value.trim();
+      out.condition_keyword = ed.querySelector(".cond-keyword").value.trim();
+      out.condition_state = "on";
+      if (!out.condition_entity) out.condition_type = "";
+    }
+    if (!out.condition_type) out.condition_replace = false;
+    return out;
+  }
+
+  /** Writes a collected condition into an entry object: sets used fields, drops the rest. */
+  _applyCondition(entry, cond) {
+    for (const k of ["condition_type", "condition_entity", "condition_state", "condition_keyword", "condition_replace"]) {
+      if (cond[k]) entry[k] = cond[k]; else delete entry[k];
+    }
+    return entry;
+  }
+
+  /** Shows the inputs that belong to the chosen condition type; onChange(cond) on every edit. */
+  _bindConditionEditor(root, onChange) {
+    const ed = root.querySelector(".cond-editor");
+    if (!ed) return;
+    const sync = () => {
+      const type = ed.querySelector(".cond-type").value;
+      ed.querySelector(".cond-entity-wrap").style.display = type === "entity" ? "flex" : "none";
+      ed.querySelector(".cond-cal-wrap").style.display = type === "calendar" ? "flex" : "none";
+      ed.querySelector(".cond-replace-wrap").style.display = type ? "flex" : "none";
+      const hh = ed.querySelector(".cond-holiday-hint");
+      if (hh) hh.style.display = type === "holiday" ? "block" : "none";
+      if (onChange) onChange(this._collectCondition(root));
+    };
+    ed.querySelectorAll("select, input").forEach(el => {
+      el.addEventListener("change", sync);
+      if (el.type === "text") el.addEventListener("input", sync);
+    });
+    this._attachEntityPickers(ed);
+  }
+
+  /** Client-side mirror of the backend's condition check (status display only):
+   *  null = no condition, otherwise true/false. */
+  _conditionMet(entry = {}) {
+    const type = this._conditionTypeOf(entry);
+    if (!type) return null;
+    const g = this._getGlobal();
+    if (type === "guest") return g.system_mode === "guest";
+    if (type === "holiday") return !!g.holiday_active;
+    if (type === "home") return g.someone_home !== false;
+    if (type === "nobody_home") return g.someone_home === false;
+    const st = this._hass?.states?.[entry.condition_entity || ""];
+    if (!st) return false;
+    const kw = (entry.condition_keyword || "").trim().toLowerCase();
+    if ((entry.condition_entity || "").startsWith("calendar.") && kw) {
+      const text = `${st.attributes?.message || ""} ${st.attributes?.description || ""}`.toLowerCase();
+      return st.state === "on" && text.includes(kw);
+    }
+    const wanted = String(entry.condition_state || "on").split(",").map(x => x.trim()).filter(Boolean);
+    return (wanted.length ? wanted : ["on"]).includes(st.state);
+  }
+
+  /** Mirror of schedule_manager.pick_schedule_groups: groups that apply (on weekday index
+   *  0 = Monday, null = no days, HA schedules), met conditions first, variants replace. */
+  _pickScheduleGroups(groups, weekdayIdx = null) {
+    const variants = [], extra = [], always = [];
+    for (const g of groups || []) {
+      const c = this._conditionMet(g);
+      if (c === null) always.push(g);
+      else if (c) (g.condition_replace ? variants : extra).push(g);
+    }
+    const dayKey = weekdayIdx == null ? null : DAY_KEYS[weekdayIdx];
+    const covers = variants.some(g => dayKey == null || ((g.days || []).includes(dayKey) && (g.periods || []).length));
+    return covers ? [...variants, ...extra] : [...extra, ...always, ...variants];
+  }
+
+  /** Short text for a condition, e.g. "📅 calendar.familie: „Kids“" (status lines). */
+  _conditionLabel(entry = {}) {
+    const type = this._conditionTypeOf(entry);
+    switch (type) {
+      case "guest": return "🎉 Gäste-Modus";
+      case "holiday": return "🎌 Feiertag / Ferien";
+      case "home": return "🏠 Jemand zu Hause";
+      case "nobody_home": return "🚶 Niemand zu Hause";
+      case "calendar": return `📅 ${entry.condition_entity || ""}${entry.condition_keyword ? ` „${entry.condition_keyword}“` : ""}`;
+      case "entity": return `${entry.condition_entity || ""} = ${entry.condition_state || "on"}`;
+      default: return "Immer";
+    }
+  }
+
   // ── HA Schedule row helpers ─────────────────────────────────────────────
 
   /** Renders a single HA schedule row and returns its element. */
   _makeHaSchedRow(entry = {}) {
     const row = document.createElement("div");
     row.className = "ha-sched-row";
-    row.style.cssText = "display:grid;grid-template-columns:1fr auto 1fr auto auto;gap:6px;align-items:center;margin-bottom:6px";
+    row.style.cssText = "padding:8px;border:1px solid var(--divider-color);border-radius:8px;margin-bottom:8px";
     row.innerHTML = `
-      <input type="text" class="form-input hs-entity" placeholder="schedule.zimmer"
-        data-ep-domains="schedule" autocomplete="off" value="${ihcEsc(entry.entity || '')}">
-      <select class="form-select hs-mode" style="min-width:90px">
-        <option value="comfort" ${(entry.mode||'comfort')==='comfort'?'selected':''}>Komfort</option>
-        <option value="eco"     ${entry.mode==='eco'    ?'selected':''}>Eco</option>
-        <option value="sleep"   ${entry.mode==='sleep'  ?'selected':''}>Schlaf</option>
-        <option value="away"    ${entry.mode==='away'   ?'selected':''}>Abwesend</option>
-      </select>
-      <input type="text" class="form-input hs-cond" placeholder="Bedingung (optional)"
-        data-ep-domains="input_boolean,binary_sensor,person,device_tracker" autocomplete="off" value="${ihcEsc(entry.condition_entity || '')}">
-      <input type="text" class="form-input hs-cond-state" placeholder="Zustand"
-        style="width:70px" value="${ihcEsc(entry.condition_state || 'on')}">
-      <button class="btn btn-danger btn-icon hs-remove" title="Entfernen">✕</button>`;
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center">
+        <input type="text" class="form-input hs-entity" placeholder="schedule.zimmer"
+          data-ep-domains="schedule" autocomplete="off" value="${ihcEsc(entry.entity || '')}">
+        <select class="form-select hs-mode" style="min-width:90px">
+          <option value="comfort" ${(entry.mode||'comfort')==='comfort'?'selected':''}>Komfort</option>
+          <option value="eco"     ${entry.mode==='eco'    ?'selected':''}>Eco</option>
+          <option value="sleep"   ${entry.mode==='sleep'  ?'selected':''}>Schlaf</option>
+          <option value="away"    ${entry.mode==='away'   ?'selected':''}>Abwesend</option>
+        </select>
+        <button class="btn btn-danger btn-icon hs-remove" title="Entfernen">✕</button>
+      </div>
+      <div class="form-label" style="margin:6px 0 4px">🔀 Wann gilt dieser Zeitplan?</div>
+      ${this._conditionEditorHtml(entry, "Plan-Variante: ersetzt die Zeitpläne ohne Bedingung (sonst ergänzt sie sie)")}`;
     row.querySelector(".hs-remove").addEventListener("click", () => row.remove());
-    // Attach entity pickers after row is appended (caller must ensure DOM is ready)
-    setTimeout(() => this._attachEntityPickers(row), 0);
+    // Attach pickers/toggles after row is appended (caller must ensure DOM is ready)
+    setTimeout(() => { this._attachEntityPickers(row); this._bindConditionEditor(row); }, 0);
     return row;
   }
 
@@ -256,33 +407,6 @@
       existingEntries.forEach(entry => list.appendChild(this._makeHaSchedRow(entry)));
       const btn = this.shadowRoot.querySelector(`#${addBtnId}`);
       if (btn) btn.addEventListener("click", () => list.appendChild(this._makeHaSchedRow()));
-    }, 50);
-  }
-
-  /** Binds the add/remove buttons for comfort-extend entry rows. */
-  _bindComfortExtendAdder(listId, addBtnId) {
-    setTimeout(() => {
-      const list = this.shadowRoot.querySelector(`#${listId}`);
-      if (!list) return;
-      // Bind existing remove buttons
-      list.querySelectorAll(".remove-ce-entry").forEach(btn => {
-        btn.addEventListener("click", () => btn.closest(".ce-row").remove());
-      });
-      const addBtn = this.shadowRoot.querySelector(`#${addBtnId}`);
-      if (addBtn) {
-        addBtn.addEventListener("click", () => {
-          const row = document.createElement("div");
-          row.className = "entity-row ce-row";
-          row.innerHTML = `
-            <input type="text" class="form-input" placeholder="entity_id" value="" autocomplete="off" data-ce-field="entity"
-              data-ep-domains="media_player,switch,binary_sensor,input_boolean,person,device_tracker">
-            <input type="text" class="form-input" style="max-width:90px" placeholder="on" value="on" data-ce-field="state">
-            <button class="btn btn-danger btn-icon remove-ce-entry">✕</button>`;
-          row.querySelector(".remove-ce-entry").addEventListener("click", () => row.remove());
-          list.appendChild(row);
-          this._attachEntityPickers(row);
-        });
-      }
     }, 50);
   }
 
@@ -317,12 +441,7 @@
         const entity = row.querySelector(".hs-entity").value.trim();
         if (!entity) return null;
         const entry = { entity, mode: row.querySelector(".hs-mode").value };
-        const cond = row.querySelector(".hs-cond").value.trim();
-        if (cond) {
-          entry.condition_entity = cond;
-          entry.condition_state  = row.querySelector(".hs-cond-state").value.trim() || "on";
-        }
-        return entry;
+        return this._applyCondition(entry, this._collectCondition(row));
       })
       .filter(Boolean);
   }

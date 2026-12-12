@@ -10,7 +10,155 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ## [Unreleased]
 
 ### Geplant
-Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- & Anlagen-Manager.
+Siehe [ROADMAP.md](ROADMAP.md) – 3.0.0 wird der Heizkörper- & Anlagen-Manager.
+
+---
+
+## [3.0.0] - noch nicht veröffentlicht
+
+Die große neue Version – in Arbeit, weitere Funktionen folgen vor dem Release.
+
+Zeitpläne mit Modi und Plan-Varianten, Rechenfehler bei der Zieltemperatur behoben, dazu eine
+Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hier mit drin).
+Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
+`tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests_ha/test_backup.py`,
+`tests_ha/test_curve.py`, `tests/test_schedule_variants.py`).
+
+### ⚠️ Bitte nach dem Update prüfen
+- **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
+  im Komfort denselben Wert aus der Raumtemperatur-Kurve (z. B. 20,5 °C), egal was im Zimmer
+  eingestellt war – sobald es eine Außentemperatur gab, und die gibt es seit 2.6.0 immer
+  (Wetter-Fallback). Zimmer mit einer niedrigeren Wohlfühltemperatur (z. B. 18 °C) werden
+  deshalb ab jetzt kühler. Wer es dort wärmer möchte: die Wohlfühltemperatur im Zimmer anheben.
+- **Die Kurve liefert nur noch die Wetter-Korrektur:** Bei 10 °C draußen gilt genau die
+  Wohlfühltemperatur, ist es kälter, kommt der Unterschied der Kurve dazu (kalte Wände), ist es
+  wärmer, geht er ab. Nur die Form der Kurve zählt, nicht ihre Höhe. Das Dashboard zeigt neben
+  der Außentemperatur diese Korrektur in K statt des Kurvenwerts. Der Sensor
+  „IHC Heizkurven-Zieltemperatur“ bleibt unverändert (neue Attribute `weather_correction`,
+  `reference_outdoor`; `curve_points` zeigt jetzt die wirksame Kurve).
+- **Eine eigene, steile Kurve ist jetzt zu steil:** Bis 2.8 war die Kurve selbst die
+  Zieltemperatur – eine Kurve von 19 °C (bei 10 °C) auf 23,5 °C (bei −10 °C) gibt jetzt jedem
+  Zimmer bei −10 °C **4,5 K zusätzlich** auf seine Wohlfühltemperatur. Üblich sind 0,5–1,5 K.
+  Der Kurven-Tab warnt bei solchen Kurven und lädt mit einem Klick die empfohlene flache Kurve.
+- **Ohne eigene Kurve gilt die flache Standardkurve** (+1 K bei −10 °C, 0 bei 10 °C, −0,5 K
+  bei 20 °C). Installationen, in denen noch die unveränderte alte Standardkurve gespeichert
+  ist (+2,5 K bei −10 °C), bekommen beim Update einmalig die flache Kurve – eine selbst
+  angepasste Kurve bleibt, und wer die alte Form danach bewusst wieder speichert, behält sie.
+- **IHC-Wochenplan spart jetzt außerhalb der Zeiträume:** Zwischen den Zeiträumen heizte das
+  Zimmer bisher nach der Kurve, also den ganzen Tag Komfort. Jetzt gilt dort „Außerhalb der
+  Heizzeiten“ (Eco, Schlafen oder Abwesend – im Zeitplan wählbar). Tage ganz ohne Plan heizen
+  weiter auf die Wohlfühltemperatur.
+
+### Neu
+- **Wochenplan mit Modi statt Gradzahlen:** Pro Zeitraum Komfort, Eco, Schlafen oder Abwesend –
+  dann gilt die Temperatur des Zimmers samt Wetter-Korrektur. „✏️ Manuell“ bleibt für eine feste
+  Gradzahl. Der Import aus HA-Zeitplänen übernimmt den Modus, statt nach Grad zu fragen, und die
+  Wochenansicht zeigt die tatsächlichen Temperaturen der Modi und der Zeit dazwischen.
+- **Plan-Varianten** („wenn die Kids da sind, gilt ein anderer Plan“): Eine Gruppe mit Bedingung
+  kann den normalen Plan an ihren Tagen ersetzen, statt ihn nur zu ergänzen. Gilt für
+  IHC-Wochenpläne und HA-Zeitplan-Einträge.
+- **Mehr Bedingungen für Zeitpläne:** Entität mit Zustand (mehrere mit Komma, z. B. `home,on`),
+  Kalender-Termin (optional mit Stichwort, z. B. „Kids“), Gäste-Modus, Feiertag/Ferien, jemand
+  zu Hause, niemand zu Hause.
+- **Gäste-Plan:** Hat ein Zimmer eine Gruppe mit der Bedingung „Gäste-Modus“, folgt es im
+  Gäste-Modus diesem Plan statt pauschal Komfort.
+
+### Einstellungen neu aufgebaut
+- **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &
+  Energie, Technik, Sicherung – jede Karte mit einem Satz, wofür sie da ist, und einem eigenen
+  Speichern-Knopf. Zusammengehöriges liegt zusammen (z. B. Lüften und Schimmelschutz, Urlaub und
+  Feiertage, Nachtabsenkung und Vorheizen), Rollläden haben eine eigene Karte.
+- **Suche und Sprungleiste:** Ein Suchfeld findet jede Einstellung, auch versteckte in der
+  Expertenansicht („weitere Treffer in der Expertenansicht“).
+- **Nicht gespeichert:** Geänderte Karten werden markiert, unten erscheint eine Leiste mit
+  „Alle speichern“, und beim Tab-Wechsel fragt IHC nach, statt Änderungen still zu verwerfen.
+- **Einfache Ansicht** zeigt nur Bereiche mit Einsteiger-Karten; was schon eingerichtet ist,
+  bleibt trotzdem sichtbar.
+- **Raumtemperatur-Kurve als Zuschlag:** Der Kurven-Tab bearbeitet die Kurve in K (10 °C = 0,
+  fester Bezugspunkt), zeigt pro Zimmer die tatsächliche Temperatur bei frei wählbarer
+  Außentemperatur und warnt bei zu steilen Kurven. Daneben steht dieselbe Kurve in °C für ein
+  wählbares Beispiel-Zimmer – wer lieber in Grad denkt, trägt sie dort ein, der Zuschlag rechnet
+  sich mit. Vorher zeigte die Vorschau für alle Zimmer den Kurvenwert, nicht deren
+  Wohlfühltemperatur.
+- **Backup & Wiederherstellen:** Die Sicherung enthält jetzt die echte Konfiguration aus dem
+  Backend (neuer Rückgabewert von `export_config`) statt der Anzeigewerte im Browser.
+  Wiederherstellen läuft über den neuen Dienst `import_config` in einem Schritt: Vorher wurden
+  erst alle Zimmer gelöscht und dann einzeln angelegt (ein Neustart pro Zimmer) – ein Fehler
+  mittendrin hinterließ eine halbe Konfiguration. Ist die Datei unbrauchbar, bleibt jetzt alles,
+  wie es ist – auch, wenn darin z. B. ein Zeitplan kein Zeitplan ist oder eine Zahl keine Zahl
+  (vorher landete so etwas in der Konfiguration und brach jeden Durchlauf ab). Alte Sicherungen
+  aus dem Panel werden umgerechnet.
+
+### Behoben – Einstellungen
+- **„Gespeichert“ erschien auch, wenn das Speichern fehlschlug.** Die Meldung kommt jetzt erst
+  nach Erfolg, sonst bleibt die Karte als ungespeichert markiert.
+- **Ungültige Zahlen wurden still durch 0 oder einen Standardwert ersetzt** (z. B. ein leeres
+  Feld). Jetzt wird das Feld rot markiert, die Meldung nennt den erlaubten Bereich, und es wird
+  nichts gespeichert.
+- **Anwesenheit: Einträge anderer Art gingen beim Speichern verloren** – eingetragene
+  `binary_sensor`, `group` usw. oder eine gerade fehlende Entität wurden nicht angezeigt und beim
+  Speichern entfernt. Sie erscheinen jetzt unter „Weitere eingetragene“.
+- Ein fester Strompreis ließ sich nicht wieder entfernen (ein leeres Feld wurde ignoriert).
+- Toter Knopf „Kurvenkorrektur zurücksetzen“ entfernt (hatte keine Funktion).
+- Eingabe- und Auswahlfelder wurden in manchen Karten auf die ganze Zeilenhöhe gestreckt.
+- Englische Oberfläche: alle Texte der Einstellungen und des Kurven-Tabs übersetzt; die
+  Rückfrage beim Verlassen bleibt im deutschen Panel deutsch.
+
+### Behoben – Rechen- und Ablauffehler
+- **Gruppen mit Bedingung wirkten nur, wenn sie oben standen:** Eine „Gäste“-Gruppe unter dem
+  normalen Plan wurde nie wirksam. Erfüllte Bedingungen gehen jetzt immer vor.
+- **Nacht-Zeiträume (z. B. 22–06 Uhr) am falschen Tag:** Der Teil nach Mitternacht hing am
+  neuen Tag – ein Mo–Fr-Plan heizte Sonntagnacht, aber nicht Freitagnacht. Die Nacht gehört
+  jetzt zum Tag, an dem sie beginnt, auch wenn am nächsten Tag eine Plan-Variante gilt.
+- **„Außerhalb der Heizzeiten: Abwesend“ ergab Eco.**
+- **Optimum-Stop schaltete zu früh ab:** Er beendete das Heizen schon, wenn die Restwärme bis
+  zum nächsten, niedrigeren Zeitraum reichte – der laufende Komfort-Zeitraum wurde dadurch bis
+  zu 1,5 Stunden vor seinem Ende kühler. Jetzt nur noch, wenn die Temperatur bis zum Ende
+  höchstens 0,5 K unter die untere Grenze des Totbands um den aktuellen Sollwert fällt. Was nach
+  dem Zeitraum kommt, liest IHC jetzt für genau diesen Zeitpunkt aus dem Plan – vorher galt ein
+  Zeitraum an einem anderen Tag als direkter Nachfolger, wenn er zur selben Uhrzeit begann.
+- **Manuell endete durch Gruppen, deren Bedingung gar nicht erfüllt war** (ein Zeitraumwechsel
+  in einer inaktiven Gruppe zählte als Zeitplanwechsel).
+- Zeitplan-Bedingungen reagieren sofort, wenn sich die Bedingungs-Entität ändert.
+- Wochenplan auf dem Handy: Zeiträume zweizeilig, nichts läuft mehr seitlich aus dem Bild.
+- Englische Oberfläche: fehlende Übersetzungen in „Was IHC in diesem Zimmer nutzt“ ergänzt.
+
+### Behoben – Fehlersuche über das ganze Repository
+- **Manuell-Modus fiel nach einem HA-Neustart auf Auto zurück:** Hat ein Zimmer eine
+  HA-Zeitplan-Entität, wurde „Manuell“ beendet, sobald diese Entität einen neuen Zeitstempel
+  bekam – das passiert bei jedem Neustart (Zeitplan-Helfer lädt nach IHC) und wenn sie kurz
+  „nicht verfügbar“ war. Jetzt zählt nur ein echter Wechsel des Zeitplans (an ↔ aus).
+- **Heimkommen überschrieb einen von Hand gewählten Systemmodus:** War das Haus automatisch auf
+  „Abwesend“ und man stellte danach selbst z. B. „Aus“ oder den Gäste-Modus ein, setzte die
+  Heimkehr den Modus trotzdem auf Auto zurück. Die Heimkehr nimmt jetzt nur noch IHCs eigenes
+  „Abwesend“ zurück.
+- **Urlaubs-Rückkehr-Vorheizen schaltete jede Minute hin und her:** Während der Vorheiztage
+  sprang der Systemmodus bei jedem Durchlauf auf „Urlaub“ und sofort wieder auf Auto (zwei
+  Schreibvorgänge und zwei Logzeilen pro Minute, tagelang). Außerdem blieb das Vorheiz-Flag
+  nach der Reise stehen und blockierte den nächsten Urlaub.
+- **Früher aus dem Urlaub zurück wurde nicht respektiert:** Wer den automatischen Urlaub von
+  Hand beendete, war eine Minute später wieder im Urlaubsmodus. Ein von Hand beendeter
+  Urlaubszeitraum bleibt jetzt beendet (übersteht auch einen Neustart); ein neuer Zeitraum wird
+  wieder automatisch aktiv. Wer innerhalb des Zeitraums später doch wieder „Urlaub“ wählt,
+  bekommt wieder das automatische Ende und das Vorheizen vor der Rückkehr.
+- **Rollladen wurde nach dem Verstellen von Hand sofort zurückgefahren:** Die
+  Handbetrieb-Erkennung griff nur, wenn ein IHC-Befehl nie ankam. Den üblichen Fall – Rollladen
+  hat IHCs Position erreicht und wird danach von Hand bewegt – erkennt IHC jetzt und lässt ihn
+  für die eingestellte Zeit in Ruhe. Positionen auf ±2 % genau gelten als erreicht (viele Motoren
+  melden 59/61 statt 60), und ein wiederholter Befehl verschiebt die 90-Sekunden-Frist nicht
+  mehr, sodass ein blockierter Motor auch erkannt wird.
+- **Kipp-Kontakte, die nur am Namen erkennbar sind, beim Start übersehen:** Der Start-Abgleich
+  und die Änderungs-Erkennung der Fensterkontakte werteten den Anzeigenamen nicht aus („…
+  gekippt“) – ein gekipptes Fenster galt bis zur nächsten Änderung als offen bzw. zu.
+- **Kalkschutz-Ventilübung brach ab**, wenn ein Thermostat `max_temp` leer meldete.
+- **Lovelace-Karten:** Beide Karten ließen sich nicht gemeinsam als klassische
+  „JavaScript“-Ressource laden (YAML-Modus) – die zweite brach mit „already declared“ ab.
+  Automatisch als Modul registriert (Standard) war das schon vorher in Ordnung.
+
+### Aufgeräumt
+- Über 100 ungenutzte Importe im Backend, rund 60 Übersetzungen für längst entfernte Oberflächen
+  (alter Einstellungen-Tab, alter Kurven-Tab, alter Zeitplan-Editor), tote CSS-Regeln und eine
+  nie aufgerufene Methode entfernt. Keine Funktionsänderung.
 
 ---
 

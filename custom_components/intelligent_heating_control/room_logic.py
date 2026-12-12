@@ -11,12 +11,11 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_ROOM_ID,
-    CONF_ROOM_NAME,
     CONF_MIN_TEMP,
     CONF_MAX_TEMP,
     CONF_ROOM_OFFSET,
-    CONF_DEADBAND,
     CONF_COMFORT_TEMP,
+    CURVE_REFERENCE_OUTDOOR,
     CONF_COMFORT_TEMP_ENTITY,
     CONF_ECO_TEMP_ENTITY,
     CONF_COMFORT_EXTEND_ENTITY,
@@ -46,7 +45,6 @@ from .const import (
     CONF_NIGHT_SETBACK_OFFSET,
     CONF_OFF_USE_FROST_PROTECTION,
     CONF_ADAPTIVE_PREHEAT_ENABLED,
-    CONF_TEMP_HISTORY_SIZE,
     CONF_FORECAST_COLDNIGHT_ENABLED,
     DEFAULT_FORECAST_COLDNIGHT_ENABLED,
     CONF_FORECAST_COLDNIGHT_TEMP,
@@ -91,7 +89,9 @@ from .const import (
     SYSTEM_MODE_GUEST,
     SYSTEM_MODE_HEAT,
 )
-from .schedule_manager import ScheduleManager, interpolate_sleep_profile
+from .schedule_manager import (
+    ScheduleManager, group_covers_day, interpolate_sleep_profile, pick_schedule_groups,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -329,12 +329,16 @@ class RoomLogicMixin:
         suspected = ratio >= THERMAL_BRIDGE_RATIO_THRESHOLD and my_rate >= THERMAL_BRIDGE_MIN_RATE
         return {"suspected": suspected, "ratio": ratio}
 
+    OPTIMUM_STOP_MAX_DROP = 0.5   # K below the lower deadband edge allowed at the end of a period
+
     def get_optimum_stop_info(
         self,
         room_id: str,
         current_temp: Optional[float],
         outdoor_temp: Optional[float],
         room: dict,
+        target_temp: Optional[float] = None,
+        deadband: float = 0.5,
     ) -> dict:
         """
         Optimum Stop – Abschaltzeit-Optimierung mit Thermischer Masse.
@@ -370,24 +374,25 @@ class RoomLogicMixin:
         if not active_scheds:
             return result
 
-        mgr = self._schedule_managers.get(room_id)
-        if mgr is None:
-            return result
+        _now = dt_util.now()
+        mgr = self._room_schedule_manager(room, _now)
 
-        minutes_until_change = mgr.get_active_period_end_minutes(now=dt_util.now())
+        minutes_until_change = mgr.get_active_period_end_minutes(now=_now)
         if minutes_until_change is None or minutes_until_change <= 0 or minutes_until_change > 90:
             # Only optimise within 90 min of period end to avoid false triggers
             return result
 
-        next_period = mgr.get_next_period(now=dt_util.now())
-        if next_period is None:
-            return result
+        # v3.0.0 – what follows is whatever the schedule says at the moment this period
+        # ends (asked for that moment, so a day change and that day's plan variants count).
+        # Comparing only the clock strings took a period on ANOTHER day that happens to
+        # start at the same time for the direct successor.
+        _end = _now + timedelta(minutes=minutes_until_change)
+        next_period = self._room_schedule_manager(room, _end).get_active_period(now=_end)
 
         # Resolve the period's mode to a temperature the same way _calculate_target_temp
         # does for the active period — the raw "temperature" field is only meaningful for
         # manual/legacy periods; comfort/eco/sleep/away periods are resolved dynamically
         # from the live heating curve and can drift arbitrarily far from a stale stored value.
-        next_mode = next_period.get("mode", "manual")
         comfort_base, eco_base, sleep_base, away_base = self._get_room_preset_temps(room, outdoor_temp)
         mode_to_temp = {
             ROOM_MODE_COMFORT: comfort_base,
@@ -395,10 +400,17 @@ class RoomLogicMixin:
             ROOM_MODE_SLEEP:   sleep_base,
             ROOM_MODE_AWAY:    away_base,
         }
-        if next_mode in mode_to_temp:
-            next_target = mode_to_temp[next_mode]
+        if next_period is not None:
+            next_mode = next_period.get("mode", "manual")
+            if next_mode in mode_to_temp:
+                next_target = mode_to_temp[next_mode]
+            else:
+                next_target = float(next_period.get("temperature", current_temp))
         else:
-            next_target = float(next_period.get("temperature", current_temp))
+            # v3.0.0 – a gap follows: the room drops to "Außerhalb der Heizzeiten" (eco by
+            # default), not to the mode of the next period hours later
+            off_mode = room.get(CONF_HA_SCHEDULE_OFF_MODE, DEFAULT_HA_SCHEDULE_OFF_MODE)
+            next_target = {ROOM_MODE_SLEEP: sleep_base, ROOM_MODE_AWAY: away_base}.get(off_mode, eco_base)
         # Only useful when next period has a LOWER target (otherwise no coast needed)
         if next_target >= current_temp - 0.3:
             return result
@@ -413,8 +425,12 @@ class RoomLogicMixin:
         result["predicted_temp"] = predicted_temp
         result["next_target"] = next_target
 
-        # Activate if room will coast to AT OR BELOW next target naturally
-        if predicted_temp <= next_target + 0.2:
+        # v3.0.0 – stop only if the room stays within OPTIMUM_STOP_MAX_DROP below the lower
+        # edge of the deadband of the CURRENT target until the period ends. It used to stop
+        # as soon as the room would coast down to the NEXT (lower) target, i.e. it gave up
+        # comfort for up to 90 minutes. This is only called with demand > 0, i.e. the room is
+        # already below target - deadband, so the limit must be measured from there.
+        if target_temp is not None and predicted_temp >= target_temp - deadband - self.OPTIMUM_STOP_MAX_DROP:
             result["active"] = True
 
         return result
@@ -455,22 +471,62 @@ class RoomLogicMixin:
             return "temp_drop"
         return None
 
+    def _schedule_condition(self, entry: dict) -> Optional[bool]:
+        """Condition of an IHC schedule group or HA schedule entry: None = it has none
+        (always applies), otherwise whether it is met right now.
+
+        v3.0.0 – besides "entity has state" (several states comma-separated, e.g.
+        "home,on"): a calendar event (optionally only with a keyword in its title),
+        IHC's guest mode, the holiday calendar, someone / nobody at home."""
+        ctype = entry.get("condition_type") or ""
+        eid = entry.get("condition_entity", "") or ""
+        if ctype == "guest":
+            return self._system_mode == SYSTEM_MODE_GUEST
+        if ctype == "holiday":
+            return bool(getattr(self, "_holiday_active", False))
+        if ctype in ("home", "nobody_home"):
+            home = self._check_presence()
+            return home if ctype == "home" else not home
+        if not eid:
+            return None
+        state = self.hass.states.get(eid)
+        if state is None:
+            return False
+        keyword = str(entry.get("condition_keyword", "") or "").strip().casefold()
+        if eid.startswith("calendar.") and keyword:
+            text = f"{state.attributes.get('message', '')} {state.attributes.get('description', '')}"
+            return state.state == STATE_ON and keyword in text.casefold()
+        wanted = [x.strip() for x in str(entry.get("condition_state", "on") or "on").split(",") if x.strip()]
+        return state.state in (wanted or ["on"])
+
     def _is_schedule_group_active(self, schedule_group: dict) -> bool:
-        """Return True if the schedule group's condition is met (or no condition is set)."""
-        condition_entity = schedule_group.get("condition_entity", "")
-        if not condition_entity:
-            return True
-        state = self.hass.states.get(condition_entity)
-        expected = schedule_group.get("condition_state", "on")
-        return state is not None and state.state == expected
+        """True if the group's condition is met or it has none."""
+        return self._schedule_condition(schedule_group) is not False
+
+    def _room_has_guest_plan(self, room: dict) -> bool:
+        """A schedule group / HA schedule entry that applies only in guest mode."""
+        return any(e.get("condition_type") == "guest"
+                   for e in list(room.get(CONF_SCHEDULES, []) or []) + list(room.get(CONF_HA_SCHEDULES, []) or []))
+
+    def _room_schedule_groups(self, room: dict, now) -> list:
+        """The room's IHC schedule groups that apply now, in priority order (see
+        schedule_manager.pick_schedule_groups: plan variants replace the normal plan)."""
+        return pick_schedule_groups(room.get(CONF_SCHEDULES, []) or [], self._schedule_condition, now.weekday())
+
+    def _room_schedule_manager(self, room: dict, now) -> ScheduleManager:
+        """ScheduleManager for the groups that apply today; the after-midnight part of an
+        overnight period comes from the groups that applied yesterday (v3.0.0)."""
+        groups = room.get(CONF_SCHEDULES, []) or []
+        yesterday = pick_schedule_groups(groups, self._schedule_condition, (now.weekday() - 1) % 7)
+        return ScheduleManager(self._room_schedule_groups(room, now), tail_schedules=yesterday)
 
     def get_next_schedule_period(self, room_id: str) -> Optional[dict]:
         """Return the next scheduled period for a room (for informational display)."""
-        mgr = self._schedule_managers.get(room_id)
-        if mgr is None:
+        room = self.get_room_config(room_id) if hasattr(self, "get_room_config") else None
+        if not room or not room.get(CONF_SCHEDULES):
             return None
-        active_scheds = [s for s in mgr.schedules if self._is_schedule_group_active(s)]
-        return ScheduleManager(active_scheds).get_next_period(now=dt_util.now())
+        now = dt_util.now()
+        return self._room_schedule_manager(room, now).get_next_period(now=now)
 
     def get_avg_warmup_minutes(self, room_id: str) -> Optional[float]:
         """Average warmup duration in minutes for predictive pre-heating."""
@@ -483,7 +539,7 @@ class RoomLogicMixin:
         """
         Compute outdoor-regulated comfort/eco/sleep/away base temperatures for a room.
 
-        comfort = heating_curve(outdoor_temp)  [fallback: room comfort_temp if no sensor]
+        comfort = comfort_temp + curve(outdoor) - curve(10 °C)  [no outdoor temp: comfort_temp]
         eco     = min(eco_max_temp,   comfort - eco_offset)
         sleep   = min(sleep_max_temp, comfort - sleep_offset)
         away    = min(away_max_temp,  comfort - away_offset)
@@ -499,12 +555,16 @@ class RoomLogicMixin:
         # Effective floor is the higher of min_temp and absolute_min_temp
         effective_floor = max(min_temp, abs_min_temp)
 
+        comfort_base = float(room.get(CONF_COMFORT_TEMP, DEFAULT_COMFORT_TEMP))
         if outdoor_temp is not None:
-            comfort_base = self._heating_curve.get_target_temp(
-                self._curve_outdoor(outdoor_temp) if hasattr(self, "_curve_outdoor") else outdoor_temp)
-        else:
-            # No outdoor sensor: fall back to the room's stored comfort_temp
-            comfort_base = float(room.get(CONF_COMFORT_TEMP, DEFAULT_COMFORT_TEMP))
+            # v3.0.0 – the room's own Wohlfühltemperatur is the base, the curve only adds the
+            # weather correction around 10 °C outside (colder walls -> a bit warmer). Before,
+            # the curve replaced the Wohlfühltemperatur completely as soon as an outdoor
+            # temperature existed (since 2.6.0 always, via the weather fallback), so every
+            # room heated to the same value whatever was set for it.
+            curve_out = self._curve_outdoor(outdoor_temp) if hasattr(self, "_curve_outdoor") else outdoor_temp
+            comfort_base += (self._heating_curve.get_target_temp(curve_out)
+                             - self._heating_curve.get_target_temp(CURVE_REFERENCE_OUTDOOR))
 
         comfort_base = min(max_temp, max(effective_floor, comfort_base))
 
@@ -619,7 +679,9 @@ class RoomLogicMixin:
             vac_temp = float(cfg.get(CONF_VACATION_TEMP, DEFAULT_VACATION_TEMP))
             return max(vac_temp, frost_temp), {"source": "system_vacation", "schedule_active": False}
 
-        if system_mode == SYSTEM_MODE_GUEST:
+        # v3.0.0 – a room with its own guest plan (schedule group / HA schedule entry with
+        # the condition "Gäste-Modus") follows that plan instead of flat comfort.
+        if system_mode == SYSTEM_MODE_GUEST and not self._room_has_guest_plan(room):
             return min(max_temp, max(min_temp, comfort_base + room_offset)), {
                 "source": "guest_mode", "schedule_active": False
             }
@@ -743,6 +805,7 @@ class RoomLogicMixin:
             self._room_modes[room_id] = ROOM_MODE_AUTO
             self._room_manual_since.pop(room_id, None)
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states.pop(room_id, None)
             room_mode = ROOM_MODE_AUTO
 
         # Determine night setback modifier (applied to schedule and curve temps)
@@ -809,6 +872,35 @@ class RoomLogicMixin:
                     if tonight_min is not None and tonight_min <= coldnight_temp:
                         preheat_minutes = preheat_minutes + advance_hours * 60
 
+        # Temperature outside the heating times of a schedule ("Außerhalb der Heizzeiten").
+        # v3.0.0 – "away" used to fall back to eco; it is now also used for IHC schedules.
+        off_mode = room.get(CONF_HA_SCHEDULE_OFF_MODE, DEFAULT_HA_SCHEDULE_OFF_MODE)
+        off_base = {ROOM_MODE_SLEEP: sleep_base, ROOM_MODE_AWAY: away_base}.get(off_mode, eco_base)
+
+        def _off_result(kind: str):
+            """Target + metadata outside the schedule's heating times (kind: ha_schedule / schedule)."""
+            # ETA override: if someone is arriving home soon, heat to comfort instead of off-mode
+            eta = getattr(self, "_current_eta_minutes", None)
+            if eta and eta > 0:
+                return min(max_temp, max(min_temp, comfort_base + room_offset - night_setback)), {
+                    "source": "preheat", "schedule_active": False,
+                    "eta_minutes": eta, "night_setback": night_setback,
+                }
+            tgt = min(max_temp, max(min_temp, off_base + room_offset - night_setback))
+            ext = False
+            if self._comfort_extend_active(room):
+                floor = min(max_temp, max(min_temp, comfort_base + room_offset - night_setback))
+                if tgt < floor:
+                    tgt, ext = floor, True
+            return tgt, {
+                "source": "comfort_extended" if ext else f"{kind}_{off_mode}",
+                "schedule_active": False,
+                "ha_schedule_off_mode": off_mode,
+                "off_mode": off_mode,
+                "night_setback": night_setback,
+                "comfort_extend_active": ext,
+            }
+
         # --- 3a. HA schedule entities (external schedule.* entities with optional condition) ---
         # Each entry uses an existing room preset (comfort/eco/sleep/away) – no separate temp needed.
         # Priority: conditional schedules (condition_entity set) are evaluated BEFORE unconditional
@@ -821,19 +913,12 @@ class RoomLogicMixin:
                 ROOM_MODE_SLEEP:   sleep_base,
                 ROOM_MODE_AWAY:    away_base,
             }
-            # Sort: entries with a condition_entity first (priority overrides), then unconditional
-            sorted_scheds = sorted(ha_scheds, key=lambda s: 0 if s.get("condition_entity") else 1)
-            for ha_sched in sorted_scheds:
+            # Entries with a met condition first (they win), plan variants replace the
+            # unconditional entries, entries whose condition is not met are dropped.
+            for ha_sched in pick_schedule_groups(ha_scheds, self._schedule_condition, None):
                 entity_id = ha_sched.get("entity", "")
                 if not entity_id:
                     continue
-                # Check optional condition entity
-                cond_entity = ha_sched.get("condition_entity", "")
-                if cond_entity:
-                    cond_state = self.hass.states.get(cond_entity)
-                    expected = ha_sched.get("condition_state", "on")
-                    if cond_state is None or cond_state.state != expected:
-                        continue  # Condition not met – skip this binding
                 # Check whether the HA schedule is currently active
                 sched_state = self.hass.states.get(entity_id)
                 if sched_state and sched_state.state == STATE_ON:
@@ -855,42 +940,12 @@ class RoomLogicMixin:
                         "night_setback": night_setback,
                         "comfort_extend_active": extend,
                     }
-            # Schedules configured but none active → use configured off-mode (eco or sleep)
-            # ETA override: if someone is arriving home soon, heat to comfort instead of off-mode
-            eta_minutes = getattr(self, "_current_eta_minutes", None)
-            if eta_minutes and eta_minutes > 0:
-                target = min(max_temp, max(min_temp, comfort_base + room_offset - night_setback))
-                return target, {
-                    "source": "preheat",
-                    "schedule_active": False,
-                    "eta_minutes": eta_minutes,
-                    "night_setback": night_setback,
-                }
-            off_mode = room.get(CONF_HA_SCHEDULE_OFF_MODE, DEFAULT_HA_SCHEDULE_OFF_MODE)
-            off_base = sleep_base if off_mode == ROOM_MODE_SLEEP else eco_base
-            target = min(max_temp, max(min_temp, off_base + room_offset - night_setback))
-            # Comfort extend
-            extend = False
-            if self._comfort_extend_active(room):
-                comfort_floor = min(max_temp, max(min_temp, comfort_base + room_offset - night_setback))
-                if target < comfort_floor:
-                    target = comfort_floor
-                    extend = True
-            return target, {
-                "source": "comfort_extended" if extend else f"ha_schedule_{off_mode}",
-                "schedule_active": False,
-                "ha_schedule_off_mode": off_mode,
-                "night_setback": night_setback,
-                "comfort_extend_active": extend,
-            }
+            # Schedules configured but none active → configured off-mode (eco/sleep/away)
+            return _off_result("ha_schedule")
 
         # --- 3b. Active internal schedule or upcoming pre-heat period ---
-        # Filter schedule groups by optional condition (condition_entity / condition_state)
         all_schedules = room.get(CONF_SCHEDULES, [])
         if all_schedules:
-            active_scheds = [s for s in all_schedules if self._is_schedule_group_active(s)]
-            schedule_mgr = ScheduleManager(active_scheds)
-
             # v1.8 – Holiday weekend override: treat today as Saturday for schedule lookup
             # Always evaluate schedules in Home Assistant's configured time zone.
             # ScheduleManager's own default (datetime.now()) uses the OS/process time
@@ -909,6 +964,11 @@ class RoomLogicMixin:
                     second=_real_now.second, microsecond=0
                 )
 
+            # Groups whose condition is met first, plan variants replace the normal plan
+            # on the days they cover (v3.0.0 - before: list order, so a "Gäste" group below
+            # the normal plan never won)
+            schedule_mgr = self._room_schedule_manager(room, _sched_now)
+            active_scheds = schedule_mgr.schedules
             active_period = schedule_mgr.get_active_period(now=_sched_now)
 
             # Pre-heat: if no active period but an upcoming one starts within preheat_minutes
@@ -967,6 +1027,12 @@ class RoomLogicMixin:
                     "night_setback": night_setback,
                     "comfort_extend_active": extend,
                 }
+
+            # v3.0.0 – outside the heating times of a day the plan covers: the room's
+            # "Außerhalb der Heizzeiten" temperature (eco by default). Before, the room fell
+            # through to the curve below = comfort all day, so a weekly plan saved nothing.
+            if any(group_covers_day(g, _sched_now.weekday()) for g in active_scheds):
+                return _off_result("schedule")
 
         # --- 4. Heating curve + room offset (default / outside schedule) ---
         # comfort_base is already the curve-derived comfort target (see _get_room_preset_temps)

@@ -1,8 +1,8 @@
 // ── GENERATED from frontend/i18n/en.py by build.py – edit en.py, not this ──
 const IHC_I18N_EN = {
 "(Zimmer → ⚙️ Einstellungen → Rollläden)": "(Room → ⚙️ Settings → Shutters)",
+"(adaptiv)": "(adaptive)",
 "(ermittelt aus vielen Messungen bei geschlossenem Fenster)": "(from many measurements with the window closed)",
-"(lernbasiert)": "(learned)",
 "(lernt Aufheizrate je Außentemperatur)": "(learns the warm-up rate per outdoor temperature)",
 "(optional – überschreibt Schlaf-Abzug wenn gesetzt)": "(optional – overrides the sleep reduction when set)",
 "(optional)": "(optional)",
@@ -27,7 +27,6 @@ const IHC_I18N_EN = {
 "3-fach-Verglasung": "Triple glazing",
 ": bekommt mehr als nötig – Voreinstellung am Ventilunterteil kleiner stellen.": ": gets more than needed – turn the preset on the valve insert down.",
 ": bekommt zu wenig Heizwasser – Voreinstellung am Ventilunterteil höher stellen.": ": gets too little hot water – turn the preset on the valve insert up.",
-"= eigene Temperatur eingeben.": "= enter your own temperature.",
 "Ab dieser Außentemperatur wird die Heizung gesperrt (Sommerautomatik muss aktiviert sein).": "From this outdoor temperature heating is blocked (summer mode must be enabled).",
 "Ab dieser Windgeschwindigkeit werden Rolladen angehoben. Muss zur Einheit des Wetter-Entity passen.": "Shutters are raised from this wind speed. Must match the weather entity's unit.",
 "Abbrechen": "Cancel",
@@ -40,18 +39,19 @@ const IHC_I18N_EN = {
 "Absolute Mindesttemperatur (°C)": "Absolute minimum temperature (°C)",
 "Absolute Untergrenze für Abwesend- und Urlaubsmodus. Im Modus „Aus\" wird dieser Wert nur genutzt wenn die Option unten aktiviert ist.": "Absolute lower limit for away and vacation mode. In “Off” mode it is only used if the option below is enabled.",
 "Abwesend": "Away",
+"Abwesend (Bedingung nicht erfüllt)": "Away (condition not met)",
 "Abwesend Abzug (°C)": "Away reduction (°C)",
 "Abwesend Maximum (°C)": "Away maximum (°C)",
+"Abwesend, Urlaub, Frostschutz – und was „Aus“ für die Thermostate bedeutet.": "Away, vacation, frost protection – and what “Off” means for the thermostats.",
 "Abwesend-Modus": "Away mode",
 "Abwesend-Temperatur": "Away temperature",
 "Abwesend-Temperatur (°C)": "Away temperature (°C)",
 "Abwesenheit": "Absence",
-"Abwesenheit automatisch aus HA-Personen": "Absence automatically from HA persons",
-"Achtung:": "Warning:",
 "Adaptive Heizkurven-Offset zurück auf 0": "Reset adaptive heating curve offset to 0",
 "Adaptives Vorheizen": "Adaptive pre-heat",
 "Aggressiver Modus": "Aggressive mode",
 "Aggressiver Modus aktivieren (für träge TRVs)": "Enable aggressive mode (for slow TRVs)",
+"Aktiv": "Active",
 "Aktive Tage:": "Active days:",
 "Aktive Zustände & Overrides": "Active states & overrides",
 "Aktiviert": "Enabled",
@@ -63,23 +63,32 @@ const IHC_I18N_EN = {
 "Aktuelle Messwerte": "Current readings",
 "Aktuelle Messwerte (Laufzeit, Energie, Solar, Preis, Batterie) sind im Tab": "Current readings (runtime, energy, solar, price, battery) are in the tab",
 "Aktuelles Ø (3 Tage):": "Current Ø (3 days):",
+"Alle Einstellungen, Zimmer, Zeitpläne und Gruppen als Datei.": "All settings, rooms, schedules and groups as a file.",
 "Alle N Tage wird die Übung durchgeführt (Standard: 14 Tage).": "The exercise runs every N days (default: 14 days).",
 "Alle Zieltemperaturen werden um diesen Wert angehoben wenn Solar-Überschuss vorhanden ist.": "All targets are raised by this value while there is solar surplus.",
+"Alle Zimmer heizen auf ihre Wohlfühltemperatur, Zeitpläne pausieren. Zimmer mit einer Zeitplan-Variante „Gäste-Modus“ folgen stattdessen dieser. Nach Ablauf der Dauer läuft alles wieder normal.": "All rooms heat to their comfort temperature, schedules pause. Rooms with a schedule variant “Guest mode” follow it instead. After the duration everything runs normally again.",
 "Alle Zimmer sind warm genug": "All rooms are warm enough",
+"Alle speichern": "Save all",
+"Alltag": "Everyday life",
 "Alte 2-fach-Verglasung": "Old double glazing",
 "Am Monatsanfang eine Benachrichtigung: Verbrauch, Vergleich zum Vormonat, was IHC gespart hat und Hinweise.": "A notification at the start of each month: consumption, comparison with the previous month, what IHC saved and hints.",
+"An Feiertagen / in den Ferien": "On public holidays / school holidays",
 "An sonnigen Tagen heizen Zimmer mit Fensterausrichtung kurz bevor die Sonne kommt etwas weniger – die Sonne heizt gratis.": "On sunny days, rooms with a window orientation heat a little less just before the sun arrives – the sun heats for free.",
 "Analyse": "Analysis",
 "Anforderung": "Demand",
 "Ankunfts-Verzögerung (min)": "Arrival delay (min)",
 "Anwesenheit": "Presence",
+"Anwesenheit gespeichert": "Presence saved",
 "Anwesenheit im Zimmer": "Room presence",
-"Anwesenheit speichern": "Save presence",
+"Anwesenheit, Nacht, Urlaub, Gäste und Fenster – IHC richtet sich nach eurem Tagesablauf.": "Presence, night, vacation, guests and windows – IHC follows your daily routine.",
 "Anwesenheitserkennung": "Presence detection",
+"Anzeige & Statistik": "Display & statistics",
 "Attributname für stündliche Preise (Tibber/Nordpool). Standard:": "Attribute name for hourly prices (Tibber/Nordpool). Default:",
 "Auf": "To",
 "Aufheizen auf Komfort": "Warm-up to comfort",
 "Aufheizen hängt – TRV meldet Anforderung, aber Raum wird nicht wärmer": "Warm-up stalled – TRV calls for heat but the room isn't getting warmer",
+"Aufwachen & Wärmeempfinden": "Waking up & warmth preferences",
+"Aufwachen & Wärmeempfinden gespeichert": "Waking up & warmth preferences saved",
 "Aus": "Off",
 "Aus Größe schätzen": "Estimate from size",
 "Aus Home-Assistant-Bereich übernehmen": "Take from Home Assistant area",
@@ -101,25 +110,35 @@ const IHC_I18N_EN = {
 "Außenfeuchte": "Outdoor humidity",
 "Außenfeuchte-Sensor": "Outdoor humidity sensor",
 "Außenluftfeuchtigkeit": "Outdoor humidity",
+"Außensensor": "Outdoor sensor",
 "Außentemp:": "Outdoor temp:",
 "Außentemperatur": "Outdoor temperature",
+"Außentemperatur & Wetter": "Outdoor temperature & weather",
+"Außentemperatur & Wetter gespeichert": "Outdoor temperature & weather saved",
 "Außentemperatur-Glättung (Minuten)": "Outdoor temperature smoothing (minutes)",
 "Außentemperatur-Sensor": "Outdoor temperature sensor",
-"Außerhalb des Zeitplans:": "Outside the schedule:",
+"Außenthermometer und Wettervorhersage – beides optional, IHC sucht sich sonst selbst etwas.": "Outdoor thermometer and weather forecast – both optional, otherwise IHC finds something itself.",
+"Außerhalb der Heizzeiten": "Outside heating times",
+"Außerhalb der Heizzeiten (kein HA-Zeitplan an)": "Outside heating times (no HA schedule on)",
+"Außerhalb der Heizzeiten → Abwesend": "Outside heating times → away",
+"Außerhalb der Heizzeiten → Eco": "Outside heating times → eco",
+"Außerhalb der Heizzeiten → Schlafen": "Outside heating times → sleep",
 "Backup & Restore": "Backup & restore",
+"Backup & Wiederherstellen": "Backup & restore",
 "Bad (morgens + abends warm)": "Bathroom (warm mornings + evenings)",
 "Band unter der Sommer-Schwelle": "Band below the summer threshold",
 "Band: °C unter der Sommer-Schwelle, ab der wieder deaktiviert wird. Fenstergröße: Tage für das gleitende Mittel.": "Band: °C below the summer threshold at which it turns off again. Window size: days for the moving average.",
 "Banner erscheint wenn die vorhergesagte Tiefsttemperatur diesen Wert unterschreitet (0 = deaktiviert).": "Banner appears when the forecast low falls below this value (0 = disabled).",
-"Basis-Solltemperatur in Abhängigkeit der Außentemperatur. Jetzt: Außen": "Base setpoint depending on outdoor temperature. Now: outside",
 "Basistemperatur": "Base temperature",
 "Batterie niedrig ab (%)": "Battery low below (%)",
 "Batterie voll genug ab (%)": "Battery full enough from (%)",
 "Batterie-Ladestand-Sensor": "Battery state-of-charge sensor",
-"Bedingung (optional) — Gruppe nur aktiv wenn:": "Condition (optional) — group only active if:",
 "Bei Kältewarnung werden alle Zimmer um diesen Wert zusätzlich aufgeheizt (0 = kein Boost).": "During a cold warning all rooms are heated this much more (0 = no boost).",
+"Bei Schimmelgefahr heizt IHC das Zimmer 1 °C wärmer.": "At mould risk IHC heats the room 1 °C warmer.",
 "Bei Sonnenuntergang": "At sunset",
 "Bei sehr hohen Strompreisen senkt IHC die Zieltemperaturen etwas ab – du heizt dann weniger in der teuren Zeit.": "With very high electricity prices IHC lowers the targets a bit – you heat less during expensive hours.",
+"Beispiel-Zimmer": "Example room",
+"Beispiel-Zimmer:": "Example room:",
 "Bekommt mehr Heizwasser als nötig": "Gets more hot water than needed",
 "Bekommt zu wenig Heizwasser": "Gets too little hot water",
 "Benachrichtigen bei Warmup-Stillstand": "Notify when warm-up stalls",
@@ -129,14 +148,20 @@ const IHC_I18N_EN = {
 "Beschatten, wenn zu warm": "Shade when too warm",
 "Beschattung (zu warm)": "Shading (too warm)",
 "Beschattungs-Position (%)": "Shading position (%)",
-"Bestehende Zimmer werden ersetzt.": "Existing rooms will be replaced.",
+"Besuch da? Alle Zimmer auf Wohlfühltemperatur – für eine feste Dauer.": "Visitors? All rooms at comfort temperature – for a fixed duration.",
 "Betriebsmodus": "Operating mode",
 "Betroffene Räume (werden abgesenkt):": "Affected rooms (will be lowered):",
 "Bewegungsmelder für Zimmer-Anwesenheit (optional)": "Motion sensor for room presence (optional)",
 "Bewegungsmelder: keine Anwesenheit erkannt": "Motion sensor: no presence detected",
+"Bezugspunkt": "Reference point",
 "Bis": "To",
+"Bitte Gruppenname eingeben": "Please enter a group name",
+"Bitte Von- und Bis-Datum angeben (oder beide leer lassen)": "Please enter a from and to date (or leave both empty)",
+"Bitte die rot markierten Felder prüfen": "Please check the fields marked red",
+"Bitte die rot markierten Punkte prüfen (Außentemperatur −30 bis 40 °C, jede nur einmal; Zuschlag −10 bis +10 K)": "Please check the points marked red (outdoor temperature −30 to 40 °C, each only once; correction −10 to +10 K)",
 "Bitte einen Zimmernamen eingeben": "Please enter a room name",
 "Bitte mindestens ein Thermostat auswählen": "Please choose at least one thermostat",
+"Bitte zuerst eine Sicherungsdatei auswählen.": "Please choose a backup file first.",
 "Blendschutz": "Glare protection",
 "Blendschutz-Zone (TV/Bildschirm)": "Glare protection zone (TV/screen)",
 "Boost": "Boost",
@@ -149,11 +174,12 @@ const IHC_I18N_EN = {
 "CO₂ Gut-Schwelle (ppm)": "CO₂ good threshold (ppm)",
 "CO₂ Lüften-Schwelle (ppm)": "CO₂ ventilate threshold (ppm)",
 "CO₂ ppm": "CO₂ ppm",
-"CO₂- und Feuchtigkeitssensoren pro Zimmer im Zimmer-Bearbeitungsdialog (🚪 Zimmer-Tab) konfigurieren.": "Configure CO₂ and humidity sensors per room (🚪 Rooms tab).",
+"CO₂- und Feuchtesensoren trägst du pro Zimmer ein: Zimmer → ⚙️ Einstellungen.": "CO₂ and humidity sensors are set per room: Rooms → ⚙️ Settings.",
 "CO₂-Konzentration": "CO₂ concentration",
 "CO₂-Sensor": "CO₂ sensor",
 "Dafür zuerst oben einen Temperatursensor für das Zimmer eintragen.": "First add a temperature sensor for the room above.",
 "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "IHC uses this to convert heat into what you pay for (gas kWh or electricity kWh).",
+"Danach nach Belieben anpassen und speichern.": "Then adjust as you like and save.",
 "Danach nach Belieben anpassen und speichern. Außerhalb der Zeiten heizt IHC sparsam (Eco).": "Then adjust as you like and save. Outside these times IHC heats economically (eco).",
 "Danfoss Ally: externer Wert dient als Korrektur, regelmäßig senden": "Danfoss Ally: external value is used as a correction, send regularly",
 "Daraus lernen": "Learn from it",
@@ -161,19 +187,26 @@ const IHC_I18N_EN = {
 "Darüber: inaktiv": "Above: inactive",
 "Das Thermostat regelt dann mit der echten Raumtemperatur statt mit seinem Fühler am heißen Heizkörper – genauer, keine Korrekturwerte nötig.": "The thermostat then regulates with the real room temperature instead of its sensor at the hot radiator – more accurate, no correction values needed.",
 "Das Thermostat regelt mit der echten Raumtemperatur.": "The thermostat regulates with the real room temperature.",
+"Das Von-Datum muss vor dem Bis-Datum liegen": "The from date must be before the to date",
+"Das ist keine IHC-Sicherung.": "This is not an IHC backup.",
 "Dashboard": "Dashboard",
 "Dauer (min)": "Duration (min)",
 "Deaktiviert": "Disabled",
 "Deaktiviert (Momentanwert)": "Disabled (instant value)",
 "Deaktiviert (Standard)": "Disabled (default)",
 "Deaktiviert (ohne Entity: immer an)": "Disabled (no entity: always on)",
-"Deaktiviert – einstellbar unter": "Disabled – can be enabled under",
+"Deaktiviert – nur feste Vorlaufzeit": "Disabled – fixed lead time only",
 "Deaktiviert – nur fixer Vorlauf-Wert": "Disabled – fixed lead time only",
 "Der Heizkörper heizt so viel nach – IHC schließt das Ventil entsprechend früher.": "The radiator gives off this much heat afterwards – IHC closes the valve that much earlier.",
 "Di": "Tue",
+"Die Datei ist kein gültiges JSON.": "The file is not valid JSON.",
+"Die Grenze „aktiv“ muss unter der Grenze „inaktiv“ liegen": "The “active” limit must be below the “inactive” limit",
+"Die Kurve sorgt für die Wetter-Korrektur: Bei 10 °C draußen heizt jedes Zimmer genau auf seine Wohlfühltemperatur. Ist es kälter, hebt IHC um den Unterschied der Kurve gegenüber 10 °C an (kalte Wände), ist es wärmer, senkt IHC ab. Nur die Form der Kurve zählt, nicht ihre Höhe. Jetzt: Außen": "The curve provides the weather correction: at 10 °C outside every room heats exactly to its comfort temperature. When it is colder, IHC raises the target by the curve's difference to 10 °C (cold walls); when it is warmer, IHC lowers it. Only the shape of the curve matters, not its height. Now: outside",
+"Die Temperatur stellst du": "You set the temperature",
 "Diese Aktion entfernt das Zimmer und alle zugehörigen Entitäten dauerhaft.": "This removes the room and all its entities permanently.",
 "Dieser Raum wird gerade kaskadengesenkt durch:": "This room is currently lowered by the cascade from:",
 "Do": "Thu",
+"Draußen:": "Outside:",
 "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "All you need are your radiator thermostats – everything else (room thermometers, window contacts, humidity sensors …) is optional and just makes IHC even more precise.",
 "Durch IHC gespart": "Saved by IHC",
 "Durchschn. Ventilöffnung": "Avg. valve opening",
@@ -187,6 +220,7 @@ const IHC_I18N_EN = {
 "Echtes Lastmanagement": "Real load management",
 "Ecke rF": "Corner RH",
 "Eco": "Eco",
+"Eco (Bedingung nicht erfüllt)": "Eco (condition not met)",
 "Eco Abzug (°C)": "Eco reduction (°C)",
 "Eco Maximum (°C)": "Eco maximum (°C)",
 "Eco-Absenkung bei hohem Preis (°C)": "Eco reduction at high prices (°C)",
@@ -196,39 +230,53 @@ const IHC_I18N_EN = {
 "Effizienz-Score": "Efficiency score",
 "Effizienz:": "Efficiency:",
 "Eigener Temperatursensor": "Own temperature sensor",
+"Ein Klick auf einen Modus setzt ihn einmalig in allen Zimmern der Gruppe. Danach kann jedes Zimmer wieder einzeln verstellt werden.": "Clicking a mode sets it once in all rooms of the group. Afterwards every room can be changed individually again.",
+"Ein Regler für alle Zimmer, Restwärme nutzen und Berichte.": "One slider for all rooms, residual heat and reports.",
+"Ein Zimmer bleibt leicht offen, damit immer etwas Wasser fließt.": "One room stays slightly open so some water always flows.",
+"Ein von Hand verstellter Wert gilt bis zum nächsten Zeitplan-Wechsel – mit einer Zeit hier höchstens so lange. 0 = nur beim Zeitplan-Wechsel.": "A value changed by hand applies until the next schedule change – with a time here at most this long. 0 = only at the schedule change.",
 "Ein-Schwelle (lx)": "On threshold (lx)",
+"Eine Gruppe mit Bedingung (z. B. „Kids da“, Gäste, Kalender-Termin) gilt nur dann – als Plan-Variante ersetzt sie an ihren Tagen den normalen Plan.": "A group with a condition (e.g. “kids here”, guests, calendar event) only applies then – as a plan variant it replaces the normal plan on its days.",
 "Einfach": "Simple",
 "Einfache Ansicht – nur das Wichtigste": "Simple view – only the essentials",
 "Einfache Ansicht: Profi-Funktionen (Energiepreise, Solar, Kalkschutz, Kessel-Relais …) sind ausgeblendet – oben rechts auf": "Simple view: pro features (energy prices, solar, valve exercise, boiler relay …) are hidden – switch to",
+"Einfache Ansicht: Profi-Funktionen (Energiepreise, Solar, Rollläden, Kalkschutz, Kessel-Relais …) sind ausgeblendet – oben rechts auf": "Simple view: pro features (energy prices, solar, shutters, limescale protection, boiler relay …) are hidden – switch at the top right to",
 "Einfache Ansicht: nur die wichtigsten Einstellungen. Alles Weitere (Kalibrierung, Rollladen, Kaskade …) über": "Simple view: only the most important settings. Everything else (calibration, shutters, cascade …) via",
 "Einfachglas": "Single glazing",
+"Einmal einrichten: deine Heizung, woher IHC die Außentemperatur bekommt und die Temperaturen für Sonderfälle.": "Set up once: your heating, where IHC gets the outdoor temperature from, and the temperatures for special cases.",
 "Einschaltverzögerung (s)": "On delay (s)",
+"Einstellung suchen": "Search settings",
+"Einstellung suchen …": "Search settings …",
 "Einstellungen": "Settings",
 "Einstellungen speichern": "Save settings",
+"Elektrische Heizung: kurz zurücknehmen, wenn die Hausleistung zu hoch ist.": "Electric heating: back off briefly when the house power is too high.",
+"Empfohlene Kurve": "Recommended curve",
+"Empfohlene Kurve geladen – mit „Speichern“ übernehmen": "Recommended curve loaded – click “Save” to apply it",
+"Empfohlene flache Kurve übernehmen": "Use the recommended flat curve",
 "Energie & Laufzeit": "Energy & runtime",
 "Energie & Solar": "Energy & solar",
-"Energie / Solar speichern": "Save energy / solar",
 "Energie heute": "Energy today",
-"Energieerfassung": "Energy tracking",
 "Entität (schedule.*) + Modus · Zeile 2: Bedingung + Zustand (optional)": "Entity (schedule.*) + mode · line 2: condition + state (optional)",
+"Entität (schedule.*) + Modus · darunter: wann dieser Zeitplan gilt": "Entity (schedule.*) + mode · below: when this schedule applies",
 "Erinnern, wenn ein Fenster länger offen ist (min)": "Remind me when a window stays open (min)",
 "Ersetzt im Zimmer den pauschalen Schimmelschutz (+1 °C)": "Replaces the flat mould protection (+1 °C) in this room",
 "Erst ab diesem Überschuss wird der Heizboost aktiviert.": "The heating boost starts only above this surplus.",
 "Erst ab dieser Sonnenelevation wird die passive Solarheizung/-beschattung aktiv.": "Passive solar heating/shading starts only above this sun elevation.",
 "Erst ans Lüften erinnern, dann heizen": "Remind to air first, then heat",
 "Erweitert & Grenzen": "Advanced & limits",
+"Es gibt nicht gespeicherte Einstellungen. Trotzdem verlassen?": "There are unsaved settings. Leave anyway?",
 "Experte": "Expert",
 "Expertenansicht – alle Einstellungen sichtbar": "Expert view – all settings visible",
 "Export": "Export",
 "Externer Raumfühler-Eingang": "External room sensor input",
-"Fallback wenn kein HA-Zeitplan aktiv": "Fallback when no HA schedule is active",
 "Familie mit Schulkindern": "Family with school children",
 "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Rule of thumb: every degree less saves about 6 % heating energy.",
+"Feiertag / Ferien": "Holiday",
 "Feiertag/Ferien (Komfort)": "Holiday (comfort)",
 "Feiertags-/Ferienkalender": "Public / school holiday calendar",
 "Feiertagsmodus": "Holiday mode",
 "Fenster": "Window",
 "Fenster gekippt": "Window tilted",
+"Fenster gespeichert": "Windows saved",
 "Fenster muss mindestens so lange offen sein": "Window has to be open at least this long",
 "Fenster offen": "Window open",
 "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Open window detected (temperature drop) – heating paused",
@@ -248,6 +296,7 @@ const IHC_I18N_EN = {
 "Feste Uhrzeit": "Fixed time",
 "Fester Energiepreis": "Fixed energy price",
 "Fester Energiepreis (€/kWh)": "Fixed energy price (€/kWh)",
+"Fester oder dynamischer Strompreis, PV-Überschuss und Hausbatterie.": "Fixed or dynamic electricity price, PV surplus and home battery.",
 "Feuchte": "Humidity",
 "Feuchtigkeitssensor": "Humidity sensor",
 "Fr": "Fri",
@@ -257,7 +306,9 @@ const IHC_I18N_EN = {
 "Frostschutz-Temperatur halten": "Keep frost protection temperature",
 "Frostschutz:": "Frost protection:",
 "Frühstart-Vorlaufzeit (Stunden)": "Early start lead time (hours)",
+"Fällt die Vorhersage für die Nacht unter die Kälteschwelle, setzt IHC die Sommerpause für heute aus und heizt früher vor. Nutzt die Wettervorhersage aus Grundlagen → Außentemperatur & Wetter.": "If the forecast for the night drops below the cold threshold, IHC suspends the summer break for today and preheats earlier. Uses the weather forecast from Basics → Outdoor temperature & weather.",
 "Füllt die Felder unten mit den Geräten aus diesem Bereich.": "Fills the fields below with the devices of this area.",
+"Für Bastler: Ventilpflege, Kessel-Relais, Durchfluss, Gruppen und Statistik.": "For tinkerers: valve care, boiler relay, minimum flow, groups and statistics.",
 "Für Fassaden ohne Sonne (z. B. Nordseite) oder trübe Tage.": "For facades without sun (e.g. north side) or dull days.",
 "Für Raumtemperatur-Kurve, Sommerautomatik und Heizperiode.": "For heating curve, summer mode and heating season.",
 "Gas": "Gas",
@@ -270,6 +321,8 @@ const IHC_I18N_EN = {
 "Gerade aktiv.": "Active right now.",
 "Gesamtanforderung": "Total demand",
 "Gib zur Bestätigung den Zimmernamen ein:": "Type the room name to confirm:",
+"Gilt an Tagen, für die der Plan Zeiträume hat, zwischen den Zeiträumen. Tage ganz ohne Plan heizen auf die Wohlfühltemperatur.": "Applies between the periods on days the plan has periods for. Days without any plan heat to the comfort temperature.",
+"Gilt nur, solange oben niemand ausgewählt ist.": "Only applies while nobody is selected above.",
 "Gleitender Durchschnitt (EMA) der Heizanforderung nach Wochentag und Uhrzeit. Wird über mehrere Wochen gelernt. Blau = niedrige, Rot = hohe Anforderung.": "Moving average (EMA) of heating demand by weekday and hour. Learned over several weeks. Blue = low, red = high demand.",
 "Gleitender Mittelwert über die letzten N Minuten (0 = aus). Verhindert dass schnelle Sonne/Wolken-Wechsel die Raumtemperatur-Kurve und die TRVs oszillieren lassen. Empfohlen: 20–30 Minuten.": "Moving average over the last N minutes (0 = off). Prevents quick sun/cloud changes from making the heating curve and TRVs oscillate. Recommended: 20–30 minutes.",
 "Gleitendes Mehrtage-Mittel statt Momentanwert – vermeidet Flip-Flop an Grenztagen.": "Multi-day moving average instead of the instant value – avoids flip-flopping on borderline days.",
@@ -277,47 +330,51 @@ const IHC_I18N_EN = {
 "Greift nur wenn oben keine (verfügbare) Entity gesetzt ist. Entscheidet anhand eines gleitenden Mehrtage-Mittels der Außentemperatur (Hysterese) + Kälteprognose-Frühstart – damit ein einzelner kalter Tag in der Übergangszeit nicht ausgesperrt bleibt.": "Only applies if no (available) entity is set above. Decides from a multi-day moving average of the outdoor temperature (hysteresis) + cold forecast early start – so a single cold day in the transition season is not locked out.",
 "Grenze (W, 0 = aus)": "Limit (W, 0 = off)",
 "Grenze aktiv / inaktiv (°C Ø-Außentemp.)": "Limit active / inactive (°C Ø outdoor)",
+"Grundlagen": "Basics",
 "Gruppe 1": "Group 1",
+"Gruppe erstellt": "Group created",
+"Gruppe gelöscht": "Group deleted",
+"Gruppe gespeichert": "Group saved",
 "Gruppe löschen": "Delete group",
 "Größer = träger/stabiler, kleiner = reagiert schneller auf einen Wetterumschwung.": "Larger = slower/more stable, smaller = reacts faster to a change in weather.",
 "Gäste": "Guests",
 "Gäste-Modus": "Guest mode",
-"Gäste-Modus aktivieren": "Activate guest mode",
+"Gäste-Modus aktiviert": "Guest mode enabled",
+"Gäste-Modus beendet": "Guest mode ended",
+"Gäste-Modus jetzt starten": "Start guest mode now",
 "Gästemodus": "Guest mode",
 "HA Klimaregler – Max.-Temperatur (°C)": "HA climate – max. temperature (°C)",
 "HA Klimaregler – Min.-Temperatur (°C)": "HA climate – min. temperature (°C)",
 "HA Zeitpläne (schedule.*)": "HA schedules (schedule.*)",
 "HA Zeitpläne speichern": "Save HA schedules",
-"HA-Kalender-Entität. Wenn ein Termin aktiv → Wochenend-Zeitplan oder Komfortmodus.": "HA calendar entity. When an event is active → weekend schedule or comfort mode.",
 "HA-Zeitplan aktiv": "HA schedule active",
+"HA-Zeitplan inaktiv → Abwesend": "HA schedule inactive → away",
 "HA-Zeitplan inaktiv → Eco": "HA schedule inactive → eco",
 "HA-Zeitplan inaktiv → Schlafen": "HA schedule inactive → sleep",
 "HKV-Faktor (kWh/Einheit)": "Allocator factor (kWh/unit)",
 "HKV-Sensor": "Heat cost allocator sensor",
-"Hardware & Steuerung": "Hardware & control",
-"Hardware speichern": "Save hardware",
 "Heizboost bei Solar (°C)": "Solar heating boost (°C)",
 "Heizen": "Heat",
+"Heizgradtage gespeichert": "Degree days saved",
 "Heizgradtage – Basis- / Schwellentemperatur (°C)": "Heating degree days – base / threshold temperature (°C)",
 "Heizgruppen": "Heating groups",
 "Heizkosten sparen": "Save heating costs",
 "Heizkurve": "Heating curve",
 "Heizkurve (außerhalb Zeitplan)": "Heating curve (outside schedule)",
 "Heizkurve Zieltemperatur": "Heating curve target",
-"Heizkurve speichern": "Save heating curve",
-"Heizkurven-Sollwert (→ TRV-Setpoint)": "Heating curve setpoint (→ TRV setpoint)",
 "Heizkörper & Verbrauch": "Radiators & consumption",
 "Heizkörper-Nennleistung (kW, alle zusammen)": "Rated radiator output (kW, all together)",
 "Heizkörperthermostate (TRVs) dieses Zimmers. Mehrere möglich.": "Radiator thermostats (TRVs) of this room. Several allowed.",
 "Heizlaufzeit heute": "Heating runtime today",
-"Heizleistung (kW)": "Heat output (kW)",
 "Heizperiode": "Heating season",
 "Heizperiode für dieses Zimmer ignorieren": "Ignore heating season for this room",
 "Heizperiode inaktiv": "Heating season inactive",
 "Heizperiode-Entity (optional – manuelle Übersteuerung)": "Heating season entity (optional – manual override)",
+"Heizsaison": "Heating season",
 "Heizt": "Heating",
 "Heizt gerade": "Heating now",
 "Heizt immer wenn Raumtemp darunter fällt (0 = deaktiviert)": "Always heats when the room drops below (0 = disabled)",
+"Heizt nach Raumtemperatur-Kurve/Wohlfühltemperatur. 💡 Unter „📅 Zeitplan“ Heizzeiten festlegen und Energie sparen.": "Heats by the room temperature curve / comfort temperature. 💡 Set heating times under “📅 Schedule” and save energy.",
 "Heizt nach deinem Wochenplan.": "Heats according to your weekly plan.",
 "Heizung": "Heating",
 "Heizung aktiv": "Heating active",
@@ -326,6 +383,7 @@ const IHC_I18N_EN = {
 "Heizung pausiert sofort, wenn das Fenster offen ist.": "Heating pauses immediately when the window opens.",
 "Heizung startet so viele Minuten": "Heating starts this many minutes",
 "Heizungsart": "Heating system",
+"Heizungsart und Zähler – damit Verbrauch und Kosten stimmen.": "Heating type and meter – so consumption and costs are right.",
 "Helligkeits-/Lux-Hysterese": "Brightness / lux hysteresis",
 "Hoher Strompreis – jetzt lüften spart Energie": "High electricity price – airing now saves energy",
 "Homematic: Funk-Zeitbudget (Duty Cycle) – seltener senden": "Homematic: radio duty cycle – send less often",
@@ -337,34 +395,42 @@ const IHC_I18N_EN = {
 "IHC Zeitplan-Gruppen": "IHC schedule groups",
 "IHC analysiert Luftfeuchtigkeit und CO₂-Werte und zeigt im Dashboard einen Lüftungshinweis an (🪟 oder 🌬️) wenn Lüften empfohlen wird. Je mehr Sensoren konfiguriert sind desto präziser die Empfehlung – aber alles optional.": "IHC analyses humidity and CO₂ values and shows a ventilation hint on the dashboard (🪟 or 🌬️) when airing is recommended. The more sensors, the more precise – but everything is optional.",
 "IHC entscheidet selbst, siehe \"Automatische Heizperioden-Erkennung\".": "IHC decides itself, see “Automatic heating season detection”.",
+"IHC entscheidet selbst.": "IHC decides by itself.",
+"IHC erkennt offene Fenster an einem plötzlichen Temperatursturz. 💡 Ein Fensterkontakt reagiert schneller.": "IHC detects open windows from a sudden temperature drop. 💡 A window contact reacts faster.",
 "IHC hat erkannt": "IHC detected",
 "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC found these thermostats in your Home Assistant areas. Tick and create – done. Fine-tuning comes later in the room.",
 "IHC lernt pro Zimmer, wie weit die Temperatur nach dem Schließen des Ventils noch steigt, und schließt es entsprechend früher – nicht mehr zu warm, weniger Verbrauch. Braucht ein Raumthermometer, greift nach 3 gemessenen Heizphasen.": "IHC learns per room how far the temperature keeps rising after the valve closes, and closes it that much earlier – no more overheating, less energy. Needs a room thermometer, starts after 3 measured heating phases.",
 "IHC misst bei jedem Aufheizzyklus wie lange der Raum braucht – getrennt nach Außentemperatur. Bei −5 °C draußen wird länger vorgeheizt als bei +10 °C. Ergebnisse sichtbar im Zimmer-Detail → Verlauf → Lernkurve. Ersetzt das klassische adaptive Vorheizen sobald genug Messungen vorliegen.": "IHC measures in every heating cycle how long the room needs – separately per outdoor temperature. At −5 °C outside it pre-heats longer than at +10 °C. Results in room detail → history → learning curve. Replaces classic adaptive pre-heat once there are enough measurements.",
 "IHC misst bei jedem Aufheizzyklus wie lange es dauert bis der Raum die Solltemperatur erreicht. Aus diesen Messungen berechnet es automatisch den optimalen Startzeitpunkt – damit die Heizung genau dann fertig ist wenn der Zeitplan beginnt.": "IHC measures in every heating cycle how long the room needs to reach its target. From this it calculates the optimal start time – so heating is done exactly when the schedule begins.",
+"IHC misst, wie lange jedes Zimmer zum Aufheizen braucht, und passt die Vorheiz-Vorlaufzeit pro Zimmer an. Braucht eine Vorheiz-Vorlaufzeit über 0 min.": "IHC measures how long each room takes to warm up and adapts the preheat lead time per room. Needs a preheat lead time above 0 min.",
 "IHC setzt die Thermostate auf „Aus\" (hvac_mode=off). Empfohlen für die meisten Geräte.": "IHC sets the thermostats to “off” (hvac_mode=off). Recommended for most devices.",
 "IHC vergleicht, wie weit die Ventile der Zimmer beim Heizen öffnen und wie schnell die Zimmer warm werden. Nur Hinweise – IHC verstellt hier nichts.": "IHC compares how far the rooms' valves open while heating and how fast the rooms warm up. Hints only – IHC changes nothing here.",
 "IHC-Zeitpläne farbig nach Temperatur (blau=kalt → rot=warm). Grau = Bedingung nicht erfüllt. HA-Zeitpläne blass nach Modus.": "IHC schedules coloured by temperature (blue=cold → red=warm). Grey = condition not met. HA schedules pale by mode.",
 "Ignorieren (wie zu)": "Ignore (like closed)",
+"Im Urlaub hält IHC die Urlaubs-Temperatur – im eingetragenen Zeitraum oder solange im Urlaubskalender ein passender Termin läuft.": "On vacation IHC keeps the vacation temperature – within the entered period or while a matching event runs in the vacation calendar.",
+"Immer": "Always",
+"Immer (normaler Plan)": "Always (normal plan)",
 "Immer aktiv": "Always active",
 "Immer zu Hause": "Always at home",
 "Import": "Import",
 "Importieren": "Import",
 "Integration in HA (liefert": "integration in HA (provides",
 "Intelligent Heating Control": "Intelligent Heating Control",
-"Intelligente Regelung": "Smart control",
-"Intelligente Regelung speichern": "Save smart control",
 "Intervall (Tage)": "Interval (days)",
 "Ist": "Current",
+"Ist es draußen warm genug, bleibt die Heizung aus – ganz automatisch.": "When it is warm enough outside, the heating stays off – fully automatic.",
+"Ist niemand zu Hause, senkt IHC auf die Abwesend-Temperatur ab.": "When nobody is home, IHC lowers to the away temperature.",
 "Ist °C": "Current °C",
-"JSON-Backup einspielen.": "Restore a JSON backup.",
 "Ja": "Yes",
 "Ja – +1 °C Aufschlag bei Schimmelrisiko erlaubt": "Yes – +1 °C extra allowed at mould risk",
-"Kalender-Entität aus HA. Termine die das Schlüsselwort „urlaub\" im Namen enthalten schalten automatisch den Urlaubs-Modus ein.": "Calendar entity from HA. Events whose title contains the keyword switch vacation mode on automatically.",
-"Kalkschutz & Stuck-Valve-Erkennung": "Valve exercise & stuck valve detection",
+"Jemand zu Hause": "Someone home",
+"Jetzt": "Now",
+"Jetzt: draußen": "Now: outside",
+"Kalender aus HA: läuft ein Termin mit dem Stichwort im Titel, schaltet IHC auf Urlaub.": "Calendar from HA: while an event with the keyword in its title runs, IHC switches to vacation.",
 "Kalkschutz aktiviert": "Valve exercise enabled",
-"Kalkschutz speichern": "Save valve exercise",
+"Kalkschutz, klemmende Ventile, Neustart und Aufheiz-Überwachung.": "Limescale protection, stuck valves, restart and warm-up monitoring.",
 "Kalt": "Cold",
+"Kein ETA erkannt im konfigurierten Fenster": "No ETA detected within the configured window",
 "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "No window contact – automatic window detection takes over.",
 "Kein Fenstersensor - erkannt an einem plötzlichen Temperatursturz": "No window sensor – detected from a sudden temperature drop",
 "Kein Handy-Wecker gefunden – in der Home-Assistant-App den Sensor „Nächster Wecker“ aktivieren.": "No phone alarm found – enable the “Next alarm” sensor in the Home Assistant app.",
@@ -377,33 +443,43 @@ const IHC_I18N_EN = {
 "Keine Personen in Home Assistant angelegt.": "No persons set up in Home Assistant.",
 "Keine Rollläden": "No shutters",
 "Keine Zimmer-Anwesenheit": "No room presence",
+"Keine passende Einstellung gefunden.": "No matching setting found.",
 "Keine person.* / device_tracker.* Entitäten gefunden": "No person.* / device_tracker.* entities found",
 "Kessel-/Pumpen-Relais": "Boiler / pump relay",
 "Kessel-/Pumpen-Schalter": "Boiler / pump switch",
-"Kessel-Relais speichern": "Save boiler relay",
+"Kessel-Relais gespeichert": "Boiler relay saved",
 "Kindersicherung aktiv": "Child lock active",
 "Klicken für Zeitplan, Verlauf & Details": "Click for schedule, history & details",
 "Komfort": "Comfort",
-"Komfort-Einstellungen gespeichert": "Comfort settings saved",
+"Komfort (Bedingung nicht erfüllt)": "Comfort (condition not met)",
 "Komfort-Sollwert Entity": "Comfort setpoint entity",
 "Komfort-Temperatur": "Comfort temperature",
 "Komfort-Verlängerung": "Comfort extension",
 "Komfort-Verlängerung aktiv": "Comfort extension active",
 "Komforttemperatur halten": "Keep comfort temperature",
+"Kommt eine kalte Nacht, startet die Heizung früher und die Sommerpause wird ausgesetzt.": "When a cold night is coming, the heating starts earlier and the summer break is suspended.",
+"Konfiguration heruntergeladen": "Configuration downloaded",
 "Konfiguration herunterladen": "Download configuration",
+"Konfiguration sichern und wiederherstellen, Statistik zurücksetzen.": "Back up and restore the configuration, reset statistics.",
+"Konfiguration wiederhergestellt": "Configuration restored",
 "Koppelt den Solar-Boost und den Strompreis-Offset oben an den Batteriestand, statt beide isoliert reagieren zu lassen: Solar-Boost erst wenn die Batterie ausreichend voll ist, Eco-Absenkung auch bei niedrigem Batteriestand ohne aktuellen Solarüberschuss. Ohne diese Einstellung verhalten sich Solar-Boost/Preis-Offset exakt wie bisher.": "Couples the solar boost and price offset above to the battery level instead of reacting in isolation: solar boost only when the battery is full enough, eco reduction also at a low battery without solar surplus. Without this setting both behave exactly as before.",
 "Korrigiert einen zu warm/kalt messenden Temperatursensor": "Corrects a sensor that reads too warm/cold",
 "Kosten/kWh im Dashboard anzeigen": "Show cost/kWh on the dashboard",
-"Kurvenkorrektur zurücksetzen": "Reset curve correction",
+"Kostenanzeige aktiviert": "Cost display enabled",
+"Kostenanzeige deaktiviert": "Cost display disabled",
 "Kälteboost (°C)": "Cold boost (°C)",
-"Kälteprognose speichern": "Save cold forecast",
+"Kälteprognose gespeichert": "Cold forecast saved",
 "Kälteprognose – Frühstart": "Cold forecast – early start",
 "Kälteprognose-Frühstart": "Cold forecast early start",
 "Kälteschwelle Nacht (°C)": "Night cold threshold (°C)",
 "Kältewarnung ab (°C)": "Cold warning from (°C)",
+"Lastabwurf": "Load shedding",
 "Lastmanagement aktivieren": "Enable load management",
 "Laufzeit im Dashboard anzeigen": "Show runtime on the dashboard",
-"Laufzeiten + Energiedaten heute": "Runtimes + energy data today",
+"Laufzeit- und Energiestatistiken für heute zurücksetzen?": "Reset today's runtime and energy statistics?",
+"Laufzeit-Anzeige aktiviert": "Runtime display enabled",
+"Laufzeit-Anzeige deaktiviert": "Runtime display disabled",
+"Laufzeiten und Energiedaten von heute. Einstellungen bleiben erhalten.": "Today's runtimes and energy data. Settings are kept.",
 "Leer = immer anwesend": "Empty = always present",
 "Leer lassen (empfohlen):": "Leave empty (recommended):",
 "Leer lassen für automatische Erkennung": "Leave empty for automatic detection",
@@ -413,20 +489,27 @@ const IHC_I18N_EN = {
 "Luftfeuchte bekannt": "Humidity known",
 "Luftfeuchtigkeit am Thermostat": "Humidity at the thermostat",
 "Lux-Sensor (optional)": "Lux sensor (optional)",
+"Lädt die komplette Konfiguration als JSON-Datei herunter.": "Downloads the complete configuration as a JSON file.",
 "Länge mm": "Length mm",
 "Länger gekippt zählt als offen (min)": "Tilted longer than this counts as open (min)",
+"Läuft ein Termin, gilt der Feiertagsmodus. Auch als Zeitplan-Bedingung „Feiertag/Ferien“ nutzbar.": "While an event runs, the holiday mode applies. Also usable as the schedule condition “Holiday/school holidays”.",
 "Löschen": "Delete",
+"Lüften & Schimmel": "Ventilation & mould",
+"Lüften & Schimmel gespeichert": "Ventilation & mould saved",
 "Lüftung & Schimmelschutz": "Ventilation & mould protection",
-"Lüftung speichern": "Save ventilation",
 "Lüftungsempfehlung": "Ventilation advice",
 "Lüftungsempfehlungen": "Ventilation advice",
+"Lüftungshinweise aus Feuchte und CO₂, Schimmelschutz.": "Ventilation hints from humidity and CO₂, mould protection.",
 "MODUS:": "MODE:",
 "Manuell": "Manual",
 "Manuelle Temperatur": "Manual temperature",
-"Manuelle Zimmer-Übersteuerung – fester Timeout (min)": "Manual room override – fixed timeout (min)",
 "Max. Anhebung (°C)": "Max. raise (°C)",
 "Max. Sonnenhöhe (°)": "Max. sun elevation (°)",
+"Mehrere Zimmer mit einem Klick umschalten – z. B. eine Etage.": "Switch several rooms with one click – e.g. a floor.",
+"Mehrere Zustände mit Komma: home,on": "Several states separated by commas: home,on",
 "Meine Heizung": "My heating",
+"Meldet sich, wenn ein Zimmer eigentlich heizen würde, die Heizperiode das aber gerade verhindert (Sommerautomatik-Blocks lösen bewusst keine Benachrichtigung aus).": "Notifies you when a room would actually heat but the heating period prevents it (summer automation blocks deliberately do not notify).",
+"Meldet sich, wenn ein Zimmer weit länger als seine gelernte Aufheizzeit heizt, ohne tatsächlich wärmer zu werden (Luft im System, Kessel feuert nicht, Tür zu).": "Notifies you when a room heats far longer than its learned warm-up time without actually getting warmer (air in the system, boiler not firing, door closed).",
 "Menü öffnen": "Open menu",
 "Messungen": "Measurements",
 "Mi": "Wed",
@@ -435,6 +518,7 @@ const IHC_I18N_EN = {
 "Min. Sonnenhöhe (°)": "Min. sun elevation (°)",
 "Mindest-Ausschaltzeit (s)": "Minimum off time (s)",
 "Mindest-Einschaltzeit (s)": "Minimum on time (s)",
+"Mindestens 2 Punkte erforderlich": "At least 2 points required",
 "Mindestens ein TRV meldet aktives Heizen": "At least one TRV reports active heating",
 "Mindesttemperatur-Schwelle (°C)": "Minimum temperature threshold (°C)",
 "Mir ist kalt": "I'm cold",
@@ -451,19 +535,23 @@ const IHC_I18N_EN = {
 "Morgens öffnen": "Open in the morning",
 "N Tage vor Ende auf Auto schalten (0 = aus)": "Switch to auto N days before the end (0 = off)",
 "Nach dem Einschalten der Heizung werden Räume mit niedrigerer Anforderung erst nach dieser Zeit voll gezählt.": "After heating starts, rooms with lower demand only count fully after this time.",
-"Nacht/Vorheizen speichern": "Save night/pre-heat",
+"Nacht & Vorheizen": "Night & preheating",
+"Nacht & Vorheizen gespeichert": "Night & preheating saved",
 "Nachtabsenkung": "Night setback",
-"Nachtabsenkung & Vorheizen": "Night setback & pre-heat",
 "Nachts dämmen, Sonnenwärme nutzen, bei Hitze beschatten (wie Loxone).": "Insulate at night, use solar heat, shade when hot (like Loxone).",
+"Nachts etwas kühler, morgens rechtzeitig warm.": "A little cooler at night, warm in time in the morning.",
 "Nachts nur merken, morgens ans Lüften erinnern": "At night only remember, remind to air in the morning",
 "Nachts schließen (Wärmedämmung, nur Heizsaison)": "Close at night (insulation, heating season only)",
 "Name (optional)": "Name (optional)",
 "Nein": "No",
 "Nein – Eco-/Schlaf-/Abwesend-Maximum bleibt hart": "No – eco/sleep/away maximum stays strict",
+"Nicht gespeichert:": "Not saved:",
 "Nicht nachheizen während der Schlafenszeit": "No extra heat while sleeping",
 "Nichts ausgewählt": "Nothing selected",
 "Niedrige Grundtemperatur für den Urlaubs-Modus – spart Energie und verhindert trotzdem Frostschäden.": "Low base temperature for vacation mode – saves energy and still prevents frost damage.",
+"Niemand zu Hause": "Nobody home",
 "Noch keine Gruppen.": "No groups yet.",
+"Noch keine Zimmer angelegt.": "No rooms yet.",
 "Noch nichts gezählt – gezählt wird, sobald geheizt werden müsste.": "Nothing counted yet – counting starts as soon as heating would be needed.",
 "Noch zu wenig Daten – Verlauf wird stündlich aufgezeichnet (max. 7 Tage).": "Not enough data yet – history is recorded hourly (max. 7 days).",
 "Nord": "North",
@@ -475,42 +563,54 @@ const IHC_I18N_EN = {
 "Nur für Zimmer": "Only for rooms",
 "Nur relevant für Zimmer mit aktiviertem Blendschutz (Zimmer → ⚙️ Einstellungen → Rollläden) – fährt bei niedrigem Sonnenwinkel stärker runter als die Heiz-/Kühllogik verlangen würde.": "Only for rooms with glare protection – lowers further at a low sun angle than the heating/cooling logic would.",
 "Nur relevant für Zimmer mit konfiguriertem Lux-Sensor (Zimmer → ⚙️ Einstellungen → Rollläden) – verschärft den geometrischen Sonnenwinkel-Check, um Flackern bei durchziehenden Wolken zu vermeiden.": "Only for rooms with a lux sensor – adds to the geometric sun-angle check to avoid flapping with passing clouds.",
-"Nur wenn unter „Anwesenheitserkennung“ nichts eingetragen ist.": "Only if nothing is configured under “Presence detection”.",
 "Nutzt das oben konfigurierte Wetter-Entity (Wettervorhersage-Sektion). Sicherheits-Override, übersteuert die normale Solarlogik.": "Uses the weather entity configured above. Safety override, takes precedence over the normal solar logic.",
 "Nutzt den Wecker aus der Home-Assistant-App (sensor.*_next_alarm) – auch wenn er jeden Tag anders steht. Ideal für Schlafzimmer und Bad. Vor- und Nachlaufzeit unter Einstellungen → Komfort.": "Uses the alarm from the Home Assistant app (sensor.*_next_alarm) – even if it changes every day. Ideal for bedrooms and bathrooms. Lead and follow-up time under Settings → Comfort.",
+"Nutzt die Wettervorhersage (Grundlagen → Außentemperatur & Wetter). Sicherheits-Override, übersteuert die normale Solarlogik.": "Uses the weather forecast (Basics → Outdoor temperature & weather). Safety override, overrides the normal solar logic.",
 "Obergrenze des Temperatur-Schiebereglers im HA Climate-Baustein": "Upper limit of the temperature slider in the HA climate card",
 "Obergrenze für die Sollwert-Anhebung durch die gefühlte Temperatur.": "Upper limit for the setpoint raise from the felt temperature.",
+"Offene Fenster erkennen – auch ohne Fensterkontakt – und ans Schließen erinnern.": "Detect open windows – even without a window contact – and remind you to close them.",
 "Offset": "Offset",
+"Ohne Auswahl automatisch alle HA-Personen nutzen": "Without a selection, use all HA people automatically",
 "Ohne Kontakt erkennt IHC offene Fenster automatisch an einem Temperatursturz.": "Without a contact IHC detects open windows automatically from a sudden temperature drop.",
 "Ohne Thermometer nimmt IHC die Temperatur vom Thermostat.": "Without a thermometer IHC uses the thermostat's temperature.",
+"Ohne Thermostat kann IHC hier nichts steuern. Unter „Thermostate / TRVs“ hinzufügen.": "Without a thermostat IHC cannot control anything here. Add one under “Thermostats / TRVs”.",
 "Optimum Start": "Optimum start",
 "Optimum Start – Lernkurve": "Optimum start – learning curve",
 "Optimum-Stop: Nachlaufwärme reicht voraussichtlich noch aus": "Optimum stop: residual heat is expected to suffice",
 "Optional. Beispiel: media_player.wohnzimmer / playing · binary_sensor.jemand_zuhause / on": "Optional. Example: media_player.living_room / playing · binary_sensor.someone_home / on",
 "Optional: Bewegungsmelder oder Personen zuordnen, um leere Zimmer abzusenken.": "Optional: assign motion sensors or persons to lower empty rooms.",
 "Optional: Entity (input_boolean.* oder binary_sensor.*) die die Heizperiode manuell steuert und die Automatik unten übersteuert.": "Optional: entity (input_boolean.* or binary_sensor.*) that controls the heating season manually and overrides the automation below.",
+"Optional: Entity (input_boolean.* oder binary_sensor.*) die die Heizperiode manuell steuert und die Automatik übersteuert.": "Optional: entity (input_boolean.* or binary_sensor.*) that controls the heating period manually and overrides the automation.",
 "Optional: Rollläden zuordnen – nachts geschlossen sparen sie Wärme, tagsüber holen sie Sonnenwärme rein.": "Optional: assign shutters – closed at night they save heat, during the day they let solar heat in.",
 "Optional: Überschreibt die Temperatur-Automatik. ON = Sommer aktiv (Heizung gesperrt), OFF = Heizung freigegeben. Ideal für Automationen oder einen physischen Schalter.": "Optional: overrides the temperature automation. ON = summer (heating blocked), OFF = heating allowed. Ideal for automations or a physical switch.",
 "Ost": "East",
 "PIR-Sensor (Zimmerpräsenz)": "PIR sensor (room presence)",
 "PIR-Sensor Entity": "PIR sensor entity",
 "Peak Shaving aktiviert": "Peak shaving enabled",
-"Peak Shaving speichern": "Save peak shaving",
+"Peak Shaving gespeichert": "Peak shaving saved",
 "Peak Shaving – Heizungsstaffelung": "Peak shaving – staggered heating",
 "Pellets": "Pellets",
 "Per-TRV-Kalibrierung (JSON)": "Per-TRV calibration (JSON)",
+"Personen": "People",
+"Plan-Variante": "Plan variant",
+"Plan-Variante · gilt gerade": "Plan variant · applies now",
+"Plan-Variante · gilt gerade nicht": "Plan variant · not applying now",
+"Plan-Variante: ersetzt an ihren Tagen den normalen Plan (sonst ergänzt sie ihn)": "Plan variant: replaces the normal plan on its days (otherwise it adds to it)",
+"Plan-Variante: ersetzt den normalen Plan (sonst ergänzt sie ihn)": "Plan variant: replaces the normal plan (otherwise it adds to it)",
+"Plan-Variante: ersetzt die Zeitpläne ohne Bedingung (sonst ergänzt sie sie)": "Plan variant: replaces the schedules without a condition (otherwise it adds to them)",
 "Preis-Prognose-Attribut": "Price forecast attribute",
 "Preis-Sensor": "Price sensor",
 "Privatsphäre": "Privacy",
 "Pro Zimmer aktivieren (Zimmer → ⚙️ Einstellungen → Rollläden). Tagesablauf in der Heizsaison: nachts zu (Wärmedämmung) → morgens zu, bis die Sonne auf die Fassade kommt → Sonne nutzen, erst bei Überhitzung beschatten → abends wieder zu. Im Sommer wird vorsorglich beschattet. Bewölkung erkennt IHC über den Helligkeitssensor des Zimmers oder – ohne Sensor – über die Wettervorhersage.": "Enable per room (Rooms → ⚙️ Settings → Shutters). Daily routine in the heating season: closed at night (insulation) → closed in the morning until the sun reaches the facade → use the sun, shade only when overheating → closed again in the evening. Pre-emptive shading in summer. IHC detects clouds via the room's brightness sensor or – without one – via the weather forecast.",
+"Punkt löschen": "Delete point",
 "Raum-Luftfeuchtigkeit (Sensor)": "Room humidity (sensor)",
 "Raumfühler im Thermostat": "Room sensor in the thermostat",
 "Raumfühler ins Thermostat übertragen": "Send the room sensor to the thermostat",
 "Raumfühler-Eingang": "Room sensor input",
 "Raumtemperatur-Kurve": "Room temperature curve",
-"Raumtemperatur-Kurve + Zimmer-Offset": "heating curve temp + room offset",
 "Raumtemperatur-Kurve Zieltemperatur": "Room temperature curve target",
 "Raumtemperatur-Kurve speichern": "Save room temperature curve",
+"Raumtemperatur-Kurve – Wetter-Zuschlag": "Room temperature curve – weather correction",
 "Raumthermometer": "Room thermometer",
 "Reaktionszeit (s)": "Reaction time (s)",
 "Restwärme": "Residual heat",
@@ -519,24 +619,24 @@ const IHC_I18N_EN = {
 "Rolladen-Entitäten (mehrere möglich)": "Shutter entities (several allowed)",
 "Rolladen-Position (%)": "Shutter position (%)",
 "Rolladen-Position bei aktiver Beschattung (0 = ganz zu, 100 = ganz offen).": "Shutter position while shading (0 = fully closed, 100 = fully open).",
-"Rollladen-Automatik (wie Loxone)": "Shutter automation (like Loxone)",
+"Rollläden": "Shutters",
 "Rollläden automatisch": "Shutters automatic",
 "Rollläden automatisch steuern": "Control shutters automatically",
+"Rollläden gespeichert": "Shutters saved",
 "Rollläden verbunden, Automatik aus": "Shutters connected, automation off",
 "Rollo-Übersteuerung – Re-Arm-Zeit (min)": "Shutter override – re-arm time (min)",
 "Rückkehr-Vorheizung (Tage)": "Return pre-heat (days)",
 "Sa": "Sat",
-"Schaltet auf Urlaub wenn heutiges Datum im eingegebenen Zeitraum liegt.": "Switches to vacation when today is within the period.",
-"Schieberegler für Außentemperatur → zeigt die berechnete Ziel-Temperatur laut aktueller Raumtemperatur-Kurve.": "Slider for outdoor temperature → shows the calculated target according to the current heating curve.",
+"Schalter (input_boolean)": "Switches (input_boolean)",
 "Schimmel!": "Mould!",
 "Schimmel-Index": "Mould index",
 "Schimmelrisiko!": "Mould risk!",
 "Schimmelschutz": "Mould protection",
-"Schimmelschutz & Maximaltemperatur": "Mould protection & maximum temperature",
 "Schimmelschutz darf Preset-Maximum überschreiten": "Mould protection may exceed the preset maximum",
 "Schimmelschutz und Lüftungsempfehlung sind aktiv.": "Mould protection and ventilation advice are active.",
 "Schimmelschutz-Schwelle (%)": "Mould protection threshold (%)",
 "Schlaf": "Sleep",
+"Schlaf (Bedingung nicht erfüllt)": "Sleep (condition not met)",
 "Schlaf Abzug (°C)": "Sleep reduction (°C)",
 "Schlaf Maximum (°C)": "Sleep maximum (°C)",
 "Schlaf-Temperatur": "Sleep temperature",
@@ -558,9 +658,11 @@ const IHC_I18N_EN = {
 "Setzen": "Set",
 "Setzt ein manuell übersteuertes Zimmer nach dieser Zeit automatisch zurück auf den Zeitplan, unabhängig vom bestehenden Reset bei Zeitplan-Wechsel. 0 = aus.": "Resets a manually overridden room to the schedule after this time, independent of the reset at a schedule change. 0 = off.",
 "Setzt gelernte oder berechnete Werte zurück auf den Ausgangszustand.": "Resets learned or calculated values to their initial state.",
-"Simulation – Was-Wenn?": "Simulation – what if?",
+"Sichern": "Back up",
+"Sicherung": "Backup",
 "So": "Sun",
 "So lange muss es ruhig bleiben, bevor die Rolladen wieder normal gesteuert werden – kein Hin und Her bei Böen.": "It must stay calm this long before the shutters are controlled normally again – no up and down with gusts.",
+"So warm wird es in deinen Zimmern": "How warm your rooms will be",
 "So wird dieses Zimmer laut Bewegungsmelder/Anwesenheit der letzten Wochen genutzt:": "This is how the room was used over the last weeks according to motion/presence:",
 "Solar-Boost wird erst ab diesem Ladestand freigegeben.": "Solar boost is only allowed above this charge level.",
 "Solar-Leistungssensor": "Solar power sensor",
@@ -573,6 +675,8 @@ const IHC_I18N_EN = {
 "Sommerautomatik aktiv": "Summer mode active",
 "Sommerautomatik-Hysterese": "Summer mode hysteresis",
 "Sommermodus-Entity (externer Schalter)": "Summer mode entity (external switch)",
+"Sommerpause & Heizperiode": "Summer break & heating period",
+"Sommerpause & Heizperiode gespeichert": "Summer break & heating period saved",
 "Sonnen-Entität": "Sun entity",
 "Sonnenprognose – Absenkung (°C)": "Sun forecast – reduction (°C)",
 "Sonnenwärme nutzen + nachts dämmen": "Use solar heat + insulate at night",
@@ -580,33 +684,38 @@ const IHC_I18N_EN = {
 "Spar-Einstellungen gespeichert": "Saving settings saved",
 "Spar-Regler": "Saving dial",
 "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Saving slider: lower all comfort temperatures by",
+"Sparen & Energie": "Saving & energy",
 "Sparen, Schlafen und Abwesend werden automatisch aus der Wohlfühltemperatur abgeleitet – im Expertenmodus einzeln einstellbar.": "Eco, sleep and away are derived from the comfort temperature – adjustable individually in expert mode.",
 "Sparen, Schlafen und Abwesend werden automatisch daraus abgeleitet (−3 / −4 / −6 °C).": "Eco, sleep and away are derived from it automatically (−3 / −4 / −6 °C).",
 "Speichern": "Save",
-"Speichert die gesamte Konfiguration (Einstellungen + alle Zimmer) als JSON-Datei direkt im Browser.": "Saves the whole configuration (settings + all rooms) as a JSON file in the browser.",
 "Speist sensor.ihc_heizgradtage (kumulativ – HA liefert daraus Monats-/Jahressummen). Gradtag = Basis − Tagesmittel Außentemp., nur an Tagen mit Tagesmittel unter der Schwelle.": "Feeds sensor.ihc_heizgradtage (cumulative – HA derives monthly/yearly totals). Degree day = base − daily mean outdoor temp, only on days with a mean below the threshold.",
 "Sperrt die Heizung automatisch sobald es draußen warm genug ist – kein manuelles Abschalten nötig.": "Blocks heating automatically as soon as it is warm enough outside – no manual switch-off needed.",
+"Spielt eine Sicherung in einem Schritt ein und ersetzt die aktuelle Konfiguration. Ist die Datei unbrauchbar, bleibt alles, wie es ist.": "Restores a backup in one step and replaces the current configuration. If the file is unusable, everything stays as it is.",
 "Spätestens öffnen um": "Open at the latest at",
 "Staffelungsverzögerung (min)": "Staggering delay (min)",
 "Standard −20 °C: Sonne durchs Fenster lohnt sich auch bei Frost.": "Default −20 °C: sun through the window pays off even in frost.",
+"Standard: „urlaub“.": "Default: “urlaub”.",
 "Standarddauer (Stunden)": "Default duration (hours)",
-"Standarddauer speichern": "Save default duration",
+"Standarddauer gespeichert": "Default duration saved",
 "Start-Gnadenfrist aktiv (Sensoren initialisieren)": "Startup grace period (sensors initialising)",
 "Startup-Gnadenfrist (s)": "Startup grace period (s)",
+"Statistik von heute zurücksetzen": "Reset today's statistics",
 "Statistik zurücksetzen": "Reset statistics",
-"Statistiken zurücksetzen": "Reset statistics",
+"Statistiken zurückgesetzt": "Statistics reset",
 "Statt pauschal warm zu halten heizt IHC nur so viel, dass Fenster und Ecken trocken bleiben – an trockenen Tagen darf das Zimmer kühler sein. Braucht einen Feuchtigkeitssensor. „Nie kälter als“ ist die absolute Mindesttemperatur unter „Erweitert & Grenzen“.": "Instead of keeping the room warm all the time, IHC heats just enough to keep windows and corners dry – on dry days the room may be cooler. Needs a humidity sensor. “Never colder than” is the absolute minimum temperature under “Advanced & limits”.",
 "Status": "Status",
 "Steht auf dem Typenschild/Datenblatt (bei 75/65/20 °C). Unbekannt? Rechner rechts nutzen.": "On the type plate/datasheet (at 75/65/20 °C). Unknown? Use the calculator on the right.",
 "Steigt die Luftfeuchte schnell: Lüften-Hinweis, danach 30 min trocken heizen": "Humidity rises fast: airing reminder, then 30 min of drying heat",
-"Stichwort im Termintext das den Urlaubs-Kalender oben auslöst (Standard: „urlaub\").": "Keyword in the event text that triggers the vacation calendar above (default: “urlaub”).",
+"Stichwort im Termin": "Keyword in the event",
+"Stichwort, z. B. Kids": "Keyword, e.g. kids",
 "Strom direkt": "Direct electric",
+"Strompreis & Solar": "Electricity price & solar",
+"Strompreis & Solar gespeichert": "Electricity price & solar saved",
 "Stuck-Valve Timeout (s)": "Stuck valve timeout (s)",
 "Stufe 1 (Wind): ab hier bewegt IHC die Rolladen nicht mehr. 0 = aus.": "Stage 1 (wind): from here IHC no longer moves the shutters. 0 = off.",
 "Stufe 2 (Sturm): ab dieser Windgeschwindigkeit oder Böe fahren die Rolladen in Schutzstellung. Muss zur Einheit des Wetter-Entity passen.": "Stage 2 (storm): from this wind speed or gust the shutters move to the safe position. Must match the weather entity's unit.",
 "Sturm-/Regenschutz": "Storm/rain protection",
 "Sturz (°C)": "Drop (°C)",
-"System & Sensoren": "System & sensors",
 "System ausgeschaltet": "System off",
 "System-Modus manuell setzen": "Set system mode manually",
 "Systemmodus Abwesend": "System mode away",
@@ -626,12 +735,13 @@ const IHC_I18N_EN = {
 "TRV-Temperaturkorrektur (°C)": "TRV temperature correction (°C)",
 "TRV-Ventil vermutlich verkalkt/festsitzend": "TRV valve probably calcified/stuck",
 "Taupunkt-Wächter": "Dew-point guard",
+"Technik": "Technical",
 "Temperatur absenken": "Lower the temperature",
 "Temperatur bei offenem Fenster (0 = Frostschutz 7°C)": "Temperature while the window is open (0 = frost protection 7°C)",
 "Temperatur vom Thermostat": "Temperature from the thermostat",
 "Temperaturen": "Temperatures",
-"Temperaturen & Sommerautomatik": "Temperatures & summer mode",
-"Temperaturen speichern": "Save temperatures",
+"Temperaturen für Sonderfälle": "Temperatures for special cases",
+"Temperaturen gespeichert": "Temperatures saved",
 "Temperaturschwelle unterschritten (Sicherheitsheizung)": "Below temperature threshold (safety heating)",
 "Temperaturschwellen": "Temperature thresholds",
 "Temperatursensor": "Temperature sensor",
@@ -652,26 +762,28 @@ const IHC_I18N_EN = {
 "Typ 22 = 2 Platten + 2 Lamellenreihen (häufigster Heizkörper). Mehrere Heizkörper: Werte addieren.": "Type 22 = 2 panels + 2 rows of fins (most common radiator). Several radiators: add the values.",
 "Typ 33": "Type 33",
 "Typ: Anzahl Platten/Lamellen (auf der Seite zählen)": "Type: number of panels/fins (count from the side)",
-"Uhrzeit (HH:MM)": "Time (HH:MM)",
+"Uhrzeit": "Time",
 "Uhrzeit (nur Modus \"Feste Uhrzeit\")": "Time (only “fixed time” mode)",
 "Uhrzeit · Temperatur – z.B. 22:00/19°C, 02:00/16°C, 06:00/18°C. Leer lassen für den festen Schlaf-Abzug oben.": "Time · temperature – e.g. 22:00/19°C, 02:00/16°C, 06:00/18°C. Leave empty for the fixed sleep reduction above.",
 "Um diesen Betrag werden alle Zieltemperaturen in der Nacht reduziert.": "All targets are reduced by this amount at night.",
 "Um diesen Betrag werden die Zieltemperaturen in der teuren Zeit reduziert.": "Targets are reduced by this amount during expensive hours.",
 "Um wie viele Stunden früher soll die Heizung anspringen. Empfehlung: 2–4 Stunden.": "How many hours earlier heating should start. Recommended: 2–4 hours.",
 "Unbekannt": "Unknown",
-"Ungültiger Wert": "Invalid value",
 "Unter dieser Nachttemperatur-Prognose wird der Frühstart ausgelöst.": "Below this forecast night temperature the early start is triggered.",
 "Untergrenze des Temperatur-Schiebereglers im HA Climate-Baustein": "Lower limit of the temperature slider in the HA climate card",
 "Urlaub": "Vacation",
+"Urlaub & Feiertage": "Vacation & holidays",
+"Urlaub & Feiertage gespeichert": "Vacation & holidays saved",
 "Urlaub bis (inkl.)": "Vacation until (incl.)",
-"Urlaub löschen": "Clear vacation",
-"Urlaub speichern": "Save vacation",
 "Urlaub von": "Vacation from",
 "Urlaubs-Assistent": "Vacation assistant",
 "Urlaubs-Kalender": "Vacation calendar",
-"Urlaubs-Kalender Stichwort": "Vacation calendar keyword",
 "Urlaubs-Temperatur (°C)": "Vacation temperature (°C)",
+"Urlaubszeitraum gelöscht": "Vacation period deleted",
+"Urlaubszeitraum oder Urlaubskalender, Feiertage und Ferien.": "Vacation period or vacation calendar, public and school holidays.",
 "Ventil früher zu – die Restwärme des Heizkörpers bringt den Raum auf Soll": "Valve closed early – the radiator's residual heat brings the room to its target",
+"Ventile & Wartung": "Valves & maintenance",
+"Ventile & Wartung gespeichert": "Valves & maintenance saved",
 "Ventilstellung": "Valve position",
 "Ventilöffnung Ø": "Valve opening Ø",
 "Verbindet": "Links",
@@ -684,11 +796,13 @@ const IHC_I18N_EN = {
 "Verschärft den Sonnenwinkel-Check um eine Helligkeits-Hysterese.": "Adds a brightness hysteresis to the sun-angle check.",
 "Verzögerung (min)": "Delay (min)",
 "Von": "From",
+"Von Hand verstellt – zurück auf den Plan nach (min)": "Changed by hand – back to the plan after (min)",
 "Vorheiz-Vorlaufzeit (min)": "Pre-heat lead time (min)",
 "Vorheizen ab (min vor Ankunft)": "Pre-heat from (min before arrival)",
 "Vorheizen startet wenn Ankunft ≤ diesem Wert (Standard: 90 min)": "Pre-heat starts when arrival ≤ this value (default: 90 min)",
 "Vorheizen vor nächster Zeitplan-Periode": "Pre-heating before the next schedule period",
 "Vorheizzeit (min, -1 = global)": "Pre-heat time (min, -1 = global)",
+"Vorheizzeit lernen": "Learn preheat time",
 "Vorherigen Sollwert wiederherstellen": "Restore previous setpoint",
 "Vorlage übernehmen": "Use a template",
 "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Template applied – now click “Save schedules”",
@@ -699,10 +813,14 @@ const IHC_I18N_EN = {
 "Vormonat gespart": "Saved last month",
 "Vorschau": "Preview",
 "Vorschau-Tage": "Preview days",
+"Wann gilt diese Gruppe?": "When does this group apply?",
+"Wann gilt dieser Zeitplan?": "When does this schedule apply?",
+"Wann überhaupt geheizt wird: Sommerpause, Heizperiode und Kälteeinbrüche.": "When heating happens at all: summer break, heating period and cold snaps.",
 "Warm": "Warm",
 "Warm aufwachen": "Wake up warm",
 "Warm aufwachen (Wecker)": "Wake up warm (alarm)",
 "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Wake up warm – heat this long before the alarm (min)",
+"Warm aufwachen, wer es wärmer mag und „Mir ist kalt/warm“.": "Wake up warm, who likes it warmer, and “I'm cold/warm”.",
 "Warm, wenn der Handy-Wecker klingelt.": "Warm when the phone alarm rings.",
 "Warn-Schwelle (km/h)": "Warning threshold (km/h)",
 "Wartezeit nach Ankunft bevor Komfortmodus aktiv wird (0 = sofort).": "Waiting time after arrival before comfort mode starts (0 = immediately).",
@@ -711,21 +829,32 @@ const IHC_I18N_EN = {
 "Warum dieser Sollwert": "Why this target",
 "Was IHC automatisch macht": "What IHC does automatically",
 "Was IHC in diesem Zimmer nutzt": "What IHC uses in this room",
+"Was das Dashboard zeigt und wie Heizgradtage gerechnet werden.": "What the dashboard shows and how heating degree days are calculated.",
+"Weitere Treffer in der Expertenansicht – oben rechts auf 🛠️ Experte umschalten.": "More results in the expert view – switch to 🛠️ Expert at the top right.",
+"Weitere eingetragene": "Other configured",
 "Weiteres hinzufügen": "Add another",
+"Weniger verbrauchen: Spar-Regler, Restwärme, Berichte – für Profis außerdem Strompreis, Solar und Rollläden.": "Use less: saving slider, residual heat, reports – for pros also electricity price, solar and shutters.",
+"Wenn der Gäste-Modus an ist": "When guest mode is on",
 "Wenn die Photovoltaik-Anlage mehr Strom produziert als verbraucht wird, heizt IHC etwas kräftiger – so nutzt du den Überschuss sinnvoll.": "When the PV system produces more power than is used, IHC heats a bit more – making good use of the surplus.",
-"Wenn die Wetterprognose heute Nacht unter den Schwellwert fällt: Sommerautomatik für heute deaktiviert und Heizung startet automatisch früher (Vorheizzeit verlängert). Erfordert eine konfigurierte Wetter-Entity unter": "If tonight's forecast falls below the threshold: summer mode is suspended for today and heating starts earlier (longer pre-heat). Requires a weather entity under",
 "Wenn dieses Zimmer zu lange gelüftet wird, senkt IHC automatisch die Heizung in anderen Räumen ab. Nützlich bei offenen Wohnungen wo Kaltluft in Nachbarzimmer zieht.": "If this room is aired too long, IHC automatically lowers the heating in other rooms. Useful in open-plan flats where cold air flows into neighbouring rooms.",
+"Wenn ein Kalender-Termin läuft": "While a calendar event is running",
+"Wenn eine Entität einen Zustand hat": "When an entity has a state",
 "Wenn eine der oben konfigurierten Personen bald nach Hause kommt, heizt IHC die Zimmer automatisch vor – auch wenn gerade kein Zeitplan aktiv ist.": "When one of the persons above is about to come home, IHC pre-heats the rooms automatically – even if no schedule is active.",
+"Wenn jemand zu Hause ist": "When someone is home",
 "Wenn kein Zeitplan aktiv": "When no schedule is active",
 "Wenn kein dynamischer Preis-Sensor vorhanden: fester Preis für die Kostenanzeige (Gas ≈ 0,09 €/kWh, Fernwärme ≈ 0,11 €/kWh).": "Without a dynamic price sensor: fixed price for the cost display (gas ≈ 0.09 €/kWh, district heating ≈ 0.11 €/kWh).",
 "Wenn niemand da ist (°C)": "When nobody is there (°C)",
+"Wenn niemand zu Hause ist": "When nobody is home",
 "Wer mehrmals zur gleichen Tageszeit friert, bekommt dann dauerhaft etwas mehr Wärme (max. ±1,5 °C).": "Whoever feels cold several times at the same time of day gets a little more heat permanently (max. ±1.5 °C).",
 "Werden mit dem Temperatursensor oben zu einem gewichteten Mittelwert kombiniert. Mit Belegungs-Entity zählt der Sensor im gerade genutzten Bereich stärker.": "Combined with the sensor above into a weighted average. With an occupancy entity, the sensor in the area in use counts more.",
 "West": "West",
 "Wetter-Entität aus HA (z.B.": "Weather entity from HA (e.g.",
+"Wetter-Korrektur (Raumtemperatur-Kurve)": "Weather correction (heating curve)",
+"Wetter-Korrektur: so viel wärmer (+) oder kühler (−) als ihre Wohlfühltemperatur heizen die Zimmer gerade": "Weather correction: this much warmer (+) or cooler (−) than their comfort temperature the rooms are heating right now",
 "Wetterschutz: Rolladen bei Wind/Regen/Schnee/Hagel automatisch anheben": "Weather protection: raise shutters automatically in wind/rain/snow/hail",
 "Wettervorhersage": "Weather forecast",
 "Wettervorhersage-Entität": "Weather forecast entity",
+"Wie bei Loxone: Sonne nutzen, beschatten, nachts dämmen, Sturmschutz.": "Like Loxone: use the sun, shade, insulate at night, storm protection.",
 "Wie bei Loxone: in der Heizsaison nachts zu (spart Wärme), morgens zu bis die Sonne auf die Fassade kommt, dann Sonnenwärme nutzen – beschattet wird erst, wenn das Zimmer wirklich zu warm wird. Im Sommer vorsorglich beschatten. Von Hand verstellte Rollläden lässt IHC eine Weile in Ruhe. Braucht die Rollläden und die Himmelsrichtung des Fensters.": "Like Loxone: closed at night in the heating season (saves heat), closed in the morning until the sun reaches the facade, then use solar heat – shading only once the room really gets too warm. Pre-emptive shading in summer. Shutters moved by hand are left alone for a while. Needs the shutters and the direction the window faces.",
 "Wie lange IHC ein von Hand verstelltes Rollo in Ruhe lässt, bevor es die Steuerung wieder übernimmt.": "How long IHC leaves a shutter alone after it was moved by hand.",
 "Wie lange alle Personen abwesend sein müssen bevor IHC auf Abwesend-Modus schaltet. 0 = sofort.": "How long all persons have to be away before IHC switches to away mode. 0 = immediately.",
@@ -733,22 +862,30 @@ const IHC_I18N_EN = {
 "Wie lange die Ventile vollständig geöffnet bleiben (Standard: 5 min).": "How long the valves stay fully open (default: 5 min).",
 "Wie offen (Heizung aus)": "Like open (heating off)",
 "Wiederaufnahme nach Schließen (s)": "Resume after closing (s)",
+"Wiederherstellen": "Restore",
+"Wiederherstellen fehlgeschlagen – es wurde nichts geändert.": "Restore failed – nothing was changed.",
 "Willkommen bei Intelligent Heating Control": "Welcome to Intelligent Heating Control",
 "Wind-Schwelle (km/h)": "Wind threshold (km/h)",
+"Wird eingespielt …": "Restoring …",
 "Wird für die Nacht-Erkennung genutzt. Standard": "Used to detect night. Default",
 "Wird genutzt um zu prüfen ob Lüften bei hoher Außenfeuchte (Nebel, Regen) sinnvoll ist. Verhindert unnötige Empfehlungen.": "Used to check whether airing makes sense at high outdoor humidity (fog, rain). Prevents unnecessary advice.",
 "Wirkt sich nur auf Zimmer mit Feuchtesensor aus: fühlt sich der Raum laut Luftfeuchte kälter an als der Sensor misst (trockene Luft), wird der Sollwert leicht angehoben – gedeckelt durch den Wert rechts. Reine Komfort-Feinjustierung, ersetzt nicht den Raumsensor.": "Only affects rooms with a humidity sensor: if the room feels colder than measured (dry air), the target is raised slightly – capped by the value on the right. Pure comfort fine-tuning, does not replace the room sensor.",
+"Wirkt sich nur auf Zimmer mit Feuchtesensor aus: fühlt sich der Raum laut Luftfeuchte kälter an als der Sensor misst (trockene Luft), wird der Sollwert leicht angehoben – gedeckelt durch die Max. Anhebung. Reine Komfort-Feinjustierung, ersetzt nicht den Raumsensor.": "Only affects rooms with a humidity sensor: if the room feels colder than measured because of the humidity (dry air), the setpoint is raised slightly – capped by the max. increase. Pure comfort fine-tuning, does not replace the room sensor.",
 "Wirkungsgrad bzw. JAZ (0 = automatisch)": "Efficiency or seasonal COP (0 = automatic)",
 "Wochenansicht": "Week view",
 "Wochenend-Zeitplan nutzen": "Use weekend schedule",
+"Wohlfühlen: warm aufwachen, persönliches Wärmeempfinden und gute Luft.": "Feeling good: wake up warm, personal warmth preferences and good air.",
 "Wohlfühltemperatur": "Comfort temperature",
 "Wohlfühltemperatur (°C)": "Comfort temperature (°C)",
+"Wohlfühltemperatur des Zimmers + Zuschlag der Kurve (ohne Zeitplan-Absenkung, Fenster oder Boost).": "The room's comfort temperature + the curve's correction (without schedule setback, windows or boost).",
 "Wähle die Personen oder Geräte aus die überwacht werden sollen. Wenn": "Choose the persons or devices to monitor. When",
+"Wähle pro Zeitraum einen Modus (Komfort / Eco / Schlaf / Abwesend): Dann gilt die Temperatur dieses Zimmers, und IHC passt sie ans Wetter an. ✏️ Manuell = feste Gradzahl, ohne Wetteranpassung.": "Choose a mode for each period (comfort / eco / sleep / away): the room's own temperature then applies and IHC adapts it to the weather. ✏️ Manual = fixed degrees, no weather adaptation.",
 "Wärmeempfinden pro Person (°C)": "Comfort preference per person (°C)",
 "Wärmepumpe": "Heat pump",
 "Wärmepumpen (Abtauen) und viele Kessel brauchen immer etwas Wasserdurchfluss. Heizt gerade kein Zimmer, hält IHC das Ventil in diesem Zimmer leicht offen – am besten ein Raum, in dem etwas mehr Wärme nicht stört (Flur, Bad). Hat die Anlage einen Pufferspeicher oder ein Überströmventil, ist das nicht nötig.": "Heat pumps (defrosting) and many boilers always need some water flow. When no room is heating, IHC keeps the valve in this room slightly open – best a room where a little extra warmth does no harm (hallway, bathroom). Not needed with a buffer tank or a bypass valve.",
 "Zeigt geschätzte Kilowattstunden und (wenn Preis konfiguriert) die Kosten des Tages.": "Shows estimated kilowatt-hours and (if a price is set) the day's cost.",
 "Zeigt in jedem Zimmer-Karte wie lange die Heizung heute schon gelaufen ist (in Minuten).": "Shows on each room card how long the heating ran today (minutes).",
+"Zeigt in jeder Zimmer-Karte, wie lange die Heizung heute schon gelaufen ist (in Minuten).": "Shows in every room card how long the heating has run today (in minutes).",
 "Zeitfenster (±15 min) für die Ventil-Übung. Wähle eine Zeit wenn niemand zuhause friert.": "Time window (±15 min) for the valve exercise. Pick a time when nobody gets cold at home.",
 "Zeitkonstante": "Time constant",
 "Zeitkonstante = wie träge das Zimmer ist (aus einem gelernten Wärmemodell). Ecke rF = Feuchte an der kältesten Wandstelle (DIN 4108-2); Schimmel wächst erst, wenn sie lange über 80 % liegt (Index 0–6, finnisches VTT-Modell). Absenkung = wie tief Eco/Schlafen in 8 h sinnvoll ist.": "Time constant = how slowly the room reacts (from a learned thermal model). Corner RH = humidity at the coldest wall spot (DIN 4108-2); mould only grows when it stays above 80 % for a long time (index 0–6, Finnish VTT model). Setback = how deep eco/sleep is useful within 8 h.",
@@ -756,6 +893,7 @@ const IHC_I18N_EN = {
 "Zeitplan (Standard)": "Schedule (default)",
 "Zeitplan aktiv": "Schedule active",
 "Zeitpläne speichern": "Save schedules",
+"Zeitraum löschen": "Delete period",
 "Ziel-Temperatur": "Target temperature",
 "Ziel-Temperatur:": "Target temperature:",
 "Zieltemperatur in anderen Räumen wird um diesen Wert reduziert": "Target in other rooms is reduced by this value",
@@ -771,6 +909,7 @@ const IHC_I18N_EN = {
 "Zimmer manuell anlegen": "Add room manually",
 "Zimmer manuell ausgeschaltet": "Room switched off manually",
 "Zimmer mit Anforderung": "Rooms with demand",
+"Zimmer nacheinander statt alle gleichzeitig hochfahren.": "Warm up rooms one after another instead of all at once.",
 "Zimmer verwalten": "Manage rooms",
 "Zimmer-Anwesenheit: niemand da": "Room presence: nobody there",
 "Zimmer-Modus": "Room mode",
@@ -787,16 +926,20 @@ const IHC_I18N_EN = {
 "Zurückgesetzt": "Reset",
 "Zurücksetzen": "Reset",
 "Zusammenfassen von Zimmern zu Gruppen für schnelle Modus-Änderungen. Ideal für Etagen, Wohnbereiche oder Schlafzimmer.": "Combine rooms into groups for quick mode changes. Ideal for floors, living areas or bedrooms.",
+"Zusatz · gilt gerade": "Extra · applies now",
+"Zusatz · gilt gerade nicht": "Extra · not applying now",
+"Zuschlag": "Correction",
 "Zustand =": "State =",
 "Zusätzlich zur TRV-Steuerung: schaltet einen externen Kessel-/Pumpen-Schalter ein/aus, je nachdem ob irgendein Zimmer gerade Wärme anfordert. Die TRVs regeln weiterhin jedes Zimmer einzeln – das hier ist nur ein zusätzliches Ausgangssignal für Nutzer mit TRVs UND einem Wärmeerzeuger mit Ein/Aus-Signal.": "In addition to TRV control: switches an external boiler/pump switch on/off depending on whether any room calls for heat. The TRVs still regulate each room – this is just an extra output for users with TRVs AND a heat source with an on/off signal.",
 "Zusätzlich zur TRV-Steuerung: schaltet einen externen Kessel-/Pumpen-Schalter ein/aus, je nachdem ob irgendein Zimmer gerade Wärme anfordert. Die TRVs regeln weiterhin jedes Zimmer einzeln – das hier ist nur ein zusätzliches Ausgangssignal für Nutzer mit TRVs UND einem Wärmeerzeuger, der ein Ein/Aus-Signal braucht. Ohne konfigurierten Schalter passiert nichts.": "In addition to TRV control: switches an external boiler/pump switch on/off depending on whether any room calls for heat. The TRVs still regulate every room – this is only an extra output for users with TRVs AND a heat source that needs an on/off signal. Without a configured switch nothing happens.",
 "Zusätzliche Temperatursensoren": "Additional temperature sensors",
+"Zusätzliches Ein/Aus-Signal für Kessel oder Pumpe, sobald ein Zimmer Wärme will.": "Additional on/off signal for a boiler or pump as soon as a room wants heat.",
 "Zwischen einfacher Ansicht und allen Einstellungen umschalten": "Switch between the simple view and all settings",
 "alle": "all",
 "anheben.": "raise it.",
 "auch bei „teils bewölkt“": "also when “partly cloudy”",
 "auf": "to",
-"aus (unten unter Temperaturen einschaltbar)": "off (can be enabled below under Temperatures)",
+"auf die Wohlfühltemperatur jedes Zimmers · 0 bei 10 °C draußen": "on top of each room's comfort temperature · 0 at 10 °C outside",
 "aus der Wettervorhersage": "from the weather forecast",
 "ausgewählten Personen abwesend sind, schaltet IHC automatisch auf den": "selected persons are away, IHC switches automatically to",
 "automatisch aus der Wettervorhersage": "automatically from the weather forecast",
@@ -806,7 +949,10 @@ const IHC_I18N_EN = {
 "calendar.urlaub (leer = aus)": "calendar.vacation (empty = off)",
 "dann nimmt IHC automatisch die Temperatur aus der Wettervorhersage.": "IHC then uses the temperature from the weather forecast automatically.",
 "dem Zeitplan-Beginn – damit das Zimmer schon warm ist wenn du aufstehst. 0 = deaktiviert.": "before the schedule starts – so the room is warm when you get up. 0 = disabled.",
+"eigener Sensor ✓": "own sensor ✓",
+"ein (Wohlfühltemperatur). Die Kurve legt nur fest, wie viel IHC bei Kälte draufgibt – kalte Wände fühlen sich kühler an. Bei 10 °C draußen ist der Zuschlag immer 0, ist es wärmer, senkt IHC etwas ab. Üblich sind +0,5 bis +1,5 K bei −10 °C. Rechts steht, was das für ein Zimmer in °C bedeutet – du kannst die Kurve auch dort eintragen, sie gilt dann für alle Zimmer gleichermaßen.": "(comfort temperature). The curve only decides how much IHC adds when it is cold – cold walls feel cooler. At 10 °C outside the correction is always 0; when it is warmer, IHC lowers a little. Typical: +0.5 to +1.5 K at −10 °C. On the right you see what that means for one room in °C – you can also enter the curve there, it then applies to every room alike.",
 "ein Außenthermometer ist genauer": "an outdoor thermometer is more accurate",
+"fehlt": "missing",
 "für eigene Automationen aus.": "for your own automations.",
 "genauso": "the same",
 "globale Vorheizzeit > 0 min (Einstellung darunter).": "global pre-heat time > 0 min (setting below).",
@@ -829,6 +975,11 @@ const IHC_I18N_EN = {
 "ohne": "without",
 "ohne AT-Korrektur": "without outdoor correction",
 "optional": "optional",
+"per eigenem Schalter gesteuert": "controlled by your own switch",
+"pro Zimmer": "per room",
+"sensor.aussenfeuchte (leer = deaktiviert)": "sensor.outdoor_humidity (empty = disabled)",
+"sensor.solar_power (leer = aus)": "sensor.solar_power (empty = off)",
+"sensor.strompreis (leer = aus)": "sensor.electricity_price (empty = off)",
 "startet/endet automatisch nach Außentemperatur ✓": "starts/ends automatically by outdoor temperature ✓",
 "tiefer. Spart Energie (bei Wärmepumpen besonders viel).": "lower. Saves energy (a lot with heat pumps).",
 "tiefer. Spart Energie.": "lower. Saves energy.",
@@ -837,17 +988,18 @@ const IHC_I18N_EN = {
 "von Met.no). Leer = IHC nimmt automatisch die erste vorhandene. Für Kälteprognose, Frühstart und 3-Tage-Vorschau.": "from Met.no). Empty = IHC takes the first one automatically. For cold forecast, early start and 3-day preview.",
 "vor": "before",
 "warm aufwachen": "wake up warm",
+"weg": "away",
 "wenn die Sonne auf die Fassade kommt": "when the sun reaches the facade",
 "werden am Temperatursturz erkannt ✓": "detected from a temperature drop ✓",
 "wie das Raumthermometer. Eingestellt ist eine feste Korrektur von": "as the room thermometer. A fixed correction of",
 "wird pro Zimmer gelernt – Ventil schließt früher ✓": "learned per room – valve closes earlier ✓",
 "z. B. +1 = mag es 1 °C wärmer. Es gilt der Durchschnitt aller, die gerade zu Hause sind. Frostschutz, Abwesend und manuelle Werte bleiben unverändert.": "e.g. +1 = likes it 1 °C warmer. The average of everyone at home applies. Frost protection, away and manual values stay unchanged.",
 "z.B. 0.09 (leer = nur kWh)": "e.g. 0.09 (empty = kWh only)",
+"z.B. Normal, Kids da, Gäste…": "e.g. Normal, kids here, guests…",
 "z.B. Tibber-Integration": "e.g. Tibber integration",
-"z.B. Winter, Gäste, Sommer…": "e.g. winter, guests, summer…",
 "z.B. Wohnzimmer": "e.g. Living room",
-"zu sehen.": "",
 "zu, bis die Sonne kommt": "closed until the sun arrives",
+"zuhause": "home",
 "zurücksetzen": "reset",
 "°C/h je °C Δ innen/außen": "°C/h per °C Δ in/out",
 "· automatisch": "· automatic",
@@ -874,7 +1026,10 @@ const IHC_I18N_EN = {
 "… und danach warm halten (min)": "… and keep warm afterwards (min)",
 "← Zurück": "← Back",
 "→ Heizperiode aktiv": "→ heating season active",
+"→ Korrektur": "→ correction",
+"→ Sommerautomatik inaktiv": "→ summer automation inactive",
 "→ Ziel": "→ target",
+"→ Zuschlag": "→ correction",
 "↺ Automatik (Standard)": "↺ Automatic (default)",
 "−1 °C für 2 Stunden – IHC lernt mit": "−1 °C for 2 hours – IHC learns",
 "−1 °C für 2 Stunden – IHC merkt sich das": "−1 °C for 2 hours – IHC remembers",
@@ -883,6 +1038,7 @@ const IHC_I18N_EN = {
 "♨️ Restwärme": "♨️ Residual heat",
 "♨️ Restwärme nutzen": "♨️ Use residual heat",
 "♨️ Restwärme – Heizkörper heizt nach": "♨️ Residual heat – radiator still warming",
+"⚠️ Dieses Zimmer nutzt HA-Zeitpläne (unten). Solange welche eingetragen sind, wird dieser Wochenplan nicht verwendet.": "⚠️ This room uses HA schedules (below). As long as any are set, this weekly plan is not used.",
 "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Room thermometer silent – thermostat regulates on its own",
 "⚡ Lastabwurf": "⚡ Load shedding",
 "✈️ Urlaub": "✈️ Vacation",
@@ -903,9 +1059,16 @@ const IHC_I18N_EN = {
 "🎚 Direkte Ventilsteuerung": "🎚 Direct valve control",
 "🎯 Thermostat-Temperatur korrigieren": "🎯 Correct thermostat temperature",
 "🏠 Nebenraum-Modus (Bad, WC, Küche, Schlafzimmer)": "🏠 Side-room mode (bathroom, WC, kitchen, bedroom)",
+"💡 Aktuelle Messwerte (Laufzeit, Energie, Solar, Preis, Batterie) stehen im Tab": "💡 Current readings (runtime, energy, solar, price, battery) are in the tab",
+"💡 Dafür unter ⚙️ Einstellungen einen Feiertags-/Ferienkalender wählen.": "💡 For this, pick a holiday calendar under ⚙️ Settings.",
+"💡 Ein Feuchtesensor aktiviert Schimmelschutz und Lüftungsempfehlung.": "💡 A humidity sensor enables mould protection and ventilation advice.",
+"💡 In den Einstellungen die sensorlose Fenstererkennung einschalten oder einen Fensterkontakt hinzufügen.": "💡 Turn on sensorless window detection in the settings or add a window contact.",
+"💡 Tipp: Ein Raumthermometer (ab ~10 €) misst genauer als das Thermostat direkt am Heizkörper.": "💡 Tip: a room thermometer (from ~€10) measures more accurately than the thermostat right at the radiator.",
+"💡 Unter „Rollläden automatisch steuern“ einschalten – spart Heizenergie.": "💡 Turn on under “Control shutters automatically” – saves heating energy.",
 "💡 Ventil oft ganz offen und trotzdem zu kalt – Voreinstellung am Ventilunterteil höher stellen (hydraulischer Abgleich).": "💡 Valve often fully open and still too cold – turn the preset on the valve insert up (hydraulic balancing).",
 "💡 Ventil öffnet kaum – Voreinstellung am Ventilunterteil kleiner stellen, dann bleibt mehr für die anderen Zimmer.": "💡 Valve barely opens – turn the preset on the valve insert down, leaving more for the other rooms.",
 "💡 Zeitplan-Vorschlag aus der Belegung": "💡 Schedule suggestion from occupancy",
+"💡 Zeiträume mit ✏️ Manuell heizen auf eine feste Gradzahl. Mit einem Modus folgen sie der Wohlfühltemperatur und dem Wetter.": "💡 Periods set to ✏️ Manual heat to fixed degrees. With a mode they follow the comfort temperature and the weather.",
 "💧 Feucht – morgens lüften (nachts kein Nachheizen)": "💧 Humid – air in the morning (no extra heat at night)",
 "💧 Feuchte Luft – bitte 5–10 min lüften": "💧 Humid air – please air for 5–10 min",
 "💧 Heizt etwas nach, damit die Fenster trocken bleiben": "💧 Heating a little so the windows stay dry",
@@ -913,6 +1076,10 @@ const IHC_I18N_EN = {
 "💶 Spar-Bilanz (dieser Monat)": "💶 Savings (this month)",
 "💶 Spar-Regler": "💶 Saving dial",
 "💾 Raumtemperatur-Kurve speichern": "💾 Save room temperature curve",
+"📅 HA Zeitplan (Abwesend)": "📅 HA schedule (away)",
+"📅 Zeitplan (Abwesend)": "📅 Schedule (away)",
+"📅 Zeitplan (Eco)": "📅 Schedule (eco)",
+"📅 Zeitplan (Schlaf)": "📅 Schedule (sleep)",
 "📈 Raumtemperatur-Kurve": "📈 Room temperature curve",
 "📉 Absenkung automatisch begrenzen": "📉 Limit setbacks automatically",
 "📋 Zeitplan übertragen": "📋 Copy schedule",
@@ -928,9 +1095,9 @@ const IHC_I18N_EN = {
 "🪟 Fenster-Pausen": "🪟 Window pauses",
 "🪟 gekippt": "🪟 tilted"
 };
-const IHC_I18N_EN_PATTERNS = [["^🍄 Schimmelgefahr – öfter lüften \\(Index (.+)\\)$", "🍄 Mould risk – air more often (index $1)"], ["^(\\d+) % Luftfeuchte$", "$1 % humidity"], ["^Taupunkt (.+) °C$", "dew point $1 °C"], ["^Schimmel-Index (.+) von 6 – Ecken/Wärmebrücken seit längerem über 80 % Oberflächenfeuchte$", "Mould index $1 of 6 – corners/thermal bridges above 80 % surface humidity for a long time"], ["^Außenluft gerade feucht \\((\\d+) %\\)$", "outdoor air humid right now ($1 %)"], ["^Raumtemperatur-Kurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel(.*) – ein kalter Abend dreht nicht gleich alles hoch\\.$", "The heating curve uses the mean of the current temperature and the multi-day mean$1 – one cold evening does not turn everything up."], ["^Für elektrische Heizung \\(Wärmepumpe, Heizstab, Infrarot\\): (.+)$", "For electric heating (heat pump, heating rod, infrared): when the house power exceeds the limit, IHC lowers all rooms a little until the power is back below 90 %."], ["^IHC gibt die Ventilöffnung aus der Regelabweichung vor (.*)$", "IHC sets the valve opening from the control error $1"], ["^🪟 Fenster gekippt – (.+) °C abgesenkt$", "🪟 Window tilted – lowered by $1 °C"], ["^(.+) \\(zusätzlich\\)$", "$1 (additional)"], ["^Alle Zimmer werden mit halb offenen Ventilen warm – die Heizkurve am (Kessel|Wärmepumpe) kann etwa$", "All rooms warm up with half-open valves – the heating curve of the $1 can go about"], ["^Mehrere Zimmer bleiben trotz voll offener Ventile kalt – die Heizkurve am (Kessel|Wärmepumpe) etwa$", "Several rooms stay cold despite fully open valves – raise the heating curve of the $1 by about"], ["^Wird gelernt: braucht mindestens 2 Zimmer mit Ventilstellung und je 6 Stunden Heizbetrieb \\(bisher (\\d+)\\)\\.$", "Learning: needs at least 2 rooms with valve position and 6 heating hours each (so far $1)."], ["^Ventil: (\\d+)%$", "Valve: $1%"], ["^🌬️ Wind – bleibt, wie er ist · (\\d+)%$", "🌬️ Wind – stays as it is · $1%"], ["^Restwärme: \\+(.+) °C$", "Residual heat: +$1 °C"], ["^Wird gelernt: (\\d+) von 3 Heizphasen gemessen\\.$", "Learning: $1 of 3 heating phases measured."], ["^Nach dem Schließen des Ventils wird (.+) noch$", "After the valve closes, $1 still warms up by"], ["^wärmer, Höhepunkt nach etwa$", "– peak after about"], ["^\\((\\d+) Messungen\\)\\. IHC schließt das Ventil so viel früher\\.$", "($1 measurements). IHC closes the valve that much earlier."], ["^wie das Raumthermometer\\. Eingestellt ist eine feste Korrektur von (.+) °C\\. Vorschlag:$", "as the room thermometer. A fixed correction of $1 °C is set. Suggestion:"], ["^Bei kaltem Heizkörper misst das Thermostat in (.+) im Mittel$", "With a cold radiator the thermostat in $1 reads on average"], ["^([\\d.]+) °C zu warm$", "$1 °C too warm"], ["^([\\d.]+) °C zu kalt$", "$1 °C too cold"], ["^\\(verglichen mit dem Raumthermometer\\)\\. Eingestellt ist eine feste Korrektur von (.+) °C\\. Vorschlag:$", "(compared with the room thermometer). A fixed correction of $1 °C is set. Suggestion:"], ["^✓ (.+) °C übernehmen$", "✓ Apply $1 °C"], ["^✓ Thermostat-Korrektur (.+) °C übernommen$", "✓ Thermostat correction $1 °C applied"], ["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC sets the target temperature, the thermostat regulates itself."], ["^(\\d+) Zimmer$", "$1 rooms"], ["^(\\d+) Zimmer wird geheizt$", "$1 room heating"], ["^(\\d+) Zimmer werden geheizt$", "$1 rooms heating"], ["^(\\d+) Zimmer mit Thermostaten$", "$1 rooms with thermostats"], ["^wurden in deinen Home-Assistant-Bereichen gefunden: (.*)$", "found in your Home Assistant areas: $1"], ["^(Mo|Di|Mi|Do|Fr|Sa|So) (\\d+:\\d+) – (\\d+)%$", "$1 $2 – $3%"], ["^Einstellungen – (.+)$", "Settings – $1"], ["^Anforderungs-Heatmap – (.+)$", "Demand heatmap – $1"], ["^Temperaturverlauf – (.+)$", "Temperature history – $1"], ["^IHC misst wie lange (.+) zum Aufheizen braucht und passt die Vorheizzeit automatisch an\\. Je mehr Daten gesammelt werden, desto präziser die Vorhersage\\.$", "IHC measures how long $1 needs to warm up and adjusts the pre-heat time automatically. The more data, the more precise."], ["^Zeitpläne bearbeiten \\((\\d+) konfiguriert\\)$", "Edit schedules ($1 configured)"], ["^TRV-Batterie schwach \\((\\d+)%\\) – bitte tauschen$", "TRV battery low ($1%) – please replace"], ["^Kaskade \\((.+)\\): Fenster offen in$", "Cascade ($1): window open in"], ["^Kaskade in (\\d+) min – andere Räume werden abgesenkt$", "Cascade in $1 min – other rooms will be lowered"], ["^Manuell bedient(.*) · Reset: (.+) Uhr –$", "Manual$1 · reset: $2 –"], ["^Manuell bedient(.*) –$", "Manual$1 –"], ["^↩ Reset (.+) Uhr$", "↩ Reset $1"], ["^Schimmelrisiko – (.+)% · Taupunkt (.+)$", "Mould risk – $1% · dew point $2"], ["^Schimmelrisiko – (.+)%$", "Mould risk – $1%"], ["^gefühlt (.+)$", "feels $1"], ["^Gelernt: (.+) °C um diese Zeit$", "Learned: $1 °C at this time"], ["^(.+) °C auf Wunsch bis (.+)$", "$1 °C on request until $2"], ["^(.+) °C auf Wunsch$", "$1 °C on request"], ["^(.+) °C gelernt$", "$1 °C learned"], ["^(.+) °C für die Anwesenden$", "$1 °C for those at home"], ["^Gefundene Wecker: (.+)\\. Pro Zimmer einschalten unter Zimmer → ⚙️ Einstellungen → Warm aufwachen\\.$", "Alarms found: $1. Enable per room under Rooms → ⚙️ Settings → Wake up warm."], ["^Vorlauf jetzt geschätzt: (.+) °C\\.$", "Estimated flow temperature now: $1 °C."], ["^≈ (.+) kW – jetzt speichern$", "≈ $1 kW – now save"], ["^Schritt (.+) °C$", "Step $1 °C"], ["^Ab (.+) Uhr$", "From $1"], ["^(.+) Zimmer angelegt – HA lädt die Entitäten neu$", "$1 rooms created – HA is reloading the entities"], ["^„(.+)“ angelegt – HA lädt die Entitäten neu$", "“$1” created – HA is reloading the entities"], ["^(.+) gespeichert$", "$1 saved"], ["^Boost (\\d+) min für (.+)$", "Boost $1 min for $2"], ["^Zimmer \"(.+)\" nicht gefunden$", "Room “$1” not found"], ["^Nächste Schaltzeit:?(.*)$", "Next switch:$1"], ["^≈ (\\d+) % weniger Heizenergie\\.$", "≈ $1 % less heating energy."], ["^automatisch über (.+) ✓ \\(mind\\. 20 min Verzögerung\\)$", "automatically via $1 ✓ (min. 20 min delay)"], ["^über (\\d+) eingetragene Person\\(en\\)/Tracker ✓$", "via $1 configured person(s)/tracker ✓"], ["^Fenster in (.+) schließen\\?$", "Close the window in $1?"], ["^(.+) \\((\\d+) Thermostate?, Thermometer, Fenster\\)$", "$1 ($2 thermostat(s), thermometer, window)"], ["^(.+) \\((\\d+) Thermostate?, Thermometer\\)$", "$1 ($2 thermostat(s), thermometer)"], ["^(.+) \\((\\d+) Thermostate?, Fenster\\)$", "$1 ($2 thermostat(s), window)"], ["^(.+) \\((\\d+) Thermostate?\\)$", "$1 ($2 thermostat(s))"], ["^CO₂ (\\d+) ppm \\(mäßig\\)$", "CO₂ $1 ppm (moderate)"], ["^Luftfeuchtigkeit (.+)% \\(Schimmelrisiko\\)$", "Humidity $1% (mould risk)"], ["^Luftfeuchtigkeit (.+)%$", "Humidity $1%"], ["^⚠️ Außenluftfeuchte hoch \\((\\d+)%\\)$", "⚠️ Outdoor humidity high ($1%)"]].map(([p, r]) => { try { return [new RegExp(p, "u"), r]; } catch (e) { console.warn("IHC i18n pattern", p, e); return null; } }).filter(Boolean);
+const IHC_I18N_EN_PATTERNS = [["^(.+) °C \\(außerhalb der Heizzeiten\\)$", "$1 °C (outside heating times)"], ["^(.+) °C \\(Bedingung nicht erfüllt\\)$", "$1 °C (condition not met)"], ["^\\(ist: (.+)\\)$", "(is: $1)"], ["^🍄 Schimmelgefahr – öfter lüften \\(Index (.+)\\)$", "🍄 Mould risk – air more often (index $1)"], ["^(\\d+) % Luftfeuchte$", "$1 % humidity"], ["^Taupunkt (.+) °C$", "dew point $1 °C"], ["^Schimmel-Index (.+) von 6 – Ecken/Wärmebrücken seit längerem über 80 % Oberflächenfeuchte$", "Mould index $1 of 6 – corners/thermal bridges above 80 % surface humidity for a long time"], ["^Außenluft gerade feucht \\((\\d+) %\\)$", "outdoor air humid right now ($1 %)"], ["^Raumtemperatur-Kurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel(.*) – ein kalter Abend dreht nicht gleich alles hoch\\.$", "The heating curve uses the mean of the current temperature and the multi-day mean$1 – one cold evening does not turn everything up."], ["^Für elektrische Heizung \\(Wärmepumpe, Heizstab, Infrarot\\): (.+)$", "For electric heating (heat pump, heating rod, infrared): when the house power exceeds the limit, IHC lowers all rooms a little until the power is back below 90 %."], ["^IHC gibt die Ventilöffnung aus der Regelabweichung vor (.*)$", "IHC sets the valve opening from the control error $1"], ["^🪟 Fenster gekippt – (.+) °C abgesenkt$", "🪟 Window tilted – lowered by $1 °C"], ["^(.+) \\(zusätzlich\\)$", "$1 (additional)"], ["^Alle Zimmer werden mit halb offenen Ventilen warm – die Heizkurve am (Kessel|Wärmepumpe) kann etwa$", "All rooms warm up with half-open valves – the heating curve of the $1 can go about"], ["^Mehrere Zimmer bleiben trotz voll offener Ventile kalt – die Heizkurve am (Kessel|Wärmepumpe) etwa$", "Several rooms stay cold despite fully open valves – raise the heating curve of the $1 by about"], ["^Wird gelernt: braucht mindestens 2 Zimmer mit Ventilstellung und je 6 Stunden Heizbetrieb \\(bisher (\\d+)\\)\\.$", "Learning: needs at least 2 rooms with valve position and 6 heating hours each (so far $1)."], ["^Ventil: (\\d+)%$", "Valve: $1%"], ["^🌬️ Wind – bleibt, wie er ist · (\\d+)%$", "🌬️ Wind – stays as it is · $1%"], ["^Restwärme: \\+(.+) °C$", "Residual heat: +$1 °C"], ["^Wird gelernt: (\\d+) von 3 Heizphasen gemessen\\.$", "Learning: $1 of 3 heating phases measured."], ["^Nach dem Schließen des Ventils wird (.+) noch$", "After the valve closes, $1 still warms up by"], ["^wärmer, Höhepunkt nach etwa$", "– peak after about"], ["^\\((\\d+) Messungen\\)\\. IHC schließt das Ventil so viel früher\\.$", "($1 measurements). IHC closes the valve that much earlier."], ["^wie das Raumthermometer\\. Eingestellt ist eine feste Korrektur von (.+) °C\\. Vorschlag:$", "as the room thermometer. A fixed correction of $1 °C is set. Suggestion:"], ["^Bei kaltem Heizkörper misst das Thermostat in (.+) im Mittel$", "With a cold radiator the thermostat in $1 reads on average"], ["^([\\d.]+) °C zu warm$", "$1 °C too warm"], ["^([\\d.]+) °C zu kalt$", "$1 °C too cold"], ["^\\(verglichen mit dem Raumthermometer\\)\\. Eingestellt ist eine feste Korrektur von (.+) °C\\. Vorschlag:$", "(compared with the room thermometer). A fixed correction of $1 °C is set. Suggestion:"], ["^✓ (.+) °C übernehmen$", "✓ Apply $1 °C"], ["^✓ Thermostat-Korrektur (.+) °C übernommen$", "✓ Thermostat correction $1 °C applied"], ["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC sets the target temperature, the thermostat regulates itself."], ["^(\\d+) Zimmer$", "$1 rooms"], ["^(\\d+) Zimmer wird geheizt$", "$1 room heating"], ["^(\\d+) Zimmer werden geheizt$", "$1 rooms heating"], ["^(\\d+) Zimmer mit Thermostaten$", "$1 rooms with thermostats"], ["^wurden in deinen Home-Assistant-Bereichen gefunden: (.*)$", "found in your Home Assistant areas: $1"], ["^(Mo|Di|Mi|Do|Fr|Sa|So) (\\d+:\\d+) – (\\d+)%$", "$1 $2 – $3%"], ["^Einstellungen – (.+)$", "Settings – $1"], ["^Anforderungs-Heatmap – (.+)$", "Demand heatmap – $1"], ["^Temperaturverlauf – (.+)$", "Temperature history – $1"], ["^IHC misst wie lange (.+) zum Aufheizen braucht und passt die Vorheizzeit automatisch an\\. Je mehr Daten gesammelt werden, desto präziser die Vorhersage\\.$", "IHC measures how long $1 needs to warm up and adjusts the pre-heat time automatically. The more data, the more precise."], ["^Zeitpläne bearbeiten \\((\\d+) konfiguriert\\)$", "Edit schedules ($1 configured)"], ["^TRV-Batterie schwach \\((\\d+)%\\) – bitte tauschen$", "TRV battery low ($1%) – please replace"], ["^Kaskade \\((.+)\\): Fenster offen in$", "Cascade ($1): window open in"], ["^Kaskade in (\\d+) min – andere Räume werden abgesenkt$", "Cascade in $1 min – other rooms will be lowered"], ["^Manuell bedient(.*) · Reset: (.+) Uhr –$", "Manual$1 · reset: $2 –"], ["^Manuell bedient(.*) –$", "Manual$1 –"], ["^↩ Reset (.+) Uhr$", "↩ Reset $1"], ["^Schimmelrisiko – (.+)% · Taupunkt (.+)$", "Mould risk – $1% · dew point $2"], ["^Schimmelrisiko – (.+)%$", "Mould risk – $1%"], ["^gefühlt (.+)$", "feels $1"], ["^Gelernt: (.+) °C um diese Zeit$", "Learned: $1 °C at this time"], ["^(.+) °C auf Wunsch bis (.+)$", "$1 °C on request until $2"], ["^(.+) °C auf Wunsch$", "$1 °C on request"], ["^(.+) °C gelernt$", "$1 °C learned"], ["^(.+) °C für die Anwesenden$", "$1 °C for those at home"], ["^Gefundene Wecker: (.+)\\. Pro Zimmer einschalten unter Zimmer → ⚙️ Einstellungen → Warm aufwachen\\.$", "Alarms found: $1. Enable per room under Rooms → ⚙️ Settings → Wake up warm."], ["^Vorlauf jetzt geschätzt: (.+) °C\\.$", "Estimated flow temperature now: $1 °C."], ["^≈ (.+) kW – jetzt speichern$", "≈ $1 kW – now save"], ["^Schritt (.+) °C$", "Step $1 °C"], ["^Ab (.+) Uhr$", "From $1"], ["^(.+) Zimmer angelegt – HA lädt die Entitäten neu$", "$1 rooms created – HA is reloading the entities"], ["^„(.+)“ angelegt – HA lädt die Entitäten neu$", "“$1” created – HA is reloading the entities"], ["^❄️ Aktiv – (.+)$", "❄️ Active – $1"], ["^Damit rechnet IHC Wärme in das um, was du bezahlst \\(Gas-kWh bzw\\. Strom-kWh\\)\\. Vorlauf jetzt geschätzt: (.+) °C\\.$", "IHC converts heat into what you pay for (gas kWh or electricity kWh). Flow temperature estimated now: $1 °C."], ["^Damit rechnet IHC Wärme in das um, was du bezahlst \\(Gas-kWh bzw\\. Strom-kWh\\)\\.$", "IHC converts heat into what you pay for (gas kWh or electricity kWh)."], ["^Bitte die rot markierten Felder prüfen \\(erlaubt: (.+) bis (.+)\\)$", "Please check the fields marked red (allowed: $1 to $2)"], ["^Gäste-Modus aktiviert \\((\\d+) h\\)$", "Guest mode enabled ($1 h)"], ["^Export fehlgeschlagen: (.*)$", "Export failed: $1"], ["^Sicherung vom (.+) mit (\\d+) Zimmer\\(n\\) einspielen\\? Die aktuelle Konfiguration wird komplett ersetzt\\.$", "Restore the backup from $1 with $2 room(s)? The current configuration will be replaced completely."], ["^✅ Wiederhergestellt \\((\\d+) Zimmer\\)\\. IHC startet neu …$", "✅ Restored ($1 rooms). IHC is restarting …"], ["^⚠️ Sehr steile Kurve: bei −10 °C draußen heizt jedes Zimmer (\\S+ K) über seine Wohlfühltemperatur – ein Zimmer mit (\\S+) °C also auf (\\S+) °C\\. Üblich sind \\+0,5 bis \\+1,5 K\\. Bis Version 2\\.8 war die Kurve selbst die Zieltemperatur, dafür passte eine steile Kurve – jetzt nicht mehr\\.$", "⚠️ Very steep curve: at −10 °C outside every room heats $1 above its comfort temperature – a room set to $2 °C goes to $3 °C. Typical is +0.5 to +1.5 K. Up to version 2.8 the curve itself was the target temperature, which suited a steep curve – not any more."], ["^⚠️ Sehr steile Kurve: bei 20 °C draußen senkt IHC jedes Zimmer um (\\S+ K) ab\\. Üblich ist höchstens −1 K\\.$", "⚠️ Very steep curve: at 20 °C outside IHC lowers every room by $1. Typical is at most −1 K."], ["^Zuschlag ([+−±]\\S+ K)$", "Correction $1"], ["^(\\S+) °C ([+−]) (\\S+) Versatz$", "$1 °C $2 $3 offset"], ["^folgt ([a-z_]+\\.\\S+)$", "follows $1"], ["^(.+) gespeichert$", "$1 saved"], ["^Boost (\\d+) min für (.+)$", "Boost $1 min for $2"], ["^Zimmer \"(.+)\" nicht gefunden$", "Room “$1” not found"], ["^Nächste Schaltzeit:?(.*)$", "Next switch:$1"], ["^≈ (\\d+) % weniger Heizenergie\\.$", "≈ $1 % less heating energy."], ["^automatisch über (.+) ✓ \\(mind\\. 20 min Verzögerung\\)$", "automatically via $1 ✓ (min. 20 min delay)"], ["^über (\\d+) eingetragene Person\\(en\\)/Tracker ✓$", "via $1 configured person(s)/tracker ✓"], ["^Fenster in (.+) schließen\\?$", "Close the window in $1?"], ["^(.+) \\((\\d+) Thermostate?, Thermometer, Fenster\\)$", "$1 ($2 thermostat(s), thermometer, window)"], ["^(.+) \\((\\d+) Thermostate?, Thermometer\\)$", "$1 ($2 thermostat(s), thermometer)"], ["^(.+) \\((\\d+) Thermostate?, Fenster\\)$", "$1 ($2 thermostat(s), window)"], ["^(.+) \\((\\d+) Thermostate?\\)$", "$1 ($2 thermostat(s))"], ["^CO₂ (\\d+) ppm \\(mäßig\\)$", "CO₂ $1 ppm (moderate)"], ["^Luftfeuchtigkeit (.+)% \\(Schimmelrisiko\\)$", "Humidity $1% (mould risk)"], ["^Luftfeuchtigkeit (.+)%$", "Humidity $1%"], ["^⚠️ Außenluftfeuchte hoch \\((\\d+)%\\)$", "⚠️ Outdoor humidity high ($1%)"]].map(([p, r]) => { try { return [new RegExp(p, "u"), r]; } catch (e) { console.warn("IHC i18n pattern", p, e); return null; } }).filter(Boolean);
 const IHC_I18N_EN_WORDS = [["Einstellungen", "settings"], ["Automatisch", "Automatic"], ["Anforderung", "demand"], ["gespeichert", "saved"], ["Zimmermodus", "room mode"], ["übersteuert", "overridden"], ["Thermostate", "thermostats"], ["Ø Aufheiz:", "Ø warm-up:"], ["Temperatur", "temperature"], ["Thermostat", "thermostat"], ["niemand da", "nobody there"], ["Zeitpläne", "schedules"], ["Speichern", "Save"], ["speichern", "save"], ["Zeitplan", "schedule"], ["Laufzeit", "runtime"], ["Abwesend", "Away"], ["Schlafen", "Sleep"], ["gelöscht", "deleted"], ["Batterie", "battery"], ["Schimmel", "mould"], ["Heizung", "heating"], ["Fenster", "window"], ["gestern", "yesterday"], ["Manuell", "Manual"], ["Komfort", "Comfort"], ["Kaskade", "Cascade"], ["Zimmer", "room"], ["Urlaub", "Vacation"], ["Heizen", "Heat"], ["Fehler", "error"], ["Lüften", "ventilate"], ["Ventil", "valve"], ["heute", "today"], ["Gäste", "Guests"], ["offen", "open"], ["aktiv", "active"], ["Aktiv", "Active"], ["Außen", "outside"], ["Uhr", ""]];
-const IHC_I18N_LANGS = {"cs": {"+ Gruppe hinzufügen": "+ Přidat skupinu", "+ Zimmer manuell": "+ Místnost ručně", "+ Zimmer manuell anlegen": "+ Přidat místnost ručně", "Abbrechen": "Zrušit", "Abwesend": "Nepřítomen", "Abwesend-Temperatur (°C)": "Teplota při nepřítomnosti (°C)", "Abwesenheit": "Nepřítomnost", "Abwesenheit automatisch aus HA-Personen": "Nepřítomnost automaticky z osob HA", "Aktiviert": "Zapnuto", "Alle Zimmer sind warm genug": "Všechny místnosti jsou dost teplé", "Analyse": "Analýza", "Anwesenheitserkennung": "Detekce přítomnosti", "Aus": "Vyp.", "Aus Größe schätzen": "Odhadnout z rozměrů", "Aus Home-Assistant-Bereich übernehmen": "Převzít z oblasti Home Assistant", "Ausgewählte Zimmer anlegen": "Vytvořit vybrané místnosti", "Auto": "Auto", "Auto wiederherstellen": "Obnovit auto", "Automatisch": "Automaticky", "Außen": "Venku", "Außentemperatur": "Venkovní teplota", "Backup & Restore": "Záloha a obnova", "Bad (morgens + abends warm)": "Koupelna (teplo ráno + večer)", "Bekommt mehr Heizwasser als nötig": "Dostává více topné vody, než je třeba", "Bekommt zu wenig Heizwasser": "Dostává málo topné vody", "Berufstätig (morgens + abends)": "Do práce (ráno + večer)", "Bitte einen Zimmernamen eingeben": "Zadejte název místnosti", "Bitte mindestens ein Thermostat auswählen": "Vyberte alespoň jeden termostat", "Boost": "Boost", "Boost aktiv": "Boost aktivní", "Boost starten": "Spustit boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Tím IHC přepočítá teplo na to, co platíte (kWh plynu nebo elektřiny).", "Daraus lernen": "Učit se z toho", "Deaktiviert": "Vypnuto", "Di": "Út", "Do": "Čt", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Stačí vám termostatické hlavice – vše ostatní (teploměry, okenní kontakty, čidla vlhkosti …) je volitelné a IHC jen zpřesní.", "Durch IHC gespart": "Ušetřeno díky IHC", "Echter Zähler (optional)": "Skutečný měřič (volitelné)", "Eco": "Eko", "Eigener Temperatursensor": "Vlastní teplotní čidlo", "Einfach": "Jednoduchý", "Einfache Ansicht – nur das Wichtigste": "Jednoduchý pohled – jen to hlavní", "Einstellungen": "Nastavení", "Einstellungen speichern": "Uložit nastavení", "Erinnern, wenn ein Fenster länger offen ist (min)": "Připomenout otevřené okno po (min)", "Experte": "Expert", "Expertenansicht – alle Einstellungen sichtbar": "Expertní pohled – všechna nastavení", "Familie mit Schulkindern": "Rodina se školáky", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Pravidlo: každý stupeň méně ušetří asi 6 % energie.", "Fenster offen": "Okno otevřené", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Zjištěno otevřené okno (pokles teploty) – topení pozastaveno", "Fenster: automatische Erkennung": "Okno: automatická detekce", "Fensterkontakte": "Okenní kontakty", "Fenstersensor": "Okenní čidlo", "Fenstersensoren": "Okenní čidla", "Fernwärme": "Dálkové topení", "Fr": "Pá", "Frostschutz": "Ochrana proti mrazu", "Frostschutz-Temperatur (°C)": "Protimrazová teplota (°C)", "Gas": "Plyn", "Gelerntes zurücksetzen": "Obnovit naučené", "Gesamtanforderung": "Celková potřeba", "Gäste": "Hosté", "Gäste-Modus": "Režim hostů", "Hardware & Steuerung": "Hardware a řízení", "Heizen": "Topit", "Heizkosten sparen": "Ušetřit za topení", "Heizkurve": "Topná křivka", "Heizkurve (außerhalb Zeitplan)": "Topná křivka (mimo plán)", "Heizkörper & Verbrauch": "Radiátory a spotřeba", "Heizkörper-Nennleistung (kW, alle zusammen)": "Jmenovitý výkon radiátorů (kW, celkem)", "Heizperiode": "Topná sezóna", "Heizperiode für dieses Zimmer ignorieren": "Ignorovat topnou sezónu pro tuto místnost", "Heizperiode inaktiv": "Topná sezóna neaktivní", "Heizt": "Topí", "Heizt gerade": "Právě topí", "Heizung": "Topení", "Heizungsart": "Druh topení", "Homeoffice / tagsüber zu Hause": "Home office / přes den doma", "Höhe mm": "Výška mm", "IHC hat erkannt": "IHC rozpoznal", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC našel tyto termostaty ve vašich oblastech Home Assistant. Zaškrtněte a vytvořte – hotovo. Doladění později v místnosti.", "Immer zu Hause": "Stále doma", "Ist": "Aktuální", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Bez okenního kontaktu – nastupuje automatická detekce.", "Kein Zeitplan": "Žádný plán", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Bez teploměru – teplota z termostatu.", "Keine Luftfeuchte": "Bez vlhkosti", "Keine Rollläden": "Bez rolet", "Kindersicherung aktiv": "Dětská pojistka aktivní", "Komfort": "Komfort", "Luftfeuchte bekannt": "Vlhkost známa", "Länge mm": "Délka mm", "Manuell": "Ručně", "Manuelle Temperatur": "Ruční teplota", "Mein Heizung": "Moje topení", "Meine Heizung": "Moje topení", "Mi": "St", "Mir ist kalt": "Je mi zima", "Mir ist warm": "Je mi teplo", "Mo": "Po", "Modus": "Režim", "Nachtabsenkung & Vorheizen": "Noční útlum a předtápění", "Nord": "Sever", "Nordost": "Severovýchod", "Nordwest": "Severozápad", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Stačí název a termostat – vše ostatní lze doplnit později v místnosti v ⚙️ Nastavení.", "Ost": "Východ", "Raumfühler im Thermostat": "Pokojové čidlo v termostatu", "Raumfühler ins Thermostat übertragen": "Posílat pokojové čidlo do termostatu", "Raumfühler-Eingang": "Vstup čidla", "Raumtemperatur-Kurve": "Křivka teploty místnosti", "Raumthermometer": "Pokojový teploměr", "Restwärme": "Zbytkové teplo", "Restwärme nutzen: der Heizkörper heizt noch nach": "Zbytkové teplo: radiátor ještě hřeje", "Rollläden automatisch": "Rolety automaticky", "Rollläden automatisch steuern": "Ovládat rolety automaticky", "Sa": "So", "Schlafen": "Spánek", "Schlafzimmer (kurz morgens + abends)": "Ložnice (krátce ráno + večer)", "Schließen": "Zavřít", "So": "Ne", "Soll": "Cílová", "Sommerautomatik": "Letní automatika", "Sommerautomatik aktiv": "Letní režim aktivní", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Úspora: snížit všechny komfortní teploty o", "Speichern": "Uložit", "Status": "Stav", "Strom direkt": "Přímotop", "Systemmodus Abwesend": "Režim systému nepřítomnost", "Systemmodus Urlaub": "Režim systému dovolená", "Süd": "Jih", "Südost": "Jihovýchod", "Südwest": "Jihozápad", "Temperatur vom Thermostat": "Teplota z termostatu", "Temperaturen": "Teploty", "Temperaturen & Sommerautomatik": "Teploty a letní režim", "Temperatursensor": "Teplotní čidlo", "Thermostat verbunden": "Termostat připojen", "Thermostat(e) *": "Termostat(y) *", "Thermostate / TRVs": "Termostaty / hlavice", "Urlaub": "Dovolená", "Urlaubs-Assistent": "Asistent dovolené", "Urlaubs-Temperatur (°C)": "Teplota dovolené (°C)", "Ventilstellung": "Poloha ventilu", "Verbrauch bisher": "Spotřeba zatím", "Verlauf": "Průběh", "Vorheizen vor nächster Zeitplan-Periode": "Předtápění před dalším obdobím", "Vorlage übernehmen": "Použít šablonu", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Šablona použita – klikněte na „Uložit plány”", "Vormonat gespart": "Ušetřeno minulý měsíc", "Warm aufwachen": "Probuzení v teple", "Warm aufwachen (Wecker)": "Probuzení v teple (budík)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Probuzení v teple – topit před budíkem (min)", "Warn-Schwelle (km/h)": "Varovný práh (km/h)", "Wartezeit nach dem Sturm (min)": "Čekání po bouři (min)", "Was IHC automatisch macht": "Co IHC dělá automaticky", "Was IHC in diesem Zimmer nutzt": "Co IHC v této místnosti používá", "Wenn niemand da ist (°C)": "Když nikdo není doma (°C)", "West": "Západ", "Wettervorhersage": "Předpověď počasí", "Willkommen bei Intelligent Heating Control": "Vítejte v Intelligent Heating Control", "Wochenansicht": "Týdenní přehled", "Wohlfühltemperatur": "Komfortní teplota", "Wohlfühltemperatur (°C)": "Komfortní teplota (°C)", "Wärmeempfinden pro Person (°C)": "Preference komfortu na osobu (°C)", "Wärmepumpe": "Tepelné čerpadlo", "Zeitplan": "Plán", "Zeitplan aktiv": "Plán aktivní", "Zeitpläne speichern": "Uložit plány", "Zimmer": "Místnosti", "Zimmer anlegen": "Vytvořit místnost", "Zimmer ausgeschaltet": "Místnost vypnuta", "Zimmer automatisch anlegen": "Vytvořit místnosti automaticky", "Zimmer automatisch finden": "Najít místnosti automaticky", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Místnost je teplá, když zazvoní budík v telefonu", "Zimmer löschen": "Smazat místnost", "Zimmer verwalten": "Spravovat místnosti", "Zimmer-Modus": "Režim místnosti", "Zimmername *": "Název místnosti *", "offen": "otevřené", "optional": "volitelné", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "učí se pro každou místnost – ventil zavře dříve ✓", "zurücksetzen": "obnovit", "Öl": "Olej", "übernehmen": "použít", "„Mir ist kalt/warm“ wirkt für (min)": "„Je mi zima/teplo” platí (min)", "… und danach warm halten (min)": "… a poté udržet teplo (min)", "♨️ Restwärme": "♨️ Zbytkové teplo", "♨️ Restwärme nutzen": "♨️ Využít zbytkové teplo", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Zbytkové teplo – radiátor ještě hřeje", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Teploměr mlčí – termostat reguluje sám", "✈️ Urlaub": "✈️ Dovolená", "🌙 Zeitplan & Nacht": "🌙 Plán a noc", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vítr – zůstává, jak je", "💶 Spar-Bilanz (dieser Monat)": "💶 Úspory (tento měsíc)", "💶 Spar-Regler": "💶 Úsporný regulátor", "📬 Monatsbericht": "📬 Měsíční zpráva", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Hydraulické vyvážení a teplota přívodu", "🚶 Abwesenheit": "🚶 Nepřítomnost", "🪟 Fenster-Pausen": "🪟 Pauzy okna"}, "da": {"+ Gruppe hinzufügen": "+ Tilføj gruppe", "+ Zimmer manuell": "+ Rum manuelt", "+ Zimmer manuell anlegen": "+ Tilføj rum manuelt", "Abbrechen": "Annuller", "Abwesend": "Ude", "Abwesend-Temperatur (°C)": "Fraværstemperatur (°C)", "Abwesenheit": "Fravær", "Abwesenheit automatisch aus HA-Personen": "Fravær automatisk fra HA-personer", "Aktiviert": "Aktiveret", "Alle Zimmer sind warm genug": "Alle rum er varme nok", "Analyse": "Analyse", "Anwesenheitserkennung": "Tilstedeværelse", "Aus": "Fra", "Aus Größe schätzen": "Anslå ud fra størrelse", "Aus Home-Assistant-Bereich übernehmen": "Hent fra Home Assistant-område", "Ausgewählte Zimmer anlegen": "Opret valgte rum", "Auto": "Auto", "Auto wiederherstellen": "Gendan auto", "Automatisch": "Automatisk", "Außen": "Ude", "Außentemperatur": "Udetemperatur", "Backup & Restore": "Backup & gendannelse", "Bad (morgens + abends warm)": "Badeværelse (varmt morgen + aften)", "Bekommt mehr Heizwasser als nötig": "Får mere varmt vand end nødvendigt", "Bekommt zu wenig Heizwasser": "Får for lidt varmt vand", "Berufstätig (morgens + abends)": "Arbejder (morgen + aften)", "Bitte einen Zimmernamen eingeben": "Indtast et rumnavn", "Bitte mindestens ein Thermostat auswählen": "Vælg mindst én termostat", "Boost": "Boost", "Boost aktiv": "Boost aktiv", "Boost starten": "Start boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Så omregner IHC varme til det, du betaler for (kWh gas eller el).", "Daraus lernen": "Lær af det", "Deaktiviert": "Deaktiveret", "Di": "Tir", "Do": "Tor", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Du skal kun bruge dine radiatortermostater – alt andet (rumtermometre, vindueskontakter, fugtsensorer …) er valgfrit og gør IHC endnu mere præcis.", "Durch IHC gespart": "Sparet af IHC", "Echter Zähler (optional)": "Rigtig måler (valgfri)", "Eco": "Øko", "Eigener Temperatursensor": "Egen temperatursensor", "Einfach": "Enkel", "Einfache Ansicht – nur das Wichtigste": "Enkel visning – kun det vigtigste", "Einstellungen": "Indstillinger", "Einstellungen speichern": "Gem indstillinger", "Erinnern, wenn ein Fenster länger offen ist (min)": "Påmind når et vindue står åbent (min)", "Experte": "Ekspert", "Expertenansicht – alle Einstellungen sichtbar": "Ekspertvisning – alle indstillinger", "Familie mit Schulkindern": "Familie med skolebørn", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Tommelfingerregel: hver grad mindre sparer ca. 6 % energi.", "Fenster offen": "Vindue åbent", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Åbent vindue registreret (temperaturfald) – varme sat på pause", "Fenster: automatische Erkennung": "Vindue: automatisk registrering", "Fensterkontakte": "Vindueskontakter", "Fenstersensor": "Vinduessensor", "Fenstersensoren": "Vinduessensorer", "Fernwärme": "Fjernvarme", "Fr": "Fre", "Frostschutz": "Frostbeskyttelse", "Frostschutz-Temperatur (°C)": "Frostbeskyttelse (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Nulstil det lærte", "Gesamtanforderung": "Samlet behov", "Gäste": "Gæster", "Gäste-Modus": "Gæstetilstand", "Hardware & Steuerung": "Hardware & styring", "Heizen": "Varme", "Heizkosten sparen": "Spar på varmen", "Heizkurve": "Varmekurve", "Heizkurve (außerhalb Zeitplan)": "Varmekurve (uden for tidsplan)", "Heizkörper & Verbrauch": "Radiatorer & forbrug", "Heizkörper-Nennleistung (kW, alle zusammen)": "Radiatorernes nominelle effekt (kW, i alt)", "Heizperiode": "Fyringssæson", "Heizperiode für dieses Zimmer ignorieren": "Ignorer fyringssæsonen for dette rum", "Heizperiode inaktiv": "Fyringssæson inaktiv", "Heizt": "Varmer", "Heizt gerade": "Varmer nu", "Heizung": "Varme", "Heizungsart": "Varmekilde", "Homeoffice / tagsüber zu Hause": "Hjemmearbejde / hjemme om dagen", "Höhe mm": "Højde mm", "IHC hat erkannt": "IHC har registreret", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC fandt disse termostater i dine Home Assistant-områder. Sæt flueben og opret – færdig. Finjustering senere i rummet.", "Immer zu Hause": "Altid hjemme", "Ist": "Aktuel", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Ingen vindueskontakt – automatisk registrering overtager.", "Kein Zeitplan": "Ingen tidsplan", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Intet termometer – temperaturen kommer fra termostaten.", "Keine Luftfeuchte": "Ingen fugtighed", "Keine Rollläden": "Ingen rullegardiner", "Kindersicherung aktiv": "Børnesikring aktiv", "Komfort": "Komfort", "Luftfeuchte bekannt": "Fugtighed kendt", "Länge mm": "Længde mm", "Manuell": "Manuel", "Manuelle Temperatur": "Manuel temperatur", "Mein Heizung": "Min varme", "Meine Heizung": "Min varme", "Mi": "Ons", "Mir ist kalt": "Jeg fryser", "Mir ist warm": "Jeg har det varmt", "Mo": "Man", "Modus": "Tilstand", "Nachtabsenkung & Vorheizen": "Natsænkning & forvarmning", "Nord": "Nord", "Nordost": "Nordøst", "Nordwest": "Nordvest", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Kun et navn og en termostat er nødvendige – resten er valgfrit og kan tilføjes senere i rummet under ⚙️ Indstillinger.", "Ost": "Øst", "Raumfühler im Thermostat": "Rumsensor i termostaten", "Raumfühler ins Thermostat übertragen": "Send rumsensoren til termostaten", "Raumfühler-Eingang": "Rumsensor-indgang", "Raumtemperatur-Kurve": "Rumtemperaturkurve", "Raumthermometer": "Rumtermometer", "Restwärme": "Restvarme", "Restwärme nutzen: der Heizkörper heizt noch nach": "Restvarme: radiatoren varmer stadig", "Rollläden automatisch": "Rullegardiner automatisk", "Rollläden automatisch steuern": "Styr rullegardiner automatisk", "Sa": "Lør", "Schlafen": "Søvn", "Schlafzimmer (kurz morgens + abends)": "Soveværelse (kort morgen + aften)", "Schließen": "Luk", "So": "Søn", "Soll": "Mål", "Sommerautomatik": "Sommerautomatik", "Sommerautomatik aktiv": "Sommertilstand aktiv", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Sparregulator: sænk alle komforttemperaturer med", "Speichern": "Gem", "Status": "Status", "Strom direkt": "Direkte el", "Systemmodus Abwesend": "Systemtilstand ude", "Systemmodus Urlaub": "Systemtilstand ferie", "Süd": "Syd", "Südost": "Sydøst", "Südwest": "Sydvest", "Temperatur vom Thermostat": "Temperatur fra termostaten", "Temperaturen": "Temperaturer", "Temperaturen & Sommerautomatik": "Temperaturer & sommertilstand", "Temperatursensor": "Temperatursensor", "Thermostat verbunden": "Termostat tilsluttet", "Thermostat(e) *": "Termostat(er) *", "Thermostate / TRVs": "Termostater / TRV'er", "Urlaub": "Ferie", "Urlaubs-Assistent": "Ferieassistent", "Urlaubs-Temperatur (°C)": "Ferietemperatur (°C)", "Ventilstellung": "Ventilstilling", "Verbrauch bisher": "Forbrug indtil nu", "Verlauf": "Forløb", "Vorheizen vor nächster Zeitplan-Periode": "Forvarmning før næste periode", "Vorlage übernehmen": "Brug skabelon", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Skabelon anvendt – klik på »Gem tidsplaner«", "Vormonat gespart": "Sparet sidste måned", "Warm aufwachen": "Vågn op til varme", "Warm aufwachen (Wecker)": "Vågn op til varme (alarm)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Vågn op til varme – varm op før alarmen (min)", "Warn-Schwelle (km/h)": "Advarselsgrænse (km/h)", "Wartezeit nach dem Sturm (min)": "Ventetid efter storm (min)", "Was IHC automatisch macht": "Hvad IHC gør automatisk", "Was IHC in diesem Zimmer nutzt": "Hvad IHC bruger i dette rum", "Wenn niemand da ist (°C)": "Når ingen er hjemme (°C)", "West": "Vest", "Wettervorhersage": "Vejrudsigt", "Willkommen bei Intelligent Heating Control": "Velkommen til Intelligent Heating Control", "Wochenansicht": "Ugeoversigt", "Wohlfühltemperatur": "Komforttemperatur", "Wohlfühltemperatur (°C)": "Komforttemperatur (°C)", "Wärmeempfinden pro Person (°C)": "Komfortpræference pr. person (°C)", "Wärmepumpe": "Varmepumpe", "Zeitplan": "Tidsplan", "Zeitplan aktiv": "Tidsplan aktiv", "Zeitpläne speichern": "Gem tidsplaner", "Zimmer": "Rum", "Zimmer anlegen": "Opret rum", "Zimmer ausgeschaltet": "Rum slukket", "Zimmer automatisch anlegen": "Opret rum automatisk", "Zimmer automatisch finden": "Find rum automatisk", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Rummet er varmt, når telefonens alarm ringer", "Zimmer löschen": "Slet rum", "Zimmer verwalten": "Administrer rum", "Zimmer-Modus": "Rumtilstand", "Zimmername *": "Rumnavn *", "offen": "åben", "optional": "valgfri", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "læres pr. rum – ventilen lukker tidligere ✓", "zurücksetzen": "nulstil", "Öl": "Olie", "übernehmen": "anvend", "„Mir ist kalt/warm“ wirkt für (min)": "»Jeg fryser/har det varmt« varer (min)", "… und danach warm halten (min)": "… og hold varmen bagefter (min)", "♨️ Restwärme": "♨️ Restvarme", "♨️ Restwärme nutzen": "♨️ Udnyt restvarme", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Restvarme – radiatoren varmer stadig", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Rumtermometer tavs – termostaten regulerer selv", "✈️ Urlaub": "✈️ Ferie", "🌙 Zeitplan & Nacht": "🌙 Tidsplan & nat", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vind – bliver som den er", "💶 Spar-Bilanz (dieser Monat)": "💶 Besparelse (denne måned)", "💶 Spar-Regler": "💶 Sparregulator", "📬 Monatsbericht": "📬 Månedsrapport", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Hydraulisk indregulering & fremløbstemperatur", "🚶 Abwesenheit": "🚶 Fravær", "🪟 Fenster-Pausen": "🪟 Vinduespauser"}, "es": {"+ Gruppe hinzufügen": "+ Añadir grupo", "+ Zimmer manuell": "+ Habitación manual", "+ Zimmer manuell anlegen": "+ Añadir habitación manualmente", "Abbrechen": "Cancelar", "Abwesend": "Ausente", "Abwesend-Temperatur (°C)": "Temperatura de ausencia (°C)", "Abwesenheit": "Ausencia", "Abwesenheit automatisch aus HA-Personen": "Ausencia automática desde personas de HA", "Aktiviert": "Activado", "Alle Zimmer sind warm genug": "Todas las habitaciones están calientes", "Analyse": "Análisis", "Anwesenheitserkennung": "Detección de presencia", "Aus": "Apagado", "Aus Größe schätzen": "Estimar por tamaño", "Aus Home-Assistant-Bereich übernehmen": "Tomar de un área de Home Assistant", "Ausgewählte Zimmer anlegen": "Crear habitaciones seleccionadas", "Auto": "Auto", "Auto wiederherstellen": "Restaurar auto", "Automatisch": "Automático", "Außen": "Exterior", "Außentemperatur": "Temperatura exterior", "Backup & Restore": "Copia y restauración", "Bad (morgens + abends warm)": "Baño (caliente mañana + noche)", "Bekommt mehr Heizwasser als nötig": "Recibe más agua caliente de la necesaria", "Bekommt zu wenig Heizwasser": "Recibe poca agua caliente", "Berufstätig (morgens + abends)": "Trabajando (mañana + tarde)", "Bitte einen Zimmernamen eingeben": "Introduce un nombre de habitación", "Bitte mindestens ein Thermostat auswählen": "Elige al menos un termostato", "Boost": "Boost", "Boost aktiv": "Boost activo", "Boost starten": "Iniciar boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Con esto IHC convierte el calor en lo que pagas (kWh de gas o electricidad).", "Daraus lernen": "Aprender de ello", "Deaktiviert": "Desactivado", "Di": "Mar", "Do": "Jue", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Solo necesitas tus válvulas termostáticas – todo lo demás (termómetros, contactos de ventana, sensores de humedad …) es opcional y hace IHC aún más preciso.", "Durch IHC gespart": "Ahorrado por IHC", "Echter Zähler (optional)": "Contador real (opcional)", "Eco": "Eco", "Eigener Temperatursensor": "Sensor de temperatura propio", "Einfach": "Sencillo", "Einfache Ansicht – nur das Wichtigste": "Vista sencilla – solo lo esencial", "Einstellungen": "Ajustes", "Einstellungen speichern": "Guardar ajustes", "Erinnern, wenn ein Fenster länger offen ist (min)": "Avisar si una ventana sigue abierta (min)", "Experte": "Experto", "Expertenansicht – alle Einstellungen sichtbar": "Vista experto – todos los ajustes", "Familie mit Schulkindern": "Familia con niños en edad escolar", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Regla general: cada grado menos ahorra un 6 % de energía.", "Fenster offen": "Ventana abierta", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Ventana abierta detectada (caída de temperatura) – calefacción en pausa", "Fenster: automatische Erkennung": "Ventana: detección automática", "Fensterkontakte": "Contactos de ventana", "Fenstersensor": "Sensor de ventana", "Fenstersensoren": "Sensores de ventana", "Fernwärme": "Calefacción urbana", "Fr": "Vie", "Frostschutz": "Antihielo", "Frostschutz-Temperatur (°C)": "Temperatura antihielo (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Restablecer lo aprendido", "Gesamtanforderung": "Demanda total", "Gäste": "Invitados", "Gäste-Modus": "Modo invitados", "Hardware & Steuerung": "Hardware y control", "Heizen": "Calentar", "Heizkosten sparen": "Ahorrar calefacción", "Heizkurve": "Curva de calefacción", "Heizkurve (außerhalb Zeitplan)": "Curva de calefacción (fuera de horario)", "Heizkörper & Verbrauch": "Radiadores y consumo", "Heizkörper-Nennleistung (kW, alle zusammen)": "Potencia nominal de los radiadores (kW, en total)", "Heizperiode": "Temporada de calefacción", "Heizperiode für dieses Zimmer ignorieren": "Ignorar la temporada de calefacción en esta habitación", "Heizperiode inaktiv": "Temporada de calefacción inactiva", "Heizt": "Calentando", "Heizt gerade": "Calentando ahora", "Heizung": "Calefacción", "Heizungsart": "Tipo de calefacción", "Homeoffice / tagsüber zu Hause": "Teletrabajo / en casa de día", "Höhe mm": "Altura mm", "IHC hat erkannt": "IHC ha detectado", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC ha encontrado estos termostatos en tus áreas de Home Assistant. Marca y crea – listo. El ajuste fino se hace después en la habitación.", "Immer zu Hause": "Siempre en casa", "Ist": "Actual", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Sin contacto de ventana – la detección automática se encarga.", "Kein Zeitplan": "Sin horario", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Sin termómetro propio – la temperatura viene del termostato.", "Keine Luftfeuchte": "Sin humedad", "Keine Rollläden": "Sin persianas", "Kindersicherung aktiv": "Bloqueo infantil activo", "Komfort": "Confort", "Luftfeuchte bekannt": "Humedad conocida", "Länge mm": "Longitud mm", "Manuell": "Manual", "Manuelle Temperatur": "Temperatura manual", "Mein Heizung": "Mi calefacción", "Meine Heizung": "Mi calefacción", "Mi": "Mié", "Mir ist kalt": "Tengo frío", "Mir ist warm": "Tengo calor", "Mo": "Lun", "Modus": "Modo", "Nachtabsenkung & Vorheizen": "Reducción nocturna y precalentamiento", "Nord": "Norte", "Nordost": "Noreste", "Nordwest": "Noroeste", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Solo se necesitan un nombre y un termostato – lo demás es opcional y se puede añadir después en la habitación en ⚙️ Ajustes.", "Ost": "Este", "Raumfühler im Thermostat": "Sensor de habitación en el termostato", "Raumfühler ins Thermostat übertragen": "Enviar el sensor de habitación al termostato", "Raumfühler-Eingang": "Entrada de sensor", "Raumtemperatur-Kurve": "Curva de temperatura ambiente", "Raumthermometer": "Termómetro", "Restwärme": "Calor residual", "Restwärme nutzen: der Heizkörper heizt noch nach": "Calor residual: el radiador aún calienta", "Rollläden automatisch": "Persianas automáticas", "Rollläden automatisch steuern": "Controlar persianas automáticamente", "Sa": "Sáb", "Schlafen": "Dormir", "Schlafzimmer (kurz morgens + abends)": "Dormitorio (breve mañana + noche)", "Schließen": "Cerrar", "So": "Dom", "Soll": "Objetivo", "Sommerautomatik": "Modo verano automático", "Sommerautomatik aktiv": "Modo verano activo", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Ahorro: bajar todas las temperaturas de confort", "Speichern": "Guardar", "Status": "Estado", "Strom direkt": "Eléctrica directa", "Systemmodus Abwesend": "Modo sistema ausente", "Systemmodus Urlaub": "Modo sistema vacaciones", "Süd": "Sur", "Südost": "Sureste", "Südwest": "Suroeste", "Temperatur vom Thermostat": "Temperatura del termostato", "Temperaturen": "Temperaturas", "Temperaturen & Sommerautomatik": "Temperaturas y modo verano", "Temperatursensor": "Sensor de temperatura", "Thermostat verbunden": "Termostato conectado", "Thermostat(e) *": "Termostato(s) *", "Thermostate / TRVs": "Termostatos / válvulas", "Urlaub": "Vacaciones", "Urlaubs-Assistent": "Asistente de vacaciones", "Urlaubs-Temperatur (°C)": "Temperatura de vacaciones (°C)", "Ventilstellung": "Posición de válvula", "Verbrauch bisher": "Consumo hasta ahora", "Verlauf": "Historial", "Vorheizen vor nächster Zeitplan-Periode": "Precalentando para el próximo periodo", "Vorlage übernehmen": "Usar plantilla", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Plantilla aplicada – pulsa «Guardar horarios»", "Vormonat gespart": "Ahorrado el mes pasado", "Warm aufwachen": "Despertar con calor", "Warm aufwachen (Wecker)": "Despertar con calor (alarma)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Despertar con calor – calentar antes de la alarma (min)", "Warn-Schwelle (km/h)": "Umbral de aviso (km/h)", "Wartezeit nach dem Sturm (min)": "Espera tras la tormenta (min)", "Was IHC automatisch macht": "Lo que IHC hace automáticamente", "Was IHC in diesem Zimmer nutzt": "Lo que IHC usa en esta habitación", "Wenn niemand da ist (°C)": "Cuando no hay nadie (°C)", "West": "Oeste", "Wettervorhersage": "Previsión meteorológica", "Willkommen bei Intelligent Heating Control": "Bienvenido a Intelligent Heating Control", "Wochenansicht": "Vista semanal", "Wohlfühltemperatur": "Temperatura de confort", "Wohlfühltemperatur (°C)": "Temperatura de confort (°C)", "Wärmeempfinden pro Person (°C)": "Preferencia de confort por persona (°C)", "Wärmepumpe": "Bomba de calor", "Zeitplan": "Horario", "Zeitplan aktiv": "Horario activo", "Zeitpläne speichern": "Guardar horarios", "Zimmer": "Habitaciones", "Zimmer anlegen": "Crear habitación", "Zimmer ausgeschaltet": "Habitación apagada", "Zimmer automatisch anlegen": "Crear habitaciones automáticamente", "Zimmer automatisch finden": "Buscar habitaciones automáticamente", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "La habitación está caliente cuando suena la alarma del móvil", "Zimmer löschen": "Eliminar habitación", "Zimmer verwalten": "Gestionar habitaciones", "Zimmer-Modus": "Modo de la habitación", "Zimmername *": "Nombre de la habitación *", "offen": "abierta", "optional": "opcional", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "se aprende por habitación – la válvula cierra antes ✓", "zurücksetzen": "restablecer", "Öl": "Gasóleo", "übernehmen": "aplicar", "„Mir ist kalt/warm“ wirkt für (min)": "«Tengo frío/calor» dura (min)", "… und danach warm halten (min)": "… y mantener caliente después (min)", "♨️ Restwärme": "♨️ Calor residual", "♨️ Restwärme nutzen": "♨️ Aprovechar el calor residual", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Calor residual – el radiador aún calienta", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Termómetro sin datos – el termostato regula solo", "✈️ Urlaub": "✈️ Vacaciones", "🌙 Zeitplan & Nacht": "🌙 Horario y noche", "🌬️ Wind – bleibt, wie er ist": "🌬️ Viento – se queda como está", "💶 Spar-Bilanz (dieser Monat)": "💶 Ahorro (este mes)", "💶 Spar-Regler": "💶 Regulador de ahorro", "📬 Monatsbericht": "📬 Informe mensual", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Equilibrado hidráulico y temperatura de impulsión", "🚶 Abwesenheit": "🚶 Ausencia", "🪟 Fenster-Pausen": "🪟 Pausas de ventana"}, "fr": {"+ Gruppe hinzufügen": "+ Ajouter un groupe", "+ Zimmer manuell": "+ Pièce manuelle", "+ Zimmer manuell anlegen": "+ Ajouter une pièce manuellement", "Abbrechen": "Annuler", "Abwesend": "Absent", "Abwesend-Temperatur (°C)": "Température d'absence (°C)", "Abwesenheit": "Absence", "Abwesenheit automatisch aus HA-Personen": "Absence automatique via les personnes HA", "Aktiviert": "Activé", "Alle Zimmer sind warm genug": "Toutes les pièces sont assez chaudes", "Analyse": "Analyse", "Anwesenheitserkennung": "Détection de présence", "Aus": "Arrêt", "Aus Größe schätzen": "Estimer d'après la taille", "Aus Home-Assistant-Bereich übernehmen": "Reprendre depuis une zone Home Assistant", "Ausgewählte Zimmer anlegen": "Créer les pièces sélectionnées", "Auto": "Auto", "Auto wiederherstellen": "Rétablir auto", "Automatisch": "Automatique", "Außen": "Extérieur", "Außentemperatur": "Température extérieure", "Backup & Restore": "Sauvegarde & restauration", "Bad (morgens + abends warm)": "Salle de bain (chaude matin + soir)", "Bekommt mehr Heizwasser als nötig": "Reçoit plus d'eau chaude que nécessaire", "Bekommt zu wenig Heizwasser": "Reçoit trop peu d'eau chaude", "Berufstätig (morgens + abends)": "Au travail (matin + soir)", "Bitte einen Zimmernamen eingeben": "Veuillez saisir un nom de pièce", "Bitte mindestens ein Thermostat auswählen": "Choisissez au moins un thermostat", "Boost": "Boost", "Boost aktiv": "Boost actif", "Boost starten": "Lancer le boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "IHC convertit ainsi la chaleur en ce que vous payez (kWh de gaz ou d'électricité).", "Daraus lernen": "En tirer des leçons", "Deaktiviert": "Désactivé", "Di": "Mar", "Do": "Jeu", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Il vous suffit de vos têtes thermostatiques – tout le reste (thermomètres, contacts de fenêtre, capteurs d'humidité …) est facultatif et rend IHC encore plus précis.", "Durch IHC gespart": "Économisé par IHC", "Echter Zähler (optional)": "Compteur réel (facultatif)", "Eco": "Éco", "Eigener Temperatursensor": "Capteur de température propre", "Einfach": "Simple", "Einfache Ansicht – nur das Wichtigste": "Vue simple – l'essentiel", "Einstellungen": "Paramètres", "Einstellungen speichern": "Enregistrer les paramètres", "Erinnern, wenn ein Fenster länger offen ist (min)": "Rappel si une fenêtre reste ouverte (min)", "Experte": "Expert", "Expertenansicht – alle Einstellungen sichtbar": "Vue expert – tous les paramètres", "Familie mit Schulkindern": "Famille avec écoliers", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Règle générale : chaque degré en moins économise environ 6 % d'énergie.", "Fenster offen": "Fenêtre ouverte", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Fenêtre ouverte détectée (chute de température) – chauffage en pause", "Fenster: automatische Erkennung": "Fenêtre : détection automatique", "Fensterkontakte": "Contacts de fenêtre", "Fenstersensor": "Capteur de fenêtre", "Fenstersensoren": "Capteurs de fenêtre", "Fernwärme": "Chauffage urbain", "Fr": "Ven", "Frostschutz": "Hors-gel", "Frostschutz-Temperatur (°C)": "Température hors-gel (°C)", "Gas": "Gaz", "Gelerntes zurücksetzen": "Réinitialiser l'apprentissage", "Gesamtanforderung": "Demande totale", "Gäste": "Invités", "Gäste-Modus": "Mode invités", "Hardware & Steuerung": "Matériel & commande", "Heizen": "Chauffer", "Heizkosten sparen": "Économiser le chauffage", "Heizkurve": "Courbe de chauffe", "Heizkurve (außerhalb Zeitplan)": "Courbe de chauffe (hors programme)", "Heizkörper & Verbrauch": "Radiateurs & consommation", "Heizkörper-Nennleistung (kW, alle zusammen)": "Puissance nominale des radiateurs (kW, au total)", "Heizperiode": "Saison de chauffe", "Heizperiode für dieses Zimmer ignorieren": "Ignorer la saison de chauffe pour cette pièce", "Heizperiode inaktiv": "Saison de chauffe inactive", "Heizt": "Chauffe", "Heizt gerade": "Chauffe en ce moment", "Heizung": "Chauffage", "Heizungsart": "Type de chauffage", "Homeoffice / tagsüber zu Hause": "Télétravail / à la maison en journée", "Höhe mm": "Hauteur mm", "IHC hat erkannt": "IHC a détecté", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC a trouvé ces thermostats dans vos zones Home Assistant. Cochez et créez – c'est tout. Les réglages fins se font ensuite dans la pièce.", "Immer zu Hause": "Toujours à la maison", "Ist": "Actuel", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Pas de contact de fenêtre – la détection automatique prend le relais.", "Kein Zeitplan": "Pas de programme", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Pas de thermomètre – la température vient du thermostat.", "Keine Luftfeuchte": "Pas d'humidité", "Keine Rollläden": "Pas de volets", "Kindersicherung aktiv": "Sécurité enfant active", "Komfort": "Confort", "Luftfeuchte bekannt": "Humidité connue", "Länge mm": "Longueur mm", "Manuell": "Manuel", "Manuelle Temperatur": "Température manuelle", "Mein Heizung": "Mon chauffage", "Meine Heizung": "Mon chauffage", "Mi": "Mer", "Mir ist kalt": "J'ai froid", "Mir ist warm": "J'ai chaud", "Mo": "Lun", "Modus": "Mode", "Nachtabsenkung & Vorheizen": "Abaissement nocturne & préchauffage", "Nord": "Nord", "Nordost": "Nord-est", "Nordwest": "Nord-ouest", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Seuls un nom et un thermostat sont nécessaires – le reste est facultatif et peut être ajouté plus tard dans la pièce sous ⚙️ Paramètres.", "Ost": "Est", "Raumfühler im Thermostat": "Capteur de pièce dans le thermostat", "Raumfühler ins Thermostat übertragen": "Envoyer le capteur de pièce au thermostat", "Raumfühler-Eingang": "Entrée capteur de pièce", "Raumtemperatur-Kurve": "Courbe de température ambiante", "Raumthermometer": "Thermomètre", "Restwärme": "Chaleur résiduelle", "Restwärme nutzen: der Heizkörper heizt noch nach": "Chaleur résiduelle : le radiateur chauffe encore", "Rollläden automatisch": "Volets automatiques", "Rollläden automatisch steuern": "Piloter les volets automatiquement", "Sa": "Sam", "Schlafen": "Nuit", "Schlafzimmer (kurz morgens + abends)": "Chambre (court matin + soir)", "Schließen": "Fermer", "So": "Dim", "Soll": "Consigne", "Sommerautomatik": "Mode été automatique", "Sommerautomatik aktiv": "Mode été actif", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Économies : baisser toutes les températures de confort de", "Speichern": "Enregistrer", "Status": "État", "Strom direkt": "Électrique direct", "Systemmodus Abwesend": "Mode système absent", "Systemmodus Urlaub": "Mode système vacances", "Süd": "Sud", "Südost": "Sud-est", "Südwest": "Sud-ouest", "Temperatur vom Thermostat": "Température du thermostat", "Temperaturen": "Températures", "Temperaturen & Sommerautomatik": "Températures & mode été", "Temperatursensor": "Capteur de température", "Thermostat verbunden": "Thermostat connecté", "Thermostat(e) *": "Thermostat(s) *", "Thermostate / TRVs": "Thermostats / têtes", "Urlaub": "Vacances", "Urlaubs-Assistent": "Assistant vacances", "Urlaubs-Temperatur (°C)": "Température vacances (°C)", "Ventilstellung": "Position de vanne", "Verbrauch bisher": "Consommation à ce jour", "Verlauf": "Historique", "Vorheizen vor nächster Zeitplan-Periode": "Préchauffage avant la prochaine période", "Vorlage übernehmen": "Utiliser un modèle", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Modèle appliqué – cliquez sur « Enregistrer les programmes »", "Vormonat gespart": "Économisé le mois dernier", "Warm aufwachen": "Réveil au chaud", "Warm aufwachen (Wecker)": "Réveil au chaud (réveil)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Réveil au chaud – chauffer avant le réveil (min)", "Warn-Schwelle (km/h)": "Seuil d'alerte (km/h)", "Wartezeit nach dem Sturm (min)": "Attente après la tempête (min)", "Was IHC automatisch macht": "Ce qu'IHC fait automatiquement", "Was IHC in diesem Zimmer nutzt": "Ce qu'IHC utilise dans cette pièce", "Wenn niemand da ist (°C)": "Quand personne n'est là (°C)", "West": "Ouest", "Wettervorhersage": "Prévisions météo", "Willkommen bei Intelligent Heating Control": "Bienvenue dans Intelligent Heating Control", "Wochenansicht": "Vue semaine", "Wohlfühltemperatur": "Température de confort", "Wohlfühltemperatur (°C)": "Température de confort (°C)", "Wärmeempfinden pro Person (°C)": "Préférence de confort par personne (°C)", "Wärmepumpe": "Pompe à chaleur", "Zeitplan": "Programme", "Zeitplan aktiv": "Programme actif", "Zeitpläne speichern": "Enregistrer les programmes", "Zimmer": "Pièces", "Zimmer anlegen": "Créer la pièce", "Zimmer ausgeschaltet": "Pièce éteinte", "Zimmer automatisch anlegen": "Créer les pièces automatiquement", "Zimmer automatisch finden": "Trouver les pièces automatiquement", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "La pièce est chaude quand le réveil du téléphone sonne", "Zimmer löschen": "Supprimer la pièce", "Zimmer verwalten": "Gérer les pièces", "Zimmer-Modus": "Mode de la pièce", "Zimmername *": "Nom de la pièce *", "offen": "ouverte", "optional": "facultatif", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "appris par pièce – la vanne se ferme plus tôt ✓", "zurücksetzen": "réinitialiser", "Öl": "Fioul", "übernehmen": "appliquer", "„Mir ist kalt/warm“ wirkt für (min)": "« J'ai froid/chaud » dure (min)", "… und danach warm halten (min)": "… puis garder au chaud (min)", "♨️ Restwärme": "♨️ Chaleur résiduelle", "♨️ Restwärme nutzen": "♨️ Utiliser la chaleur résiduelle", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Chaleur résiduelle – le radiateur chauffe encore", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Thermomètre muet – le thermostat régule seul", "✈️ Urlaub": "✈️ Vacances", "🌙 Zeitplan & Nacht": "🌙 Programme & nuit", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vent – reste tel quel", "💶 Spar-Bilanz (dieser Monat)": "💶 Économies (ce mois)", "💶 Spar-Regler": "💶 Curseur d'économie", "📬 Monatsbericht": "📬 Rapport mensuel", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Équilibrage hydraulique & température de départ", "🚶 Abwesenheit": "🚶 Absence", "🪟 Fenster-Pausen": "🪟 Pauses fenêtre"}, "it": {"+ Gruppe hinzufügen": "+ Aggiungi gruppo", "+ Zimmer manuell": "+ Stanza manuale", "+ Zimmer manuell anlegen": "+ Aggiungi stanza manualmente", "Abbrechen": "Annulla", "Abwesend": "Assente", "Abwesend-Temperatur (°C)": "Temperatura di assenza (°C)", "Abwesenheit": "Assenza", "Abwesenheit automatisch aus HA-Personen": "Assenza automatica dalle persone di HA", "Aktiviert": "Attivato", "Alle Zimmer sind warm genug": "Tutte le stanze sono abbastanza calde", "Analyse": "Analisi", "Anwesenheitserkennung": "Rilevamento presenza", "Aus": "Spento", "Aus Größe schätzen": "Stima dalla dimensione", "Aus Home-Assistant-Bereich übernehmen": "Prendi da un'area di Home Assistant", "Ausgewählte Zimmer anlegen": "Crea le stanze selezionate", "Auto": "Auto", "Auto wiederherstellen": "Ripristina auto", "Automatisch": "Automatico", "Außen": "Esterno", "Außentemperatur": "Temperatura esterna", "Backup & Restore": "Backup e ripristino", "Bad (morgens + abends warm)": "Bagno (caldo mattina + sera)", "Bekommt mehr Heizwasser als nötig": "Riceve più acqua calda del necessario", "Bekommt zu wenig Heizwasser": "Riceve poca acqua calda", "Berufstätig (morgens + abends)": "Lavoro (mattina + sera)", "Bitte einen Zimmernamen eingeben": "Inserisci un nome per la stanza", "Bitte mindestens ein Thermostat auswählen": "Scegli almeno un termostato", "Boost": "Boost", "Boost aktiv": "Boost attivo", "Boost starten": "Avvia boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Così IHC converte il calore in ciò che paghi (kWh di gas o elettricità).", "Daraus lernen": "Impara da questo", "Deaktiviert": "Disattivato", "Di": "Mar", "Do": "Gio", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Ti servono solo le valvole termostatiche – tutto il resto (termometri, contatti finestra, sensori di umidità …) è facoltativo e rende IHC ancora più preciso.", "Durch IHC gespart": "Risparmiato da IHC", "Echter Zähler (optional)": "Contatore reale (facoltativo)", "Eco": "Eco", "Eigener Temperatursensor": "Sensore di temperatura proprio", "Einfach": "Semplice", "Einfache Ansicht – nur das Wichtigste": "Vista semplice – solo l'essenziale", "Einstellungen": "Impostazioni", "Einstellungen speichern": "Salva impostazioni", "Erinnern, wenn ein Fenster länger offen ist (min)": "Avvisa se una finestra resta aperta (min)", "Experte": "Esperto", "Expertenansicht – alle Einstellungen sichtbar": "Vista esperto – tutte le impostazioni", "Familie mit Schulkindern": "Famiglia con bambini in età scolare", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Regola pratica: ogni grado in meno fa risparmiare circa il 6 % di energia.", "Fenster offen": "Finestra aperta", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Finestra aperta rilevata (calo di temperatura) – riscaldamento in pausa", "Fenster: automatische Erkennung": "Finestra: rilevamento automatico", "Fensterkontakte": "Contatti finestra", "Fenstersensor": "Sensore finestra", "Fenstersensoren": "Sensori finestra", "Fernwärme": "Teleriscaldamento", "Fr": "Ven", "Frostschutz": "Antigelo", "Frostschutz-Temperatur (°C)": "Temperatura antigelo (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Reimposta l'apprendimento", "Gesamtanforderung": "Richiesta totale", "Gäste": "Ospiti", "Gäste-Modus": "Modalità ospiti", "Hardware & Steuerung": "Hardware e controllo", "Heizen": "Riscalda", "Heizkosten sparen": "Risparmiare sul riscaldamento", "Heizkurve": "Curva di riscaldamento", "Heizkurve (außerhalb Zeitplan)": "Curva di riscaldamento (fuori programma)", "Heizkörper & Verbrauch": "Radiatori e consumo", "Heizkörper-Nennleistung (kW, alle zusammen)": "Potenza nominale radiatori (kW, totale)", "Heizperiode": "Stagione di riscaldamento", "Heizperiode für dieses Zimmer ignorieren": "Ignora la stagione di riscaldamento per questa stanza", "Heizperiode inaktiv": "Stagione di riscaldamento inattiva", "Heizt": "Riscalda", "Heizt gerade": "Sta riscaldando", "Heizung": "Riscaldamento", "Heizungsart": "Tipo di riscaldamento", "Homeoffice / tagsüber zu Hause": "Smart working / a casa di giorno", "Höhe mm": "Altezza mm", "IHC hat erkannt": "IHC ha rilevato", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC ha trovato questi termostati nelle tue aree di Home Assistant. Seleziona e crea – fatto. Le regolazioni fini si fanno poi nella stanza.", "Immer zu Hause": "Sempre a casa", "Ist": "Attuale", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Nessun contatto finestra – subentra il rilevamento automatico.", "Kein Zeitplan": "Nessun programma", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Nessun termometro – la temperatura arriva dal termostato.", "Keine Luftfeuchte": "Nessuna umidità", "Keine Rollläden": "Nessuna tapparella", "Kindersicherung aktiv": "Blocco bambini attivo", "Komfort": "Comfort", "Luftfeuchte bekannt": "Umidità nota", "Länge mm": "Lunghezza mm", "Manuell": "Manuale", "Manuelle Temperatur": "Temperatura manuale", "Mein Heizung": "Il mio riscaldamento", "Meine Heizung": "Il mio riscaldamento", "Mi": "Mer", "Mir ist kalt": "Ho freddo", "Mir ist warm": "Ho caldo", "Mo": "Lun", "Modus": "Modalità", "Nachtabsenkung & Vorheizen": "Riduzione notturna e preriscaldamento", "Nord": "Nord", "Nordost": "Nord-est", "Nordwest": "Nord-ovest", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Servono solo un nome e un termostato – il resto è facoltativo e si aggiunge dopo nella stanza in ⚙️ Impostazioni.", "Ost": "Est", "Raumfühler im Thermostat": "Sensore della stanza nel termostato", "Raumfühler ins Thermostat übertragen": "Invia il sensore della stanza al termostato", "Raumfühler-Eingang": "Ingresso sensore", "Raumtemperatur-Kurve": "Curva temperatura ambiente", "Raumthermometer": "Termometro", "Restwärme": "Calore residuo", "Restwärme nutzen: der Heizkörper heizt noch nach": "Calore residuo: il radiatore scalda ancora", "Rollläden automatisch": "Tapparelle automatiche", "Rollläden automatisch steuern": "Comanda le tapparelle automaticamente", "Sa": "Sab", "Schlafen": "Notte", "Schlafzimmer (kurz morgens + abends)": "Camera da letto (breve mattina + sera)", "Schließen": "Chiudi", "So": "Dom", "Soll": "Obiettivo", "Sommerautomatik": "Estate automatica", "Sommerautomatik aktiv": "Modalità estate attiva", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Risparmio: abbassa tutte le temperature di comfort di", "Speichern": "Salva", "Status": "Stato", "Strom direkt": "Elettrico diretto", "Systemmodus Abwesend": "Modalità sistema assente", "Systemmodus Urlaub": "Modalità sistema vacanza", "Süd": "Sud", "Südost": "Sud-est", "Südwest": "Sud-ovest", "Temperatur vom Thermostat": "Temperatura dal termostato", "Temperaturen": "Temperature", "Temperaturen & Sommerautomatik": "Temperature e modalità estate", "Temperatursensor": "Sensore di temperatura", "Thermostat verbunden": "Termostato collegato", "Thermostat(e) *": "Termostato/i *", "Thermostate / TRVs": "Termostati / valvole", "Urlaub": "Vacanza", "Urlaubs-Assistent": "Assistente vacanze", "Urlaubs-Temperatur (°C)": "Temperatura vacanza (°C)", "Ventilstellung": "Posizione valvola", "Verbrauch bisher": "Consumo finora", "Verlauf": "Andamento", "Vorheizen vor nächster Zeitplan-Periode": "Preriscaldamento per il prossimo periodo", "Vorlage übernehmen": "Usa un modello", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Modello applicato – fai clic su «Salva programmi»", "Vormonat gespart": "Risparmiato il mese scorso", "Warm aufwachen": "Risveglio al caldo", "Warm aufwachen (Wecker)": "Risveglio al caldo (sveglia)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Risveglio al caldo – riscalda prima della sveglia (min)", "Warn-Schwelle (km/h)": "Soglia di avviso (km/h)", "Wartezeit nach dem Sturm (min)": "Attesa dopo la tempesta (min)", "Was IHC automatisch macht": "Cosa fa IHC automaticamente", "Was IHC in diesem Zimmer nutzt": "Cosa usa IHC in questa stanza", "Wenn niemand da ist (°C)": "Quando non c'è nessuno (°C)", "West": "Ovest", "Wettervorhersage": "Previsioni meteo", "Willkommen bei Intelligent Heating Control": "Benvenuto in Intelligent Heating Control", "Wochenansicht": "Vista settimanale", "Wohlfühltemperatur": "Temperatura di comfort", "Wohlfühltemperatur (°C)": "Temperatura di comfort (°C)", "Wärmeempfinden pro Person (°C)": "Preferenza di comfort per persona (°C)", "Wärmepumpe": "Pompa di calore", "Zeitplan": "Programma", "Zeitplan aktiv": "Programma attivo", "Zeitpläne speichern": "Salva programmi", "Zimmer": "Stanze", "Zimmer anlegen": "Crea stanza", "Zimmer ausgeschaltet": "Stanza spenta", "Zimmer automatisch anlegen": "Crea stanze automaticamente", "Zimmer automatisch finden": "Trova stanze automaticamente", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "La stanza è calda quando suona la sveglia del telefono", "Zimmer löschen": "Elimina stanza", "Zimmer verwalten": "Gestisci stanze", "Zimmer-Modus": "Modalità stanza", "Zimmername *": "Nome della stanza *", "offen": "aperta", "optional": "facoltativo", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "appreso per stanza – la valvola chiude prima ✓", "zurücksetzen": "reimposta", "Öl": "Gasolio", "übernehmen": "applica", "„Mir ist kalt/warm“ wirkt für (min)": "«Ho freddo/caldo» dura (min)", "… und danach warm halten (min)": "… e poi mantieni caldo (min)", "♨️ Restwärme": "♨️ Calore residuo", "♨️ Restwärme nutzen": "♨️ Sfrutta il calore residuo", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Calore residuo – il radiatore scalda ancora", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Termometro muto – il termostato regola da sé", "✈️ Urlaub": "✈️ Vacanza", "🌙 Zeitplan & Nacht": "🌙 Programma e notte", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vento – resta com'è", "💶 Spar-Bilanz (dieser Monat)": "💶 Risparmio (questo mese)", "💶 Spar-Regler": "💶 Regolatore risparmio", "📬 Monatsbericht": "📬 Rapporto mensile", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Bilanciamento idraulico e temperatura di mandata", "🚶 Abwesenheit": "🚶 Assenza", "🪟 Fenster-Pausen": "🪟 Pause finestra"}, "nl": {"+ Gruppe hinzufügen": "+ Groep toevoegen", "+ Zimmer manuell": "+ Kamer handmatig", "+ Zimmer manuell anlegen": "+ Kamer handmatig toevoegen", "Abbrechen": "Annuleren", "Abwesend": "Afwezig", "Abwesend-Temperatur (°C)": "Afwezigheidstemperatuur (°C)", "Abwesenheit": "Afwezigheid", "Abwesenheit automatisch aus HA-Personen": "Afwezigheid automatisch via HA-personen", "Aktiviert": "Ingeschakeld", "Alle Zimmer sind warm genug": "Alle kamers zijn warm genoeg", "Analyse": "Analyse", "Anwesenheitserkennung": "Aanwezigheidsdetectie", "Aus": "Uit", "Aus Größe schätzen": "Schatten op basis van afmeting", "Aus Home-Assistant-Bereich übernehmen": "Overnemen uit Home Assistant-ruimte", "Ausgewählte Zimmer anlegen": "Geselecteerde kamers aanmaken", "Auto": "Auto", "Auto wiederherstellen": "Auto herstellen", "Automatisch": "Automatisch", "Außen": "Buiten", "Außentemperatur": "Buitentemperatuur", "Backup & Restore": "Back-up & herstel", "Bad (morgens + abends warm)": "Badkamer (ochtend + avond warm)", "Bekommt mehr Heizwasser als nötig": "Krijgt meer warm water dan nodig", "Bekommt zu wenig Heizwasser": "Krijgt te weinig warm water", "Berufstätig (morgens + abends)": "Werkend (ochtend + avond)", "Bitte einen Zimmernamen eingeben": "Voer een kamernaam in", "Bitte mindestens ein Thermostat auswählen": "Kies minstens één thermostaat", "Boost": "Boost", "Boost aktiv": "Boost actief", "Boost starten": "Boost starten", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Hiermee rekent IHC warmte om naar wat je betaalt (gas- of stroom-kWh).", "Daraus lernen": "Hiervan leren", "Deaktiviert": "Uitgeschakeld", "Di": "Di", "Do": "Do", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Je hebt alleen je radiatorthermostaten nodig – al het andere (kamerthermometers, raamcontacten, vochtsensoren …) is optioneel en maakt IHC nog nauwkeuriger.", "Durch IHC gespart": "Bespaard door IHC", "Echter Zähler (optional)": "Echte meter (optioneel)", "Eco": "Eco", "Eigener Temperatursensor": "Eigen temperatuursensor", "Einfach": "Eenvoudig", "Einfache Ansicht – nur das Wichtigste": "Eenvoudige weergave – alleen het belangrijkste", "Einstellungen": "Instellingen", "Einstellungen speichern": "Instellingen opslaan", "Erinnern, wenn ein Fenster länger offen ist (min)": "Herinnering als een raam lang openstaat (min)", "Experte": "Expert", "Expertenansicht – alle Einstellungen sichtbar": "Expertweergave – alle instellingen", "Familie mit Schulkindern": "Gezin met schoolkinderen", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Vuistregel: elke graad minder bespaart ongeveer 6 % energie.", "Fenster offen": "Raam open", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Open raam gedetecteerd (temperatuurdaling) – verwarming gepauzeerd", "Fenster: automatische Erkennung": "Raam: automatische detectie", "Fensterkontakte": "Raamcontacten", "Fenstersensor": "Raamsensor", "Fenstersensoren": "Raamsensoren", "Fernwärme": "Stadsverwarming", "Fr": "Vr", "Frostschutz": "Vorstbeveiliging", "Frostschutz-Temperatur (°C)": "Vorstbeveiliging (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Geleerde resetten", "Gesamtanforderung": "Totale vraag", "Gäste": "Gasten", "Gäste-Modus": "Gastenmodus", "Hardware & Steuerung": "Hardware & besturing", "Heizen": "Verwarmen", "Heizkosten sparen": "Stookkosten besparen", "Heizkurve": "Stooklijn", "Heizkurve (außerhalb Zeitplan)": "Stooklijn (buiten schema)", "Heizkörper & Verbrauch": "Radiatoren & verbruik", "Heizkörper-Nennleistung (kW, alle zusammen)": "Nominaal vermogen radiatoren (kW, samen)", "Heizperiode": "Stookseizoen", "Heizperiode für dieses Zimmer ignorieren": "Stookseizoen voor deze kamer negeren", "Heizperiode inaktiv": "Stookseizoen inactief", "Heizt": "Verwarmt", "Heizt gerade": "Verwarmt nu", "Heizung": "Verwarming", "Heizungsart": "Soort verwarming", "Homeoffice / tagsüber zu Hause": "Thuiswerken / overdag thuis", "Höhe mm": "Hoogte mm", "IHC hat erkannt": "IHC heeft herkend", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC heeft deze thermostaten in je Home Assistant-ruimtes gevonden. Aanvinken en aanmaken – klaar. Fijnafstemming later in de kamer.", "Immer zu Hause": "Altijd thuis", "Ist": "Huidig", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Geen raamcontact – automatische raamdetectie neemt het over.", "Kein Zeitplan": "Geen schema", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Geen eigen thermometer – temperatuur komt van de thermostaat.", "Keine Luftfeuchte": "Geen luchtvochtigheid", "Keine Rollläden": "Geen rolluiken", "Kindersicherung aktiv": "Kinderslot actief", "Komfort": "Comfort", "Luftfeuchte bekannt": "Luchtvochtigheid bekend", "Länge mm": "Lengte mm", "Manuell": "Handmatig", "Manuelle Temperatur": "Handmatige temperatuur", "Mein Heizung": "Mijn verwarming", "Meine Heizung": "Mijn verwarming", "Mi": "Wo", "Mir ist kalt": "Ik heb het koud", "Mir ist warm": "Ik heb het warm", "Mo": "Ma", "Modus": "Modus", "Nachtabsenkung & Vorheizen": "Nachtverlaging & voorverwarmen", "Nord": "Noord", "Nordost": "Noordoost", "Nordwest": "Noordwest", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Alleen een naam en een thermostaat zijn nodig – de rest is optioneel en kan later in de kamer onder ⚙️ Instellingen.", "Ost": "Oost", "Raumfühler im Thermostat": "Kamersensor in de thermostaat", "Raumfühler ins Thermostat übertragen": "Kamersensor naar thermostaat sturen", "Raumfühler-Eingang": "Ingang kamersensor", "Raumtemperatur-Kurve": "Kamertemperatuurcurve", "Raumthermometer": "Kamerthermometer", "Restwärme": "Restwarmte", "Restwärme nutzen: der Heizkörper heizt noch nach": "Restwarmte: de radiator geeft nog warmte af", "Rollläden automatisch": "Rolluiken automatisch", "Rollläden automatisch steuern": "Rolluiken automatisch sturen", "Sa": "Za", "Schlafen": "Slapen", "Schlafzimmer (kurz morgens + abends)": "Slaapkamer (kort ochtend + avond)", "Schließen": "Sluiten", "So": "Zo", "Soll": "Doel", "Sommerautomatik": "Automatische zomerstand", "Sommerautomatik aktiv": "Zomerstand actief", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Besparing: alle comforttemperaturen verlagen met", "Speichern": "Opslaan", "Status": "Status", "Strom direkt": "Direct elektrisch", "Systemmodus Abwesend": "Systeemmodus afwezig", "Systemmodus Urlaub": "Systeemmodus vakantie", "Süd": "Zuid", "Südost": "Zuidoost", "Südwest": "Zuidwest", "Temperatur vom Thermostat": "Temperatuur van de thermostaat", "Temperaturen": "Temperaturen", "Temperaturen & Sommerautomatik": "Temperaturen & zomerstand", "Temperatursensor": "Temperatuursensor", "Thermostat verbunden": "Thermostaat verbonden", "Thermostat(e) *": "Thermostaat/thermostaten *", "Thermostate / TRVs": "Thermostaten / TRV's", "Urlaub": "Vakantie", "Urlaubs-Assistent": "Vakantie-assistent", "Urlaubs-Temperatur (°C)": "Vakantietemperatuur (°C)", "Ventilstellung": "Klepstand", "Verbrauch bisher": "Verbruik tot nu", "Verlauf": "Verloop", "Vorheizen vor nächster Zeitplan-Periode": "Voorverwarmen voor de volgende periode", "Vorlage übernehmen": "Sjabloon gebruiken", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Sjabloon toegepast – klik nu op „Schema's opslaan”", "Vormonat gespart": "Vorige maand bespaard", "Warm aufwachen": "Warm wakker worden", "Warm aufwachen (Wecker)": "Warm wakker worden (wekker)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Warm wakker worden – zo lang voor de wekker verwarmen (min)", "Warn-Schwelle (km/h)": "Waarschuwingsdrempel (km/h)", "Wartezeit nach dem Sturm (min)": "Wachttijd na storm (min)", "Was IHC automatisch macht": "Wat IHC automatisch doet", "Was IHC in diesem Zimmer nutzt": "Wat IHC in deze kamer gebruikt", "Wenn niemand da ist (°C)": "Als niemand thuis is (°C)", "West": "West", "Wettervorhersage": "Weersverwachting", "Willkommen bei Intelligent Heating Control": "Welkom bij Intelligent Heating Control", "Wochenansicht": "Weekoverzicht", "Wohlfühltemperatur": "Comforttemperatuur", "Wohlfühltemperatur (°C)": "Comforttemperatuur (°C)", "Wärmeempfinden pro Person (°C)": "Comfortvoorkeur per persoon (°C)", "Wärmepumpe": "Warmtepomp", "Zeitplan": "Schema", "Zeitplan aktiv": "Schema actief", "Zeitpläne speichern": "Schema's opslaan", "Zimmer": "Kamers", "Zimmer anlegen": "Kamer aanmaken", "Zimmer ausgeschaltet": "Kamer uit", "Zimmer automatisch anlegen": "Kamers automatisch aanmaken", "Zimmer automatisch finden": "Kamers automatisch vinden", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Kamer is warm als de wekker van je telefoon gaat", "Zimmer löschen": "Kamer verwijderen", "Zimmer verwalten": "Kamers beheren", "Zimmer-Modus": "Kamermodus", "Zimmername *": "Kamernaam *", "offen": "open", "optional": "optioneel", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "per kamer geleerd – klep sluit eerder ✓", "zurücksetzen": "resetten", "Öl": "Olie", "übernehmen": "toepassen", "„Mir ist kalt/warm“ wirkt für (min)": "„Ik heb het koud/warm” duurt (min)", "… und danach warm halten (min)": "… en daarna warm houden (min)", "♨️ Restwärme": "♨️ Restwarmte", "♨️ Restwärme nutzen": "♨️ Restwarmte benutten", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Restwarmte – radiator warmt nog na", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Kamerthermometer stil – thermostaat regelt zelf", "✈️ Urlaub": "✈️ Vakantie", "🌙 Zeitplan & Nacht": "🌙 Schema & nacht", "🌬️ Wind – bleibt, wie er ist": "🌬️ Wind – blijft zoals het is", "💶 Spar-Bilanz (dieser Monat)": "💶 Besparing (deze maand)", "💶 Spar-Regler": "💶 Bespaarregelaar", "📬 Monatsbericht": "📬 Maandrapport", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Waterzijdig inregelen & aanvoertemperatuur", "🚶 Abwesenheit": "🚶 Afwezigheid", "🪟 Fenster-Pausen": "🪟 Raampauzes"}, "pl": {"+ Gruppe hinzufügen": "+ Dodaj grupę", "+ Zimmer manuell": "+ Pokój ręcznie", "+ Zimmer manuell anlegen": "+ Dodaj pokój ręcznie", "Abbrechen": "Anuluj", "Abwesend": "Nieobecny", "Abwesend-Temperatur (°C)": "Temperatura nieobecności (°C)", "Abwesenheit": "Nieobecność", "Abwesenheit automatisch aus HA-Personen": "Nieobecność automatycznie z osób HA", "Aktiviert": "Włączone", "Alle Zimmer sind warm genug": "Wszystkie pokoje są ciepłe", "Analyse": "Analiza", "Anwesenheitserkennung": "Wykrywanie obecności", "Aus": "Wył.", "Aus Größe schätzen": "Oszacuj z rozmiaru", "Aus Home-Assistant-Bereich übernehmen": "Pobierz z obszaru Home Assistant", "Ausgewählte Zimmer anlegen": "Utwórz wybrane pokoje", "Auto": "Auto", "Auto wiederherstellen": "Przywróć auto", "Automatisch": "Automatyczny", "Außen": "Na zewnątrz", "Außentemperatur": "Temperatura zewnętrzna", "Backup & Restore": "Kopia i przywracanie", "Bad (morgens + abends warm)": "Łazienka (ciepło rano + wieczorem)", "Bekommt mehr Heizwasser als nötig": "Dostaje więcej wody grzewczej niż trzeba", "Bekommt zu wenig Heizwasser": "Dostaje za mało wody grzewczej", "Berufstätig (morgens + abends)": "Praca (rano + wieczór)", "Bitte einen Zimmernamen eingeben": "Wpisz nazwę pokoju", "Bitte mindestens ein Thermostat auswählen": "Wybierz co najmniej jeden termostat", "Boost": "Boost", "Boost aktiv": "Boost aktywny", "Boost starten": "Uruchom boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Dzięki temu IHC przelicza ciepło na to, za co płacisz (kWh gazu lub prądu).", "Daraus lernen": "Ucz się z tego", "Deaktiviert": "Wyłączone", "Di": "Wt", "Do": "Czw", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Potrzebujesz tylko głowic termostatycznych – wszystko inne (termometry, kontaktrony okienne, czujniki wilgotności …) jest opcjonalne i jeszcze zwiększa dokładność IHC.", "Durch IHC gespart": "Zaoszczędzone przez IHC", "Echter Zähler (optional)": "Rzeczywisty licznik (opcjonalnie)", "Eco": "Eko", "Eigener Temperatursensor": "Własny czujnik temperatury", "Einfach": "Prosty", "Einfache Ansicht – nur das Wichtigste": "Widok prosty – tylko najważniejsze", "Einstellungen": "Ustawienia", "Einstellungen speichern": "Zapisz ustawienia", "Erinnern, wenn ein Fenster länger offen ist (min)": "Przypomnij, gdy okno jest długo otwarte (min)", "Experte": "Ekspert", "Expertenansicht – alle Einstellungen sichtbar": "Widok eksperta – wszystkie ustawienia", "Familie mit Schulkindern": "Rodzina z dziećmi w wieku szkolnym", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Zasada: każdy stopień mniej to ok. 6 % mniej energii.", "Fenster offen": "Okno otwarte", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Wykryto otwarte okno (spadek temperatury) – ogrzewanie wstrzymane", "Fenster: automatische Erkennung": "Okno: wykrywanie automatyczne", "Fensterkontakte": "Kontaktrony okienne", "Fenstersensor": "Czujnik okna", "Fenstersensoren": "Czujniki okien", "Fernwärme": "Ciepło sieciowe", "Fr": "Pt", "Frostschutz": "Ochrona przed mrozem", "Frostschutz-Temperatur (°C)": "Temperatura przeciwzamrożeniowa (°C)", "Gas": "Gaz", "Gelerntes zurücksetzen": "Resetuj nauczone", "Gesamtanforderung": "Łączne zapotrzebowanie", "Gäste": "Goście", "Gäste-Modus": "Tryb gości", "Hardware & Steuerung": "Sprzęt i sterowanie", "Heizen": "Grzanie", "Heizkosten sparen": "Oszczędzaj na ogrzewaniu", "Heizkurve": "Krzywa grzewcza", "Heizkurve (außerhalb Zeitplan)": "Krzywa grzewcza (poza harmonogramem)", "Heizkörper & Verbrauch": "Grzejniki i zużycie", "Heizkörper-Nennleistung (kW, alle zusammen)": "Moc nominalna grzejników (kW, razem)", "Heizperiode": "Sezon grzewczy", "Heizperiode für dieses Zimmer ignorieren": "Ignoruj sezon grzewczy w tym pokoju", "Heizperiode inaktiv": "Sezon grzewczy nieaktywny", "Heizt": "Grzeje", "Heizt gerade": "Teraz grzeje", "Heizung": "Ogrzewanie", "Heizungsart": "Rodzaj ogrzewania", "Homeoffice / tagsüber zu Hause": "Praca zdalna / w domu w dzień", "Höhe mm": "Wysokość mm", "IHC hat erkannt": "IHC wykrył", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC znalazł te termostaty w Twoich obszarach Home Assistant. Zaznacz i utwórz – gotowe. Dokładne ustawienia później w pokoju.", "Immer zu Hause": "Zawsze w domu", "Ist": "Obecna", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Brak kontaktronu – działa automatyczne wykrywanie okna.", "Kein Zeitplan": "Brak harmonogramu", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Brak termometru – temperatura z termostatu.", "Keine Luftfeuchte": "Brak wilgotności", "Keine Rollläden": "Brak rolet", "Kindersicherung aktiv": "Blokada rodzicielska aktywna", "Komfort": "Komfort", "Luftfeuchte bekannt": "Wilgotność znana", "Länge mm": "Długość mm", "Manuell": "Ręczny", "Manuelle Temperatur": "Temperatura ręczna", "Mein Heizung": "Moje ogrzewanie", "Meine Heizung": "Moje ogrzewanie", "Mi": "Śr", "Mir ist kalt": "Zimno mi", "Mir ist warm": "Gorąco mi", "Mo": "Pon", "Modus": "Tryb", "Nachtabsenkung & Vorheizen": "Obniżenie nocne i wstępne grzanie", "Nord": "Północ", "Nordost": "Północny wschód", "Nordwest": "Północny zachód", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Potrzebna jest tylko nazwa i termostat – resztę można dodać później w pokoju w ⚙️ Ustawieniach.", "Ost": "Wschód", "Raumfühler im Thermostat": "Czujnik pokojowy w termostacie", "Raumfühler ins Thermostat übertragen": "Przesyłaj czujnik pokojowy do termostatu", "Raumfühler-Eingang": "Wejście czujnika", "Raumtemperatur-Kurve": "Krzywa temperatury pokojowej", "Raumthermometer": "Termometr pokojowy", "Restwärme": "Ciepło resztkowe", "Restwärme nutzen: der Heizkörper heizt noch nach": "Ciepło resztkowe: grzejnik jeszcze grzeje", "Rollläden automatisch": "Rolety automatyczne", "Rollläden automatisch steuern": "Steruj roletami automatycznie", "Sa": "Sob", "Schlafen": "Sen", "Schlafzimmer (kurz morgens + abends)": "Sypialnia (krótko rano + wieczorem)", "Schließen": "Zamknij", "So": "Nd", "Soll": "Zadana", "Sommerautomatik": "Automatyka letnia", "Sommerautomatik aktiv": "Tryb letni aktywny", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Oszczędzanie: obniż wszystkie temperatury komfortowe o", "Speichern": "Zapisz", "Status": "Stan", "Strom direkt": "Elektryczne bezpośrednie", "Systemmodus Abwesend": "Tryb systemu: nieobecność", "Systemmodus Urlaub": "Tryb systemu: urlop", "Süd": "Południe", "Südost": "Południowy wschód", "Südwest": "Południowy zachód", "Temperatur vom Thermostat": "Temperatura z termostatu", "Temperaturen": "Temperatury", "Temperaturen & Sommerautomatik": "Temperatury i tryb letni", "Temperatursensor": "Czujnik temperatury", "Thermostat verbunden": "Termostat podłączony", "Thermostat(e) *": "Termostat(y) *", "Thermostate / TRVs": "Termostaty / głowice", "Urlaub": "Urlop", "Urlaubs-Assistent": "Asystent urlopu", "Urlaubs-Temperatur (°C)": "Temperatura urlopowa (°C)", "Ventilstellung": "Pozycja zaworu", "Verbrauch bisher": "Zużycie do tej pory", "Verlauf": "Historia", "Vorheizen vor nächster Zeitplan-Periode": "Wstępne grzanie przed kolejnym okresem", "Vorlage übernehmen": "Użyj szablonu", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Szablon zastosowany – kliknij „Zapisz harmonogramy”", "Vormonat gespart": "Zaoszczędzone w zeszłym miesiącu", "Warm aufwachen": "Ciepła pobudka", "Warm aufwachen (Wecker)": "Ciepła pobudka (budzik)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Ciepła pobudka – grzej przed budzikiem (min)", "Warn-Schwelle (km/h)": "Próg ostrzegawczy (km/h)", "Wartezeit nach dem Sturm (min)": "Czas po burzy (min)", "Was IHC automatisch macht": "Co IHC robi automatycznie", "Was IHC in diesem Zimmer nutzt": "Z czego IHC korzysta w tym pokoju", "Wenn niemand da ist (°C)": "Gdy nikogo nie ma (°C)", "West": "Zachód", "Wettervorhersage": "Prognoza pogody", "Willkommen bei Intelligent Heating Control": "Witaj w Intelligent Heating Control", "Wochenansicht": "Widok tygodnia", "Wohlfühltemperatur": "Temperatura komfortowa", "Wohlfühltemperatur (°C)": "Temperatura komfortowa (°C)", "Wärmeempfinden pro Person (°C)": "Preferencja komfortu na osobę (°C)", "Wärmepumpe": "Pompa ciepła", "Zeitplan": "Harmonogram", "Zeitplan aktiv": "Harmonogram aktywny", "Zeitpläne speichern": "Zapisz harmonogramy", "Zimmer": "Pokoje", "Zimmer anlegen": "Utwórz pokój", "Zimmer ausgeschaltet": "Pokój wyłączony", "Zimmer automatisch anlegen": "Utwórz pokoje automatycznie", "Zimmer automatisch finden": "Znajdź pokoje automatycznie", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Pokój jest ciepły, gdy dzwoni budzik w telefonie", "Zimmer löschen": "Usuń pokój", "Zimmer verwalten": "Zarządzaj pokojami", "Zimmer-Modus": "Tryb pokoju", "Zimmername *": "Nazwa pokoju *", "offen": "otwarte", "optional": "opcjonalnie", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "uczone dla każdego pokoju – zawór zamyka się wcześniej ✓", "zurücksetzen": "resetuj", "Öl": "Olej", "übernehmen": "zastosuj", "„Mir ist kalt/warm“ wirkt für (min)": "„Zimno/gorąco mi” działa przez (min)", "… und danach warm halten (min)": "… a potem utrzymuj ciepło (min)", "♨️ Restwärme": "♨️ Ciepło resztkowe", "♨️ Restwärme nutzen": "♨️ Wykorzystaj ciepło resztkowe", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Ciepło resztkowe – grzejnik jeszcze grzeje", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Termometr milczy – termostat reguluje sam", "✈️ Urlaub": "✈️ Urlop", "🌙 Zeitplan & Nacht": "🌙 Harmonogram i noc", "🌬️ Wind – bleibt, wie er ist": "🌬️ Wiatr – zostaje bez zmian", "💶 Spar-Bilanz (dieser Monat)": "💶 Oszczędności (ten miesiąc)", "💶 Spar-Regler": "💶 Suwak oszczędzania", "📬 Monatsbericht": "📬 Raport miesięczny", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Równoważenie hydrauliczne i temperatura zasilania", "🚶 Abwesenheit": "🚶 Nieobecność", "🪟 Fenster-Pausen": "🪟 Przerwy okienne"}, "sv": {"+ Gruppe hinzufügen": "+ Lägg till grupp", "+ Zimmer manuell": "+ Rum manuellt", "+ Zimmer manuell anlegen": "+ Lägg till rum manuellt", "Abbrechen": "Avbryt", "Abwesend": "Borta", "Abwesend-Temperatur (°C)": "Frånvarotemperatur (°C)", "Abwesenheit": "Frånvaro", "Abwesenheit automatisch aus HA-Personen": "Frånvaro automatiskt från HA-personer", "Aktiviert": "Aktiverad", "Alle Zimmer sind warm genug": "Alla rum är tillräckligt varma", "Analyse": "Analys", "Anwesenheitserkennung": "Närvarodetektering", "Aus": "Av", "Aus Größe schätzen": "Uppskatta från storlek", "Aus Home-Assistant-Bereich übernehmen": "Hämta från Home Assistant-område", "Ausgewählte Zimmer anlegen": "Skapa valda rum", "Auto": "Auto", "Auto wiederherstellen": "Återställ auto", "Automatisch": "Automatiskt", "Außen": "Ute", "Außentemperatur": "Utetemperatur", "Backup & Restore": "Säkerhetskopia & återställning", "Bad (morgens + abends warm)": "Badrum (varmt morgon + kväll)", "Bekommt mehr Heizwasser als nötig": "Får mer varmvatten än nödvändigt", "Bekommt zu wenig Heizwasser": "Får för lite varmvatten", "Berufstätig (morgens + abends)": "Arbetar (morgon + kväll)", "Bitte einen Zimmernamen eingeben": "Ange ett rumsnamn", "Bitte mindestens ein Thermostat auswählen": "Välj minst en termostat", "Boost": "Boost", "Boost aktiv": "Boost aktivt", "Boost starten": "Starta boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Så räknar IHC om värme till det du betalar för (kWh gas eller el).", "Daraus lernen": "Lär av det", "Deaktiviert": "Avaktiverad", "Di": "Tis", "Do": "Tor", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Du behöver bara dina elementtermostater – allt annat (rumstermometrar, fönsterkontakter, fuktsensorer …) är valfritt och gör IHC ännu mer exakt.", "Durch IHC gespart": "Sparat av IHC", "Echter Zähler (optional)": "Riktig mätare (valfritt)", "Eco": "Eko", "Eigener Temperatursensor": "Egen temperatursensor", "Einfach": "Enkel", "Einfache Ansicht – nur das Wichtigste": "Enkel vy – bara det viktigaste", "Einstellungen": "Inställningar", "Einstellungen speichern": "Spara inställningar", "Erinnern, wenn ein Fenster länger offen ist (min)": "Påminn när ett fönster står öppet (min)", "Experte": "Expert", "Expertenansicht – alle Einstellungen sichtbar": "Expertvy – alla inställningar", "Familie mit Schulkindern": "Familj med skolbarn", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Tumregel: varje grad mindre sparar cirka 6 % energi.", "Fenster offen": "Fönster öppet", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Öppet fönster upptäckt (temperaturfall) – värme pausad", "Fenster: automatische Erkennung": "Fönster: automatisk detektering", "Fensterkontakte": "Fönsterkontakter", "Fenstersensor": "Fönstersensor", "Fenstersensoren": "Fönstersensorer", "Fernwärme": "Fjärrvärme", "Fr": "Fre", "Frostschutz": "Frostskydd", "Frostschutz-Temperatur (°C)": "Frostskydd (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Återställ det inlärda", "Gesamtanforderung": "Totalt behov", "Gäste": "Gäster", "Gäste-Modus": "Gästläge", "Hardware & Steuerung": "Hårdvara & styrning", "Heizen": "Värme", "Heizkosten sparen": "Spara på värmen", "Heizkurve": "Värmekurva", "Heizkurve (außerhalb Zeitplan)": "Värmekurva (utanför schema)", "Heizkörper & Verbrauch": "Element & förbrukning", "Heizkörper-Nennleistung (kW, alle zusammen)": "Elementens nominella effekt (kW, totalt)", "Heizperiode": "Eldningssäsong", "Heizperiode für dieses Zimmer ignorieren": "Ignorera eldningssäsongen för det här rummet", "Heizperiode inaktiv": "Eldningssäsong inaktiv", "Heizt": "Värmer", "Heizt gerade": "Värmer nu", "Heizung": "Värme", "Heizungsart": "Värmekälla", "Homeoffice / tagsüber zu Hause": "Hemarbete / hemma dagtid", "Höhe mm": "Höjd mm", "IHC hat erkannt": "IHC har identifierat", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC hittade dessa termostater i dina Home Assistant-områden. Kryssa i och skapa – klart. Finjustering görs senare i rummet.", "Immer zu Hause": "Alltid hemma", "Ist": "Aktuell", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Ingen fönsterkontakt – automatisk detektering tar över.", "Kein Zeitplan": "Inget schema", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Ingen termometer – temperaturen kommer från termostaten.", "Keine Luftfeuchte": "Ingen luftfuktighet", "Keine Rollläden": "Inga rullgardiner", "Kindersicherung aktiv": "Barnlås aktivt", "Komfort": "Komfort", "Luftfeuchte bekannt": "Luftfuktighet känd", "Länge mm": "Längd mm", "Manuell": "Manuell", "Manuelle Temperatur": "Manuell temperatur", "Mein Heizung": "Min värme", "Meine Heizung": "Min värme", "Mi": "Ons", "Mir ist kalt": "Jag fryser", "Mir ist warm": "Jag är varm", "Mo": "Mån", "Modus": "Läge", "Nachtabsenkung & Vorheizen": "Nattsänkning & förvärmning", "Nord": "Norr", "Nordost": "Nordost", "Nordwest": "Nordväst", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Bara ett namn och en termostat behövs – resten är valfritt och kan läggas till senare i rummet under ⚙️ Inställningar.", "Ost": "Öster", "Raumfühler im Thermostat": "Rumsgivare i termostaten", "Raumfühler ins Thermostat übertragen": "Skicka rumsgivaren till termostaten", "Raumfühler-Eingang": "Ingång rumsgivare", "Raumtemperatur-Kurve": "Rumstemperaturkurva", "Raumthermometer": "Rumstermometer", "Restwärme": "Restvärme", "Restwärme nutzen: der Heizkörper heizt noch nach": "Restvärme: elementet värmer fortfarande", "Rollläden automatisch": "Rullgardiner automatiskt", "Rollläden automatisch steuern": "Styr rullgardiner automatiskt", "Sa": "Lör", "Schlafen": "Sömn", "Schlafzimmer (kurz morgens + abends)": "Sovrum (kort morgon + kväll)", "Schließen": "Stäng", "So": "Sön", "Soll": "Mål", "Sommerautomatik": "Sommarautomatik", "Sommerautomatik aktiv": "Sommarläge aktivt", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Sparreglage: sänk alla komforttemperaturer med", "Speichern": "Spara", "Status": "Status", "Strom direkt": "Direktverkande el", "Systemmodus Abwesend": "Systemläge borta", "Systemmodus Urlaub": "Systemläge semester", "Süd": "Söder", "Südost": "Sydost", "Südwest": "Sydväst", "Temperatur vom Thermostat": "Temperatur från termostaten", "Temperaturen": "Temperaturer", "Temperaturen & Sommerautomatik": "Temperaturer & sommarläge", "Temperatursensor": "Temperatursensor", "Thermostat verbunden": "Termostat ansluten", "Thermostat(e) *": "Termostat(er) *", "Thermostate / TRVs": "Termostater / TRV:er", "Urlaub": "Semester", "Urlaubs-Assistent": "Semesterassistent", "Urlaubs-Temperatur (°C)": "Semestertemperatur (°C)", "Ventilstellung": "Ventilläge", "Verbrauch bisher": "Förbrukning hittills", "Verlauf": "Historik", "Vorheizen vor nächster Zeitplan-Periode": "Förvärmning inför nästa period", "Vorlage übernehmen": "Använd mall", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Mall tillämpad – klicka på ”Spara scheman”", "Vormonat gespart": "Sparat förra månaden", "Warm aufwachen": "Vakna i värme", "Warm aufwachen (Wecker)": "Vakna i värme (väckarklocka)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Vakna i värme – värm före väckarklockan (min)", "Warn-Schwelle (km/h)": "Varningsgräns (km/h)", "Wartezeit nach dem Sturm (min)": "Väntetid efter storm (min)", "Was IHC automatisch macht": "Vad IHC gör automatiskt", "Was IHC in diesem Zimmer nutzt": "Vad IHC använder i det här rummet", "Wenn niemand da ist (°C)": "När ingen är hemma (°C)", "West": "Väster", "Wettervorhersage": "Väderprognos", "Willkommen bei Intelligent Heating Control": "Välkommen till Intelligent Heating Control", "Wochenansicht": "Veckovy", "Wohlfühltemperatur": "Komforttemperatur", "Wohlfühltemperatur (°C)": "Komforttemperatur (°C)", "Wärmeempfinden pro Person (°C)": "Komfortpreferens per person (°C)", "Wärmepumpe": "Värmepump", "Zeitplan": "Schema", "Zeitplan aktiv": "Schema aktivt", "Zeitpläne speichern": "Spara scheman", "Zimmer": "Rum", "Zimmer anlegen": "Skapa rum", "Zimmer ausgeschaltet": "Rum avstängt", "Zimmer automatisch anlegen": "Skapa rum automatiskt", "Zimmer automatisch finden": "Hitta rum automatiskt", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Rummet är varmt när mobilens väckarklocka ringer", "Zimmer löschen": "Ta bort rum", "Zimmer verwalten": "Hantera rum", "Zimmer-Modus": "Rumsläge", "Zimmername *": "Rumsnamn *", "offen": "öppet", "optional": "valfritt", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "lärs per rum – ventilen stänger tidigare ✓", "zurücksetzen": "återställ", "Öl": "Olja", "übernehmen": "tillämpa", "„Mir ist kalt/warm“ wirkt für (min)": "”Jag fryser/är varm” varar (min)", "… und danach warm halten (min)": "… och håll värmen efteråt (min)", "♨️ Restwärme": "♨️ Restvärme", "♨️ Restwärme nutzen": "♨️ Använd restvärme", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Restvärme – elementet värmer fortfarande", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Rumstermometer tyst – termostaten reglerar själv", "✈️ Urlaub": "✈️ Semester", "🌙 Zeitplan & Nacht": "🌙 Schema & natt", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vind – förblir som den är", "💶 Spar-Bilanz (dieser Monat)": "💶 Besparing (denna månad)", "💶 Spar-Regler": "💶 Sparreglage", "📬 Monatsbericht": "📬 Månadsrapport", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Injustering & framledningstemperatur", "🚶 Abwesenheit": "🚶 Frånvaro", "🪟 Fenster-Pausen": "🪟 Fönsterpauser"}};
+const IHC_I18N_LANGS = {"cs": {"+ Gruppe hinzufügen": "+ Přidat skupinu", "+ Zimmer manuell": "+ Místnost ručně", "+ Zimmer manuell anlegen": "+ Přidat místnost ručně", "Abbrechen": "Zrušit", "Abwesend": "Nepřítomen", "Abwesend-Temperatur (°C)": "Teplota při nepřítomnosti (°C)", "Abwesenheit": "Nepřítomnost", "Aktiviert": "Zapnuto", "Alle Zimmer sind warm genug": "Všechny místnosti jsou dost teplé", "Analyse": "Analýza", "Anwesenheitserkennung": "Detekce přítomnosti", "Aus": "Vyp.", "Aus Größe schätzen": "Odhadnout z rozměrů", "Aus Home-Assistant-Bereich übernehmen": "Převzít z oblasti Home Assistant", "Ausgewählte Zimmer anlegen": "Vytvořit vybrané místnosti", "Auto": "Auto", "Auto wiederherstellen": "Obnovit auto", "Automatisch": "Automaticky", "Außen": "Venku", "Außentemperatur": "Venkovní teplota", "Backup & Restore": "Záloha a obnova", "Bad (morgens + abends warm)": "Koupelna (teplo ráno + večer)", "Bekommt mehr Heizwasser als nötig": "Dostává více topné vody, než je třeba", "Bekommt zu wenig Heizwasser": "Dostává málo topné vody", "Berufstätig (morgens + abends)": "Do práce (ráno + večer)", "Bitte einen Zimmernamen eingeben": "Zadejte název místnosti", "Bitte mindestens ein Thermostat auswählen": "Vyberte alespoň jeden termostat", "Boost": "Boost", "Boost aktiv": "Boost aktivní", "Boost starten": "Spustit boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Tím IHC přepočítá teplo na to, co platíte (kWh plynu nebo elektřiny).", "Daraus lernen": "Učit se z toho", "Deaktiviert": "Vypnuto", "Di": "Út", "Do": "Čt", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Stačí vám termostatické hlavice – vše ostatní (teploměry, okenní kontakty, čidla vlhkosti …) je volitelné a IHC jen zpřesní.", "Durch IHC gespart": "Ušetřeno díky IHC", "Echter Zähler (optional)": "Skutečný měřič (volitelné)", "Eco": "Eko", "Eigener Temperatursensor": "Vlastní teplotní čidlo", "Einfach": "Jednoduchý", "Einfache Ansicht – nur das Wichtigste": "Jednoduchý pohled – jen to hlavní", "Einstellungen": "Nastavení", "Einstellungen speichern": "Uložit nastavení", "Erinnern, wenn ein Fenster länger offen ist (min)": "Připomenout otevřené okno po (min)", "Experte": "Expert", "Expertenansicht – alle Einstellungen sichtbar": "Expertní pohled – všechna nastavení", "Familie mit Schulkindern": "Rodina se školáky", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Pravidlo: každý stupeň méně ušetří asi 6 % energie.", "Fenster offen": "Okno otevřené", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Zjištěno otevřené okno (pokles teploty) – topení pozastaveno", "Fenster: automatische Erkennung": "Okno: automatická detekce", "Fensterkontakte": "Okenní kontakty", "Fenstersensor": "Okenní čidlo", "Fenstersensoren": "Okenní čidla", "Fernwärme": "Dálkové topení", "Fr": "Pá", "Frostschutz": "Ochrana proti mrazu", "Frostschutz-Temperatur (°C)": "Protimrazová teplota (°C)", "Gas": "Plyn", "Gelerntes zurücksetzen": "Obnovit naučené", "Gesamtanforderung": "Celková potřeba", "Gäste": "Hosté", "Gäste-Modus": "Režim hostů", "Heizen": "Topit", "Heizkosten sparen": "Ušetřit za topení", "Heizkurve": "Topná křivka", "Heizkurve (außerhalb Zeitplan)": "Topná křivka (mimo plán)", "Heizkörper & Verbrauch": "Radiátory a spotřeba", "Heizkörper-Nennleistung (kW, alle zusammen)": "Jmenovitý výkon radiátorů (kW, celkem)", "Heizperiode": "Topná sezóna", "Heizperiode für dieses Zimmer ignorieren": "Ignorovat topnou sezónu pro tuto místnost", "Heizperiode inaktiv": "Topná sezóna neaktivní", "Heizt": "Topí", "Heizt gerade": "Právě topí", "Heizung": "Topení", "Heizungsart": "Druh topení", "Homeoffice / tagsüber zu Hause": "Home office / přes den doma", "Höhe mm": "Výška mm", "IHC hat erkannt": "IHC rozpoznal", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC našel tyto termostaty ve vašich oblastech Home Assistant. Zaškrtněte a vytvořte – hotovo. Doladění později v místnosti.", "Immer zu Hause": "Stále doma", "Ist": "Aktuální", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Bez okenního kontaktu – nastupuje automatická detekce.", "Kein Zeitplan": "Žádný plán", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Bez teploměru – teplota z termostatu.", "Keine Luftfeuchte": "Bez vlhkosti", "Keine Rollläden": "Bez rolet", "Kindersicherung aktiv": "Dětská pojistka aktivní", "Komfort": "Komfort", "Luftfeuchte bekannt": "Vlhkost známa", "Länge mm": "Délka mm", "Manuell": "Ručně", "Manuelle Temperatur": "Ruční teplota", "Mein Heizung": "Moje topení", "Meine Heizung": "Moje topení", "Mi": "St", "Mir ist kalt": "Je mi zima", "Mir ist warm": "Je mi teplo", "Mo": "Po", "Modus": "Režim", "Nord": "Sever", "Nordost": "Severovýchod", "Nordwest": "Severozápad", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Stačí název a termostat – vše ostatní lze doplnit později v místnosti v ⚙️ Nastavení.", "Ost": "Východ", "Raumfühler im Thermostat": "Pokojové čidlo v termostatu", "Raumfühler ins Thermostat übertragen": "Posílat pokojové čidlo do termostatu", "Raumfühler-Eingang": "Vstup čidla", "Raumtemperatur-Kurve": "Křivka teploty místnosti", "Raumthermometer": "Pokojový teploměr", "Restwärme": "Zbytkové teplo", "Restwärme nutzen: der Heizkörper heizt noch nach": "Zbytkové teplo: radiátor ještě hřeje", "Rollläden automatisch": "Rolety automaticky", "Rollläden automatisch steuern": "Ovládat rolety automaticky", "Sa": "So", "Schlafen": "Spánek", "Schlafzimmer (kurz morgens + abends)": "Ložnice (krátce ráno + večer)", "Schließen": "Zavřít", "So": "Ne", "Soll": "Cílová", "Sommerautomatik": "Letní automatika", "Sommerautomatik aktiv": "Letní režim aktivní", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Úspora: snížit všechny komfortní teploty o", "Speichern": "Uložit", "Status": "Stav", "Strom direkt": "Přímotop", "Systemmodus Abwesend": "Režim systému nepřítomnost", "Systemmodus Urlaub": "Režim systému dovolená", "Süd": "Jih", "Südost": "Jihovýchod", "Südwest": "Jihozápad", "Temperatur vom Thermostat": "Teplota z termostatu", "Temperaturen": "Teploty", "Temperatursensor": "Teplotní čidlo", "Thermostat verbunden": "Termostat připojen", "Thermostat(e) *": "Termostat(y) *", "Thermostate / TRVs": "Termostaty / hlavice", "Urlaub": "Dovolená", "Urlaubs-Assistent": "Asistent dovolené", "Urlaubs-Temperatur (°C)": "Teplota dovolené (°C)", "Ventilstellung": "Poloha ventilu", "Verbrauch bisher": "Spotřeba zatím", "Verlauf": "Průběh", "Vorheizen vor nächster Zeitplan-Periode": "Předtápění před dalším obdobím", "Vorlage übernehmen": "Použít šablonu", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Šablona použita – klikněte na „Uložit plány”", "Vormonat gespart": "Ušetřeno minulý měsíc", "Warm aufwachen": "Probuzení v teple", "Warm aufwachen (Wecker)": "Probuzení v teple (budík)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Probuzení v teple – topit před budíkem (min)", "Warn-Schwelle (km/h)": "Varovný práh (km/h)", "Wartezeit nach dem Sturm (min)": "Čekání po bouři (min)", "Was IHC automatisch macht": "Co IHC dělá automaticky", "Was IHC in diesem Zimmer nutzt": "Co IHC v této místnosti používá", "Wenn niemand da ist (°C)": "Když nikdo není doma (°C)", "West": "Západ", "Wettervorhersage": "Předpověď počasí", "Willkommen bei Intelligent Heating Control": "Vítejte v Intelligent Heating Control", "Wochenansicht": "Týdenní přehled", "Wohlfühltemperatur": "Komfortní teplota", "Wohlfühltemperatur (°C)": "Komfortní teplota (°C)", "Wärmeempfinden pro Person (°C)": "Preference komfortu na osobu (°C)", "Wärmepumpe": "Tepelné čerpadlo", "Zeitplan": "Plán", "Zeitplan aktiv": "Plán aktivní", "Zeitpläne speichern": "Uložit plány", "Zimmer": "Místnosti", "Zimmer anlegen": "Vytvořit místnost", "Zimmer ausgeschaltet": "Místnost vypnuta", "Zimmer automatisch anlegen": "Vytvořit místnosti automaticky", "Zimmer automatisch finden": "Najít místnosti automaticky", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Místnost je teplá, když zazvoní budík v telefonu", "Zimmer löschen": "Smazat místnost", "Zimmer verwalten": "Spravovat místnosti", "Zimmer-Modus": "Režim místnosti", "Zimmername *": "Název místnosti *", "offen": "otevřené", "optional": "volitelné", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "učí se pro každou místnost – ventil zavře dříve ✓", "zurücksetzen": "obnovit", "Öl": "Olej", "übernehmen": "použít", "„Mir ist kalt/warm“ wirkt für (min)": "„Je mi zima/teplo” platí (min)", "… und danach warm halten (min)": "… a poté udržet teplo (min)", "♨️ Restwärme": "♨️ Zbytkové teplo", "♨️ Restwärme nutzen": "♨️ Využít zbytkové teplo", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Zbytkové teplo – radiátor ještě hřeje", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Teploměr mlčí – termostat reguluje sám", "✈️ Urlaub": "✈️ Dovolená", "🌙 Zeitplan & Nacht": "🌙 Plán a noc", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vítr – zůstává, jak je", "💶 Spar-Bilanz (dieser Monat)": "💶 Úspory (tento měsíc)", "💶 Spar-Regler": "💶 Úsporný regulátor", "📬 Monatsbericht": "📬 Měsíční zpráva", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Hydraulické vyvážení a teplota přívodu", "🚶 Abwesenheit": "🚶 Nepřítomnost", "🪟 Fenster-Pausen": "🪟 Pauzy okna"}, "da": {"+ Gruppe hinzufügen": "+ Tilføj gruppe", "+ Zimmer manuell": "+ Rum manuelt", "+ Zimmer manuell anlegen": "+ Tilføj rum manuelt", "Abbrechen": "Annuller", "Abwesend": "Ude", "Abwesend-Temperatur (°C)": "Fraværstemperatur (°C)", "Abwesenheit": "Fravær", "Aktiviert": "Aktiveret", "Alle Zimmer sind warm genug": "Alle rum er varme nok", "Analyse": "Analyse", "Anwesenheitserkennung": "Tilstedeværelse", "Aus": "Fra", "Aus Größe schätzen": "Anslå ud fra størrelse", "Aus Home-Assistant-Bereich übernehmen": "Hent fra Home Assistant-område", "Ausgewählte Zimmer anlegen": "Opret valgte rum", "Auto": "Auto", "Auto wiederherstellen": "Gendan auto", "Automatisch": "Automatisk", "Außen": "Ude", "Außentemperatur": "Udetemperatur", "Backup & Restore": "Backup & gendannelse", "Bad (morgens + abends warm)": "Badeværelse (varmt morgen + aften)", "Bekommt mehr Heizwasser als nötig": "Får mere varmt vand end nødvendigt", "Bekommt zu wenig Heizwasser": "Får for lidt varmt vand", "Berufstätig (morgens + abends)": "Arbejder (morgen + aften)", "Bitte einen Zimmernamen eingeben": "Indtast et rumnavn", "Bitte mindestens ein Thermostat auswählen": "Vælg mindst én termostat", "Boost": "Boost", "Boost aktiv": "Boost aktiv", "Boost starten": "Start boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Så omregner IHC varme til det, du betaler for (kWh gas eller el).", "Daraus lernen": "Lær af det", "Deaktiviert": "Deaktiveret", "Di": "Tir", "Do": "Tor", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Du skal kun bruge dine radiatortermostater – alt andet (rumtermometre, vindueskontakter, fugtsensorer …) er valgfrit og gør IHC endnu mere præcis.", "Durch IHC gespart": "Sparet af IHC", "Echter Zähler (optional)": "Rigtig måler (valgfri)", "Eco": "Øko", "Eigener Temperatursensor": "Egen temperatursensor", "Einfach": "Enkel", "Einfache Ansicht – nur das Wichtigste": "Enkel visning – kun det vigtigste", "Einstellungen": "Indstillinger", "Einstellungen speichern": "Gem indstillinger", "Erinnern, wenn ein Fenster länger offen ist (min)": "Påmind når et vindue står åbent (min)", "Experte": "Ekspert", "Expertenansicht – alle Einstellungen sichtbar": "Ekspertvisning – alle indstillinger", "Familie mit Schulkindern": "Familie med skolebørn", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Tommelfingerregel: hver grad mindre sparer ca. 6 % energi.", "Fenster offen": "Vindue åbent", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Åbent vindue registreret (temperaturfald) – varme sat på pause", "Fenster: automatische Erkennung": "Vindue: automatisk registrering", "Fensterkontakte": "Vindueskontakter", "Fenstersensor": "Vinduessensor", "Fenstersensoren": "Vinduessensorer", "Fernwärme": "Fjernvarme", "Fr": "Fre", "Frostschutz": "Frostbeskyttelse", "Frostschutz-Temperatur (°C)": "Frostbeskyttelse (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Nulstil det lærte", "Gesamtanforderung": "Samlet behov", "Gäste": "Gæster", "Gäste-Modus": "Gæstetilstand", "Heizen": "Varme", "Heizkosten sparen": "Spar på varmen", "Heizkurve": "Varmekurve", "Heizkurve (außerhalb Zeitplan)": "Varmekurve (uden for tidsplan)", "Heizkörper & Verbrauch": "Radiatorer & forbrug", "Heizkörper-Nennleistung (kW, alle zusammen)": "Radiatorernes nominelle effekt (kW, i alt)", "Heizperiode": "Fyringssæson", "Heizperiode für dieses Zimmer ignorieren": "Ignorer fyringssæsonen for dette rum", "Heizperiode inaktiv": "Fyringssæson inaktiv", "Heizt": "Varmer", "Heizt gerade": "Varmer nu", "Heizung": "Varme", "Heizungsart": "Varmekilde", "Homeoffice / tagsüber zu Hause": "Hjemmearbejde / hjemme om dagen", "Höhe mm": "Højde mm", "IHC hat erkannt": "IHC har registreret", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC fandt disse termostater i dine Home Assistant-områder. Sæt flueben og opret – færdig. Finjustering senere i rummet.", "Immer zu Hause": "Altid hjemme", "Ist": "Aktuel", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Ingen vindueskontakt – automatisk registrering overtager.", "Kein Zeitplan": "Ingen tidsplan", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Intet termometer – temperaturen kommer fra termostaten.", "Keine Luftfeuchte": "Ingen fugtighed", "Keine Rollläden": "Ingen rullegardiner", "Kindersicherung aktiv": "Børnesikring aktiv", "Komfort": "Komfort", "Luftfeuchte bekannt": "Fugtighed kendt", "Länge mm": "Længde mm", "Manuell": "Manuel", "Manuelle Temperatur": "Manuel temperatur", "Mein Heizung": "Min varme", "Meine Heizung": "Min varme", "Mi": "Ons", "Mir ist kalt": "Jeg fryser", "Mir ist warm": "Jeg har det varmt", "Mo": "Man", "Modus": "Tilstand", "Nord": "Nord", "Nordost": "Nordøst", "Nordwest": "Nordvest", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Kun et navn og en termostat er nødvendige – resten er valgfrit og kan tilføjes senere i rummet under ⚙️ Indstillinger.", "Ost": "Øst", "Raumfühler im Thermostat": "Rumsensor i termostaten", "Raumfühler ins Thermostat übertragen": "Send rumsensoren til termostaten", "Raumfühler-Eingang": "Rumsensor-indgang", "Raumtemperatur-Kurve": "Rumtemperaturkurve", "Raumthermometer": "Rumtermometer", "Restwärme": "Restvarme", "Restwärme nutzen: der Heizkörper heizt noch nach": "Restvarme: radiatoren varmer stadig", "Rollläden automatisch": "Rullegardiner automatisk", "Rollläden automatisch steuern": "Styr rullegardiner automatisk", "Sa": "Lør", "Schlafen": "Søvn", "Schlafzimmer (kurz morgens + abends)": "Soveværelse (kort morgen + aften)", "Schließen": "Luk", "So": "Søn", "Soll": "Mål", "Sommerautomatik": "Sommerautomatik", "Sommerautomatik aktiv": "Sommertilstand aktiv", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Sparregulator: sænk alle komforttemperaturer med", "Speichern": "Gem", "Status": "Status", "Strom direkt": "Direkte el", "Systemmodus Abwesend": "Systemtilstand ude", "Systemmodus Urlaub": "Systemtilstand ferie", "Süd": "Syd", "Südost": "Sydøst", "Südwest": "Sydvest", "Temperatur vom Thermostat": "Temperatur fra termostaten", "Temperaturen": "Temperaturer", "Temperatursensor": "Temperatursensor", "Thermostat verbunden": "Termostat tilsluttet", "Thermostat(e) *": "Termostat(er) *", "Thermostate / TRVs": "Termostater / TRV'er", "Urlaub": "Ferie", "Urlaubs-Assistent": "Ferieassistent", "Urlaubs-Temperatur (°C)": "Ferietemperatur (°C)", "Ventilstellung": "Ventilstilling", "Verbrauch bisher": "Forbrug indtil nu", "Verlauf": "Forløb", "Vorheizen vor nächster Zeitplan-Periode": "Forvarmning før næste periode", "Vorlage übernehmen": "Brug skabelon", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Skabelon anvendt – klik på »Gem tidsplaner«", "Vormonat gespart": "Sparet sidste måned", "Warm aufwachen": "Vågn op til varme", "Warm aufwachen (Wecker)": "Vågn op til varme (alarm)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Vågn op til varme – varm op før alarmen (min)", "Warn-Schwelle (km/h)": "Advarselsgrænse (km/h)", "Wartezeit nach dem Sturm (min)": "Ventetid efter storm (min)", "Was IHC automatisch macht": "Hvad IHC gør automatisk", "Was IHC in diesem Zimmer nutzt": "Hvad IHC bruger i dette rum", "Wenn niemand da ist (°C)": "Når ingen er hjemme (°C)", "West": "Vest", "Wettervorhersage": "Vejrudsigt", "Willkommen bei Intelligent Heating Control": "Velkommen til Intelligent Heating Control", "Wochenansicht": "Ugeoversigt", "Wohlfühltemperatur": "Komforttemperatur", "Wohlfühltemperatur (°C)": "Komforttemperatur (°C)", "Wärmeempfinden pro Person (°C)": "Komfortpræference pr. person (°C)", "Wärmepumpe": "Varmepumpe", "Zeitplan": "Tidsplan", "Zeitplan aktiv": "Tidsplan aktiv", "Zeitpläne speichern": "Gem tidsplaner", "Zimmer": "Rum", "Zimmer anlegen": "Opret rum", "Zimmer ausgeschaltet": "Rum slukket", "Zimmer automatisch anlegen": "Opret rum automatisk", "Zimmer automatisch finden": "Find rum automatisk", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Rummet er varmt, når telefonens alarm ringer", "Zimmer löschen": "Slet rum", "Zimmer verwalten": "Administrer rum", "Zimmer-Modus": "Rumtilstand", "Zimmername *": "Rumnavn *", "offen": "åben", "optional": "valgfri", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "læres pr. rum – ventilen lukker tidligere ✓", "zurücksetzen": "nulstil", "Öl": "Olie", "übernehmen": "anvend", "„Mir ist kalt/warm“ wirkt für (min)": "»Jeg fryser/har det varmt« varer (min)", "… und danach warm halten (min)": "… og hold varmen bagefter (min)", "♨️ Restwärme": "♨️ Restvarme", "♨️ Restwärme nutzen": "♨️ Udnyt restvarme", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Restvarme – radiatoren varmer stadig", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Rumtermometer tavs – termostaten regulerer selv", "✈️ Urlaub": "✈️ Ferie", "🌙 Zeitplan & Nacht": "🌙 Tidsplan & nat", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vind – bliver som den er", "💶 Spar-Bilanz (dieser Monat)": "💶 Besparelse (denne måned)", "💶 Spar-Regler": "💶 Sparregulator", "📬 Monatsbericht": "📬 Månedsrapport", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Hydraulisk indregulering & fremløbstemperatur", "🚶 Abwesenheit": "🚶 Fravær", "🪟 Fenster-Pausen": "🪟 Vinduespauser"}, "es": {"+ Gruppe hinzufügen": "+ Añadir grupo", "+ Zimmer manuell": "+ Habitación manual", "+ Zimmer manuell anlegen": "+ Añadir habitación manualmente", "Abbrechen": "Cancelar", "Abwesend": "Ausente", "Abwesend-Temperatur (°C)": "Temperatura de ausencia (°C)", "Abwesenheit": "Ausencia", "Aktiviert": "Activado", "Alle Zimmer sind warm genug": "Todas las habitaciones están calientes", "Analyse": "Análisis", "Anwesenheitserkennung": "Detección de presencia", "Aus": "Apagado", "Aus Größe schätzen": "Estimar por tamaño", "Aus Home-Assistant-Bereich übernehmen": "Tomar de un área de Home Assistant", "Ausgewählte Zimmer anlegen": "Crear habitaciones seleccionadas", "Auto": "Auto", "Auto wiederherstellen": "Restaurar auto", "Automatisch": "Automático", "Außen": "Exterior", "Außentemperatur": "Temperatura exterior", "Backup & Restore": "Copia y restauración", "Bad (morgens + abends warm)": "Baño (caliente mañana + noche)", "Bekommt mehr Heizwasser als nötig": "Recibe más agua caliente de la necesaria", "Bekommt zu wenig Heizwasser": "Recibe poca agua caliente", "Berufstätig (morgens + abends)": "Trabajando (mañana + tarde)", "Bitte einen Zimmernamen eingeben": "Introduce un nombre de habitación", "Bitte mindestens ein Thermostat auswählen": "Elige al menos un termostato", "Boost": "Boost", "Boost aktiv": "Boost activo", "Boost starten": "Iniciar boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Con esto IHC convierte el calor en lo que pagas (kWh de gas o electricidad).", "Daraus lernen": "Aprender de ello", "Deaktiviert": "Desactivado", "Di": "Mar", "Do": "Jue", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Solo necesitas tus válvulas termostáticas – todo lo demás (termómetros, contactos de ventana, sensores de humedad …) es opcional y hace IHC aún más preciso.", "Durch IHC gespart": "Ahorrado por IHC", "Echter Zähler (optional)": "Contador real (opcional)", "Eco": "Eco", "Eigener Temperatursensor": "Sensor de temperatura propio", "Einfach": "Sencillo", "Einfache Ansicht – nur das Wichtigste": "Vista sencilla – solo lo esencial", "Einstellungen": "Ajustes", "Einstellungen speichern": "Guardar ajustes", "Erinnern, wenn ein Fenster länger offen ist (min)": "Avisar si una ventana sigue abierta (min)", "Experte": "Experto", "Expertenansicht – alle Einstellungen sichtbar": "Vista experto – todos los ajustes", "Familie mit Schulkindern": "Familia con niños en edad escolar", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Regla general: cada grado menos ahorra un 6 % de energía.", "Fenster offen": "Ventana abierta", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Ventana abierta detectada (caída de temperatura) – calefacción en pausa", "Fenster: automatische Erkennung": "Ventana: detección automática", "Fensterkontakte": "Contactos de ventana", "Fenstersensor": "Sensor de ventana", "Fenstersensoren": "Sensores de ventana", "Fernwärme": "Calefacción urbana", "Fr": "Vie", "Frostschutz": "Antihielo", "Frostschutz-Temperatur (°C)": "Temperatura antihielo (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Restablecer lo aprendido", "Gesamtanforderung": "Demanda total", "Gäste": "Invitados", "Gäste-Modus": "Modo invitados", "Heizen": "Calentar", "Heizkosten sparen": "Ahorrar calefacción", "Heizkurve": "Curva de calefacción", "Heizkurve (außerhalb Zeitplan)": "Curva de calefacción (fuera de horario)", "Heizkörper & Verbrauch": "Radiadores y consumo", "Heizkörper-Nennleistung (kW, alle zusammen)": "Potencia nominal de los radiadores (kW, en total)", "Heizperiode": "Temporada de calefacción", "Heizperiode für dieses Zimmer ignorieren": "Ignorar la temporada de calefacción en esta habitación", "Heizperiode inaktiv": "Temporada de calefacción inactiva", "Heizt": "Calentando", "Heizt gerade": "Calentando ahora", "Heizung": "Calefacción", "Heizungsart": "Tipo de calefacción", "Homeoffice / tagsüber zu Hause": "Teletrabajo / en casa de día", "Höhe mm": "Altura mm", "IHC hat erkannt": "IHC ha detectado", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC ha encontrado estos termostatos en tus áreas de Home Assistant. Marca y crea – listo. El ajuste fino se hace después en la habitación.", "Immer zu Hause": "Siempre en casa", "Ist": "Actual", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Sin contacto de ventana – la detección automática se encarga.", "Kein Zeitplan": "Sin horario", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Sin termómetro propio – la temperatura viene del termostato.", "Keine Luftfeuchte": "Sin humedad", "Keine Rollläden": "Sin persianas", "Kindersicherung aktiv": "Bloqueo infantil activo", "Komfort": "Confort", "Luftfeuchte bekannt": "Humedad conocida", "Länge mm": "Longitud mm", "Manuell": "Manual", "Manuelle Temperatur": "Temperatura manual", "Mein Heizung": "Mi calefacción", "Meine Heizung": "Mi calefacción", "Mi": "Mié", "Mir ist kalt": "Tengo frío", "Mir ist warm": "Tengo calor", "Mo": "Lun", "Modus": "Modo", "Nord": "Norte", "Nordost": "Noreste", "Nordwest": "Noroeste", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Solo se necesitan un nombre y un termostato – lo demás es opcional y se puede añadir después en la habitación en ⚙️ Ajustes.", "Ost": "Este", "Raumfühler im Thermostat": "Sensor de habitación en el termostato", "Raumfühler ins Thermostat übertragen": "Enviar el sensor de habitación al termostato", "Raumfühler-Eingang": "Entrada de sensor", "Raumtemperatur-Kurve": "Curva de temperatura ambiente", "Raumthermometer": "Termómetro", "Restwärme": "Calor residual", "Restwärme nutzen: der Heizkörper heizt noch nach": "Calor residual: el radiador aún calienta", "Rollläden automatisch": "Persianas automáticas", "Rollläden automatisch steuern": "Controlar persianas automáticamente", "Sa": "Sáb", "Schlafen": "Dormir", "Schlafzimmer (kurz morgens + abends)": "Dormitorio (breve mañana + noche)", "Schließen": "Cerrar", "So": "Dom", "Soll": "Objetivo", "Sommerautomatik": "Modo verano automático", "Sommerautomatik aktiv": "Modo verano activo", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Ahorro: bajar todas las temperaturas de confort", "Speichern": "Guardar", "Status": "Estado", "Strom direkt": "Eléctrica directa", "Systemmodus Abwesend": "Modo sistema ausente", "Systemmodus Urlaub": "Modo sistema vacaciones", "Süd": "Sur", "Südost": "Sureste", "Südwest": "Suroeste", "Temperatur vom Thermostat": "Temperatura del termostato", "Temperaturen": "Temperaturas", "Temperatursensor": "Sensor de temperatura", "Thermostat verbunden": "Termostato conectado", "Thermostat(e) *": "Termostato(s) *", "Thermostate / TRVs": "Termostatos / válvulas", "Urlaub": "Vacaciones", "Urlaubs-Assistent": "Asistente de vacaciones", "Urlaubs-Temperatur (°C)": "Temperatura de vacaciones (°C)", "Ventilstellung": "Posición de válvula", "Verbrauch bisher": "Consumo hasta ahora", "Verlauf": "Historial", "Vorheizen vor nächster Zeitplan-Periode": "Precalentando para el próximo periodo", "Vorlage übernehmen": "Usar plantilla", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Plantilla aplicada – pulsa «Guardar horarios»", "Vormonat gespart": "Ahorrado el mes pasado", "Warm aufwachen": "Despertar con calor", "Warm aufwachen (Wecker)": "Despertar con calor (alarma)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Despertar con calor – calentar antes de la alarma (min)", "Warn-Schwelle (km/h)": "Umbral de aviso (km/h)", "Wartezeit nach dem Sturm (min)": "Espera tras la tormenta (min)", "Was IHC automatisch macht": "Lo que IHC hace automáticamente", "Was IHC in diesem Zimmer nutzt": "Lo que IHC usa en esta habitación", "Wenn niemand da ist (°C)": "Cuando no hay nadie (°C)", "West": "Oeste", "Wettervorhersage": "Previsión meteorológica", "Willkommen bei Intelligent Heating Control": "Bienvenido a Intelligent Heating Control", "Wochenansicht": "Vista semanal", "Wohlfühltemperatur": "Temperatura de confort", "Wohlfühltemperatur (°C)": "Temperatura de confort (°C)", "Wärmeempfinden pro Person (°C)": "Preferencia de confort por persona (°C)", "Wärmepumpe": "Bomba de calor", "Zeitplan": "Horario", "Zeitplan aktiv": "Horario activo", "Zeitpläne speichern": "Guardar horarios", "Zimmer": "Habitaciones", "Zimmer anlegen": "Crear habitación", "Zimmer ausgeschaltet": "Habitación apagada", "Zimmer automatisch anlegen": "Crear habitaciones automáticamente", "Zimmer automatisch finden": "Buscar habitaciones automáticamente", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "La habitación está caliente cuando suena la alarma del móvil", "Zimmer löschen": "Eliminar habitación", "Zimmer verwalten": "Gestionar habitaciones", "Zimmer-Modus": "Modo de la habitación", "Zimmername *": "Nombre de la habitación *", "offen": "abierta", "optional": "opcional", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "se aprende por habitación – la válvula cierra antes ✓", "zurücksetzen": "restablecer", "Öl": "Gasóleo", "übernehmen": "aplicar", "„Mir ist kalt/warm“ wirkt für (min)": "«Tengo frío/calor» dura (min)", "… und danach warm halten (min)": "… y mantener caliente después (min)", "♨️ Restwärme": "♨️ Calor residual", "♨️ Restwärme nutzen": "♨️ Aprovechar el calor residual", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Calor residual – el radiador aún calienta", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Termómetro sin datos – el termostato regula solo", "✈️ Urlaub": "✈️ Vacaciones", "🌙 Zeitplan & Nacht": "🌙 Horario y noche", "🌬️ Wind – bleibt, wie er ist": "🌬️ Viento – se queda como está", "💶 Spar-Bilanz (dieser Monat)": "💶 Ahorro (este mes)", "💶 Spar-Regler": "💶 Regulador de ahorro", "📬 Monatsbericht": "📬 Informe mensual", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Equilibrado hidráulico y temperatura de impulsión", "🚶 Abwesenheit": "🚶 Ausencia", "🪟 Fenster-Pausen": "🪟 Pausas de ventana"}, "fr": {"+ Gruppe hinzufügen": "+ Ajouter un groupe", "+ Zimmer manuell": "+ Pièce manuelle", "+ Zimmer manuell anlegen": "+ Ajouter une pièce manuellement", "Abbrechen": "Annuler", "Abwesend": "Absent", "Abwesend-Temperatur (°C)": "Température d'absence (°C)", "Abwesenheit": "Absence", "Aktiviert": "Activé", "Alle Zimmer sind warm genug": "Toutes les pièces sont assez chaudes", "Analyse": "Analyse", "Anwesenheitserkennung": "Détection de présence", "Aus": "Arrêt", "Aus Größe schätzen": "Estimer d'après la taille", "Aus Home-Assistant-Bereich übernehmen": "Reprendre depuis une zone Home Assistant", "Ausgewählte Zimmer anlegen": "Créer les pièces sélectionnées", "Auto": "Auto", "Auto wiederherstellen": "Rétablir auto", "Automatisch": "Automatique", "Außen": "Extérieur", "Außentemperatur": "Température extérieure", "Backup & Restore": "Sauvegarde & restauration", "Bad (morgens + abends warm)": "Salle de bain (chaude matin + soir)", "Bekommt mehr Heizwasser als nötig": "Reçoit plus d'eau chaude que nécessaire", "Bekommt zu wenig Heizwasser": "Reçoit trop peu d'eau chaude", "Berufstätig (morgens + abends)": "Au travail (matin + soir)", "Bitte einen Zimmernamen eingeben": "Veuillez saisir un nom de pièce", "Bitte mindestens ein Thermostat auswählen": "Choisissez au moins un thermostat", "Boost": "Boost", "Boost aktiv": "Boost actif", "Boost starten": "Lancer le boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "IHC convertit ainsi la chaleur en ce que vous payez (kWh de gaz ou d'électricité).", "Daraus lernen": "En tirer des leçons", "Deaktiviert": "Désactivé", "Di": "Mar", "Do": "Jeu", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Il vous suffit de vos têtes thermostatiques – tout le reste (thermomètres, contacts de fenêtre, capteurs d'humidité …) est facultatif et rend IHC encore plus précis.", "Durch IHC gespart": "Économisé par IHC", "Echter Zähler (optional)": "Compteur réel (facultatif)", "Eco": "Éco", "Eigener Temperatursensor": "Capteur de température propre", "Einfach": "Simple", "Einfache Ansicht – nur das Wichtigste": "Vue simple – l'essentiel", "Einstellungen": "Paramètres", "Einstellungen speichern": "Enregistrer les paramètres", "Erinnern, wenn ein Fenster länger offen ist (min)": "Rappel si une fenêtre reste ouverte (min)", "Experte": "Expert", "Expertenansicht – alle Einstellungen sichtbar": "Vue expert – tous les paramètres", "Familie mit Schulkindern": "Famille avec écoliers", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Règle générale : chaque degré en moins économise environ 6 % d'énergie.", "Fenster offen": "Fenêtre ouverte", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Fenêtre ouverte détectée (chute de température) – chauffage en pause", "Fenster: automatische Erkennung": "Fenêtre : détection automatique", "Fensterkontakte": "Contacts de fenêtre", "Fenstersensor": "Capteur de fenêtre", "Fenstersensoren": "Capteurs de fenêtre", "Fernwärme": "Chauffage urbain", "Fr": "Ven", "Frostschutz": "Hors-gel", "Frostschutz-Temperatur (°C)": "Température hors-gel (°C)", "Gas": "Gaz", "Gelerntes zurücksetzen": "Réinitialiser l'apprentissage", "Gesamtanforderung": "Demande totale", "Gäste": "Invités", "Gäste-Modus": "Mode invités", "Heizen": "Chauffer", "Heizkosten sparen": "Économiser le chauffage", "Heizkurve": "Courbe de chauffe", "Heizkurve (außerhalb Zeitplan)": "Courbe de chauffe (hors programme)", "Heizkörper & Verbrauch": "Radiateurs & consommation", "Heizkörper-Nennleistung (kW, alle zusammen)": "Puissance nominale des radiateurs (kW, au total)", "Heizperiode": "Saison de chauffe", "Heizperiode für dieses Zimmer ignorieren": "Ignorer la saison de chauffe pour cette pièce", "Heizperiode inaktiv": "Saison de chauffe inactive", "Heizt": "Chauffe", "Heizt gerade": "Chauffe en ce moment", "Heizung": "Chauffage", "Heizungsart": "Type de chauffage", "Homeoffice / tagsüber zu Hause": "Télétravail / à la maison en journée", "Höhe mm": "Hauteur mm", "IHC hat erkannt": "IHC a détecté", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC a trouvé ces thermostats dans vos zones Home Assistant. Cochez et créez – c'est tout. Les réglages fins se font ensuite dans la pièce.", "Immer zu Hause": "Toujours à la maison", "Ist": "Actuel", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Pas de contact de fenêtre – la détection automatique prend le relais.", "Kein Zeitplan": "Pas de programme", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Pas de thermomètre – la température vient du thermostat.", "Keine Luftfeuchte": "Pas d'humidité", "Keine Rollläden": "Pas de volets", "Kindersicherung aktiv": "Sécurité enfant active", "Komfort": "Confort", "Luftfeuchte bekannt": "Humidité connue", "Länge mm": "Longueur mm", "Manuell": "Manuel", "Manuelle Temperatur": "Température manuelle", "Mein Heizung": "Mon chauffage", "Meine Heizung": "Mon chauffage", "Mi": "Mer", "Mir ist kalt": "J'ai froid", "Mir ist warm": "J'ai chaud", "Mo": "Lun", "Modus": "Mode", "Nord": "Nord", "Nordost": "Nord-est", "Nordwest": "Nord-ouest", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Seuls un nom et un thermostat sont nécessaires – le reste est facultatif et peut être ajouté plus tard dans la pièce sous ⚙️ Paramètres.", "Ost": "Est", "Raumfühler im Thermostat": "Capteur de pièce dans le thermostat", "Raumfühler ins Thermostat übertragen": "Envoyer le capteur de pièce au thermostat", "Raumfühler-Eingang": "Entrée capteur de pièce", "Raumtemperatur-Kurve": "Courbe de température ambiante", "Raumthermometer": "Thermomètre", "Restwärme": "Chaleur résiduelle", "Restwärme nutzen: der Heizkörper heizt noch nach": "Chaleur résiduelle : le radiateur chauffe encore", "Rollläden automatisch": "Volets automatiques", "Rollläden automatisch steuern": "Piloter les volets automatiquement", "Sa": "Sam", "Schlafen": "Nuit", "Schlafzimmer (kurz morgens + abends)": "Chambre (court matin + soir)", "Schließen": "Fermer", "So": "Dim", "Soll": "Consigne", "Sommerautomatik": "Mode été automatique", "Sommerautomatik aktiv": "Mode été actif", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Économies : baisser toutes les températures de confort de", "Speichern": "Enregistrer", "Status": "État", "Strom direkt": "Électrique direct", "Systemmodus Abwesend": "Mode système absent", "Systemmodus Urlaub": "Mode système vacances", "Süd": "Sud", "Südost": "Sud-est", "Südwest": "Sud-ouest", "Temperatur vom Thermostat": "Température du thermostat", "Temperaturen": "Températures", "Temperatursensor": "Capteur de température", "Thermostat verbunden": "Thermostat connecté", "Thermostat(e) *": "Thermostat(s) *", "Thermostate / TRVs": "Thermostats / têtes", "Urlaub": "Vacances", "Urlaubs-Assistent": "Assistant vacances", "Urlaubs-Temperatur (°C)": "Température vacances (°C)", "Ventilstellung": "Position de vanne", "Verbrauch bisher": "Consommation à ce jour", "Verlauf": "Historique", "Vorheizen vor nächster Zeitplan-Periode": "Préchauffage avant la prochaine période", "Vorlage übernehmen": "Utiliser un modèle", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Modèle appliqué – cliquez sur « Enregistrer les programmes »", "Vormonat gespart": "Économisé le mois dernier", "Warm aufwachen": "Réveil au chaud", "Warm aufwachen (Wecker)": "Réveil au chaud (réveil)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Réveil au chaud – chauffer avant le réveil (min)", "Warn-Schwelle (km/h)": "Seuil d'alerte (km/h)", "Wartezeit nach dem Sturm (min)": "Attente après la tempête (min)", "Was IHC automatisch macht": "Ce qu'IHC fait automatiquement", "Was IHC in diesem Zimmer nutzt": "Ce qu'IHC utilise dans cette pièce", "Wenn niemand da ist (°C)": "Quand personne n'est là (°C)", "West": "Ouest", "Wettervorhersage": "Prévisions météo", "Willkommen bei Intelligent Heating Control": "Bienvenue dans Intelligent Heating Control", "Wochenansicht": "Vue semaine", "Wohlfühltemperatur": "Température de confort", "Wohlfühltemperatur (°C)": "Température de confort (°C)", "Wärmeempfinden pro Person (°C)": "Préférence de confort par personne (°C)", "Wärmepumpe": "Pompe à chaleur", "Zeitplan": "Programme", "Zeitplan aktiv": "Programme actif", "Zeitpläne speichern": "Enregistrer les programmes", "Zimmer": "Pièces", "Zimmer anlegen": "Créer la pièce", "Zimmer ausgeschaltet": "Pièce éteinte", "Zimmer automatisch anlegen": "Créer les pièces automatiquement", "Zimmer automatisch finden": "Trouver les pièces automatiquement", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "La pièce est chaude quand le réveil du téléphone sonne", "Zimmer löschen": "Supprimer la pièce", "Zimmer verwalten": "Gérer les pièces", "Zimmer-Modus": "Mode de la pièce", "Zimmername *": "Nom de la pièce *", "offen": "ouverte", "optional": "facultatif", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "appris par pièce – la vanne se ferme plus tôt ✓", "zurücksetzen": "réinitialiser", "Öl": "Fioul", "übernehmen": "appliquer", "„Mir ist kalt/warm“ wirkt für (min)": "« J'ai froid/chaud » dure (min)", "… und danach warm halten (min)": "… puis garder au chaud (min)", "♨️ Restwärme": "♨️ Chaleur résiduelle", "♨️ Restwärme nutzen": "♨️ Utiliser la chaleur résiduelle", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Chaleur résiduelle – le radiateur chauffe encore", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Thermomètre muet – le thermostat régule seul", "✈️ Urlaub": "✈️ Vacances", "🌙 Zeitplan & Nacht": "🌙 Programme & nuit", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vent – reste tel quel", "💶 Spar-Bilanz (dieser Monat)": "💶 Économies (ce mois)", "💶 Spar-Regler": "💶 Curseur d'économie", "📬 Monatsbericht": "📬 Rapport mensuel", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Équilibrage hydraulique & température de départ", "🚶 Abwesenheit": "🚶 Absence", "🪟 Fenster-Pausen": "🪟 Pauses fenêtre"}, "it": {"+ Gruppe hinzufügen": "+ Aggiungi gruppo", "+ Zimmer manuell": "+ Stanza manuale", "+ Zimmer manuell anlegen": "+ Aggiungi stanza manualmente", "Abbrechen": "Annulla", "Abwesend": "Assente", "Abwesend-Temperatur (°C)": "Temperatura di assenza (°C)", "Abwesenheit": "Assenza", "Aktiviert": "Attivato", "Alle Zimmer sind warm genug": "Tutte le stanze sono abbastanza calde", "Analyse": "Analisi", "Anwesenheitserkennung": "Rilevamento presenza", "Aus": "Spento", "Aus Größe schätzen": "Stima dalla dimensione", "Aus Home-Assistant-Bereich übernehmen": "Prendi da un'area di Home Assistant", "Ausgewählte Zimmer anlegen": "Crea le stanze selezionate", "Auto": "Auto", "Auto wiederherstellen": "Ripristina auto", "Automatisch": "Automatico", "Außen": "Esterno", "Außentemperatur": "Temperatura esterna", "Backup & Restore": "Backup e ripristino", "Bad (morgens + abends warm)": "Bagno (caldo mattina + sera)", "Bekommt mehr Heizwasser als nötig": "Riceve più acqua calda del necessario", "Bekommt zu wenig Heizwasser": "Riceve poca acqua calda", "Berufstätig (morgens + abends)": "Lavoro (mattina + sera)", "Bitte einen Zimmernamen eingeben": "Inserisci un nome per la stanza", "Bitte mindestens ein Thermostat auswählen": "Scegli almeno un termostato", "Boost": "Boost", "Boost aktiv": "Boost attivo", "Boost starten": "Avvia boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Così IHC converte il calore in ciò che paghi (kWh di gas o elettricità).", "Daraus lernen": "Impara da questo", "Deaktiviert": "Disattivato", "Di": "Mar", "Do": "Gio", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Ti servono solo le valvole termostatiche – tutto il resto (termometri, contatti finestra, sensori di umidità …) è facoltativo e rende IHC ancora più preciso.", "Durch IHC gespart": "Risparmiato da IHC", "Echter Zähler (optional)": "Contatore reale (facoltativo)", "Eco": "Eco", "Eigener Temperatursensor": "Sensore di temperatura proprio", "Einfach": "Semplice", "Einfache Ansicht – nur das Wichtigste": "Vista semplice – solo l'essenziale", "Einstellungen": "Impostazioni", "Einstellungen speichern": "Salva impostazioni", "Erinnern, wenn ein Fenster länger offen ist (min)": "Avvisa se una finestra resta aperta (min)", "Experte": "Esperto", "Expertenansicht – alle Einstellungen sichtbar": "Vista esperto – tutte le impostazioni", "Familie mit Schulkindern": "Famiglia con bambini in età scolare", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Regola pratica: ogni grado in meno fa risparmiare circa il 6 % di energia.", "Fenster offen": "Finestra aperta", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Finestra aperta rilevata (calo di temperatura) – riscaldamento in pausa", "Fenster: automatische Erkennung": "Finestra: rilevamento automatico", "Fensterkontakte": "Contatti finestra", "Fenstersensor": "Sensore finestra", "Fenstersensoren": "Sensori finestra", "Fernwärme": "Teleriscaldamento", "Fr": "Ven", "Frostschutz": "Antigelo", "Frostschutz-Temperatur (°C)": "Temperatura antigelo (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Reimposta l'apprendimento", "Gesamtanforderung": "Richiesta totale", "Gäste": "Ospiti", "Gäste-Modus": "Modalità ospiti", "Heizen": "Riscalda", "Heizkosten sparen": "Risparmiare sul riscaldamento", "Heizkurve": "Curva di riscaldamento", "Heizkurve (außerhalb Zeitplan)": "Curva di riscaldamento (fuori programma)", "Heizkörper & Verbrauch": "Radiatori e consumo", "Heizkörper-Nennleistung (kW, alle zusammen)": "Potenza nominale radiatori (kW, totale)", "Heizperiode": "Stagione di riscaldamento", "Heizperiode für dieses Zimmer ignorieren": "Ignora la stagione di riscaldamento per questa stanza", "Heizperiode inaktiv": "Stagione di riscaldamento inattiva", "Heizt": "Riscalda", "Heizt gerade": "Sta riscaldando", "Heizung": "Riscaldamento", "Heizungsart": "Tipo di riscaldamento", "Homeoffice / tagsüber zu Hause": "Smart working / a casa di giorno", "Höhe mm": "Altezza mm", "IHC hat erkannt": "IHC ha rilevato", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC ha trovato questi termostati nelle tue aree di Home Assistant. Seleziona e crea – fatto. Le regolazioni fini si fanno poi nella stanza.", "Immer zu Hause": "Sempre a casa", "Ist": "Attuale", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Nessun contatto finestra – subentra il rilevamento automatico.", "Kein Zeitplan": "Nessun programma", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Nessun termometro – la temperatura arriva dal termostato.", "Keine Luftfeuchte": "Nessuna umidità", "Keine Rollläden": "Nessuna tapparella", "Kindersicherung aktiv": "Blocco bambini attivo", "Komfort": "Comfort", "Luftfeuchte bekannt": "Umidità nota", "Länge mm": "Lunghezza mm", "Manuell": "Manuale", "Manuelle Temperatur": "Temperatura manuale", "Mein Heizung": "Il mio riscaldamento", "Meine Heizung": "Il mio riscaldamento", "Mi": "Mer", "Mir ist kalt": "Ho freddo", "Mir ist warm": "Ho caldo", "Mo": "Lun", "Modus": "Modalità", "Nord": "Nord", "Nordost": "Nord-est", "Nordwest": "Nord-ovest", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Servono solo un nome e un termostato – il resto è facoltativo e si aggiunge dopo nella stanza in ⚙️ Impostazioni.", "Ost": "Est", "Raumfühler im Thermostat": "Sensore della stanza nel termostato", "Raumfühler ins Thermostat übertragen": "Invia il sensore della stanza al termostato", "Raumfühler-Eingang": "Ingresso sensore", "Raumtemperatur-Kurve": "Curva temperatura ambiente", "Raumthermometer": "Termometro", "Restwärme": "Calore residuo", "Restwärme nutzen: der Heizkörper heizt noch nach": "Calore residuo: il radiatore scalda ancora", "Rollläden automatisch": "Tapparelle automatiche", "Rollläden automatisch steuern": "Comanda le tapparelle automaticamente", "Sa": "Sab", "Schlafen": "Notte", "Schlafzimmer (kurz morgens + abends)": "Camera da letto (breve mattina + sera)", "Schließen": "Chiudi", "So": "Dom", "Soll": "Obiettivo", "Sommerautomatik": "Estate automatica", "Sommerautomatik aktiv": "Modalità estate attiva", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Risparmio: abbassa tutte le temperature di comfort di", "Speichern": "Salva", "Status": "Stato", "Strom direkt": "Elettrico diretto", "Systemmodus Abwesend": "Modalità sistema assente", "Systemmodus Urlaub": "Modalità sistema vacanza", "Süd": "Sud", "Südost": "Sud-est", "Südwest": "Sud-ovest", "Temperatur vom Thermostat": "Temperatura dal termostato", "Temperaturen": "Temperature", "Temperatursensor": "Sensore di temperatura", "Thermostat verbunden": "Termostato collegato", "Thermostat(e) *": "Termostato/i *", "Thermostate / TRVs": "Termostati / valvole", "Urlaub": "Vacanza", "Urlaubs-Assistent": "Assistente vacanze", "Urlaubs-Temperatur (°C)": "Temperatura vacanza (°C)", "Ventilstellung": "Posizione valvola", "Verbrauch bisher": "Consumo finora", "Verlauf": "Andamento", "Vorheizen vor nächster Zeitplan-Periode": "Preriscaldamento per il prossimo periodo", "Vorlage übernehmen": "Usa un modello", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Modello applicato – fai clic su «Salva programmi»", "Vormonat gespart": "Risparmiato il mese scorso", "Warm aufwachen": "Risveglio al caldo", "Warm aufwachen (Wecker)": "Risveglio al caldo (sveglia)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Risveglio al caldo – riscalda prima della sveglia (min)", "Warn-Schwelle (km/h)": "Soglia di avviso (km/h)", "Wartezeit nach dem Sturm (min)": "Attesa dopo la tempesta (min)", "Was IHC automatisch macht": "Cosa fa IHC automaticamente", "Was IHC in diesem Zimmer nutzt": "Cosa usa IHC in questa stanza", "Wenn niemand da ist (°C)": "Quando non c'è nessuno (°C)", "West": "Ovest", "Wettervorhersage": "Previsioni meteo", "Willkommen bei Intelligent Heating Control": "Benvenuto in Intelligent Heating Control", "Wochenansicht": "Vista settimanale", "Wohlfühltemperatur": "Temperatura di comfort", "Wohlfühltemperatur (°C)": "Temperatura di comfort (°C)", "Wärmeempfinden pro Person (°C)": "Preferenza di comfort per persona (°C)", "Wärmepumpe": "Pompa di calore", "Zeitplan": "Programma", "Zeitplan aktiv": "Programma attivo", "Zeitpläne speichern": "Salva programmi", "Zimmer": "Stanze", "Zimmer anlegen": "Crea stanza", "Zimmer ausgeschaltet": "Stanza spenta", "Zimmer automatisch anlegen": "Crea stanze automaticamente", "Zimmer automatisch finden": "Trova stanze automaticamente", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "La stanza è calda quando suona la sveglia del telefono", "Zimmer löschen": "Elimina stanza", "Zimmer verwalten": "Gestisci stanze", "Zimmer-Modus": "Modalità stanza", "Zimmername *": "Nome della stanza *", "offen": "aperta", "optional": "facoltativo", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "appreso per stanza – la valvola chiude prima ✓", "zurücksetzen": "reimposta", "Öl": "Gasolio", "übernehmen": "applica", "„Mir ist kalt/warm“ wirkt für (min)": "«Ho freddo/caldo» dura (min)", "… und danach warm halten (min)": "… e poi mantieni caldo (min)", "♨️ Restwärme": "♨️ Calore residuo", "♨️ Restwärme nutzen": "♨️ Sfrutta il calore residuo", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Calore residuo – il radiatore scalda ancora", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Termometro muto – il termostato regola da sé", "✈️ Urlaub": "✈️ Vacanza", "🌙 Zeitplan & Nacht": "🌙 Programma e notte", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vento – resta com'è", "💶 Spar-Bilanz (dieser Monat)": "💶 Risparmio (questo mese)", "💶 Spar-Regler": "💶 Regolatore risparmio", "📬 Monatsbericht": "📬 Rapporto mensile", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Bilanciamento idraulico e temperatura di mandata", "🚶 Abwesenheit": "🚶 Assenza", "🪟 Fenster-Pausen": "🪟 Pause finestra"}, "nl": {"+ Gruppe hinzufügen": "+ Groep toevoegen", "+ Zimmer manuell": "+ Kamer handmatig", "+ Zimmer manuell anlegen": "+ Kamer handmatig toevoegen", "Abbrechen": "Annuleren", "Abwesend": "Afwezig", "Abwesend-Temperatur (°C)": "Afwezigheidstemperatuur (°C)", "Abwesenheit": "Afwezigheid", "Aktiviert": "Ingeschakeld", "Alle Zimmer sind warm genug": "Alle kamers zijn warm genoeg", "Analyse": "Analyse", "Anwesenheitserkennung": "Aanwezigheidsdetectie", "Aus": "Uit", "Aus Größe schätzen": "Schatten op basis van afmeting", "Aus Home-Assistant-Bereich übernehmen": "Overnemen uit Home Assistant-ruimte", "Ausgewählte Zimmer anlegen": "Geselecteerde kamers aanmaken", "Auto": "Auto", "Auto wiederherstellen": "Auto herstellen", "Automatisch": "Automatisch", "Außen": "Buiten", "Außentemperatur": "Buitentemperatuur", "Backup & Restore": "Back-up & herstel", "Bad (morgens + abends warm)": "Badkamer (ochtend + avond warm)", "Bekommt mehr Heizwasser als nötig": "Krijgt meer warm water dan nodig", "Bekommt zu wenig Heizwasser": "Krijgt te weinig warm water", "Berufstätig (morgens + abends)": "Werkend (ochtend + avond)", "Bitte einen Zimmernamen eingeben": "Voer een kamernaam in", "Bitte mindestens ein Thermostat auswählen": "Kies minstens één thermostaat", "Boost": "Boost", "Boost aktiv": "Boost actief", "Boost starten": "Boost starten", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Hiermee rekent IHC warmte om naar wat je betaalt (gas- of stroom-kWh).", "Daraus lernen": "Hiervan leren", "Deaktiviert": "Uitgeschakeld", "Di": "Di", "Do": "Do", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Je hebt alleen je radiatorthermostaten nodig – al het andere (kamerthermometers, raamcontacten, vochtsensoren …) is optioneel en maakt IHC nog nauwkeuriger.", "Durch IHC gespart": "Bespaard door IHC", "Echter Zähler (optional)": "Echte meter (optioneel)", "Eco": "Eco", "Eigener Temperatursensor": "Eigen temperatuursensor", "Einfach": "Eenvoudig", "Einfache Ansicht – nur das Wichtigste": "Eenvoudige weergave – alleen het belangrijkste", "Einstellungen": "Instellingen", "Einstellungen speichern": "Instellingen opslaan", "Erinnern, wenn ein Fenster länger offen ist (min)": "Herinnering als een raam lang openstaat (min)", "Experte": "Expert", "Expertenansicht – alle Einstellungen sichtbar": "Expertweergave – alle instellingen", "Familie mit Schulkindern": "Gezin met schoolkinderen", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Vuistregel: elke graad minder bespaart ongeveer 6 % energie.", "Fenster offen": "Raam open", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Open raam gedetecteerd (temperatuurdaling) – verwarming gepauzeerd", "Fenster: automatische Erkennung": "Raam: automatische detectie", "Fensterkontakte": "Raamcontacten", "Fenstersensor": "Raamsensor", "Fenstersensoren": "Raamsensoren", "Fernwärme": "Stadsverwarming", "Fr": "Vr", "Frostschutz": "Vorstbeveiliging", "Frostschutz-Temperatur (°C)": "Vorstbeveiliging (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Geleerde resetten", "Gesamtanforderung": "Totale vraag", "Gäste": "Gasten", "Gäste-Modus": "Gastenmodus", "Heizen": "Verwarmen", "Heizkosten sparen": "Stookkosten besparen", "Heizkurve": "Stooklijn", "Heizkurve (außerhalb Zeitplan)": "Stooklijn (buiten schema)", "Heizkörper & Verbrauch": "Radiatoren & verbruik", "Heizkörper-Nennleistung (kW, alle zusammen)": "Nominaal vermogen radiatoren (kW, samen)", "Heizperiode": "Stookseizoen", "Heizperiode für dieses Zimmer ignorieren": "Stookseizoen voor deze kamer negeren", "Heizperiode inaktiv": "Stookseizoen inactief", "Heizt": "Verwarmt", "Heizt gerade": "Verwarmt nu", "Heizung": "Verwarming", "Heizungsart": "Soort verwarming", "Homeoffice / tagsüber zu Hause": "Thuiswerken / overdag thuis", "Höhe mm": "Hoogte mm", "IHC hat erkannt": "IHC heeft herkend", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC heeft deze thermostaten in je Home Assistant-ruimtes gevonden. Aanvinken en aanmaken – klaar. Fijnafstemming later in de kamer.", "Immer zu Hause": "Altijd thuis", "Ist": "Huidig", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Geen raamcontact – automatische raamdetectie neemt het over.", "Kein Zeitplan": "Geen schema", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Geen eigen thermometer – temperatuur komt van de thermostaat.", "Keine Luftfeuchte": "Geen luchtvochtigheid", "Keine Rollläden": "Geen rolluiken", "Kindersicherung aktiv": "Kinderslot actief", "Komfort": "Comfort", "Luftfeuchte bekannt": "Luchtvochtigheid bekend", "Länge mm": "Lengte mm", "Manuell": "Handmatig", "Manuelle Temperatur": "Handmatige temperatuur", "Mein Heizung": "Mijn verwarming", "Meine Heizung": "Mijn verwarming", "Mi": "Wo", "Mir ist kalt": "Ik heb het koud", "Mir ist warm": "Ik heb het warm", "Mo": "Ma", "Modus": "Modus", "Nord": "Noord", "Nordost": "Noordoost", "Nordwest": "Noordwest", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Alleen een naam en een thermostaat zijn nodig – de rest is optioneel en kan later in de kamer onder ⚙️ Instellingen.", "Ost": "Oost", "Raumfühler im Thermostat": "Kamersensor in de thermostaat", "Raumfühler ins Thermostat übertragen": "Kamersensor naar thermostaat sturen", "Raumfühler-Eingang": "Ingang kamersensor", "Raumtemperatur-Kurve": "Kamertemperatuurcurve", "Raumthermometer": "Kamerthermometer", "Restwärme": "Restwarmte", "Restwärme nutzen: der Heizkörper heizt noch nach": "Restwarmte: de radiator geeft nog warmte af", "Rollläden automatisch": "Rolluiken automatisch", "Rollläden automatisch steuern": "Rolluiken automatisch sturen", "Sa": "Za", "Schlafen": "Slapen", "Schlafzimmer (kurz morgens + abends)": "Slaapkamer (kort ochtend + avond)", "Schließen": "Sluiten", "So": "Zo", "Soll": "Doel", "Sommerautomatik": "Automatische zomerstand", "Sommerautomatik aktiv": "Zomerstand actief", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Besparing: alle comforttemperaturen verlagen met", "Speichern": "Opslaan", "Status": "Status", "Strom direkt": "Direct elektrisch", "Systemmodus Abwesend": "Systeemmodus afwezig", "Systemmodus Urlaub": "Systeemmodus vakantie", "Süd": "Zuid", "Südost": "Zuidoost", "Südwest": "Zuidwest", "Temperatur vom Thermostat": "Temperatuur van de thermostaat", "Temperaturen": "Temperaturen", "Temperatursensor": "Temperatuursensor", "Thermostat verbunden": "Thermostaat verbonden", "Thermostat(e) *": "Thermostaat/thermostaten *", "Thermostate / TRVs": "Thermostaten / TRV's", "Urlaub": "Vakantie", "Urlaubs-Assistent": "Vakantie-assistent", "Urlaubs-Temperatur (°C)": "Vakantietemperatuur (°C)", "Ventilstellung": "Klepstand", "Verbrauch bisher": "Verbruik tot nu", "Verlauf": "Verloop", "Vorheizen vor nächster Zeitplan-Periode": "Voorverwarmen voor de volgende periode", "Vorlage übernehmen": "Sjabloon gebruiken", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Sjabloon toegepast – klik nu op „Schema's opslaan”", "Vormonat gespart": "Vorige maand bespaard", "Warm aufwachen": "Warm wakker worden", "Warm aufwachen (Wecker)": "Warm wakker worden (wekker)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Warm wakker worden – zo lang voor de wekker verwarmen (min)", "Warn-Schwelle (km/h)": "Waarschuwingsdrempel (km/h)", "Wartezeit nach dem Sturm (min)": "Wachttijd na storm (min)", "Was IHC automatisch macht": "Wat IHC automatisch doet", "Was IHC in diesem Zimmer nutzt": "Wat IHC in deze kamer gebruikt", "Wenn niemand da ist (°C)": "Als niemand thuis is (°C)", "West": "West", "Wettervorhersage": "Weersverwachting", "Willkommen bei Intelligent Heating Control": "Welkom bij Intelligent Heating Control", "Wochenansicht": "Weekoverzicht", "Wohlfühltemperatur": "Comforttemperatuur", "Wohlfühltemperatur (°C)": "Comforttemperatuur (°C)", "Wärmeempfinden pro Person (°C)": "Comfortvoorkeur per persoon (°C)", "Wärmepumpe": "Warmtepomp", "Zeitplan": "Schema", "Zeitplan aktiv": "Schema actief", "Zeitpläne speichern": "Schema's opslaan", "Zimmer": "Kamers", "Zimmer anlegen": "Kamer aanmaken", "Zimmer ausgeschaltet": "Kamer uit", "Zimmer automatisch anlegen": "Kamers automatisch aanmaken", "Zimmer automatisch finden": "Kamers automatisch vinden", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Kamer is warm als de wekker van je telefoon gaat", "Zimmer löschen": "Kamer verwijderen", "Zimmer verwalten": "Kamers beheren", "Zimmer-Modus": "Kamermodus", "Zimmername *": "Kamernaam *", "offen": "open", "optional": "optioneel", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "per kamer geleerd – klep sluit eerder ✓", "zurücksetzen": "resetten", "Öl": "Olie", "übernehmen": "toepassen", "„Mir ist kalt/warm“ wirkt für (min)": "„Ik heb het koud/warm” duurt (min)", "… und danach warm halten (min)": "… en daarna warm houden (min)", "♨️ Restwärme": "♨️ Restwarmte", "♨️ Restwärme nutzen": "♨️ Restwarmte benutten", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Restwarmte – radiator warmt nog na", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Kamerthermometer stil – thermostaat regelt zelf", "✈️ Urlaub": "✈️ Vakantie", "🌙 Zeitplan & Nacht": "🌙 Schema & nacht", "🌬️ Wind – bleibt, wie er ist": "🌬️ Wind – blijft zoals het is", "💶 Spar-Bilanz (dieser Monat)": "💶 Besparing (deze maand)", "💶 Spar-Regler": "💶 Bespaarregelaar", "📬 Monatsbericht": "📬 Maandrapport", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Waterzijdig inregelen & aanvoertemperatuur", "🚶 Abwesenheit": "🚶 Afwezigheid", "🪟 Fenster-Pausen": "🪟 Raampauzes"}, "pl": {"+ Gruppe hinzufügen": "+ Dodaj grupę", "+ Zimmer manuell": "+ Pokój ręcznie", "+ Zimmer manuell anlegen": "+ Dodaj pokój ręcznie", "Abbrechen": "Anuluj", "Abwesend": "Nieobecny", "Abwesend-Temperatur (°C)": "Temperatura nieobecności (°C)", "Abwesenheit": "Nieobecność", "Aktiviert": "Włączone", "Alle Zimmer sind warm genug": "Wszystkie pokoje są ciepłe", "Analyse": "Analiza", "Anwesenheitserkennung": "Wykrywanie obecności", "Aus": "Wył.", "Aus Größe schätzen": "Oszacuj z rozmiaru", "Aus Home-Assistant-Bereich übernehmen": "Pobierz z obszaru Home Assistant", "Ausgewählte Zimmer anlegen": "Utwórz wybrane pokoje", "Auto": "Auto", "Auto wiederherstellen": "Przywróć auto", "Automatisch": "Automatyczny", "Außen": "Na zewnątrz", "Außentemperatur": "Temperatura zewnętrzna", "Backup & Restore": "Kopia i przywracanie", "Bad (morgens + abends warm)": "Łazienka (ciepło rano + wieczorem)", "Bekommt mehr Heizwasser als nötig": "Dostaje więcej wody grzewczej niż trzeba", "Bekommt zu wenig Heizwasser": "Dostaje za mało wody grzewczej", "Berufstätig (morgens + abends)": "Praca (rano + wieczór)", "Bitte einen Zimmernamen eingeben": "Wpisz nazwę pokoju", "Bitte mindestens ein Thermostat auswählen": "Wybierz co najmniej jeden termostat", "Boost": "Boost", "Boost aktiv": "Boost aktywny", "Boost starten": "Uruchom boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Dzięki temu IHC przelicza ciepło na to, za co płacisz (kWh gazu lub prądu).", "Daraus lernen": "Ucz się z tego", "Deaktiviert": "Wyłączone", "Di": "Wt", "Do": "Czw", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Potrzebujesz tylko głowic termostatycznych – wszystko inne (termometry, kontaktrony okienne, czujniki wilgotności …) jest opcjonalne i jeszcze zwiększa dokładność IHC.", "Durch IHC gespart": "Zaoszczędzone przez IHC", "Echter Zähler (optional)": "Rzeczywisty licznik (opcjonalnie)", "Eco": "Eko", "Eigener Temperatursensor": "Własny czujnik temperatury", "Einfach": "Prosty", "Einfache Ansicht – nur das Wichtigste": "Widok prosty – tylko najważniejsze", "Einstellungen": "Ustawienia", "Einstellungen speichern": "Zapisz ustawienia", "Erinnern, wenn ein Fenster länger offen ist (min)": "Przypomnij, gdy okno jest długo otwarte (min)", "Experte": "Ekspert", "Expertenansicht – alle Einstellungen sichtbar": "Widok eksperta – wszystkie ustawienia", "Familie mit Schulkindern": "Rodzina z dziećmi w wieku szkolnym", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Zasada: każdy stopień mniej to ok. 6 % mniej energii.", "Fenster offen": "Okno otwarte", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Wykryto otwarte okno (spadek temperatury) – ogrzewanie wstrzymane", "Fenster: automatische Erkennung": "Okno: wykrywanie automatyczne", "Fensterkontakte": "Kontaktrony okienne", "Fenstersensor": "Czujnik okna", "Fenstersensoren": "Czujniki okien", "Fernwärme": "Ciepło sieciowe", "Fr": "Pt", "Frostschutz": "Ochrona przed mrozem", "Frostschutz-Temperatur (°C)": "Temperatura przeciwzamrożeniowa (°C)", "Gas": "Gaz", "Gelerntes zurücksetzen": "Resetuj nauczone", "Gesamtanforderung": "Łączne zapotrzebowanie", "Gäste": "Goście", "Gäste-Modus": "Tryb gości", "Heizen": "Grzanie", "Heizkosten sparen": "Oszczędzaj na ogrzewaniu", "Heizkurve": "Krzywa grzewcza", "Heizkurve (außerhalb Zeitplan)": "Krzywa grzewcza (poza harmonogramem)", "Heizkörper & Verbrauch": "Grzejniki i zużycie", "Heizkörper-Nennleistung (kW, alle zusammen)": "Moc nominalna grzejników (kW, razem)", "Heizperiode": "Sezon grzewczy", "Heizperiode für dieses Zimmer ignorieren": "Ignoruj sezon grzewczy w tym pokoju", "Heizperiode inaktiv": "Sezon grzewczy nieaktywny", "Heizt": "Grzeje", "Heizt gerade": "Teraz grzeje", "Heizung": "Ogrzewanie", "Heizungsart": "Rodzaj ogrzewania", "Homeoffice / tagsüber zu Hause": "Praca zdalna / w domu w dzień", "Höhe mm": "Wysokość mm", "IHC hat erkannt": "IHC wykrył", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC znalazł te termostaty w Twoich obszarach Home Assistant. Zaznacz i utwórz – gotowe. Dokładne ustawienia później w pokoju.", "Immer zu Hause": "Zawsze w domu", "Ist": "Obecna", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Brak kontaktronu – działa automatyczne wykrywanie okna.", "Kein Zeitplan": "Brak harmonogramu", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Brak termometru – temperatura z termostatu.", "Keine Luftfeuchte": "Brak wilgotności", "Keine Rollläden": "Brak rolet", "Kindersicherung aktiv": "Blokada rodzicielska aktywna", "Komfort": "Komfort", "Luftfeuchte bekannt": "Wilgotność znana", "Länge mm": "Długość mm", "Manuell": "Ręczny", "Manuelle Temperatur": "Temperatura ręczna", "Mein Heizung": "Moje ogrzewanie", "Meine Heizung": "Moje ogrzewanie", "Mi": "Śr", "Mir ist kalt": "Zimno mi", "Mir ist warm": "Gorąco mi", "Mo": "Pon", "Modus": "Tryb", "Nord": "Północ", "Nordost": "Północny wschód", "Nordwest": "Północny zachód", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Potrzebna jest tylko nazwa i termostat – resztę można dodać później w pokoju w ⚙️ Ustawieniach.", "Ost": "Wschód", "Raumfühler im Thermostat": "Czujnik pokojowy w termostacie", "Raumfühler ins Thermostat übertragen": "Przesyłaj czujnik pokojowy do termostatu", "Raumfühler-Eingang": "Wejście czujnika", "Raumtemperatur-Kurve": "Krzywa temperatury pokojowej", "Raumthermometer": "Termometr pokojowy", "Restwärme": "Ciepło resztkowe", "Restwärme nutzen: der Heizkörper heizt noch nach": "Ciepło resztkowe: grzejnik jeszcze grzeje", "Rollläden automatisch": "Rolety automatyczne", "Rollläden automatisch steuern": "Steruj roletami automatycznie", "Sa": "Sob", "Schlafen": "Sen", "Schlafzimmer (kurz morgens + abends)": "Sypialnia (krótko rano + wieczorem)", "Schließen": "Zamknij", "So": "Nd", "Soll": "Zadana", "Sommerautomatik": "Automatyka letnia", "Sommerautomatik aktiv": "Tryb letni aktywny", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Oszczędzanie: obniż wszystkie temperatury komfortowe o", "Speichern": "Zapisz", "Status": "Stan", "Strom direkt": "Elektryczne bezpośrednie", "Systemmodus Abwesend": "Tryb systemu: nieobecność", "Systemmodus Urlaub": "Tryb systemu: urlop", "Süd": "Południe", "Südost": "Południowy wschód", "Südwest": "Południowy zachód", "Temperatur vom Thermostat": "Temperatura z termostatu", "Temperaturen": "Temperatury", "Temperatursensor": "Czujnik temperatury", "Thermostat verbunden": "Termostat podłączony", "Thermostat(e) *": "Termostat(y) *", "Thermostate / TRVs": "Termostaty / głowice", "Urlaub": "Urlop", "Urlaubs-Assistent": "Asystent urlopu", "Urlaubs-Temperatur (°C)": "Temperatura urlopowa (°C)", "Ventilstellung": "Pozycja zaworu", "Verbrauch bisher": "Zużycie do tej pory", "Verlauf": "Historia", "Vorheizen vor nächster Zeitplan-Periode": "Wstępne grzanie przed kolejnym okresem", "Vorlage übernehmen": "Użyj szablonu", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Szablon zastosowany – kliknij „Zapisz harmonogramy”", "Vormonat gespart": "Zaoszczędzone w zeszłym miesiącu", "Warm aufwachen": "Ciepła pobudka", "Warm aufwachen (Wecker)": "Ciepła pobudka (budzik)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Ciepła pobudka – grzej przed budzikiem (min)", "Warn-Schwelle (km/h)": "Próg ostrzegawczy (km/h)", "Wartezeit nach dem Sturm (min)": "Czas po burzy (min)", "Was IHC automatisch macht": "Co IHC robi automatycznie", "Was IHC in diesem Zimmer nutzt": "Z czego IHC korzysta w tym pokoju", "Wenn niemand da ist (°C)": "Gdy nikogo nie ma (°C)", "West": "Zachód", "Wettervorhersage": "Prognoza pogody", "Willkommen bei Intelligent Heating Control": "Witaj w Intelligent Heating Control", "Wochenansicht": "Widok tygodnia", "Wohlfühltemperatur": "Temperatura komfortowa", "Wohlfühltemperatur (°C)": "Temperatura komfortowa (°C)", "Wärmeempfinden pro Person (°C)": "Preferencja komfortu na osobę (°C)", "Wärmepumpe": "Pompa ciepła", "Zeitplan": "Harmonogram", "Zeitplan aktiv": "Harmonogram aktywny", "Zeitpläne speichern": "Zapisz harmonogramy", "Zimmer": "Pokoje", "Zimmer anlegen": "Utwórz pokój", "Zimmer ausgeschaltet": "Pokój wyłączony", "Zimmer automatisch anlegen": "Utwórz pokoje automatycznie", "Zimmer automatisch finden": "Znajdź pokoje automatycznie", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Pokój jest ciepły, gdy dzwoni budzik w telefonie", "Zimmer löschen": "Usuń pokój", "Zimmer verwalten": "Zarządzaj pokojami", "Zimmer-Modus": "Tryb pokoju", "Zimmername *": "Nazwa pokoju *", "offen": "otwarte", "optional": "opcjonalnie", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "uczone dla każdego pokoju – zawór zamyka się wcześniej ✓", "zurücksetzen": "resetuj", "Öl": "Olej", "übernehmen": "zastosuj", "„Mir ist kalt/warm“ wirkt für (min)": "„Zimno/gorąco mi” działa przez (min)", "… und danach warm halten (min)": "… a potem utrzymuj ciepło (min)", "♨️ Restwärme": "♨️ Ciepło resztkowe", "♨️ Restwärme nutzen": "♨️ Wykorzystaj ciepło resztkowe", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Ciepło resztkowe – grzejnik jeszcze grzeje", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Termometr milczy – termostat reguluje sam", "✈️ Urlaub": "✈️ Urlop", "🌙 Zeitplan & Nacht": "🌙 Harmonogram i noc", "🌬️ Wind – bleibt, wie er ist": "🌬️ Wiatr – zostaje bez zmian", "💶 Spar-Bilanz (dieser Monat)": "💶 Oszczędności (ten miesiąc)", "💶 Spar-Regler": "💶 Suwak oszczędzania", "📬 Monatsbericht": "📬 Raport miesięczny", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Równoważenie hydrauliczne i temperatura zasilania", "🚶 Abwesenheit": "🚶 Nieobecność", "🪟 Fenster-Pausen": "🪟 Przerwy okienne"}, "sv": {"+ Gruppe hinzufügen": "+ Lägg till grupp", "+ Zimmer manuell": "+ Rum manuellt", "+ Zimmer manuell anlegen": "+ Lägg till rum manuellt", "Abbrechen": "Avbryt", "Abwesend": "Borta", "Abwesend-Temperatur (°C)": "Frånvarotemperatur (°C)", "Abwesenheit": "Frånvaro", "Aktiviert": "Aktiverad", "Alle Zimmer sind warm genug": "Alla rum är tillräckligt varma", "Analyse": "Analys", "Anwesenheitserkennung": "Närvarodetektering", "Aus": "Av", "Aus Größe schätzen": "Uppskatta från storlek", "Aus Home-Assistant-Bereich übernehmen": "Hämta från Home Assistant-område", "Ausgewählte Zimmer anlegen": "Skapa valda rum", "Auto": "Auto", "Auto wiederherstellen": "Återställ auto", "Automatisch": "Automatiskt", "Außen": "Ute", "Außentemperatur": "Utetemperatur", "Backup & Restore": "Säkerhetskopia & återställning", "Bad (morgens + abends warm)": "Badrum (varmt morgon + kväll)", "Bekommt mehr Heizwasser als nötig": "Får mer varmvatten än nödvändigt", "Bekommt zu wenig Heizwasser": "Får för lite varmvatten", "Berufstätig (morgens + abends)": "Arbetar (morgon + kväll)", "Bitte einen Zimmernamen eingeben": "Ange ett rumsnamn", "Bitte mindestens ein Thermostat auswählen": "Välj minst en termostat", "Boost": "Boost", "Boost aktiv": "Boost aktivt", "Boost starten": "Starta boost", "Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).": "Så räknar IHC om värme till det du betalar för (kWh gas eller el).", "Daraus lernen": "Lär av det", "Deaktiviert": "Avaktiverad", "Di": "Tis", "Do": "Tor", "Du brauchst nur deine Heizkörperthermostate – alles andere (Raumthermometer, Fensterkontakte, Feuchtesensoren …) ist optional und macht IHC nur noch genauer.": "Du behöver bara dina elementtermostater – allt annat (rumstermometrar, fönsterkontakter, fuktsensorer …) är valfritt och gör IHC ännu mer exakt.", "Durch IHC gespart": "Sparat av IHC", "Echter Zähler (optional)": "Riktig mätare (valfritt)", "Eco": "Eko", "Eigener Temperatursensor": "Egen temperatursensor", "Einfach": "Enkel", "Einfache Ansicht – nur das Wichtigste": "Enkel vy – bara det viktigaste", "Einstellungen": "Inställningar", "Einstellungen speichern": "Spara inställningar", "Erinnern, wenn ein Fenster länger offen ist (min)": "Påminn när ett fönster står öppet (min)", "Experte": "Expert", "Expertenansicht – alle Einstellungen sichtbar": "Expertvy – alla inställningar", "Familie mit Schulkindern": "Familj med skolbarn", "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.": "Tumregel: varje grad mindre sparar cirka 6 % energi.", "Fenster offen": "Fönster öppet", "Fenster offen erkannt (Temperatursturz) – Heizung pausiert": "Öppet fönster upptäckt (temperaturfall) – värme pausad", "Fenster: automatische Erkennung": "Fönster: automatisk detektering", "Fensterkontakte": "Fönsterkontakter", "Fenstersensor": "Fönstersensor", "Fenstersensoren": "Fönstersensorer", "Fernwärme": "Fjärrvärme", "Fr": "Fre", "Frostschutz": "Frostskydd", "Frostschutz-Temperatur (°C)": "Frostskydd (°C)", "Gas": "Gas", "Gelerntes zurücksetzen": "Återställ det inlärda", "Gesamtanforderung": "Totalt behov", "Gäste": "Gäster", "Gäste-Modus": "Gästläge", "Heizen": "Värme", "Heizkosten sparen": "Spara på värmen", "Heizkurve": "Värmekurva", "Heizkurve (außerhalb Zeitplan)": "Värmekurva (utanför schema)", "Heizkörper & Verbrauch": "Element & förbrukning", "Heizkörper-Nennleistung (kW, alle zusammen)": "Elementens nominella effekt (kW, totalt)", "Heizperiode": "Eldningssäsong", "Heizperiode für dieses Zimmer ignorieren": "Ignorera eldningssäsongen för det här rummet", "Heizperiode inaktiv": "Eldningssäsong inaktiv", "Heizt": "Värmer", "Heizt gerade": "Värmer nu", "Heizung": "Värme", "Heizungsart": "Värmekälla", "Homeoffice / tagsüber zu Hause": "Hemarbete / hemma dagtid", "Höhe mm": "Höjd mm", "IHC hat erkannt": "IHC har identifierat", "IHC hat in deinen Home-Assistant-Bereichen diese Thermostate gefunden. Haken setzen und anlegen – fertig. Feintuning geht später im Zimmer.": "IHC hittade dessa termostater i dina Home Assistant-områden. Kryssa i och skapa – klart. Finjustering görs senare i rummet.", "Immer zu Hause": "Alltid hemma", "Ist": "Aktuell", "Kein Fensterkontakt – automatische Fenstererkennung übernimmt.": "Ingen fönsterkontakt – automatisk detektering tar över.", "Kein Zeitplan": "Inget schema", "Kein eigenes Thermometer – Temperatur kommt vom Thermostat.": "Ingen termometer – temperaturen kommer från termostaten.", "Keine Luftfeuchte": "Ingen luftfuktighet", "Keine Rollläden": "Inga rullgardiner", "Kindersicherung aktiv": "Barnlås aktivt", "Komfort": "Komfort", "Luftfeuchte bekannt": "Luftfuktighet känd", "Länge mm": "Längd mm", "Manuell": "Manuell", "Manuelle Temperatur": "Manuell temperatur", "Mein Heizung": "Min värme", "Meine Heizung": "Min värme", "Mi": "Ons", "Mir ist kalt": "Jag fryser", "Mir ist warm": "Jag är varm", "Mo": "Mån", "Modus": "Läge", "Nord": "Norr", "Nordost": "Nordost", "Nordwest": "Nordväst", "Nur ein Name und ein Thermostat sind nötig – alles andere ist optional und kann später im Zimmer unter ⚙️ Einstellungen ergänzt werden.": "Bara ett namn och en termostat behövs – resten är valfritt och kan läggas till senare i rummet under ⚙️ Inställningar.", "Ost": "Öster", "Raumfühler im Thermostat": "Rumsgivare i termostaten", "Raumfühler ins Thermostat übertragen": "Skicka rumsgivaren till termostaten", "Raumfühler-Eingang": "Ingång rumsgivare", "Raumtemperatur-Kurve": "Rumstemperaturkurva", "Raumthermometer": "Rumstermometer", "Restwärme": "Restvärme", "Restwärme nutzen: der Heizkörper heizt noch nach": "Restvärme: elementet värmer fortfarande", "Rollläden automatisch": "Rullgardiner automatiskt", "Rollläden automatisch steuern": "Styr rullgardiner automatiskt", "Sa": "Lör", "Schlafen": "Sömn", "Schlafzimmer (kurz morgens + abends)": "Sovrum (kort morgon + kväll)", "Schließen": "Stäng", "So": "Sön", "Soll": "Mål", "Sommerautomatik": "Sommarautomatik", "Sommerautomatik aktiv": "Sommarläge aktivt", "Spar-Regler: alle Wohlfühltemperaturen absenken um": "Sparreglage: sänk alla komforttemperaturer med", "Speichern": "Spara", "Status": "Status", "Strom direkt": "Direktverkande el", "Systemmodus Abwesend": "Systemläge borta", "Systemmodus Urlaub": "Systemläge semester", "Süd": "Söder", "Südost": "Sydost", "Südwest": "Sydväst", "Temperatur vom Thermostat": "Temperatur från termostaten", "Temperaturen": "Temperaturer", "Temperatursensor": "Temperatursensor", "Thermostat verbunden": "Termostat ansluten", "Thermostat(e) *": "Termostat(er) *", "Thermostate / TRVs": "Termostater / TRV:er", "Urlaub": "Semester", "Urlaubs-Assistent": "Semesterassistent", "Urlaubs-Temperatur (°C)": "Semestertemperatur (°C)", "Ventilstellung": "Ventilläge", "Verbrauch bisher": "Förbrukning hittills", "Verlauf": "Historik", "Vorheizen vor nächster Zeitplan-Periode": "Förvärmning inför nästa period", "Vorlage übernehmen": "Använd mall", "Vorlage übernommen – jetzt „Zeitpläne speichern“ klicken": "Mall tillämpad – klicka på ”Spara scheman”", "Vormonat gespart": "Sparat förra månaden", "Warm aufwachen": "Vakna i värme", "Warm aufwachen (Wecker)": "Vakna i värme (väckarklocka)", "Warm aufwachen – so lange vor dem Wecker heizen (min)": "Vakna i värme – värm före väckarklockan (min)", "Warn-Schwelle (km/h)": "Varningsgräns (km/h)", "Wartezeit nach dem Sturm (min)": "Väntetid efter storm (min)", "Was IHC automatisch macht": "Vad IHC gör automatiskt", "Was IHC in diesem Zimmer nutzt": "Vad IHC använder i det här rummet", "Wenn niemand da ist (°C)": "När ingen är hemma (°C)", "West": "Väster", "Wettervorhersage": "Väderprognos", "Willkommen bei Intelligent Heating Control": "Välkommen till Intelligent Heating Control", "Wochenansicht": "Veckovy", "Wohlfühltemperatur": "Komforttemperatur", "Wohlfühltemperatur (°C)": "Komforttemperatur (°C)", "Wärmeempfinden pro Person (°C)": "Komfortpreferens per person (°C)", "Wärmepumpe": "Värmepump", "Zeitplan": "Schema", "Zeitplan aktiv": "Schema aktivt", "Zeitpläne speichern": "Spara scheman", "Zimmer": "Rum", "Zimmer anlegen": "Skapa rum", "Zimmer ausgeschaltet": "Rum avstängt", "Zimmer automatisch anlegen": "Skapa rum automatiskt", "Zimmer automatisch finden": "Hitta rum automatiskt", "Zimmer ist warm, wenn der Handy-Wecker klingelt": "Rummet är varmt när mobilens väckarklocka ringer", "Zimmer löschen": "Ta bort rum", "Zimmer verwalten": "Hantera rum", "Zimmer-Modus": "Rumsläge", "Zimmername *": "Rumsnamn *", "offen": "öppet", "optional": "valfritt", "wird pro Zimmer gelernt – Ventil schließt früher ✓": "lärs per rum – ventilen stänger tidigare ✓", "zurücksetzen": "återställ", "Öl": "Olja", "übernehmen": "tillämpa", "„Mir ist kalt/warm“ wirkt für (min)": "”Jag fryser/är varm” varar (min)", "… und danach warm halten (min)": "… och håll värmen efteråt (min)", "♨️ Restwärme": "♨️ Restvärme", "♨️ Restwärme nutzen": "♨️ Använd restvärme", "♨️ Restwärme – Heizkörper heizt nach": "♨️ Restvärme – elementet värmer fortfarande", "⚠️ Raumthermometer meldet nichts – Thermostat regelt selbst": "⚠️ Rumstermometer tyst – termostaten reglerar själv", "✈️ Urlaub": "✈️ Semester", "🌙 Zeitplan & Nacht": "🌙 Schema & natt", "🌬️ Wind – bleibt, wie er ist": "🌬️ Vind – förblir som den är", "💶 Spar-Bilanz (dieser Monat)": "💶 Besparing (denna månad)", "💶 Spar-Regler": "💶 Sparreglage", "📬 Monatsbericht": "📬 Månadsrapport", "🔧 Hydraulischer Abgleich & Vorlauftemperatur": "🔧 Injustering & framledningstemperatur", "🚶 Abwesenheit": "🚶 Frånvaro", "🪟 Fenster-Pausen": "🪟 Fönsterpauser"}};
 const IHC_I18N_LANG_PATTERNS = Object.fromEntries(Object.entries({"fr": [["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC règle la consigne, le thermostat régule lui-même."], ["^(\\d+) Zimmer$", "$1 pièces"], ["^(\\d+) Zimmer wird geheizt$", "$1 pièce chauffe"], ["^(\\d+) Zimmer werden geheizt$", "$1 pièces chauffent"], ["^Einstellungen – (.+)$", "Paramètres – $1"], ["^gefühlt (.+)$", "ressenti $1"], ["^Ab (.+) Uhr$", "Dès $1"]], "nl": [["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC stelt de doeltemperatuur in, de thermostaat regelt zelf."], ["^(\\d+) Zimmer$", "$1 kamers"], ["^(\\d+) Zimmer wird geheizt$", "$1 kamer verwarmt"], ["^(\\d+) Zimmer werden geheizt$", "$1 kamers verwarmen"], ["^Einstellungen – (.+)$", "Instellingen – $1"], ["^gefühlt (.+)$", "gevoeld $1"], ["^Ab (.+) Uhr$", "Vanaf $1"]], "es": [["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC fija la temperatura objetivo, el termostato regula solo."], ["^(\\d+) Zimmer$", "$1 habitaciones"], ["^(\\d+) Zimmer wird geheizt$", "$1 habitación calentando"], ["^(\\d+) Zimmer werden geheizt$", "$1 habitaciones calentando"], ["^Einstellungen – (.+)$", "Ajustes – $1"], ["^gefühlt (.+)$", "sensación $1"], ["^Ab (.+) Uhr$", "Desde $1"]], "it": [["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC imposta la temperatura obiettivo, il termostato regola da sé."], ["^(\\d+) Zimmer$", "$1 stanze"], ["^(\\d+) Zimmer wird geheizt$", "$1 stanza in riscaldamento"], ["^(\\d+) Zimmer werden geheizt$", "$1 stanze in riscaldamento"], ["^Einstellungen – (.+)$", "Impostazioni – $1"], ["^gefühlt (.+)$", "percepita $1"], ["^Ab (.+) Uhr$", "Dalle $1"]], "pl": [["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC ustawia temperaturę zadaną, termostat reguluje sam."], ["^(\\d+) Zimmer$", "Pokoje: $1"], ["^(\\d+) Zimmer wird geheizt$", "Grzeje pokoi: $1"], ["^(\\d+) Zimmer werden geheizt$", "Grzeje pokoi: $1"], ["^Einstellungen – (.+)$", "Ustawienia – $1"], ["^gefühlt (.+)$", "odczuwalna $1"], ["^Ab (.+) Uhr$", "Od $1"]], "cs": [["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC nastavuje cílovou teplotu, termostat reguluje sám."], ["^(\\d+) Zimmer$", "Místností: $1"], ["^(\\d+) Zimmer wird geheizt$", "Topí místností: $1"], ["^(\\d+) Zimmer werden geheizt$", "Topí místností: $1"], ["^Einstellungen – (.+)$", "Nastavení – $1"], ["^gefühlt (.+)$", "pocitově $1"], ["^Ab (.+) Uhr$", "Od $1"]], "da": [["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC indstiller måltemperaturen, termostaten regulerer selv."], ["^(\\d+) Zimmer$", "$1 rum"], ["^(\\d+) Zimmer wird geheizt$", "$1 rum varmes op"], ["^(\\d+) Zimmer werden geheizt$", "$1 rum varmes op"], ["^Einstellungen – (.+)$", "Indstillinger – $1"], ["^gefühlt (.+)$", "føles som $1"], ["^Ab (.+) Uhr$", "Fra $1"]], "sv": [["^(.+) – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst\\.$", "$1 – IHC ställer in måltemperaturen, termostaten reglerar själv."], ["^(\\d+) Zimmer$", "$1 rum"], ["^(\\d+) Zimmer wird geheizt$", "$1 rum värms"], ["^(\\d+) Zimmer werden geheizt$", "$1 rum värms"], ["^Einstellungen – (.+)$", "Inställningar – $1"], ["^gefühlt (.+)$", "känns som $1"], ["^Ab (.+) Uhr$", "Från $1"]]}).map(([c, list]) => [c, list.map(([p, r]) => { try { return [new RegExp(p, "u"), r]; } catch (e) { return null; } }).filter(Boolean)]));
 // === 00_constants.js ===
 /**
@@ -1242,9 +1409,6 @@ const STYLES = `
     font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
     color: var(--secondary-text-color);
   }
-  .room-temp-diff {
-    font-size: 11px; margin-left: 4px; line-height: 1.1;
-  }
 
   /* Demand bar – taller, gradient fill */
   .demand-wrap { margin-bottom: 6px; }
@@ -1270,7 +1434,6 @@ const STYLES = `
   .room-alert.alert-warn { background: #fff3e0; color: #e65100; }
   .room-alert.alert-info { background: #e3f2fd; color: #1565c0; }
   .room-alert.alert-danger { background: #fce4ec; color: #c62828; }
-  .room-alert.alert-eco { background: #e8f5e9; color: #2e7d32; }
   .room-alert.alert-override { background: #fff8e1; color: #f57f17; }
 
   /* TRV chips */
@@ -1325,7 +1488,6 @@ const STYLES = `
   .badge-eco    { background: #e0f2f1; color: #00695c; }
   .badge-away   { background: #fff3e0; color: #e65100; }
   .badge-boost  { background: #fbe9e7; color: #bf360c; animation: ihc-heat-pulse 1.5s ease-in-out infinite; }
-  .badge-summer { background: #fffde7; color: #f57f17; }
   .badge-sleep  { background: #ede7f6; color: #4527a0; }
 
   /* ── System banners ─────────────────────────────────────────────────────── */
@@ -1353,18 +1515,9 @@ const STYLES = `
   }
   .room-list-item:hover { background: var(--secondary-background-color, #f9f9f9); }
   .room-list-item:last-child { border-bottom: none; }
-  .room-list-indicator {
-    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
-    background: var(--divider-color, #e0e0e0);
-  }
-  .room-list-indicator.heating { background: #ef5350; }
-  .room-list-indicator.ok { background: #66bb6a; }
-  .room-list-indicator.window { background: #42a5f5; }
-  .room-list-indicator.off { background: #bdbdbd; }
   .room-list-left { flex: 1; min-width: 0; }
   .room-list-name { font-weight: 600; font-size: 14px; color: var(--primary-text-color); }
   .room-list-meta { font-size: 11px; color: var(--secondary-text-color); margin-top: 2px; }
-  .room-list-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
   /* ── Forms ──────────────────────────────────────────────────────────────── */
   .form-group { margin-bottom: 14px; }
@@ -1419,16 +1572,16 @@ const STYLES = `
   .btn-icon { padding: 6px 8px; font-size: 15px; }
   .btn-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
 
-  /* ── Settings sections ──────────────────────────────────────────────────── */
-  .settings-section { margin-bottom: 20px; }
-  .settings-section-title {
-    font-size: 10px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.9px; color: var(--secondary-text-color); margin-bottom: 10px;
-  }
+  /* ── Settings grid ──────────────────────────────────────────────────────── */
   .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-  .settings-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .settings-item { display: flex; flex-direction: column; gap: 4px; }
   .settings-item label { font-size: 11px; font-weight: 600; color: var(--secondary-text-color); }
+  /* v3.0.0: .form-input/.form-select have flex:1 for rows – in this column layout that
+     stretched them to the full grid-row height (giant select boxes) */
+  .settings-item > .form-input, .settings-item > .form-select, .settings-item > .ep-wrap {
+    flex: 0 0 auto; width: 100%; box-sizing: border-box; }
+  .settings-item > .ep-wrap .form-input { width: 100%; box-sizing: border-box; }
+  .form-input.invalid, .form-select.invalid { border-color: #e53935; }
 
   /* Collapsible cards */
   details.ihc-card {
@@ -1460,6 +1613,47 @@ const STYLES = `
   .ihc-card-badge.warn { background: #ffa726; }
   .ihc-card-badge.info { background: var(--primary-color); }
 
+  /* ── v3.0.0: settings tab – sections, quick navigation, search, unsaved bar ── */
+  .set-nav {
+    position: sticky; top: 56px; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 8px 0; margin: -8px 0 8px; background: var(--primary-background-color, #fafafa);
+  }
+  .set-search { flex: 0 1 260px; min-width: 180px; }
+  .set-chips { display: flex; gap: 6px; flex: 1 1 320px; overflow-x: auto; scrollbar-width: none; }
+  .set-chips::-webkit-scrollbar { display: none; }
+  .set-chip {
+    border: 1px solid var(--divider-color, #e0e0e0); background: var(--card-background-color, #fff);
+    color: var(--primary-text-color); border-radius: 16px; padding: 5px 12px; font-size: 12px;
+    font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .set-chip:hover { border-color: var(--primary-color); color: var(--primary-color); }
+  .set-chip[hidden] { display: none; }
+  .set-section { scroll-margin-top: 120px; }
+  .set-section-head { margin: 22px 2px 10px; }
+  .set-section-head h2 { font-size: 17px; margin: 0; font-weight: 700; color: var(--primary-text-color); }
+  .set-section-head p { margin: 3px 0 0; font-size: 12px; color: var(--secondary-text-color); line-height: 1.45; }
+  .set-sum { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .ihc-card-sub { font-size: 12px; font-weight: 400; color: var(--secondary-text-color); line-height: 1.35; }
+  .set-lead { margin: 0 0 12px; font-size: 13px; color: var(--secondary-text-color); line-height: 1.45; }
+  .set-card.dirty > summary .ihc-card-title::after {
+    content: "●"; color: #fb8c00; font-size: 11px; margin-left: 2px; }
+  .set-card.dirty .card-save { box-shadow: 0 0 0 3px color-mix(in srgb, #fb8c00 40%, transparent); }
+  .set-unsaved {
+    position: sticky; bottom: 12px; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin-top: 14px; padding: 10px 14px; border-radius: 12px; border: 2px solid #fb8c00;
+    background: var(--card-background-color, #fff); box-shadow: 0 6px 18px rgba(0,0,0,.18); font-size: 13px;
+  }
+  .set-unsaved[hidden] { display: none; }
+  .set-unsaved-label { font-weight: 700; }
+  .set-unsaved-list { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+  .set-unsaved-item { background: var(--secondary-background-color, #f5f5f5); border-radius: 8px; padding: 2px 8px; font-size: 12px; }
+  .set-search-note { font-size: 13px; color: var(--secondary-text-color); padding: 10px 2px; }
+  .set-search-note[hidden] { display: none; }
+  .set-searching .auto-card, .set-searching .simple-hint { display: none; }
+  .search-miss { display: none !important; }
+  /* simple mode: a section with nothing but hidden expert cards disappears completely */
+  :host(.ui-simple) .set-section:not(:has(> .set-card:not(.expert-only), > .set-card.in-use)) { display: none; }
+
   /* ── Schedule editor ────────────────────────────────────────────────────── */
   .day-chips { display: flex; gap: 4px; flex-wrap: wrap; }
   .day-chip {
@@ -1469,9 +1663,10 @@ const STYLES = `
     color: var(--secondary-text-color);
   }
   .day-chip.selected { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-  .period-row { display: grid; grid-template-columns: 90px 90px 70px 60px 34px;
+  .period-row { display: grid; grid-template-columns: 92px 92px minmax(0, 1fr) 60px 34px;
                 gap: 5px; align-items: center; margin-bottom: 5px; }
-  .period-header { display: grid; grid-template-columns: 90px 90px 70px 60px 34px;
+  .period-row .form-select, .period-row .form-input { min-width: 0; }
+  .period-header { display: grid; grid-template-columns: 92px 92px minmax(0, 1fr) 60px 34px;
                    gap: 5px; font-size: 10px; font-weight: 700; color: var(--secondary-text-color);
                    margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
   .sched-block {
@@ -1493,6 +1688,44 @@ const STYLES = `
     color: var(--primary-text-color); font-size: 13px;
   }
   .curve-table input:focus { outline: none; border-color: var(--primary-color); }
+  .curve-table input.invalid { border-color: #e53935; }
+  .curve-table td { white-space: nowrap; }
+  .curve-table .curve-abs { border-color: rgba(255,152,0,.55); }
+  .curve-example { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; font-size: 13px; }
+  .curve-example label { font-weight: 600; }
+  .curve-example select { width: auto; max-width: 100%; }
+  .curve-narrow { display: none; }
+  @media (max-width: 500px) {
+    .curve-table th, .curve-table td { padding: 6px 3px; }
+    .curve-table input { width: 54px; padding: 5px 4px; }
+    .curve-wide { display: none; }
+    .curve-narrow { display: inline; }
+    .curve-abs-head { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  .curve-table input[readonly] { background: var(--secondary-background-color, #f5f5f5); color: var(--secondary-text-color); }
+  .curve-ref td { background: rgba(30,136,229,.05); }
+  .curve-ref-tag { font-size: 11px; color: #1e88e5; font-weight: 600; }
+  .curve-now { font-size: 13px; margin: 10px 0; }
+  .curve-steep {
+    margin: 10px 0; padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.45;
+    background: rgba(255,152,0,.10); border-left: 4px solid #fb8c00;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+  }
+  .curve-steep[hidden] { display: none; }
+  .curve-sim-hint { font-size: 12px; color: var(--secondary-text-color); margin: 0 0 12px; }
+  .curve-sim-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .curve-sim-row label { font-size: 13px; font-weight: 600; }
+  .curve-sim-row input[type=range] { flex: 1; min-width: 160px; accent-color: var(--primary-color); }
+  .curve-sim-val { font-size: 15px; font-weight: 700; min-width: 56px; text-align: right; }
+  .curve-sim-corr { font-size: 13px; color: var(--secondary-text-color); min-width: 110px; }
+  .curve-sim-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .curve-sim-room {
+    display: flex; align-items: baseline; gap: 8px; padding: 8px 10px; border-radius: 8px;
+    background: var(--secondary-background-color, #f5f5f5); border: 1px solid var(--divider-color, #e0e0e0); font-size: 13px;
+  }
+  .curve-sim-room > span:first-child { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .curve-sim-room strong { font-size: 15px; color: var(--primary-color); }
+  .curve-sim-note { font-size: 11px; color: var(--secondary-text-color); }
 
   /* ── Modal ──────────────────────────────────────────────────────────────── */
   .modal-backdrop {
@@ -1557,29 +1790,7 @@ const STYLES = `
     padding: 9px 13px; border-radius: 6px; font-size: 12px; margin-bottom: 14px;
     line-height: 1.5; color: var(--primary-text-color);
   }
-
-  /* ── Spinner ────────────────────────────────────────────────────────────── */
-  .spinner {
-    display: inline-block; width: 16px; height: 16px;
-    border: 2px solid var(--divider-color, #e0e0e0);
-    border-top-color: var(--primary-color); border-radius: 50%;
-    animation: spin 0.7s linear infinite; vertical-align: middle;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
   hr.divider { border: none; border-top: 1px solid var(--divider-color, #e0e0e0); margin: 14px 0; }
-
-  /* Quick mode chips (legacy, kept for compat) */
-  .mode-chips { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
-  .mode-chip {
-    padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
-    border: 1.5px solid var(--divider-color); cursor: pointer; transition: all 0.15s;
-    color: var(--secondary-text-color); background: transparent;
-    display: inline-flex; align-items: center; gap: 3px;
-  }
-  .mode-chip:hover { border-color: var(--primary-color); color: var(--primary-color); }
-  .mode-chip.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
-  .mode-chip.boost { border-color: #ff7043; color: #ff7043; }
-  .mode-chip.boost:hover, .mode-chip.boost.active { background: #ff7043; color: white; }
 
   /* ── Entity picker ──────────────────────────────────────────────────────── */
   .ep-wrap { position: relative; }
@@ -1629,8 +1840,18 @@ const STYLES = `
     .status-grid { grid-template-columns: repeat(2, 1fr); }
     .wx-tile { flex-direction: column; gap: 8px; }
     .wx-days { border-left: 0; padding-left: 0; border-top: 1px solid var(--divider-color, #e5e5e5); padding-top: 6px; }
-    .settings-grid, .settings-grid-2 { grid-template-columns: 1fr; }
-    .period-row, .period-header { grid-template-columns: 80px 80px 65px 55px 30px; gap: 4px; }
+    .settings-grid { grid-template-columns: 1fr; }
+    .set-search { flex: 1 1 100%; }
+    .set-section { scroll-margin-top: 150px; }
+    /* phone: two lines per period – "from to ✕" / "mode offset" (v3.0.0, was overflowing) */
+    .period-row, .period-header { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 56px; gap: 4px;
+      grid-template-areas: "s e x" "m m o"; }
+    .period-row { padding-bottom: 6px; border-bottom: 1px dashed var(--divider-color, #e0e0e0); }
+    .period-row > :nth-child(1), .period-header > :nth-child(1) { grid-area: s; }
+    .period-row > :nth-child(2), .period-header > :nth-child(2) { grid-area: e; }
+    .period-row > :nth-child(3), .period-header > :nth-child(3) { grid-area: m; }
+    .period-row > :nth-child(4), .period-header > :nth-child(4) { grid-area: o; }
+    .period-row > :nth-child(5), .period-header > :nth-child(5) { grid-area: x; }
     .btn { min-height: 42px; }
     .form-input, .form-select { min-height: 42px; font-size: 16px; }
     .card { padding: 12px 14px; }
@@ -1831,7 +2052,7 @@ class IHCPanel extends HTMLElement {
         </button>
         <span class="topbar-title">Intelligent Heating Control</span>
         <button class="ui-mode-toggle" id="ihc-ui-mode" title="Zwischen einfacher Ansicht und allen Einstellungen umschalten"></button>
-        <span class="topbar-version">v2.8.6</span>
+        <span class="topbar-version">v3.0.0</span>
       `;
       shadow.appendChild(topbar);
       // Einfach/Experte (v2.6): beginners only see what they need, tinkerers get everything
@@ -1843,6 +2064,7 @@ class IHCPanel extends HTMLElement {
       };
       paintModeBtn();
       modeBtn.addEventListener("click", () => {
+        if (!this._confirmLeaveSettings()) return;   // re-render would drop unsaved input
         this._setUiMode(this._uiMode() === "simple" ? "expert" : "simple");
         paintModeBtn();
         if (this._uiMode() === "simple" && ["analyse", "curve"].includes(this._activeTab)) {
@@ -1897,6 +2119,7 @@ class IHCPanel extends HTMLElement {
     // Tab switching – NO full re-render, only update active class + content
     panel.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("click", () => {
+        if (tab.dataset.tab !== this._activeTab && !this._confirmLeaveSettings()) return;
         this._activeTab = tab.dataset.tab;
         this._updateActiveTab();
         this._renderTabContent();
@@ -2074,7 +2297,8 @@ class IHCPanel extends HTMLElement {
   }
 
   _tr(text) {
-    if (!text || !/[A-Za-zÄÖÜäöüß]/.test(text)) return text;
+    // German UI = no translation (also for direct calls such as confirm(this._tr(...)))
+    if (!text || !this._i18nActive() || !/[A-Za-zÄÖÜäöüß]/.test(text)) return text;
     const m = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
     const lead = m[1], trail = m[3];
     const norm = m[2].replace(/\s+/g, " ");
@@ -2630,6 +2854,7 @@ class IHCPanel extends HTMLElement {
       heating_active:            sw  ? sw.state === "on" : (a.heating_active || false),
       system_mode:               (sel && SYSTEM_MODE_LABEL_TO_KEY[sel.state]) || a.system_mode || "—",
       curve_target:              ct  ? (isNaN(parseFloat(ct.state)) ? null : parseFloat(ct.state)) : null,
+      curve_correction:          ct && typeof ct.attributes?.weather_correction === "number" ? ct.attributes.weather_correction : null,
       outdoor_temp:              ot  ? (isNaN(parseFloat(ot.state)) ? null : parseFloat(ot.state)) : null,
       rooms_demanding:           a.rooms_demanding || 0,
       summer_mode:               a.summer_mode || false,
@@ -2665,6 +2890,7 @@ class IHCPanel extends HTMLElement {
       groups:                    a.groups || [],
       // v1.8 – Holiday calendar + Peak Shaving
       holiday_active:            a.holiday_active || false,
+      someone_home:              a.someone_home !== false,
       peak_shaving_active:       a.peak_shaving_active || false,
       // v1.8 – Hourly price forecast (from IHC Energie heute sensor)
       price_forecast:            ea.price_forecast || [],
@@ -2701,13 +2927,17 @@ class IHCPanel extends HTMLElement {
 
   // ── Service Calls ──────────────────────────────────────────────────────────
 
+  // v3.0.0: returns true on success, false after showing the error – callers toast
+  // "saved" only when it really was saved.
   async _callService(service, data) {
-    if (!this._hass) return;
+    if (!this._hass) return false;
     try {
       await this._hass.callService(DOMAIN, service, data);
+      return true;
     } catch (e) {
       console.error("IHC service error:", service, e);
       this._toast("❌ Fehler: " + (e.message || "Unbekannt"));
+      return false;
     }
   }
 
@@ -2898,7 +3128,7 @@ class IHCPanel extends HTMLElement {
         <input type="checkbox" class="presence-cb" value="${this._esc(id)}" ${ihcEsc(checked)} style="margin:0">
         ${dot}
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this._esc(label)}</span>
-        <span style="font-size:10px;color:var(--secondary-text-color);flex-shrink:0">${isHome ? "zuhause" : "weg"}</span>
+        <span style="font-size:10px;color:var(--secondary-text-color);flex-shrink:0">${!state ? "fehlt" : isHome ? "zuhause" : "weg"}</span>
       </label>`;
     };
 
@@ -2906,7 +3136,13 @@ class IHCPanel extends HTMLElement {
     const trackers = Object.keys(this._hass.states).filter(id => id.startsWith("device_tracker.")).sort();
     const booleans = Object.keys(this._hass.states).filter(id => id.startsWith("input_boolean.")).sort();
 
-    if (!persons.length && !trackers.length && !booleans.length)
+    // v3.0.0: entries that are configured but not listed above (other domains such as
+    // binary_sensor/group, or an entity that is missing right now) stay visible and
+    // ticked - before, saving the presence card silently dropped them.
+    const listed = new Set([...persons, ...trackers, ...booleans]);
+    const others = (currentEntities || []).filter(id => id && !listed.has(id));
+
+    if (!persons.length && !trackers.length && !booleans.length && !others.length)
       return "<em style='color:var(--secondary-text-color);font-size:12px'>Keine person.* / device_tracker.* Entitäten gefunden</em>";
 
     const section = (title, ids) => ids.length === 0 ? "" : `
@@ -2931,7 +3167,8 @@ class IHCPanel extends HTMLElement {
           </button>` : ""}`;
     }
 
-    return section("Personen", persons) + trackerBlock + section("Schalter (input_boolean)", booleans);
+    return section("Personen", persons) + trackerBlock + section("Schalter (input_boolean)", booleans)
+      + section("Weitere eingetragene", others);
   }
 
   /** Binds "+"-buttons that add entity rows to entity-list containers. */
@@ -3118,6 +3355,10 @@ class IHCPanel extends HTMLElement {
       "ha_schedule": "📅 HA Zeitplan",
       "ha_schedule_eco": "📅 HA Zeitplan (Eco)",
       "ha_schedule_sleep": "📅 HA Zeitplan (Schlaf)",
+      "ha_schedule_away": "📅 HA Zeitplan (Abwesend)",
+      "schedule_eco": "📅 Zeitplan (Eco)",
+      "schedule_sleep": "📅 Zeitplan (Schlaf)",
+      "schedule_away": "📅 Zeitplan (Abwesend)",
     };
 
     // Which system modes fully override room modes? (must be defined before roomCards map)
@@ -3438,7 +3679,7 @@ class IHCPanel extends HTMLElement {
           <div class="hero-label">Außen</div>
           <div class="hero-value" style="font-size:20px">
             ${g.outdoor_temp != null ? ihcEsc(g.outdoor_temp) + " °C" : "—"}
-            ${g.curve_target != null ? `<span style="font-size:13px;font-weight:400;color:var(--secondary-text-color);margin-left:4px" title="Heizkurven-Sollwert (→ TRV-Setpoint)">→ ${g.curve_target.toFixed(1)} °C</span>` : ""}
+            ${g.curve_correction != null ? `<span style="font-size:13px;font-weight:400;color:var(--secondary-text-color);margin-left:4px" title="Wetter-Korrektur: so viel wärmer (+) oder kühler (−) als ihre Wohlfühltemperatur heizen die Zimmer gerade">→ ${ihcEsc((g.curve_correction > 0 ? "+" : g.curve_correction < 0 ? "−" : "±") + Math.abs(g.curve_correction).toFixed(1))} K</span>` : ""}
           </div>
           ${g.efficiency_score != null ? `<div class="hero-sub">Effizienz: <strong style="color:${g.efficiency_score >= 80 ? "#66bb6a" : g.efficiency_score >= 50 ? "#ffa726" : "#ef5350"}">${g.efficiency_score.toFixed(0)} %</strong></div>` : ""}
         </div>
@@ -3770,7 +4011,7 @@ class IHCPanel extends HTMLElement {
          </div>`;
 
     const ROOM_MODES_SELECT = ["auto","comfort","eco","sleep","away","off","manual"].map(m =>
-      `<option value="${m}" ${room.room_mode === m ? "selected" : ""}>${ihcEsc(MODE_ICONS[m] || "")} ${ihcEsc(MODE_LABELS[m] || m)}</option>`
+      `<option value="${ihcEsc(m)}" ${room.room_mode === m ? "selected" : ""}>${ihcEsc(MODE_ICONS[m] || "")} ${ihcEsc(MODE_LABELS[m] || m)}</option>`
     ).join("");
 
     container.innerHTML = `
@@ -4663,9 +4904,14 @@ class IHCPanel extends HTMLElement {
     const schedules = this._editingSchedules[selId];
 
     const schedBlocks = schedules.map((sched, si) => {
-      const condEntity = sched.condition_entity || "";
-      const condState  = sched.condition_state  || "on";
       const schedName  = sched.name || "";
+      const condType   = this._conditionTypeOf(sched);
+      const condMet    = this._conditionMet(sched);
+      const roleBadge  = !condType ? ""
+        : `<span style="font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px;
+             background:${condMet ? "rgba(76,175,80,.18)" : "var(--secondary-background-color)"};
+             color:${condMet ? "#66bb6a" : "var(--secondary-text-color)"}">
+             ${sched.condition_replace ? "🔀 Plan-Variante" : "➕ Zusatz"} · ${condMet ? "gilt gerade" : "gilt gerade nicht"}</span>`;
       const dayChips = DAY_KEYS.map((key, i) =>
         `<span class="day-chip ${sched.days.includes(key) ? "selected" : ""}"
               data-sched="${ihcEsc(si)}" data-day="${key}">${ihcEsc(DAYS[i])}</span>`
@@ -4684,7 +4930,7 @@ class IHCPanel extends HTMLElement {
           `<option value="${ihcEsc(m.value)}" ${pMode === m.value ? "selected" : ""}>${ihcEsc(m.label)}</option>`
         ).join("");
         return `
-        <div class="period-row" style="grid-template-columns:80px 80px 1fr auto auto 30px">
+        <div class="period-row">
           <input type="time" class="form-input" value="${ihcEsc(p.start)}"
             data-sched="${ihcEsc(si)}" data-period="${ihcEsc(pi)}" data-field="start">
           <input type="time" class="form-input" value="${ihcEsc(p.end)}"
@@ -4698,7 +4944,7 @@ class IHCPanel extends HTMLElement {
           </div>
           <input type="number" class="form-input" value="${ihcEsc(p.offset ?? 0)}"
             step="0.5" min="-3" max="3"
-            data-sched="${ihcEsc(si)}" data-period="${ihcEsc(pi)}" data-field="offset" placeholder="±°C" style="width:55px">
+            data-sched="${ihcEsc(si)}" data-period="${ihcEsc(pi)}" data-field="offset" placeholder="±°C" title="Offset ±°C" style="width:100%">
           <button class="btn btn-danger btn-icon"
             data-action="del-period" data-sched="${ihcEsc(si)}" data-period="${ihcEsc(pi)}">✕</button>
         </div>`;
@@ -4706,34 +4952,25 @@ class IHCPanel extends HTMLElement {
       return `
         <div class="sched-block">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <strong style="font-size:14px">Gruppe ${ihcEsc(si + 1)}</strong>
+            <strong style="font-size:14px">Gruppe ${ihcEsc(si + 1)}${roleBadge}</strong>
             <button class="btn btn-danger" style="font-size:12px;padding:4px 10px"
               data-action="del-sched" data-sched="${ihcEsc(si)}">Gruppe löschen</button>
           </div>
           <div style="margin-bottom:8px">
             <div class="form-label" style="margin-bottom:4px">Name (optional)</div>
             <input type="text" class="form-input" style="width:100%"
-              placeholder="z.B. Winter, Gäste, Sommer…"
+              placeholder="z.B. Normal, Kids da, Gäste…"
               data-sched="${ihcEsc(si)}" data-sched-field="name" value="${ihcEsc(schedName)}">
           </div>
-          <div style="margin-bottom:10px;padding:8px 10px;background:var(--secondary-background-color);border-radius:6px;border:1px solid var(--divider-color)">
-            <div class="form-label" style="margin-bottom:6px">🔀 Bedingung (optional) — Gruppe nur aktiv wenn:</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-              <input type="text" class="form-input" style="flex:2;min-width:180px"
-                placeholder="input_boolean.winter_modus (leer = immer aktiv)"
-                data-sched="${ihcEsc(si)}" data-sched-field="condition_entity" value="${ihcEsc(condEntity)}"
-                data-ep-domains="input_boolean,binary_sensor,person,device_tracker,switch,sensor" autocomplete="off">
-              <span style="font-size:12px;color:var(--secondary-text-color);flex-shrink:0">Zustand =</span>
-              <input type="text" class="form-input" style="width:60px"
-                placeholder="on"
-                data-sched="${ihcEsc(si)}" data-sched-field="condition_state" value="${ihcEsc(condState)}">
-            </div>
+          <div class="sched-cond" data-sched="${ihcEsc(si)}" style="margin-bottom:10px;padding:8px 10px;background:var(--secondary-background-color);border-radius:6px;border:1px solid var(--divider-color)">
+            <div class="form-label" style="margin-bottom:6px">🔀 Wann gilt diese Gruppe?</div>
+            ${this._conditionEditorHtml(sched, "Plan-Variante: ersetzt an ihren Tagen den normalen Plan (sonst ergänzt sie ihn)")}
           </div>
           <div style="margin-bottom:12px">
             <div class="form-label" style="margin-bottom:6px">Aktive Tage:</div>
             <div class="day-chips">${dayChips}</div>
           </div>
-          <div class="period-header" style="grid-template-columns:80px 80px 1fr auto auto 30px">
+          <div class="period-header">
             <span>Von</span><span>Bis</span><span>Modus / Temp</span><span>Offset</span><span></span>
           </div>
           ${periodRows}
@@ -4772,17 +5009,34 @@ class IHCPanel extends HTMLElement {
     container.innerHTML = `${_sugHtml}${_copyHtml}
       <div class="card">
         <div class="info-box">
-          Modus wählt die Zimmer-Preset-Temperatur (Komfort / Eco / Schlaf / Abwesend).<br>
-          <strong>Manuell</strong> = eigene Temperatur eingeben.<br>
-          Außerhalb des Zeitplans: <strong>Raumtemperatur-Kurve + Zimmer-Offset</strong>
+          <div>Wähle pro Zeitraum einen Modus (Komfort / Eco / Schlaf / Abwesend): Dann gilt die
+          Temperatur dieses Zimmers, und IHC passt sie ans Wetter an. ✏️ Manuell = feste
+          Gradzahl, ohne Wetteranpassung.</div>
+          <div style="margin-top:6px">Eine Gruppe mit Bedingung (z. B. „Kids da“, Gäste, Kalender-Termin) gilt nur dann – als
+          Plan-Variante ersetzt sie an ihren Tagen den normalen Plan.</div>
+        </div>
+        ${(room.ha_schedules || []).length ? `<div class="info-box" style="margin-top:8px;border-color:#e65100">
+          ⚠️ Dieses Zimmer nutzt HA-Zeitpläne (unten). Solange welche eingetragen sind, wird dieser Wochenplan nicht verwendet.
+        </div>` : ""}
+        ${schedules.some(sc => (sc.periods || []).some(p => (p.mode || "manual") === "manual")) ? `<div class="form-hint" style="margin-top:8px">
+          💡 Zeiträume mit ✏️ Manuell heizen auf eine feste Gradzahl. Mit einem Modus folgen sie der Wohlfühltemperatur und dem Wetter.
+        </div>` : ""}
+        <div class="form-group" style="margin-top:10px">
+          <label class="form-label">🌙 Außerhalb der Heizzeiten</label>
+          <select class="form-select" id="sched-off-mode" style="width:100%;max-width:100%">
+            <option value="eco"   ${(room.ha_schedule_off_mode || "eco") === "eco"   ? "selected" : ""}>🌿 Eco-Temperatur</option>
+            <option value="sleep" ${(room.ha_schedule_off_mode || "eco") === "sleep" ? "selected" : ""}>🌙 Schlaf-Temperatur</option>
+            <option value="away"  ${(room.ha_schedule_off_mode || "eco") === "away"  ? "selected" : ""}>🚶 Abwesend-Temperatur</option>
+          </select>
+          <div class="form-hint">Gilt an Tagen, für die der Plan Zeiträume hat, zwischen den Zeiträumen. Tage ganz ohne Plan heizen auf die Wohlfühltemperatur.</div>
         </div>
         <div class="form-group" style="margin-top:10px">
           <label class="form-label">⚡ Vorlage übernehmen</label>
-          <select class="form-select" id="sched-template">
+          <select class="form-select" id="sched-template" style="width:100%;max-width:100%">
             <option value="">– Vorlage wählen (ersetzt den Plan unten) –</option>
             ${SCHEDULE_TEMPLATES.map(t => `<option value="${ihcEsc(t.id)}">${ihcEsc(t.label)}</option>`).join("")}
           </select>
-          <span class="form-hint">Danach nach Belieben anpassen und speichern. Außerhalb der Zeiten heizt IHC sparsam (Eco).</span>
+          <div class="form-hint">Danach nach Belieben anpassen und speichern.</div>
         </div>
         <div id="sched-editor">${schedBlocks || '<div style="color:var(--secondary-text-color);padding:8px">Noch kein Zeitplan – oben eine Vorlage wählen oder unten auf + Gruppe klicken.</div>'}</div>
         <div class="btn-row">
@@ -4837,7 +5091,7 @@ class IHCPanel extends HTMLElement {
       });
     });
 
-    // Schedule-level fields (name, condition_entity, condition_state)
+    // Schedule-level fields (name)
     container.querySelectorAll("[data-sched-field]").forEach(inp => {
       inp.addEventListener("input", () => {
         const si = parseInt(inp.dataset.sched, 10);
@@ -4845,9 +5099,10 @@ class IHCPanel extends HTMLElement {
         this._editingSchedules[selId][si][field] = inp.value.trim();
       });
     });
-    // Attach entity pickers for condition_entity fields
-    container.querySelectorAll("[data-sched-field='condition_entity']").forEach(inp => {
-      this._attachEntityPickers(inp.closest(".sched-block") || container);
+    // v3.0.0 – condition / plan variant per group
+    container.querySelectorAll(".sched-cond").forEach(box => {
+      const si = parseInt(box.dataset.sched, 10);
+      this._bindConditionEditor(box, cond => this._applyCondition(this._editingSchedules[selId][si], cond));
     });
 
     container.querySelectorAll("[data-action='del-period']").forEach(btn => {
@@ -4897,6 +5152,7 @@ class IHCPanel extends HTMLElement {
       await this._callService("update_room", {
         id: roomId,
         schedules: this._editingSchedules[selId],
+        ha_schedule_off_mode: container.querySelector("#sched-off-mode")?.value || "eco",
       });
       // Clear buffer so next open re-reads from saved HA state
       delete this._editingSchedules[selId];
@@ -4914,16 +5170,16 @@ class IHCPanel extends HTMLElement {
       const schedState = this._hass?.states[s.entity];
       const schedOn = schedState?.state === "on";
       const condEntity = s.condition_entity || "";
-      const condExpected = s.condition_state || "on";
-      const condMet = !condEntity || (this._hass?.states[condEntity]?.state === condExpected);
+      const condRes = this._conditionMet(s);
+      const condMet = condRes !== false;
       const isWinning = schedOn && condMet && s.entity === activeSchedEntity;
       const condState = condEntity ? this._hass?.states[condEntity]?.state : null;
 
       const schedDot = schedOn
         ? `<span style="color:#66bb6a;font-weight:700">● AN</span>`
         : `<span style="color:#9e9e9e">● AUS</span>`;
-      const condBadge = condEntity
-        ? `<span style="font-size:11px;color:${condMet ? "#66bb6a" : "#ef5350"}">${condMet ? "✅" : "❌"} ${this._esc(condEntity.split(".")[1])} = ${this._esc(condExpected)} <span style="opacity:.6">(ist: ${this._esc(condState ?? "?")})</span></span>`
+      const condBadge = condRes !== null
+        ? `<span style="font-size:11px;color:${condMet ? "#66bb6a" : "#ef5350"}">${condMet ? "✅" : "❌"} <span>${this._esc(this._conditionLabel(s))}</span>${condState != null ? ` <span style="opacity:.6">(ist: ${this._esc(condState)})</span>` : ""}${s.condition_replace ? "<span> · 🔀 Plan-Variante</span>" : ""}</span>`
         : `<span style="font-size:11px;color:var(--secondary-text-color)">Immer aktiv</span>`;
       const winBadge = isWinning
         ? `<span style="background:#1b5e20;color:#a5d6a7;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:700;margin-left:6px">▶ AKTIV</span>`
@@ -4964,7 +5220,7 @@ class IHCPanel extends HTMLElement {
       </p>
       ${haStatusSection}
       <div class="settings-item" style="margin-bottom:14px">
-        <label style="font-weight:600">Fallback wenn kein HA-Zeitplan aktiv</label>
+        <label style="font-weight:600">Außerhalb der Heizzeiten (kein HA-Zeitplan an)</label>
         <select class="form-select" id="rs-ha-sched-off-mode" style="margin-top:4px">
           <option value="eco"   ${(room.ha_schedule_off_mode || 'eco') === 'eco'   ? 'selected' : ''}>🌿 Eco-Temperatur</option>
           <option value="sleep" ${(room.ha_schedule_off_mode || 'eco') === 'sleep' ? 'selected' : ''}>🌙 Schlaf-Temperatur</option>
@@ -4978,7 +5234,7 @@ class IHCPanel extends HTMLElement {
         </summary>
         <div style="margin-top:10px">
           <div style="font-size:11px;color:var(--secondary-text-color);margin-bottom:6px">
-            Entität (schedule.*) + Modus · Zeile 2: Bedingung + Zustand (optional)
+            Entität (schedule.*) + Modus · darunter: wann dieser Zeitplan gilt
           </div>
           <div id="rs-ha-sched-list"></div>
           <div class="btn-row" style="margin-top:10px;flex-wrap:wrap;gap:6px">
@@ -5011,44 +5267,73 @@ class IHCPanel extends HTMLElement {
   _renderRoomCalendarInline(room, container) {
     const HOURS = Array.from({ length: 24 }, (_, h) => h);
     const tempToColor = (temp) => {
-      if (temp === null) return "var(--secondary-background-color, #f5f5f5)";
+      if (temp == null || isNaN(temp)) return "var(--secondary-background-color, #f5f5f5)";
       const lo = 14, hi = 24;
       const t = Math.max(0, Math.min(1, (temp - lo) / (hi - lo)));
       return `rgb(${Math.round(30 + t * 200)},${Math.round(100 - t * 60)},${Math.round(200 - t * 180)})`;
     };
-    const buildGrid = (scheds, def = null) => DAY_KEYS.map(dayKey =>
-      HOURS.map(hour => {
-        const timeMin = hour * 60;
-        for (const s of scheds) {
-          if (!s.days?.includes(dayKey)) continue;
-          for (const p of (s.periods || [])) {
-            const [sh, sm] = (p.start || "0:0").split(":").map(Number);
-            const [eh, em] = (p.end   || "0:0").split(":").map(Number);
-            const sMin = sh * 60 + sm, eMin = eh * 60 + em;
-            const in_ = sMin <= eMin ? (timeMin >= sMin && timeMin < eMin) : (timeMin >= sMin || timeMin < eMin);
-            if (in_) return p.temperature ?? def;
-          }
-        }
-        return null;
-      })
-    );
-    // Check if a schedule group's condition is currently met (client-side)
-    const isGroupActive = (sched) => {
-      const condEntity = sched.condition_entity || "";
-      if (!condEntity) return true;
-      const state = this._hass?.states[condEntity];
-      const expected = sched.condition_state || "on";
-      return state && state.state === expected;
+    // v3.0.0 – same rules as the backend: a mode period shows the room's temperature for that
+    // mode (weather-adjusted), plan variants replace the normal plan per day, an overnight
+    // period's tail belongs to the day it started, gaps on a planned day show the
+    // "Außerhalb der Heizzeiten" temperature.
+    // Without the backend's *_temp_eff values (older backend, first seconds after a
+    // restart) a mode period shows its mode instead of a made-up temperature: the stored
+    // "temperature" of a mode period is stale, and 0 °C was shown before.
+    const modeTemp = (m) => {
+      const t = { comfort: room.comfort_temp_eff ?? room.comfort_temp, eco: room.eco_temp_eff,
+                  sleep: room.sleep_temp_eff, away: room.away_temp_eff }[m];
+      return t != null ? Math.round(t * 10) / 10 : null;
     };
-
+    const periodTemp = (p) => {
+      const m = p.mode || "manual";
+      if (m === "manual") return p.temperature ?? null;
+      const t = modeTemp(m);
+      if (t == null) return { mode: m };
+      return Math.round((t + (parseFloat(p.offset) || 0)) * 10) / 10;
+    };
+    const offTemp = modeTemp(room.ha_schedule_off_mode || "eco");
+    const span = (p) => {
+      const [sh, sm] = (p.start || "0:0").split(":").map(Number);
+      const [eh, em] = (p.end   || "0:0").split(":").map(Number);
+      return [sh * 60 + sm, eh * 60 + em];
+    };
+    // `tails` = the groups that applied the day before: last night's part of an overnight
+    // period comes from them (backend: ScheduleManager tail_schedules). null = same list.
+    const cellTemp = (scheds, di, timeMin, tails = null) => {
+      const dayKey = DAY_KEYS[di], prevKey = DAY_KEYS[(di + 6) % 7];
+      for (const s of scheds) {
+        const days = s.days || [];
+        for (const p of (s.periods || [])) {
+          const [sMin, eMin] = span(p);
+          const in_ = sMin <= eMin
+            ? (days.includes(dayKey) && timeMin >= sMin && timeMin < eMin)
+            : ((days.includes(dayKey) && timeMin >= sMin) || (!tails && days.includes(prevKey) && timeMin < eMin));
+          if (in_) return periodTemp(p);
+        }
+      }
+      for (const s of (tails || [])) {
+        for (const p of (s.periods || [])) {
+          const [sMin, eMin] = span(p);
+          if (sMin > eMin && timeMin < eMin && (s.days || []).includes(prevKey)) return periodTemp(p);
+        }
+      }
+      return null;
+    };
     const allScheds = room.schedules || [];
-    // Active groups (condition met or no condition) → shown with temperature color
-    const activeScheds = allScheds.filter(s => isGroupActive(s));
-    // Inactive conditional groups → shown muted
-    const inactiveScheds = allScheds.filter(s => !isGroupActive(s));
-
-    const ihcGrid        = buildGrid(activeScheds);
-    const ihcGridInactive = buildGrid(inactiveScheds);
+    const pickedFor = DAY_KEYS.map((_, di) => this._pickScheduleGroups(allScheds, di));
+    const ihcGrid = DAY_KEYS.map((dayKey, di) => {
+      const covered = pickedFor[di].some(s => (s.days || []).includes(dayKey) && (s.periods || []).length);
+      return HOURS.map(h => {
+        const t = cellTemp(pickedFor[di], di, h * 60, pickedFor[(di + 6) % 7]);
+        return t != null ? t : (covered ? { off: offTemp } : null);
+      });
+    });
+    // Groups that do not apply on that day (condition not met / replaced by a variant) → muted
+    const ihcGridInactive = DAY_KEYS.map((_, di) => {
+      const picked = new Set(pickedFor[di]);
+      return HOURS.map(h => cellTemp(allScheds.filter(s => !picked.has(s)), di, h * 60));
+    });
+    const isGroupActive = (sched) => this._conditionMet(sched) !== false;
 
     const cols = HOURS.map((_, h) =>
       `<div style="font-size:9px;text-align:center;color:var(--secondary-text-color);width:${100/24}%;min-width:0">${h % 3 === 0 ? ihcEsc(h) + "h" : ""}</div>`
@@ -5081,7 +5366,15 @@ class IHCPanel extends HTMLElement {
         const valInactive = ihcGridInactive[di][h];
         const haActive    = haGrids.find(hg => hg.grid[di][h] != null);
         let bg, label = "", opacity = "1";
-        if (val != null) {
+        const isOff = val != null && typeof val === "object" && "off" in val;
+        const isMode = val != null && typeof val === "object" && !!val.mode;
+        const fmt = (v) => typeof v === "object" ? (HA_MODE_STYLE[v.mode] || HA_MODE_STYLE.comfort).label : `${v} °C`;
+        if (isOff) {
+          bg = tempToColor(val.off); opacity = "0.45";
+        } else if (isMode) {
+          const s = HA_MODE_STYLE[val.mode] || HA_MODE_STYLE.comfort;
+          bg = s.color; label = s.label[0];
+        } else if (val != null) {
           bg = tempToColor(val); label = val;
         } else if (valInactive != null) {
           bg = "rgba(128,128,128,0.2)"; label = ""; opacity = "0.6";
@@ -5091,7 +5384,9 @@ class IHCPanel extends HTMLElement {
         } else {
           bg = "var(--secondary-background-color, #f5f5f5)";
         }
-        const title = val != null ? `${val} °C` : valInactive != null ? `${valInactive} °C (Bedingung nicht erfüllt)` : haActive ? `HA: ${haActive.entityId} → ${haActive.mode}` : "—";
+        const title = isOff ? (val.off != null ? `${val.off} °C (außerhalb der Heizzeiten)` : "Außerhalb der Heizzeiten")
+          : val != null ? fmt(val) : valInactive != null ? `${fmt(valInactive)} (Bedingung nicht erfüllt)`
+          : haActive ? `HA: ${haActive.entityId} → ${haActive.mode}` : "—";
         return `<div title="${ihcEsc(title)}" style="flex:1;height:22px;background:${ihcEsc(bg)};opacity:${ihcEsc(opacity)};border-radius:2px;margin:1px;display:flex;align-items:center;justify-content:center;font-size:8px;color:rgba(0,0,0,0.55);font-weight:600">${ihcEsc(label)}</div>`;
       }).join("");
       return `<div style="display:flex;align-items:center;gap:0;margin-bottom:1px">
@@ -5107,8 +5402,8 @@ class IHCPanel extends HTMLElement {
         ${allScheds.map((s, i) => {
           const active = isGroupActive(s);
           const name = s.name || `Gruppe ${ihcEsc(i + 1)}`;
-          const cond = s.condition_entity
-            ? `<span style="font-size:10px;color:${active ? "#66bb6a" : "#9e9e9e"}">${active ? "✓" : "✗"} ${ihcEsc(s.condition_entity)} = ${ihcEsc(s.condition_state || "on")}</span>`
+          const cond = this._conditionTypeOf(s)
+            ? `<span style="font-size:10px;color:${active ? "#66bb6a" : "#9e9e9e"}">${active ? "✓" : "✗"} <span>${ihcEsc(this._conditionLabel(s))}</span>${s.condition_replace ? "<span> · 🔀 Plan-Variante</span>" : ""}</span>`
             : `<span style="font-size:10px;color:#66bb6a">Immer aktiv</span>`;
           return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;opacity:${active ? "1" : "0.55"}">
             <span style="font-size:11px;font-weight:600">${this._esc(name)}</span>
@@ -5183,11 +5478,12 @@ class IHCPanel extends HTMLElement {
         let blocks;
         try { blocks = JSON.parse(btn.dataset.blocks); } catch { return; }
         if (!blocks.length) return;
-        const tempStr = prompt(`Temperatur für importierte Blöcke (°C)?\nLeer = 21°C`, "21");
-        const temperature = parseFloat(tempStr) || 21;
+        // v3.0.0 – import with the HA schedule's own mode (comfort/eco/…), not a fixed
+        // temperature: the blocks then follow the room's Wohlfühltemperatur and the weather
+        const mode = ((room.ha_schedules || []).find(h => h.entity === btn.dataset.entity) || {}).mode || "comfort";
         const schedules = blocks.map(b => ({
           days: b.days,
-          periods: (b.periods || []).map(p => ({ start: p.start, end: p.end, temperature, offset: 0 })),
+          periods: (b.periods || []).map(p => ({ start: p.start, end: p.end, mode, temperature: 21.0, offset: 0 })),
         }));
         await this._callService("update_room", { id: roomId, schedules });
         this._toast(`✓ Importiert – prüfe Tab Zeitplan`);
@@ -5684,10 +5980,11 @@ class IHCPanel extends HTMLElement {
               <label>Zimmer mit Anforderung</label>
               <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${ihcEsc(g.rooms_demanding)}</div>
             </div>
-            ${g.curve_target != null ? `
+            ${g.curve_correction != null ? `
             <div class="settings-item">
-              <label>Raumtemperatur-Kurve Zieltemperatur</label>
-              <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${g.curve_target.toFixed(1)} °C</div>
+              <label>Wetter-Korrektur (Raumtemperatur-Kurve)</label>
+              <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${ihcEsc((g.curve_correction > 0 ? "+" : g.curve_correction < 0 ? "−" : "±") + Math.abs(g.curve_correction).toFixed(1))} K</div>
+              <span class="form-hint">auf die Wohlfühltemperatur jedes Zimmers · 0 bei 10 °C draußen</span>
             </div>` : ""}
             ${g.solar_power != null ? `
             <div class="settings-item">
@@ -6185,7 +6482,12 @@ class IHCPanel extends HTMLElement {
 /**
  * 05_tab_settings.js
  * IHC Frontend – Settings Tab
- * Contains: _renderSettings
+ * Contains: _renderSettings, _initSettingsUx, _settingsSaved, _confirmLeaveSettings,
+ *           _renderGroupsSection, _showGroupEditModal
+ *
+ * v3.0.0 – sorted into sections (Grundlagen, Heizsaison, Alltag, Komfort, Sparen & Energie,
+ * Technik, Sicherung) with quick navigation, search and an "unsaved changes" bar. Every
+ * card is a <details class="ihc-card set-card"> with exactly one .card-save button.
  */
   _renderSettings(content) {
     const dem = this._stSuffix("sensor", "ihc_gesamtanforderung") || { attributes: {} };
@@ -6196,6 +6498,7 @@ class IHCPanel extends HTMLElement {
     // Helpers: show badge in summary when a section has an active state
     const activeBadge = (label, cls = "") => `<span class="ihc-card-badge ${cls}">${label}</span>`;
     const hasEnergy = !!(a.solar_entity || a.energy_price_entity);
+    const hasCovers = Object.values(this._getRoomData()).some(r => (r.cover_entities || []).length > 0);
 
     // v2.6 – plain-language status of every automatic fallback, so people with few
     // sensors see what IHC already does for them, and what an extra sensor would add.
@@ -6210,8 +6513,8 @@ class IHCPanel extends HTMLElement {
         <div class="card-title">🤖 Was IHC automatisch macht</div>
         <div class="auto-row"><span>🌡️ Außentemperatur</span><span>${outdoorTxt}</span></div>
         <div class="auto-row"><span>🌦️ Wettervorhersage</span><span>${g.weather_entity_effective ? `<b>${this._esc(this._friendly(g.weather_entity_effective))}</b> – für Kälteprognose &amp; Frühstart` : "keine Wetter-Entität gefunden"}</span></div>
-        <div class="auto-row"><span>🪟 Fenster ohne Sensor</span><span>${g.window_auto_detect_enabled ? "werden am Temperatursturz erkannt ✓" : "nicht erkannt (unten unter Temperaturen einschaltbar)"}</span></div>
-        <div class="auto-row"><span>♨️ Restwärme</span><span>${g.afterheat_enabled ? "wird pro Zimmer gelernt – Ventil schließt früher ✓" : "aus (unten unter Temperaturen einschaltbar)"}</span></div>
+        <div class="auto-row"><span>🪟 Fenster ohne Sensor</span><span>${g.window_auto_detect_enabled ? "werden am Temperatursturz erkannt ✓" : "nicht erkannt (einschaltbar unter Alltag → Fenster)"}</span></div>
+        <div class="auto-row"><span>♨️ Restwärme</span><span>${g.afterheat_enabled ? "wird pro Zimmer gelernt – Ventil schließt früher ✓" : "aus (einschaltbar unter Sparen → Heizkosten sparen)"}</span></div>
         <div class="auto-row"><span>🍂 Heizperiode</span><span>${a.heating_period_entity ? "per eigenem Schalter gesteuert" : (a.heating_period_auto_enabled !== false ? "startet/endet automatisch nach Außentemperatur ✓" : "immer aktiv")}</span></div>
         <div class="auto-row"><span>🚶 Abwesenheit</span><span>${(() => {
           const eff = a.presence_entities_effective || [];
@@ -6223,1304 +6526,1357 @@ class IHCPanel extends HTMLElement {
       </div>`;
 
     const saving = parseFloat(a.saving_offset ?? 0) || 0;
-    const savingCard = `
-      <div class="card">
-        <div class="card-title">💶 Heizkosten sparen</div>
-        <div class="settings-item">
-          <label>Spar-Regler: alle Wohlfühltemperaturen absenken um</label>
-          <div class="comfort-pick">
-            <input type="range" id="saving-offset" min="0" max="3" step="0.5" value="${ihcEsc(saving)}">
-            <span id="saving-offset-val">${saving.toFixed(1)} °C</span>
-          </div>
-          <span class="form-hint"><span id="saving-offset-est">${saving > 0 ? `≈ ${Math.round(saving * 6)} % weniger Heizenergie.` : "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie."}</span> Frostschutz, Abwesend, Urlaub und manuell eingestellte Werte bleiben unverändert.</span>
-        </div>
-        <div class="settings-grid" style="margin-top:8px">
-          <div class="settings-item">
-            <label>🪟 Erinnern, wenn ein Fenster länger offen ist (min)</label>
-            <input type="number" class="form-input" id="window-reminder-minutes" min="0" max="120" step="5" value="${ihcEsc(a.window_reminder_minutes ?? 15)}">
-            <span class="form-hint">Nur bei unter 15 °C draußen. 0 = aus. Löst auch das Event <code>intelligent_heating_control_window_open_too_long</code> für eigene Automationen aus.</span>
-          </div>
-          <div class="settings-item">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
-              <input type="checkbox" id="presence-auto-persons" ${a.presence_auto_persons !== false ? "checked" : ""}>
-              🚶 Abwesenheit automatisch aus HA-Personen
-            </label>
-            <span class="form-hint">Nur wenn unter „Anwesenheitserkennung“ nichts eingetragen ist.</span>
-          </div>
-          <div class="settings-item">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
-              <input type="checkbox" id="monthly-report" ${a.monthly_report_enabled !== false ? "checked" : ""}>
-              📬 Monatsbericht
-            </label>
-            <span class="form-hint">Am Monatsanfang eine Benachrichtigung: Verbrauch, Vergleich zum Vormonat, was IHC gespart hat und Hinweise.</span>
-          </div>
-          <div class="settings-item">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
-              <input type="checkbox" id="weekly-report" ${a.weekly_report_enabled ? "checked" : ""}>
-              🗓 Wochenbericht
-            </label>
-            <span class="form-hint">Montags kurz: Verbrauch, gespart, feuchte Zimmer, wie oft von Hand verstellt.</span>
-          </div>
-          <div class="settings-item">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
-              <input type="checkbox" id="solar-gain-forecast" ${a.solar_gain_forecast_enabled ? "checked" : ""}>
-              ☀️ Sonnenprognose
-            </label>
-            <span class="form-hint">An sonnigen Tagen heizen Zimmer mit Fensterausrichtung kurz bevor die Sonne kommt etwas weniger – die Sonne heizt gratis.</span>
-          </div>
-          <div class="settings-item expert-only">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
-              <input type="checkbox" id="outdoor-running-mean" ${a.outdoor_running_mean_enabled ? "checked" : ""}>
-              🌡 Gedämpfte Außentemperatur (EN 16798)
-            </label>
-            <span class="form-hint">Raumtemperatur-Kurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel${a.outdoor_running_mean != null ? ` (gerade ${ihcEsc(a.outdoor_running_mean)} °C)` : ""} – ein kalter Abend dreht nicht gleich alles hoch.</span>
-          </div>
-          <div class="settings-item expert-only">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
-              <input type="checkbox" id="setback-limit" ${a.setback_limit_enabled ? "checked" : ""}>
-              📉 Absenkung automatisch begrenzen
-            </label>
-            <span class="form-hint">Eco/Schlafen nie tiefer als das Zimmer nachts sinnvoll abkühlt – bei Wärmepumpe höchstens 2 °C. Empfehlung je Zimmer: Status → Raumphysik.</span>
-          </div>
-          <div class="settings-item expert-only">
-            <label>Sonnenprognose – Absenkung (°C)</label>
-            <input type="number" class="form-input" id="solar-gain-offset" value="${ihcEsc(a.solar_gain_offset ?? 1)}" step="0.5" min="0.5" max="4">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px">
-              <input type="checkbox" id="solar-gain-partly" ${a.solar_gain_include_partly ? "checked" : ""}> auch bei „teils bewölkt“
-            </label>
-          </div>
-        </div>
-        <div class="btn-row"><button class="btn btn-primary" id="save-saving">💾 Speichern</button></div>
-      </div>
-      <div class="card expert-only${a.load_shed_limit_w > 0 ? " in-use" : ""}">
-        <div class="card-title">⚡ Lastabwurf</div>
-        <div class="form-hint" style="margin-bottom:8px">Für elektrische Heizung (Wärmepumpe, Heizstab, Infrarot): Überschreitet die Hausleistung die Grenze, nimmt IHC alle Zimmer kurz etwas zurück – bis die Leistung wieder unter 90 % liegt.${a.load_shed_active ? " <strong>Gerade aktiv.</strong>" : ""}</div>
-        <div class="settings-grid">
-          <div class="settings-item">
-            <label>Leistungssensor (W oder kW)</label>
-            <input type="text" class="form-input" id="load-shed-entity" value="${ihcEsc(a.load_shed_power_entity || "")}" placeholder="sensor.hausleistung" data-ep-domains="sensor" autocomplete="off">
-          </div>
-          <div class="settings-item">
-            <label>Grenze (W, 0 = aus)</label>
-            <input type="number" class="form-input" id="load-shed-limit" value="${ihcEsc(a.load_shed_limit_w ?? 0)}" step="100" min="0" max="50000">
-          </div>
-          <div class="settings-item">
-            <label>Absenkung (°C)</label>
-            <input type="number" class="form-input" id="load-shed-offset" value="${ihcEsc(a.load_shed_offset ?? 2)}" step="0.5" min="0.5" max="5">
-          </div>
-        </div>
-        <div class="btn-row"><button class="btn btn-primary" id="save-load-shed">💾 Speichern</button></div>
-      </div>
-      <div class="card expert-only${a.min_flow_room ? " in-use" : ""}">
-        <div class="card-title">🔧 Durchfluss-Zimmer (Wärmepumpe)</div>
-        <div class="form-hint" style="margin-bottom:8px">Wärmepumpen (Abtauen) und viele Kessel brauchen immer etwas Wasserdurchfluss. Heizt gerade kein Zimmer, hält IHC das Ventil in diesem Zimmer leicht offen – am besten ein Raum, in dem etwas mehr Wärme nicht stört (Flur, Bad). Hat die Anlage einen Pufferspeicher oder ein Überströmventil, ist das nicht nötig.</div>
-        <div class="settings-grid">
-          <div class="settings-item">
-            <label>Zimmer</label>
-            <select class="form-select" id="min-flow-room">
-              <option value="">– aus –</option>
-              ${Object.values(this._getRoomData()).map(r => `<option value="${ihcEsc(r.room_id)}" ${a.min_flow_room === r.room_id ? "selected" : ""}>${ihcEsc(r.name)}</option>`).join("")}
-            </select>
-          </div>
-        </div>
-        <div class="btn-row"><button class="btn btn-primary" id="save-min-flow">💾 Speichern</button></div>
-      </div>`;
-
     // v2.6 – Komfort
     const persons = Object.keys(this._hass?.states || {}).filter(e => e.startsWith("person.")).sort();
     const prefs = Array.isArray(a.person_preferences) ? a.person_preferences : [];
     const prefOffset = p => { const f = prefs.find(x => x.person === p); return f ? Number(f.offset) || 0 : 0; };
     const alarms = a.wakeup_alarm_entities_effective || [];
-    const comfortCard = `
-      <div class="card">
-        <div class="card-title">🛋️ Komfort</div>
-        <div class="settings-grid">
-          <div class="settings-item">
-            <label>⏰ Warm aufwachen – so lange vor dem Wecker heizen (min)</label>
-            <input type="number" class="form-input" id="wakeup-preheat" min="0" max="180" step="5" value="${ihcEsc(a.wakeup_preheat_minutes ?? 30)}">
-          </div>
-          <div class="settings-item">
-            <label>… und danach warm halten (min)</label>
-            <input type="number" class="form-input" id="wakeup-comfort" min="0" max="240" step="5" value="${ihcEsc(a.wakeup_comfort_minutes ?? 60)}">
-          </div>
-        </div>
-        <span class="form-hint">${alarms.length
-          ? `Gefundene Wecker: ${alarms.map(e => this._esc(this._friendly(e))).join(", ")}. Pro Zimmer einschalten unter Zimmer → ⚙️ Einstellungen → Warm aufwachen.`
-          : "Kein Handy-Wecker gefunden – in der Home-Assistant-App den Sensor „Nächster Wecker“ aktivieren."}</span>
-        <hr class="divider">
-        <div class="settings-item">
-          <label>🧑‍🤝‍🧑 Wärmeempfinden pro Person (°C)</label>
-          ${persons.length ? persons.map(p => `
-            <div class="entity-row" style="margin-top:4px">
-              <span style="flex:1">${this._esc(this._friendly(p))}</span>
-              <input type="number" class="form-input person-pref" data-person="${this._esc(p)}" min="-3" max="3" step="0.5" value="${prefOffset(p)}" style="max-width:90px">
-            </div>`).join("") : `<span class="form-hint">Keine Personen in Home Assistant angelegt.</span>`}
-          <span class="form-hint">z. B. +1 = mag es 1 °C wärmer. Es gilt der Durchschnitt aller, die gerade zu Hause sind. Frostschutz, Abwesend und manuelle Werte bleiben unverändert.</span>
-        </div>
-        <hr class="divider">
-        <div class="settings-grid">
-          <div class="settings-item">
-            <label>🥶/🥵 „Mir ist kalt/warm“ wirkt für (min)</label>
-            <input type="number" class="form-input" id="feel-duration" min="15" max="480" step="15" value="${ihcEsc(a.feel_duration_minutes ?? 120)}">
-          </div>
-          <div class="settings-item">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
-              <input type="checkbox" id="feel-learning" ${a.feel_learning_enabled !== false ? "checked" : ""}>
-              🧠 Daraus lernen
-            </label>
-            <span class="form-hint">Wer mehrmals zur gleichen Tageszeit friert, bekommt dann dauerhaft etwas mehr Wärme (max. ±1,5 °C).</span>
-          </div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="save-comfort">💾 Speichern</button>
-          <button class="btn btn-secondary" id="reset-comfort-learning">🧠 Gelerntes zurücksetzen</button>
-        </div>
-      </div>`;
-
     const systems = [["gas", "🔥 Gas"], ["oil", "🛢️ Öl"], ["pellets", "🪵 Pellets"], ["heatpump", "♨️ Wärmepumpe"], ["district", "🏙️ Fernwärme"], ["electric", "⚡ Strom direkt"]];
-    const heatingCard = `
-      <div class="card">
-        <div class="card-title">🔥 Meine Heizung</div>
-        <div class="settings-grid">
-          <div class="settings-item">
-            <label>Heizungsart</label>
-            <select class="form-select" id="heating-system">
-              ${systems.map(([v, l]) => `<option value="${ihcEsc(v)}" ${(a.heating_system || "gas") === v ? "selected" : ""}>${l}</option>`).join("")}
-            </select>
-            <span class="form-hint">Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).${g.flow_temp_now != null ? ` Vorlauf jetzt geschätzt: ${ihcEsc(g.flow_temp_now)} °C.` : ""}</span>
-          </div>
-          <div class="settings-item expert-only">
-            <label>Wirkungsgrad bzw. JAZ (0 = automatisch)</label>
-            <input type="number" class="form-input" id="heating-efficiency" min="0" max="7" step="0.05" value="${ihcEsc(a.heating_efficiency ?? 0)}">
-            <span class="form-hint">Gas ≈ 0,92 · Öl ≈ 0,88 · Wärmepumpe: Jahresarbeitszahl (z. B. 3,5)</span>
-          </div>
-          <div class="settings-item expert-only">
-            <label>Vorlauftemperatur bei −12 °C außen (0 = automatisch)</label>
-            <input type="number" class="form-input" id="design-flow-temp" min="0" max="90" step="1" value="${ihcEsc(a.design_flow_temp ?? 0)}">
-          </div>
-          <div class="settings-item expert-only">
-            <label>Vorlauf-Sensor (optional)</label>
-            <input type="text" class="form-input" id="flow-temp-sensor" value="${this._esc(a.flow_temp_sensor || "")}" data-ep-domains="sensor" autocomplete="off">
-          </div>
-          <div class="settings-item">
-            <label>Echter Zähler (optional)</label>
-            <input type="text" class="form-input" id="energy-meter-entity" value="${this._esc(a.energy_meter_entity || "")}" placeholder="sensor.gaszaehler" data-ep-domains="sensor" autocomplete="off">
-            <span class="form-hint">Gaszähler (m³ oder kWh), Wärmemengen- oder Wärmepumpen-Stromzähler. IHC gleicht seine Zimmer-Schätzung täglich daran an${a.energy_calibration_factor && a.energy_calibration_factor !== 1 ? ` (aktuell × ${ihcEsc(a.energy_calibration_factor)})` : ""}. Hinweis: Zählt der Zähler Warmwasser mit, wird das anteilig den Zimmern zugerechnet.</span>
-          </div>
-        </div>
-        <div class="btn-row"><button class="btn btn-primary" id="save-heating">💾 Speichern</button></div>
-      </div>`;
 
     content.innerHTML = `
+      <div class="set-nav">
+        <input type="search" class="form-input set-search" id="set-search" placeholder="🔎 Einstellung suchen …" autocomplete="off" aria-label="Einstellung suchen">
+        <div class="set-chips">
+          <button class="set-chip" data-sec="sec-basics">🏠 Grundlagen</button>
+          <button class="set-chip" data-sec="sec-season">🍂 Heizsaison</button>
+          <button class="set-chip" data-sec="sec-daily">🏡 Alltag</button>
+          <button class="set-chip" data-sec="sec-comfort">🛋️ Komfort</button>
+          <button class="set-chip" data-sec="sec-energy">💶 Sparen &amp; Energie</button>
+          <button class="set-chip" data-sec="sec-tech">🔧 Technik</button>
+          <button class="set-chip" data-sec="sec-backup">💾 Sicherung</button>
+        </div>
+      </div>
+      <div class="set-search-note" id="set-search-empty" hidden>Keine passende Einstellung gefunden.</div>
+      <div class="set-search-note" id="set-search-more" hidden>Weitere Treffer in der Expertenansicht – oben rechts auf 🛠️ Experte umschalten.</div>
       ${autoCard}
-      ${heatingCard}
-      ${comfortCard}
-      ${savingCard}
-      <div class="simple-hint">🧩 Einfache Ansicht: Profi-Funktionen (Energiepreise, Solar, Kalkschutz, Kessel-Relais …) sind ausgeblendet – oben rechts auf <b>🛠️ Experte</b> umschalten.</div>
-      <!-- ── System-Hardware ─────────────────────────────── -->
-      <details class="ihc-card" open>
-        <summary>
-          <span class="ihc-card-title">🔧 Hardware &amp; Steuerung</span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Außentemperatur-Sensor</label>
-              <input type="text" class="form-input" id="outdoor-sensor"
-                placeholder="sensor.aussensensor"
-                value="${ihcEsc(a.outdoor_temp_sensor ?? '')}" data-ep-domains="sensor" autocomplete="off">
-              <span class="form-hint">Für Raumtemperatur-Kurve, Sommerautomatik und Heizperiode. <b>Leer lassen geht auch:</b> dann nimmt IHC automatisch die Temperatur aus der Wettervorhersage.</span>
-            </div>
-            <div class="settings-item expert-only">
-              <label>Außentemperatur-Glättung (Minuten)</label>
-              <input type="number" class="form-input" id="outdoor-smoothing" min="0" max="60" step="5" value="${ihcEsc(a.outdoor_temp_smoothing_minutes ?? 30)}">
-              <span class="form-hint">Gleitender Mittelwert über die letzten N Minuten (0 = aus). Verhindert dass schnelle Sonne/Wolken-Wechsel die Raumtemperatur-Kurve und die TRVs oszillieren lassen. Empfohlen: 20–30 Minuten.</span>
-            </div>
-            <div class="settings-item">
-              <label>Wettervorhersage-Entität</label>
-              <input type="text" class="form-input" id="weather-entity"
-                placeholder="leer = automatisch erste Wetter-Entität"
-                value="${ihcEsc(a.weather_entity ?? '')}" data-ep-domains="weather" autocomplete="off">
-              <span class="form-hint">Wetter-Entität aus HA (z.B. <code>weather.forecast_home</code> von Met.no). Leer = IHC nimmt automatisch die erste vorhandene. Für Kälteprognose, Frühstart und 3-Tage-Vorschau.</span>
-            </div>
-            <div class="settings-item expert-only">
-              <label>Kältewarnung ab (°C)</label>
-              <input type="number" class="form-input" id="weather-cold-threshold"
-                step="0.5" value="${ihcEsc(a.weather_cold_threshold ?? 0)}">
-              <span class="form-hint">Banner erscheint wenn die vorhergesagte Tiefsttemperatur diesen Wert unterschreitet (0 = deaktiviert).</span>
-            </div>
-            <div class="settings-item expert-only">
-              <label>Kälteboost (°C)</label>
-              <input type="number" class="form-input" id="weather-cold-boost"
-                step="0.5" min="0" max="5" value="${ihcEsc(a.weather_cold_boost ?? 0)}">
-              <span class="form-hint">Bei Kältewarnung werden alle Zimmer um diesen Wert zusätzlich aufgeheizt (0 = kein Boost).</span>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-hardware-settings">💾 Hardware speichern</button>
-          </div>
-        </div>
-      </details>
+      <div class="simple-hint">🧩 Einfache Ansicht: Profi-Funktionen (Energiepreise, Solar, Rollläden, Kalkschutz, Kessel-Relais …) sind ausgeblendet – oben rechts auf <b>🛠️ Experte</b> umschalten.</div>
 
-      <!-- ── Temperaturen ───────────────────────────────── -->
-      <details class="ihc-card" open>
-        <summary>
-          <span class="ihc-card-title">🌡️ Temperaturen &amp; Sommerautomatik
-            ${g.summer_mode ? activeBadge("☀️ Sommer aktiv","warn") : ""}
-            ${!g.heating_period_active ? activeBadge("🍂 Heizperiode inaktiv","warn") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Abwesend-Temperatur (°C)</label>
-              <input type="number" class="form-input" id="away-temp" min="5" max="25" step="0.5" value="${ihcEsc(a.away_temp ?? 16)}">
-              <span class="form-hint">Globale Mindesttemperatur wenn niemand zuhause ist (Anwesenheitserkennung aktiv oder Systemmodus = Abwesend).</span>
-            </div>
-            <div class="settings-item">
-              <label>Urlaubs-Temperatur (°C)</label>
-              <input type="number" class="form-input" id="vacation-temp" min="5" max="20" step="0.5" value="${ihcEsc(a.vacation_temp ?? 14)}">
-              <span class="form-hint">Niedrige Grundtemperatur für den Urlaubs-Modus – spart Energie und verhindert trotzdem Frostschäden.</span>
-            </div>
-            <div class="settings-item">
-              <label>Frostschutz-Temperatur (°C)</label>
-              <input type="number" class="form-input" id="frost-temp" min="4" max="15" step="0.5" value="${ihcEsc(a.frost_protection_temp ?? 7)}">
-              <span class="form-hint">Absolute Untergrenze für Abwesend- und Urlaubsmodus. Im Modus „Aus" wird dieser Wert nur genutzt wenn die Option unten aktiviert ist.</span>
-            </div>
-            <div class="settings-item expert-only">
-              <label>Verhalten bei Modus „Aus"</label>
-              <select class="form-select" id="off-use-frost">
-                <option value="false" ${!a.off_use_frost_protection ? "selected" : ""}>🔴 Thermostate wirklich ausschalten</option>
-                <option value="true" ${a.off_use_frost_protection ? "selected" : ""}>❄️ Frostschutz-Temperatur halten</option>
-              </select>
-              <span class="form-hint">
-                <strong>🔴 Ausschalten (Standard):</strong> IHC setzt die Thermostate auf „Aus" (hvac_mode=off). Empfohlen für die meisten Geräte.<br>
-                <strong>❄️ Frostschutz:</strong> Thermostate bleiben an und halten die Frostschutz-Temperatur. Für Geräte die keinen Off-Modus unterstützen.
-              </span>
-            </div>
-            <div class="settings-item">
-              <label>Sommerautomatik</label>
-              <select class="form-select" id="summer-enabled">
-                <option value="false" ${!a.summer_mode_enabled ? "selected" : ""}>Deaktiviert</option>
-                <option value="true" ${a.summer_mode_enabled ? "selected" : ""}>Aktiviert</option>
-              </select>
-              <span class="form-hint">Sperrt die Heizung automatisch sobald es draußen warm genug ist – kein manuelles Abschalten nötig.</span>
-            </div>
-            <div class="settings-item">
-              <label>Sommer-Schwelle (°C)</label>
-              <input type="number" class="form-input" id="summer-threshold" min="10" max="30" step="0.5" value="${ihcEsc(a.summer_threshold ?? 18)}">
-              <span class="form-hint">Ab dieser Außentemperatur wird die Heizung gesperrt (Sommerautomatik muss aktiviert sein).</span>
-            </div>
-            <div class="settings-item expert-only" style="grid-column:1/-1">
-              <label>Sommermodus-Entity (externer Schalter)
-                ${a.summer_mode_entity ? `<span class="badge" style="background:#ff9800;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">Extern gesteuert</span>` : ""}
-              </label>
-              <input type="text" class="form-input full" id="s-summer-mode-entity"
-                value="${ihcEsc(a.summer_mode_entity || '')}" placeholder="input_boolean.sommermodus"
-                data-ep-domains="input_boolean,binary_sensor" autocomplete="off">
-              <span class="form-hint">Optional: Überschreibt die Temperatur-Automatik. ON = Sommer aktiv (Heizung gesperrt), OFF = Heizung freigegeben. Ideal für Automationen oder einen physischen Schalter.</span>
-            </div>
-            <div class="settings-item expert-only">
-              <label>Sommerautomatik-Hysterese</label>
-              <select class="form-select" id="summer-hysteresis-enabled">
-                <option value="true" ${a.summer_mode_hysteresis_enabled !== false ? "selected" : ""}>Aktiviert (empfohlen)</option>
-                <option value="false" ${a.summer_mode_hysteresis_enabled === false ? "selected" : ""}>Deaktiviert (Momentanwert)</option>
-              </select>
-              <span class="form-hint">
-                Gleitendes Mehrtage-Mittel statt Momentanwert – vermeidet Flip-Flop an Grenztagen.
-                ${a.summer_mode_rolling_avg != null
-                  ? `<br>Aktuelles Ø (${ihcEsc(a.summer_mode_hysteresis_days ?? 3)} Tage): <strong>${ihcEsc(a.summer_mode_rolling_avg)}°C</strong> → ${a.summer_mode_auto_active ? "Sommerautomatik aktiv" : "Sommerautomatik inaktiv"}`
-                  : ""}
-              </span>
-            </div>
-            <div class="settings-item expert-only">
-              <label>Hysterese-Band (°C) / Fenstergröße (Tage)</label>
-              <div style="display:flex;gap:8px">
-                <input type="number" class="form-input" id="summer-hysteresis-band" min="0.5" max="10" step="0.5" value="${ihcEsc(a.summer_mode_hysteresis_band ?? 2)}" title="Band unter der Sommer-Schwelle" style="flex:1">
-                <input type="number" class="form-input" id="summer-hysteresis-days" min="1" max="14" step="1" value="${ihcEsc(a.summer_mode_hysteresis_days ?? 3)}" title="Fenstergröße in Tagen" style="flex:1">
-              </div>
-              <span class="form-hint">Band: °C unter der Sommer-Schwelle, ab der wieder deaktiviert wird. Fenstergröße: Tage für das gleitende Mittel.</span>
-            </div>
-            <div class="settings-item expert-only" style="grid-column:1/-1">
-              <label>Heizperiode-Entity (optional – manuelle Übersteuerung)
-                ${a.heating_period_active === false ? `<span class="badge" style="background:#ff9800;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">⏸ Inaktiv</span>` : a.heating_period_active ? `<span class="badge" style="background:#4caf50;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">✓ Aktiv</span>` : ""}
-                ${!a.heating_period_entity ? `<span class="badge" style="background:#2196f3;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">🤖 Automatik aktiv</span>` : ""}
-              </label>
-              <input type="text" class="form-input full" id="s-heating-period-entity"
-                value="${ihcEsc(a.heating_period_entity || '')}" placeholder="Leer lassen für automatische Erkennung"
-                data-ep-domains="input_boolean,binary_sensor" autocomplete="off">
-              <span class="form-hint">Optional: Entity (input_boolean.* oder binary_sensor.*) die die Heizperiode manuell steuert und die Automatik unten übersteuert. <strong>Leer lassen (empfohlen):</strong> IHC entscheidet selbst, siehe "Automatische Heizperioden-Erkennung".</span>
-            </div>
-            <div class="settings-item">
-              <label>Automatische Heizperioden-Erkennung</label>
-              <select class="form-select" id="hp-auto-enabled">
-                <option value="true" ${a.heating_period_auto_enabled !== false ? "selected" : ""}>Aktiviert (empfohlen)</option>
-                <option value="false" ${a.heating_period_auto_enabled === false ? "selected" : ""}>Deaktiviert (ohne Entity: immer an)</option>
-              </select>
-              <span class="form-hint">
-                Greift nur wenn oben keine (verfügbare) Entity gesetzt ist. Entscheidet anhand eines
-                gleitenden Mehrtage-Mittels der Außentemperatur (Hysterese) + Kälteprognose-Frühstart –
-                damit ein einzelner kalter Tag in der Übergangszeit nicht ausgesperrt bleibt.
-                ${a.heating_period_rolling_avg != null
-                  ? `<br>Aktuelles Ø (${ihcEsc(a.heating_period_auto_days ?? 3)} Tage): <strong>${ihcEsc(a.heating_period_rolling_avg)}°C</strong> → ${a.heating_period_auto_active !== false ? "Heizperiode aktiv" : "Heizperiode inaktiv"}`
-                  : `<br><em>Noch nicht genug Tages-Historie gesammelt – bis dahin bleibt die Heizperiode sicherheitshalber aktiv.</em>`}
-              </span>
-            </div>
-            <div class="settings-item expert-only">
-              <label>Grenze aktiv / inaktiv (°C Ø-Außentemp.)</label>
-              <div style="display:flex;gap:8px">
-                <input type="number" class="form-input" id="hp-auto-low" min="-10" max="20" step="0.5" value="${ihcEsc(a.heating_period_auto_low_temp ?? 12)}" title="Darunter: aktiv" style="flex:1">
-                <input type="number" class="form-input" id="hp-auto-high" min="-5" max="25" step="0.5" value="${ihcEsc(a.heating_period_auto_high_temp ?? 16)}" title="Darüber: inaktiv" style="flex:1">
-              </div>
-              <span class="form-hint">Links: darunter aktiviert die Automatik die Heizperiode. Rechts: darüber deaktiviert sie sie. Dazwischen bleibt der letzte Zustand (Hysterese, kein Flattern).</span>
-            </div>
-            <div class="settings-item expert-only">
-              <label>Fenstergröße gleitendes Mittel (Tage)</label>
-              <input type="number" class="form-input" id="hp-auto-days" min="1" max="14" step="1" value="${ihcEsc(a.heating_period_auto_days ?? 3)}">
-              <span class="form-hint">Größer = träger/stabiler, kleiner = reagiert schneller auf einen Wetterumschwung.</span>
-            </div>
-            <div class="settings-item expert-only" style="grid-column:1/-1">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-                <input type="checkbox" id="hp-notify-enabled" ${a.heating_period_notify_enabled !== false ? "checked" : ""}>
-                Benachrichtigen statt still sperren
-              </label>
-              <span class="form-hint">Sendet eine Persistent-Notification, wenn ein Zimmer eigentlich heizen würde, die Heizperiode das aber gerade verhindert (Sommerautomatik-Blocks lösen bewusst keine Benachrichtigung aus).</span>
-            </div>
-            <div class="settings-item expert-only" style="grid-column:1/-1">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-                <input type="checkbox" id="warmup-stall-notify-enabled" ${a.warmup_stall_notify_enabled !== false ? "checked" : ""}>
-                🩺 Benachrichtigen bei Warmup-Stillstand
-              </label>
-              <span class="form-hint">Sendet eine Persistent-Notification, wenn ein Zimmer weit länger als seine gelernte Aufheizzeit heizt, ohne tatsächlich wärmer zu werden (Luft im System, Kessel feuert nicht, Tür zu).</span>
-            </div>
-            <div class="settings-item" style="grid-column:1/-1">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-                <input type="checkbox" id="afterheat-enabled" ${a.afterheat_enabled !== false ? "checked" : ""}>
-                ♨️ Restwärme nutzen
-              </label>
-              <span class="form-hint">IHC lernt pro Zimmer, wie weit die Temperatur nach dem Schließen des Ventils noch steigt, und schließt es entsprechend früher – nicht mehr zu warm, weniger Verbrauch. Braucht ein Raumthermometer, greift nach 3 gemessenen Heizphasen.</span>
-            </div>
-            <div class="settings-item" style="grid-column:1/-1">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-                <input type="checkbox" id="window-auto-detect-enabled" ${a.window_auto_detect_enabled !== false ? "checked" : ""}>
-                🪟 Sensorlose Fenstererkennung (Temperatursturz)
-              </label>
-              <span class="form-hint">Nur für Zimmer <b>ohne</b> Fenstersensor: fällt die Raumtemperatur plötzlich stark, wird ein offenes Fenster angenommen und das Thermostat pausiert – bis die Temperatur wieder steigt, höchstens aber für die maximale Dauer.</span>
-              <div class="expert-only" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
-                <label style="flex:1;min-width:120px;font-size:12px">Sturz (°C)
-                  <input type="number" class="form-input" id="window-auto-detect-drop" min="0.3" max="3" step="0.1" value="${ihcEsc(a.window_auto_detect_drop ?? 0.8)}"></label>
-                <label style="flex:1;min-width:120px;font-size:12px">innerhalb (min)
-                  <input type="number" class="form-input" id="window-auto-detect-minutes" min="2" max="20" step="1" value="${ihcEsc(a.window_auto_detect_minutes ?? 6)}"></label>
-                <label style="flex:1;min-width:120px;font-size:12px">max. Dauer (min)
-                  <input type="number" class="form-input" id="window-auto-detect-hold" min="5" max="90" step="5" value="${ihcEsc(a.window_auto_detect_hold_minutes ?? 20)}"></label>
-              </div>
-            </div>
-            <div class="settings-item expert-only">
-              <label>🔥 Heizgradtage – Basis- / Schwellentemperatur (°C)</label>
-              <div style="display:flex;gap:8px">
-                <input type="number" class="form-input" id="dd-base-temp" min="15" max="22" step="0.5" value="${ihcEsc(a.degree_day_base_temp ?? 20)}" title="Basistemperatur" style="flex:1">
-                <input type="number" class="form-input" id="dd-threshold-temp" min="10" max="20" step="0.5" value="${ihcEsc(a.degree_day_threshold_temp ?? 15)}" title="Schwelle" style="flex:1">
-              </div>
-              <span class="form-hint">Speist sensor.ihc_heizgradtage (kumulativ – HA liefert daraus Monats-/Jahressummen). Gradtag = Basis − Tagesmittel Außentemp., nur an Tagen mit Tagesmittel unter der Schwelle.</span>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-temp-settings">💾 Temperaturen speichern</button>
-          </div>
-        </div>
-      </details>
+      <!-- ══ Grundlagen ═══════════════════════════════════════════════ -->
+      <section class="set-section" id="sec-basics">
+        <div class="set-section-head"><h2>🏠 Grundlagen</h2><p>Einmal einrichten: deine Heizung, woher IHC die Außentemperatur bekommt und die Temperaturen für Sonderfälle.</p></div>
 
-      <!-- ── Kälteprognose & Frühstart ────────────────────── -->
-      <details class="ihc-card expert-only" ${a.forecast_coldnight_enabled ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">❄️ Kälteprognose – Frühstart
-            ${(() => { const fc = g.weather_forecast; const active = g.forecast_coldnight_active || (a.forecast_coldnight_enabled && fc && fc.forecast_today_min != null && fc.forecast_today_min <= (a.forecast_coldnight_temp ?? 8)); const t = g.forecast_coldnight_min_temp ?? fc?.forecast_today_min; return active ? `<span class="badge" style="background:#29b6f6;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">❄️ Aktiv${t != null ? ` – ${ihcEsc(t)}°C` : ""}</span>` : ""; })()}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <p style="margin:0 0 12px;font-size:13px;color:var(--secondary-text-color)">
-            Wenn die Wetterprognose heute Nacht unter den Schwellwert fällt: Sommerautomatik für heute deaktiviert und Heizung startet automatisch früher (Vorheizzeit verlängert). Erfordert eine konfigurierte Wetter-Entity unter <em>System &amp; Sensoren</em>.
-          </p>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Kälteprognose-Frühstart</label>
-              <select class="form-select" id="s-forecast-coldnight-enabled">
-                <option value="false" ${!a.forecast_coldnight_enabled ? "selected" : ""}>Deaktiviert</option>
-                <option value="true" ${a.forecast_coldnight_enabled ? "selected" : ""}>Aktiviert</option>
-              </select>
+        <details class="ihc-card set-card" id="card-heating" open>
+          <summary><div class="set-sum"><span class="ihc-card-title">🔥 Meine Heizung</span><span class="ihc-card-sub">Heizungsart und Zähler – damit Verbrauch und Kosten stimmen.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Heizungsart</label>
+                <select class="form-select" id="heating-system">
+                  ${systems.map(([v, l]) => `<option value="${ihcEsc(v)}" ${(a.heating_system || "gas") === v ? "selected" : ""}>${l}</option>`).join("")}
+                </select>
+                <span class="form-hint">Damit rechnet IHC Wärme in das um, was du bezahlst (Gas-kWh bzw. Strom-kWh).${g.flow_temp_now != null ? ` Vorlauf jetzt geschätzt: ${ihcEsc(g.flow_temp_now)} °C.` : ""}</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Wirkungsgrad bzw. JAZ (0 = automatisch)</label>
+                <input type="number" class="form-input" id="heating-efficiency" min="0" max="7" step="0.05" value="${ihcEsc(a.heating_efficiency ?? 0)}">
+                <span class="form-hint">Gas ≈ 0,92 · Öl ≈ 0,88 · Wärmepumpe: Jahresarbeitszahl (z. B. 3,5)</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Vorlauftemperatur bei −12 °C außen (0 = automatisch)</label>
+                <input type="number" class="form-input" id="design-flow-temp" min="0" max="90" step="1" value="${ihcEsc(a.design_flow_temp ?? 0)}">
+              </div>
+              <div class="settings-item expert-only">
+                <label>Vorlauf-Sensor (optional)</label>
+                <input type="text" class="form-input" id="flow-temp-sensor" value="${this._esc(a.flow_temp_sensor || "")}" data-ep-domains="sensor" autocomplete="off">
+              </div>
+              <div class="settings-item">
+                <label>Echter Zähler (optional)</label>
+                <input type="text" class="form-input" id="energy-meter-entity" value="${this._esc(a.energy_meter_entity || "")}" placeholder="sensor.gaszaehler" data-ep-domains="sensor" autocomplete="off">
+                <span class="form-hint">Gaszähler (m³ oder kWh), Wärmemengen- oder Wärmepumpen-Stromzähler. IHC gleicht seine Zimmer-Schätzung täglich daran an${a.energy_calibration_factor && a.energy_calibration_factor !== 1 ? ` (aktuell × ${ihcEsc(a.energy_calibration_factor)})` : ""}. Hinweis: Zählt der Zähler Warmwasser mit, wird das anteilig den Zimmern zugerechnet.</span>
+              </div>
             </div>
-            <div class="settings-item">
-              <label>Kälteschwelle Nacht (°C)</label>
-              <input type="number" class="form-input" id="s-forecast-coldnight-temp"
-                min="-10" max="20" step="0.5" value="${ihcEsc(a.forecast_coldnight_temp ?? 8)}">
-              <span class="form-hint">Unter dieser Nachttemperatur-Prognose wird der Frühstart ausgelöst.</span>
-            </div>
-            <div class="settings-item">
-              <label>Frühstart-Vorlaufzeit (Stunden)</label>
-              <input type="number" class="form-input" id="s-forecast-advance-hours"
-                min="1" max="8" step="1" value="${ihcEsc(a.forecast_advance_hours ?? 3)}">
-              <span class="form-hint">Um wie viele Stunden früher soll die Heizung anspringen. Empfehlung: 2–4 Stunden.</span>
-            </div>
-            <div class="settings-item">
-              <label>Vorschau-Tage</label>
-              <input type="number" class="form-input" id="s-forecast-lookahead-days"
-                min="1" max="3" step="1" value="${ihcEsc(a.forecast_lookahead_days ?? 1)}">
-              <span class="form-hint">1 = nur heute Nacht (bisheriges Verhalten). 2–3 reagieren schon auf einen Kälteeinbruch, der erst in 1–2 Tagen kommt.</span>
-            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-heating">💾 Speichern</button></div>
           </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-forecast-settings">💾 Kälteprognose speichern</button>
-          </div>
-        </div>
-      </details>
+        </details>
 
-      <!-- ── Nachtabsenkung & Vorheizen ─────────────────── -->
-      <details class="ihc-card" ${a.night_setback_enabled || a.preheat_minutes ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">🌙 Nachtabsenkung &amp; Vorheizen
-            ${g.night_setback_active ? activeBadge("🌙 Aktiv") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          ${g.night_setback_active ? `<div class="info-box" style="background:#e3f2fd;border-color:#1565c0;">🌙 Nachtabsenkung ist gerade <strong>aktiv</strong></div>` : ""}
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Nachtabsenkung</label>
-              <select class="form-select" id="night-setback-enabled">
-                <option value="false" ${!a.night_setback_enabled ? "selected" : ""}>Deaktiviert</option>
-                <option value="true" ${a.night_setback_enabled ? "selected" : ""}>Aktiviert</option>
-              </select>
-              <span class="form-hint">Senkt alle Zimmertemperaturen nachts automatisch ab um Energie zu sparen.</span>
+        <details class="ihc-card set-card" id="card-weather" open>
+          <summary><div class="set-sum"><span class="ihc-card-title">🌦️ Außentemperatur &amp; Wetter</span><span class="ihc-card-sub">Außenthermometer und Wettervorhersage – beides optional, IHC sucht sich sonst selbst etwas.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Außentemperatur-Sensor</label>
+                <input type="text" class="form-input" id="outdoor-sensor"
+                  placeholder="sensor.aussensensor"
+                  value="${ihcEsc(a.outdoor_temp_sensor ?? '')}" data-ep-domains="sensor" autocomplete="off">
+                <span class="form-hint">Für Raumtemperatur-Kurve, Sommerautomatik und Heizperiode. <b>Leer lassen geht auch:</b> dann nimmt IHC automatisch die Temperatur aus der Wettervorhersage.</span>
+              </div>
+              <div class="settings-item">
+                <label>Wettervorhersage-Entität</label>
+                <input type="text" class="form-input" id="weather-entity"
+                  placeholder="leer = automatisch erste Wetter-Entität"
+                  value="${ihcEsc(a.weather_entity ?? '')}" data-ep-domains="weather" autocomplete="off">
+                <span class="form-hint">Wetter-Entität aus HA (z.B. <code>weather.forecast_home</code> von Met.no). Leer = IHC nimmt automatisch die erste vorhandene. Für Kälteprognose, Frühstart und 3-Tage-Vorschau.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Außentemperatur-Glättung (Minuten)</label>
+                <input type="number" class="form-input" id="outdoor-smoothing" min="0" max="60" step="5" value="${ihcEsc(a.outdoor_temp_smoothing_minutes ?? 30)}">
+                <span class="form-hint">Gleitender Mittelwert über die letzten N Minuten (0 = aus). Verhindert dass schnelle Sonne/Wolken-Wechsel die Raumtemperatur-Kurve und die TRVs oszillieren lassen. Empfohlen: 20–30 Minuten.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+                  <input type="checkbox" id="outdoor-running-mean" ${a.outdoor_running_mean_enabled ? "checked" : ""}>
+                  🌡 Gedämpfte Außentemperatur (EN 16798)
+                </label>
+                <span class="form-hint">Raumtemperatur-Kurve rechnet mit dem Mittel aus aktueller Temperatur und Mehrtagesmittel${a.outdoor_running_mean != null ? ` (gerade ${ihcEsc(a.outdoor_running_mean)} °C)` : ""} – ein kalter Abend dreht nicht gleich alles hoch.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Sonnen-Entität</label>
+                <input type="text" class="form-input" id="sun-entity" placeholder="sun.sun" value="${ihcEsc(a.sun_entity ?? 'sun.sun')}" data-ep-domains="sun" autocomplete="off">
+                <span class="form-hint">Wird für die Nacht-Erkennung genutzt. Standard <code>sun.sun</code> ist in HA immer vorhanden.</span>
+              </div>
             </div>
-            <div class="settings-item">
-              <label>Absenkungsbetrag (°C)</label>
-              <input type="number" class="form-input" id="night-setback-offset" min="0.5" max="6" step="0.5" value="${ihcEsc(a.night_setback_offset ?? 2)}">
-              <span class="form-hint">Um diesen Betrag werden alle Zieltemperaturen in der Nacht reduziert.</span>
-            </div>
-            <div class="settings-item">
-              <label>Vorheiz-Vorlaufzeit (min)</label>
-              <input type="number" class="form-input" id="preheat-minutes" min="0" max="120" step="5" value="${ihcEsc(a.preheat_minutes ?? 0)}">
-              <span class="form-hint">Heizung startet so viele Minuten <em>vor</em> dem Zeitplan-Beginn – damit das Zimmer schon warm ist wenn du aufstehst. 0 = deaktiviert.</span>
-            </div>
-            <div class="settings-item">
-              <label>Sonnen-Entität</label>
-              <input type="text" class="form-input" id="sun-entity" placeholder="sun.sun" value="${ihcEsc(a.sun_entity ?? 'sun.sun')}">
-              <span class="form-hint">Wird für die Nacht-Erkennung genutzt. Standard <code>sun.sun</code> ist in HA immer vorhanden.</span>
-            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-hardware-settings">💾 Speichern</button></div>
           </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-night-settings">💾 Nacht/Vorheizen speichern</button>
-          </div>
-        </div>
-      </details>
+        </details>
 
-      <!-- ── Anwesenheit ────────────────────────────────── -->
-      <details class="ihc-card" ${(a.presence_entities || []).length ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">🚶 Anwesenheitserkennung
-            ${g.presence_away_active ? activeBadge("Abwesend","warn") : (a.presence_entities || []).length ? activeBadge("Aktiv") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="info-box">
-            Wähle die Personen oder Geräte aus die überwacht werden sollen. Wenn <strong>alle</strong> ausgewählten Personen abwesend sind,
-            schaltet IHC automatisch auf den <em>Abwesend-Modus</em> – die Heizung spart Energie.
-            Sobald jemand wieder <code>home</code> ist, schaltet IHC zurück auf Normal.
-            Tipp: Nutze <code>person.*</code>-Entitäten statt einzelner Geräte – zuverlässiger.
-          </div>
-          <div id="presence-entity-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-            ${this._renderPresenceCheckboxes(a.presence_entities || [])}
-          </div>
-          <span class="form-hint">Aktuell ${g.presence_away_active ? "🚶 niemand zuhause" : "✓ jemand zuhause"}</span>
-          <div class="settings-grid" style="margin-top:12px">
-            <div class="settings-item">
-              <label>Auto-Away Verzögerung (min)</label>
-              <div style="display:flex;align-items:center;gap:8px">
-                <input type="range" id="s-presence-away-delay" min="0" max="120" step="5" value="${ihcEsc(a.presence_away_delay_minutes ?? 0)}" style="flex:1">
-                <span id="s-presence-away-delay-val" style="min-width:42px;text-align:right">${ihcEsc(a.presence_away_delay_minutes ?? 0)} min</span>
+        <details class="ihc-card set-card" id="card-temps" open>
+          <summary><div class="set-sum"><span class="ihc-card-title">🌡️ Temperaturen für Sonderfälle</span><span class="ihc-card-sub">Abwesend, Urlaub, Frostschutz – und was „Aus“ für die Thermostate bedeutet.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Abwesend-Temperatur (°C)</label>
+                <input type="number" class="form-input" id="away-temp" min="5" max="25" step="0.5" value="${ihcEsc(a.away_temp ?? 16)}">
+                <span class="form-hint">Globale Mindesttemperatur wenn niemand zuhause ist (Anwesenheitserkennung aktiv oder Systemmodus = Abwesend).</span>
               </div>
-              <span class="form-hint">Wie lange alle Personen abwesend sein müssen bevor IHC auf Abwesend-Modus schaltet. 0 = sofort.</span>
-            </div>
-            <div class="settings-item">
-              <label>Ankunfts-Verzögerung (min)</label>
-              <div style="display:flex;align-items:center;gap:8px">
-                <input type="range" id="s-presence-arrive-delay" min="0" max="30" step="1" value="${ihcEsc(a.presence_arrive_delay_minutes ?? 0)}" style="flex:1">
-                <span id="s-presence-arrive-delay-val" style="min-width:42px;text-align:right">${ihcEsc(a.presence_arrive_delay_minutes ?? 0)} min</span>
+              <div class="settings-item">
+                <label>Urlaubs-Temperatur (°C)</label>
+                <input type="number" class="form-input" id="vacation-temp" min="5" max="20" step="0.5" value="${ihcEsc(a.vacation_temp ?? 14)}">
+                <span class="form-hint">Niedrige Grundtemperatur für den Urlaubs-Modus – spart Energie und verhindert trotzdem Frostschäden.</span>
               </div>
-              <span class="form-hint">Wartezeit nach Ankunft bevor Komfortmodus aktiv wird (0 = sofort).</span>
+              <div class="settings-item">
+                <label>Frostschutz-Temperatur (°C)</label>
+                <input type="number" class="form-input" id="frost-temp" min="4" max="15" step="0.5" value="${ihcEsc(a.frost_protection_temp ?? 7)}">
+                <span class="form-hint">Absolute Untergrenze für Abwesend- und Urlaubsmodus. Im Modus „Aus" wird dieser Wert nur genutzt wenn die Option unten aktiviert ist.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Verhalten bei Modus „Aus"</label>
+                <select class="form-select" id="off-use-frost">
+                  <option value="false" ${!a.off_use_frost_protection ? "selected" : ""}>🔴 Thermostate wirklich ausschalten</option>
+                  <option value="true" ${a.off_use_frost_protection ? "selected" : ""}>❄️ Frostschutz-Temperatur halten</option>
+                </select>
+                <span class="form-hint">
+                  <strong>🔴 Ausschalten (Standard):</strong> IHC setzt die Thermostate auf „Aus" (hvac_mode=off). Empfohlen für die meisten Geräte.<br>
+                  <strong>❄️ Frostschutz:</strong> Thermostate bleiben an und halten die Frostschutz-Temperatur. Für Geräte die keinen Off-Modus unterstützen.
+                </span>
+              </div>
+              <div class="settings-item">
+                <label>✋ Von Hand verstellt – zurück auf den Plan nach (min)</label>
+                <input type="number" class="form-input" id="manual-override-timeout" min="0" max="480" step="5" value="${ihcEsc(a.manual_override_timeout_minutes ?? 0)}">
+                <span class="form-hint">Ein von Hand verstellter Wert gilt bis zum nächsten Zeitplan-Wechsel – mit einer Zeit hier höchstens so lange. 0 = nur beim Zeitplan-Wechsel.</span>
+              </div>
             </div>
-            <div class="settings-item">
-              <label>Manuelle Zimmer-Übersteuerung – fester Timeout (min)</label>
-              <input type="number" class="form-input" id="manual-override-timeout" min="0" max="480" step="5" value="${ihcEsc(a.manual_override_timeout_minutes ?? 0)}">
-              <span class="form-hint">Setzt ein manuell übersteuertes Zimmer nach dieser Zeit automatisch zurück auf den Zeitplan, unabhängig vom bestehenden Reset bei Zeitplan-Wechsel. 0 = aus.</span>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-temp-settings">💾 Speichern</button></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ══ Heizsaison ═══════════════════════════════════════════════ -->
+      <section class="set-section" id="sec-season">
+        <div class="set-section-head"><h2>🍂 Heizsaison</h2><p>Wann überhaupt geheizt wird: Sommerpause, Heizperiode und Kälteeinbrüche.</p></div>
+
+        <details class="ihc-card set-card" id="card-season" open>
+          <summary><div class="set-sum"><span class="ihc-card-title">☀️ Sommerpause &amp; Heizperiode
+              ${g.summer_mode ? activeBadge("☀️ Sommer aktiv","warn") : ""}
+              ${!g.heating_period_active ? activeBadge("🍂 Heizperiode inaktiv","warn") : ""}
+            </span><span class="ihc-card-sub">Ist es draußen warm genug, bleibt die Heizung aus – ganz automatisch.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Sommerautomatik</label>
+                <select class="form-select" id="summer-enabled">
+                  <option value="false" ${!a.summer_mode_enabled ? "selected" : ""}>Deaktiviert</option>
+                  <option value="true" ${a.summer_mode_enabled ? "selected" : ""}>Aktiviert</option>
+                </select>
+                <span class="form-hint">Sperrt die Heizung automatisch sobald es draußen warm genug ist – kein manuelles Abschalten nötig.</span>
+              </div>
+              <div class="settings-item">
+                <label>Sommer-Schwelle (°C)</label>
+                <input type="number" class="form-input" id="summer-threshold" min="10" max="30" step="0.5" value="${ihcEsc(a.summer_threshold ?? 18)}">
+                <span class="form-hint">Ab dieser Außentemperatur wird die Heizung gesperrt (Sommerautomatik muss aktiviert sein).</span>
+              </div>
+              <div class="settings-item expert-only" style="grid-column:1/-1">
+                <label>Sommermodus-Entity (externer Schalter)
+                  ${a.summer_mode_entity ? `<span class="badge" style="background:#ff9800;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">Extern gesteuert</span>` : ""}
+                </label>
+                <input type="text" class="form-input full" id="s-summer-mode-entity"
+                  value="${ihcEsc(a.summer_mode_entity || '')}" placeholder="input_boolean.sommermodus"
+                  data-ep-domains="input_boolean,binary_sensor" autocomplete="off">
+                <span class="form-hint">Optional: Überschreibt die Temperatur-Automatik. ON = Sommer aktiv (Heizung gesperrt), OFF = Heizung freigegeben. Ideal für Automationen oder einen physischen Schalter.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Sommerautomatik-Hysterese</label>
+                <select class="form-select" id="summer-hysteresis-enabled">
+                  <option value="true" ${a.summer_mode_hysteresis_enabled !== false ? "selected" : ""}>Aktiviert (empfohlen)</option>
+                  <option value="false" ${a.summer_mode_hysteresis_enabled === false ? "selected" : ""}>Deaktiviert (Momentanwert)</option>
+                </select>
+                <span class="form-hint">
+                  Gleitendes Mehrtage-Mittel statt Momentanwert – vermeidet Flip-Flop an Grenztagen.
+                  ${a.summer_mode_rolling_avg != null
+                    ? `<br>Aktuelles Ø (${ihcEsc(a.summer_mode_hysteresis_days ?? 3)} Tage): <strong>${ihcEsc(a.summer_mode_rolling_avg)}°C</strong> → ${a.summer_mode_auto_active ? "Sommerautomatik aktiv" : "Sommerautomatik inaktiv"}`
+                    : ""}
+                </span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Hysterese-Band (°C) / Fenstergröße (Tage)</label>
+                <div style="display:flex;gap:8px">
+                  <input type="number" class="form-input" id="summer-hysteresis-band" min="0.5" max="10" step="0.5" value="${ihcEsc(a.summer_mode_hysteresis_band ?? 2)}" title="Band unter der Sommer-Schwelle" style="flex:1">
+                  <input type="number" class="form-input" id="summer-hysteresis-days" min="1" max="14" step="1" value="${ihcEsc(a.summer_mode_hysteresis_days ?? 3)}" title="Fenstergröße in Tagen" style="flex:1">
+                </div>
+                <span class="form-hint">Band: °C unter der Sommer-Schwelle, ab der wieder deaktiviert wird. Fenstergröße: Tage für das gleitende Mittel.</span>
+              </div>
+              <div class="settings-item expert-only" style="grid-column:1/-1">
+                <label>Heizperiode-Entity (optional – manuelle Übersteuerung)
+                  ${a.heating_period_active === false ? `<span class="badge" style="background:#ff9800;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">⏸ Inaktiv</span>` : a.heating_period_active ? `<span class="badge" style="background:#4caf50;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">✓ Aktiv</span>` : ""}
+                  ${!a.heating_period_entity ? `<span class="badge" style="background:#2196f3;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">🤖 Automatik aktiv</span>` : ""}
+                </label>
+                <input type="text" class="form-input full" id="s-heating-period-entity"
+                  value="${ihcEsc(a.heating_period_entity || '')}" placeholder="Leer lassen für automatische Erkennung"
+                  data-ep-domains="input_boolean,binary_sensor" autocomplete="off">
+                <span class="form-hint">Optional: Entity (input_boolean.* oder binary_sensor.*) die die Heizperiode manuell steuert und die Automatik übersteuert. <strong>Leer lassen (empfohlen):</strong> IHC entscheidet selbst.</span>
+              </div>
+              <div class="settings-item">
+                <label>Automatische Heizperioden-Erkennung</label>
+                <select class="form-select" id="hp-auto-enabled">
+                  <option value="true" ${a.heating_period_auto_enabled !== false ? "selected" : ""}>Aktiviert (empfohlen)</option>
+                  <option value="false" ${a.heating_period_auto_enabled === false ? "selected" : ""}>Deaktiviert (ohne Entity: immer an)</option>
+                </select>
+                <span class="form-hint">
+                  Greift nur wenn oben keine (verfügbare) Entity gesetzt ist. Entscheidet anhand eines
+                  gleitenden Mehrtage-Mittels der Außentemperatur (Hysterese) + Kälteprognose-Frühstart –
+                  damit ein einzelner kalter Tag in der Übergangszeit nicht ausgesperrt bleibt.
+                  ${a.heating_period_rolling_avg != null
+                    ? `<br>Aktuelles Ø (${ihcEsc(a.heating_period_auto_days ?? 3)} Tage): <strong>${ihcEsc(a.heating_period_rolling_avg)}°C</strong> → ${a.heating_period_auto_active !== false ? "Heizperiode aktiv" : "Heizperiode inaktiv"}`
+                    : `<br><em>Noch nicht genug Tages-Historie gesammelt – bis dahin bleibt die Heizperiode sicherheitshalber aktiv.</em>`}
+                </span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Grenze aktiv / inaktiv (°C Ø-Außentemp.)</label>
+                <div style="display:flex;gap:8px">
+                  <input type="number" class="form-input" id="hp-auto-low" min="-10" max="20" step="0.5" value="${ihcEsc(a.heating_period_auto_low_temp ?? 12)}" title="Darunter: aktiv" style="flex:1">
+                  <input type="number" class="form-input" id="hp-auto-high" min="-5" max="25" step="0.5" value="${ihcEsc(a.heating_period_auto_high_temp ?? 16)}" title="Darüber: inaktiv" style="flex:1">
+                </div>
+                <span class="form-hint">Links: darunter aktiviert die Automatik die Heizperiode. Rechts: darüber deaktiviert sie sie. Dazwischen bleibt der letzte Zustand (Hysterese, kein Flattern).</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Fenstergröße gleitendes Mittel (Tage)</label>
+                <input type="number" class="form-input" id="hp-auto-days" min="1" max="14" step="1" value="${ihcEsc(a.heating_period_auto_days ?? 3)}">
+                <span class="form-hint">Größer = träger/stabiler, kleiner = reagiert schneller auf einen Wetterumschwung.</span>
+              </div>
+              <div class="settings-item expert-only" style="grid-column:1/-1">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                  <input type="checkbox" id="hp-notify-enabled" ${a.heating_period_notify_enabled !== false ? "checked" : ""}>
+                  Benachrichtigen statt still sperren
+                </label>
+                <span class="form-hint">Meldet sich, wenn ein Zimmer eigentlich heizen würde, die Heizperiode das aber gerade verhindert (Sommerautomatik-Blocks lösen bewusst keine Benachrichtigung aus).</span>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-season">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card expert-only" id="card-forecast" ${a.forecast_coldnight_enabled ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">❄️ Kälteprognose – Frühstart
+              ${(() => { const fc = g.weather_forecast; const active = g.forecast_coldnight_active || (a.forecast_coldnight_enabled && fc && fc.forecast_today_min != null && fc.forecast_today_min <= (a.forecast_coldnight_temp ?? 8)); const t = g.forecast_coldnight_min_temp ?? fc?.forecast_today_min; return active ? `<span class="badge" style="background:#29b6f6;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;margin-left:6px">❄️ Aktiv${t != null ? ` – ${ihcEsc(t)}°C` : ""}</span>` : ""; })()}
+            </span><span class="ihc-card-sub">Kommt eine kalte Nacht, startet die Heizung früher und die Sommerpause wird ausgesetzt.</span></div></summary>
+          <div class="ihc-card-body">
+            <p class="set-lead">Fällt die Vorhersage für die Nacht unter die Kälteschwelle, setzt IHC die Sommerpause für heute aus und heizt früher vor. Nutzt die Wettervorhersage aus Grundlagen → Außentemperatur &amp; Wetter.</p>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Kälteprognose-Frühstart</label>
+                <select class="form-select" id="s-forecast-coldnight-enabled">
+                  <option value="false" ${!a.forecast_coldnight_enabled ? "selected" : ""}>Deaktiviert</option>
+                  <option value="true" ${a.forecast_coldnight_enabled ? "selected" : ""}>Aktiviert</option>
+                </select>
+              </div>
+              <div class="settings-item">
+                <label>Kälteschwelle Nacht (°C)</label>
+                <input type="number" class="form-input" id="s-forecast-coldnight-temp"
+                  min="-10" max="20" step="0.5" value="${ihcEsc(a.forecast_coldnight_temp ?? 8)}">
+                <span class="form-hint">Unter dieser Nachttemperatur-Prognose wird der Frühstart ausgelöst.</span>
+              </div>
+              <div class="settings-item">
+                <label>Frühstart-Vorlaufzeit (Stunden)</label>
+                <input type="number" class="form-input" id="s-forecast-advance-hours"
+                  min="1" max="8" step="1" value="${ihcEsc(a.forecast_advance_hours ?? 3)}">
+                <span class="form-hint">Um wie viele Stunden früher soll die Heizung anspringen. Empfehlung: 2–4 Stunden.</span>
+              </div>
+              <div class="settings-item">
+                <label>Vorschau-Tage</label>
+                <input type="number" class="form-input" id="s-forecast-lookahead-days"
+                  min="1" max="3" step="1" value="${ihcEsc(a.forecast_lookahead_days ?? 1)}">
+                <span class="form-hint">1 = nur heute Nacht (bisheriges Verhalten). 2–3 reagieren schon auf einen Kälteeinbruch, der erst in 1–2 Tagen kommt.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Kältewarnung ab (°C)</label>
+                <input type="number" class="form-input" id="weather-cold-threshold"
+                  step="0.5" value="${ihcEsc(a.weather_cold_threshold ?? 0)}">
+                <span class="form-hint">Banner erscheint wenn die vorhergesagte Tiefsttemperatur diesen Wert unterschreitet (0 = deaktiviert).</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Kälteboost (°C)</label>
+                <input type="number" class="form-input" id="weather-cold-boost"
+                  step="0.5" min="0" max="5" value="${ihcEsc(a.weather_cold_boost ?? 0)}">
+                <span class="form-hint">Bei Kältewarnung werden alle Zimmer um diesen Wert zusätzlich aufgeheizt (0 = kein Boost).</span>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-forecast-settings">💾 Speichern</button></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ══ Alltag ═══════════════════════════════════════════════════ -->
+      <section class="set-section" id="sec-daily">
+        <div class="set-section-head"><h2>🏡 Alltag</h2><p>Anwesenheit, Nacht, Urlaub, Gäste und Fenster – IHC richtet sich nach eurem Tagesablauf.</p></div>
+
+        <details class="ihc-card set-card" id="card-presence" ${(a.presence_entities || []).length ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🚶 Anwesenheit
+              ${g.presence_away_active ? activeBadge("Abwesend","warn") : (a.presence_entities || []).length ? activeBadge("Aktiv") : ""}
+            </span><span class="ihc-card-sub">Ist niemand zu Hause, senkt IHC auf die Abwesend-Temperatur ab.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="info-box">
+              Wähle die Personen oder Geräte aus die überwacht werden sollen. Wenn <strong>alle</strong> ausgewählten Personen abwesend sind,
+              schaltet IHC automatisch auf den <em>Abwesend-Modus</em> – die Heizung spart Energie.
+              Sobald jemand wieder <code>home</code> ist, schaltet IHC zurück auf Normal.
+              Tipp: Nutze <code>person.*</code>-Entitäten statt einzelner Geräte – zuverlässiger.
+            </div>
+            <div id="presence-entity-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+              ${this._renderPresenceCheckboxes(a.presence_entities || [])}
+            </div>
+            <span class="form-hint">Aktuell ${g.presence_away_active ? "🚶 niemand zuhause" : "✓ jemand zuhause"}</span>
+            <div class="settings-item" style="margin-top:10px">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="presence-auto-persons" ${a.presence_auto_persons !== false ? "checked" : ""}>
+                🤖 Ohne Auswahl automatisch alle HA-Personen nutzen
+              </label>
+              <span class="form-hint">Gilt nur, solange oben niemand ausgewählt ist.</span>
+            </div>
+            <div class="settings-grid" style="margin-top:12px">
+              <div class="settings-item">
+                <label>Auto-Away Verzögerung (min)</label>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <input type="range" id="s-presence-away-delay" min="0" max="120" step="5" value="${ihcEsc(a.presence_away_delay_minutes ?? 0)}" style="flex:1">
+                  <span id="s-presence-away-delay-val" style="min-width:42px;text-align:right">${ihcEsc(a.presence_away_delay_minutes ?? 0)} min</span>
+                </div>
+                <span class="form-hint">Wie lange alle Personen abwesend sein müssen bevor IHC auf Abwesend-Modus schaltet. 0 = sofort.</span>
+              </div>
+              <div class="settings-item">
+                <label>Ankunfts-Verzögerung (min)</label>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <input type="range" id="s-presence-arrive-delay" min="0" max="30" step="1" value="${ihcEsc(a.presence_arrive_delay_minutes ?? 0)}" style="flex:1">
+                  <span id="s-presence-arrive-delay-val" style="min-width:42px;text-align:right">${ihcEsc(a.presence_arrive_delay_minutes ?? 0)} min</span>
+                </div>
+                <span class="form-hint">Wartezeit nach Ankunft bevor Komfortmodus aktiv wird (0 = sofort).</span>
+              </div>
+            </div>
+            <details class="ihc-card" style="margin-top:12px;box-shadow:none;border:1px solid var(--divider-color)" ${a.eta_preheat_enabled ? "open" : ""}>
+              <summary style="padding:10px 12px">
+                <span class="ihc-card-title" style="font-size:13px">🕒 ETA-Vorheizen
+                  ${g.eta_preheat_minutes != null && g.eta_preheat_minutes <= (a.eta_preheat_threshold_minutes ?? 90)
+                    ? activeBadge(`Ankunft ~${Math.round(g.eta_preheat_minutes)} min`, "info") : ""}
+                </span>
+              </summary>
+              <div class="ihc-card-body" style="padding-top:8px">
+                <div class="info-box" style="margin-bottom:10px">
+                  Wenn eine der oben konfigurierten Personen bald nach Hause kommt, heizt IHC die Zimmer
+                  automatisch vor – auch wenn gerade kein Zeitplan aktiv ist.<br>
+                  <strong>Benötigt:</strong> <em>Google Maps Travel Time</em> oder <em>Waze Travel Time</em>
+                  Integration in HA (liefert <code>estimated_arrival_time</code> auf <code>person.*</code>-Entitäten).
+                </div>
+                <div class="settings-grid">
+                  <div class="settings-item">
+                    <label>ETA-Vorheizen</label>
+                    <select class="form-select" id="eta-preheat-enabled">
+                      <option value="false" ${!a.eta_preheat_enabled ? "selected" : ""}>Deaktiviert</option>
+                      <option value="true"  ${a.eta_preheat_enabled  ? "selected" : ""}>Aktiviert</option>
+                    </select>
+                  </div>
+                  <div class="settings-item">
+                    <label>Vorheizen ab (min vor Ankunft)</label>
+                    <input type="number" class="form-input" id="eta-preheat-threshold"
+                      min="10" max="120" step="5" value="${ihcEsc(a.eta_preheat_threshold_minutes ?? 90)}">
+                    <span class="form-hint">Vorheizen startet wenn Ankunft ≤ diesem Wert (Standard: 90 min)</span>
+                  </div>
+                </div>
+                ${a.eta_preheat_enabled ? (() => {
+                  const entities = a.presence_entities || [];
+                  const arrivals = entities.map(eid => {
+                    const st = this._hass?.states[eid];
+                    if (!st) return null;
+                    const t = st.attributes?.estimated_arrival_time;
+                    if (!t) return null;
+                    const arrival = new Date(t);
+                    const mins = Math.round((arrival - new Date()) / 60000);
+                    if (mins < 0 || mins > (a.eta_preheat_threshold_minutes ?? 90)) return null;
+                    const name = st.attributes?.friendly_name || eid;
+                    const time = arrival.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+                    return `<div style="font-size:11px;color:#1565c0;margin-top:4px">⏱ ${this._esc(name)}: ~${ihcEsc(mins)} min (${ihcEsc(time)} Uhr)</div>`;
+                  }).filter(Boolean);
+                  if (!arrivals.length) return `<div style="font-size:11px;color:var(--secondary-text-color);margin-top:6px">Kein ETA erkannt im konfigurierten Fenster</div>`;
+                  return `<div style="margin-top:8px;padding:8px;background:#e3f2fd;border-radius:8px;border:1px solid #1565c0">${arrivals.join("")}</div>`;
+                })() : ""}
+              </div>
+            </details>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-presence-settings">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card" id="card-night" ${a.night_setback_enabled || a.preheat_minutes ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🌙 Nacht &amp; Vorheizen
+              ${g.night_setback_active ? activeBadge("🌙 Aktiv") : ""}
+            </span><span class="ihc-card-sub">Nachts etwas kühler, morgens rechtzeitig warm.</span></div></summary>
+          <div class="ihc-card-body">
+            ${g.night_setback_active ? `<div class="info-box" style="background:#e3f2fd;border-color:#1565c0;">🌙 Nachtabsenkung ist gerade <strong>aktiv</strong></div>` : ""}
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Nachtabsenkung</label>
+                <select class="form-select" id="night-setback-enabled">
+                  <option value="false" ${!a.night_setback_enabled ? "selected" : ""}>Deaktiviert</option>
+                  <option value="true" ${a.night_setback_enabled ? "selected" : ""}>Aktiviert</option>
+                </select>
+                <span class="form-hint">Senkt alle Zimmertemperaturen nachts automatisch ab um Energie zu sparen.</span>
+              </div>
+              <div class="settings-item">
+                <label>Absenkungsbetrag (°C)</label>
+                <input type="number" class="form-input" id="night-setback-offset" min="0.5" max="6" step="0.5" value="${ihcEsc(a.night_setback_offset ?? 2)}">
+                <span class="form-hint">Um diesen Betrag werden alle Zieltemperaturen in der Nacht reduziert.</span>
+              </div>
+              <div class="settings-item">
+                <label>Vorheiz-Vorlaufzeit (min)</label>
+                <input type="number" class="form-input" id="preheat-minutes" min="0" max="120" step="5" value="${ihcEsc(a.preheat_minutes ?? 0)}">
+                <span class="form-hint">Heizung startet so viele Minuten <em>vor</em> dem Zeitplan-Beginn – damit das Zimmer schon warm ist wenn du aufstehst. 0 = deaktiviert.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Vorheizzeit lernen <span style="font-weight:400;font-size:10px">(adaptiv)</span></label>
+                <select class="form-select" id="adaptive-preheat-enabled">
+                  <option value="true"  ${a.adaptive_preheat_enabled !== false ? "selected" : ""}>Aktiviert</option>
+                  <option value="false" ${a.adaptive_preheat_enabled === false  ? "selected" : ""}>Deaktiviert – nur feste Vorlaufzeit</option>
+                </select>
+                <span class="form-hint">IHC misst, wie lange jedes Zimmer zum Aufheizen braucht, und passt die Vorheiz-Vorlaufzeit pro Zimmer an. Braucht eine Vorheiz-Vorlaufzeit über 0 min.${a.adaptive_preheat_enabled !== false && a.preheat_minutes > 0 ? ` Aktuell: Basiswert ${ihcEsc(a.preheat_minutes)} min.` : ""}</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Optimum Start <span style="font-weight:400;font-size:10px">(lernt Aufheizrate je Außentemperatur)</span></label>
+                <select class="form-select" id="optimum-start-enabled">
+                  <option value="false" ${!a.optimum_start_enabled ? "selected" : ""}>Deaktiviert</option>
+                  <option value="true"  ${a.optimum_start_enabled  ? "selected" : ""}>Aktiviert</option>
+                </select>
+                <span class="form-hint">
+                  IHC misst bei jedem Aufheizzyklus wie lange der Raum braucht – getrennt nach Außentemperatur.
+                  Bei −5 °C draußen wird länger vorgeheizt als bei +10 °C.
+                  Ergebnisse sichtbar im Zimmer-Detail → Verlauf → Lernkurve.
+                  Ersetzt das klassische adaptive Vorheizen sobald genug Messungen vorliegen.
+                </span>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-night-settings">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card" id="card-vacation" ${g.vacation_auto_active || a.vacation_start || a.vacation_calendar || a.holiday_calendar ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">✈️ Urlaub &amp; Feiertage
+              ${g.vacation_auto_active ? activeBadge("Aktiv","info") : ""}
+              ${g.return_preheat_active ? activeBadge("Vorheizen","info") : ""}
+              ${g.holiday_active ? activeBadge("📅 Feiertag","info") : ""}
+            </span><span class="ihc-card-sub">Urlaubszeitraum oder Urlaubskalender, Feiertage und Ferien.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="info-box">Im Urlaub hält IHC die Urlaubs-Temperatur – im eingetragenen Zeitraum oder solange im Urlaubskalender ein passender Termin läuft.</div>
+            ${g.vacation_auto_active ? `<div class="info-box" style="background:#e3f2fd;border-color:#1565c0;">✈️ Automatischer Urlaubs-Modus ist <strong>aktiv</strong></div>` : ""}
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Urlaub von</label>
+                <input type="date" class="form-input" id="vacation-start" value="${ihcEsc(a.vacation_start || "")}">
+              </div>
+              <div class="settings-item">
+                <label>Urlaub bis (inkl.)</label>
+                <input type="date" class="form-input" id="vacation-end" value="${ihcEsc(a.vacation_end || "")}">
+              </div>
+              <div class="settings-item">
+                <label>Rückkehr-Vorheizung (Tage)</label>
+                <input type="number" class="form-input" id="vacation-return-preheat" min="0" max="14" step="1" value="${ihcEsc(a.vacation_return_preheat_days ?? 0)}">
+                <span class="form-hint">N Tage vor Ende auf Auto schalten (0 = aus)</span>
+              </div>
+            </div>
+            <hr class="divider">
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Urlaubs-Kalender</label>
+                <input type="text" class="form-input" id="vacation-calendar"
+                  placeholder="calendar.urlaub (leer = aus)"
+                  value="${ihcEsc(a.vacation_calendar ?? '')}" data-ep-domains="calendar" autocomplete="off">
+                <span class="form-hint">Kalender aus HA: läuft ein Termin mit dem Stichwort im Titel, schaltet IHC auf Urlaub.</span>
+              </div>
+              <div class="settings-item">
+                <label>Stichwort im Termin</label>
+                <input type="text" class="form-input" id="vacation-calendar-keyword"
+                  placeholder="urlaub"
+                  value="${ihcEsc(a.vacation_calendar_keyword ?? 'urlaub')}">
+                <span class="form-hint">Standard: „urlaub“.</span>
+              </div>
+              <div class="settings-item">
+                <label>Feiertags-/Ferienkalender</label>
+                <input type="text" class="form-input" id="holiday-calendar"
+                  placeholder="calendar.feiertage (leer = aus)"
+                  value="${ihcEsc(a.holiday_calendar ?? '')}" data-ep-domains="calendar" autocomplete="off">
+                <span class="form-hint">Läuft ein Termin, gilt der Feiertagsmodus. Auch als Zeitplan-Bedingung „Feiertag/Ferien“ nutzbar.
+                  ${g.holiday_active ? '<strong style="color:#1565c0">📅 Feiertag/Ferien aktiv</strong>' : ""}</span>
+              </div>
+              <div class="settings-item">
+                <label>Feiertagsmodus</label>
+                <select class="form-select" id="holiday-schedule-mode">
+                  <option value="weekend" ${(a.holiday_schedule_mode || 'weekend') === 'weekend' ? 'selected' : ''}>Wochenend-Zeitplan nutzen</option>
+                  <option value="comfort" ${a.holiday_schedule_mode === 'comfort' ? 'selected' : ''}>Komforttemperatur halten</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary card-save" id="save-vacation-range">💾 Speichern</button>
+              <button class="btn btn-secondary" id="clear-vacation-range">✕ Zeitraum löschen</button>
             </div>
           </div>
-          <details class="ihc-card" style="margin-top:12px;box-shadow:none;border:1px solid var(--divider-color)" ${a.eta_preheat_enabled ? "open" : ""}>
-            <summary style="padding:10px 12px">
-              <span class="ihc-card-title" style="font-size:13px">🕒 ETA-Vorheizen
-                ${g.eta_preheat_minutes != null && g.eta_preheat_minutes <= (a.eta_preheat_threshold_minutes ?? 90)
-                  ? activeBadge(`Ankunft ~${Math.round(g.eta_preheat_minutes)} min`, "info") : ""}
-              </span>
-            </summary>
-            <div class="ihc-card-body" style="padding-top:8px">
-              <div class="info-box" style="margin-bottom:10px">
-                Wenn eine der oben konfigurierten Personen bald nach Hause kommt, heizt IHC die Zimmer
-                automatisch vor – auch wenn gerade kein Zeitplan aktiv ist.<br>
-                <strong>Benötigt:</strong> <em>Google Maps Travel Time</em> oder <em>Waze Travel Time</em>
-                Integration in HA (liefert <code>estimated_arrival_time</code> auf <code>person.*</code>-Entitäten).
+        </details>
+
+        <details class="ihc-card set-card" id="card-guest" ${g.guest_mode_active ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🎉 Gäste-Modus
+              ${g.guest_mode_active ? activeBadge(`Aktiv${g.guest_remaining_minutes != null ? " · " + ihcEsc(g.guest_remaining_minutes) + "min" : ""}`, "warn") : ""}
+            </span><span class="ihc-card-sub">Besuch da? Alle Zimmer auf Wohlfühltemperatur – für eine feste Dauer.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="info-box">Alle Zimmer heizen auf ihre Wohlfühltemperatur, Zeitpläne pausieren. Zimmer mit einer Zeitplan-Variante „Gäste-Modus“ folgen stattdessen dieser. Nach Ablauf der Dauer läuft alles wieder normal.</div>
+            ${g.guest_mode_active ? `<div class="info-box" style="background:#fce4ec;border-color:#880e4f;">🎉 Gäste-Modus ist <strong>aktiv</strong></div>` : ""}
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Standarddauer (Stunden)</label>
+                <input type="number" class="form-input" id="guest-duration" min="0" max="168" step="1" value="${ihcEsc(a.guest_duration_hours ?? 24)}">
+                <span class="form-hint">Wie lange der Gäste-Modus aktiv bleibt. 0 = unbegrenzt (bis manuell beendet). Max 168 h (7 Tage).</span>
               </div>
+            </div>
+            <div class="btn-row">
+              ${g.guest_mode_active
+                ? `<button class="btn btn-secondary" id="deactivate-guest-mode">✕ Gäste-Modus beenden</button>`
+                : `<button class="btn btn-secondary" id="activate-guest-mode">🎉 Gäste-Modus jetzt starten</button>`}
+              <button class="btn btn-primary card-save" id="save-guest-duration">💾 Speichern</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card" id="card-window">
+          <summary><div class="set-sum"><span class="ihc-card-title">🪟 Fenster</span><span class="ihc-card-sub">Offene Fenster erkennen – auch ohne Fensterkontakt – und ans Schließen erinnern.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="settings-grid">
+              <div class="settings-item" style="grid-column:1/-1">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                  <input type="checkbox" id="window-auto-detect-enabled" ${a.window_auto_detect_enabled !== false ? "checked" : ""}>
+                  🪟 Sensorlose Fenstererkennung (Temperatursturz)
+                </label>
+                <span class="form-hint">Nur für Zimmer <b>ohne</b> Fenstersensor: fällt die Raumtemperatur plötzlich stark, wird ein offenes Fenster angenommen und das Thermostat pausiert – bis die Temperatur wieder steigt, höchstens aber für die maximale Dauer.</span>
+                <div class="expert-only" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+                  <label style="flex:1;min-width:120px;font-size:12px">Sturz (°C)
+                    <input type="number" class="form-input" id="window-auto-detect-drop" min="0.3" max="3" step="0.1" value="${ihcEsc(a.window_auto_detect_drop ?? 0.8)}"></label>
+                  <label style="flex:1;min-width:120px;font-size:12px">innerhalb (min)
+                    <input type="number" class="form-input" id="window-auto-detect-minutes" min="2" max="20" step="1" value="${ihcEsc(a.window_auto_detect_minutes ?? 6)}"></label>
+                  <label style="flex:1;min-width:120px;font-size:12px">max. Dauer (min)
+                    <input type="number" class="form-input" id="window-auto-detect-hold" min="5" max="90" step="5" value="${ihcEsc(a.window_auto_detect_hold_minutes ?? 20)}"></label>
+                </div>
+              </div>
+              <div class="settings-item">
+                <label>🪟 Erinnern, wenn ein Fenster länger offen ist (min)</label>
+                <input type="number" class="form-input" id="window-reminder-minutes" min="0" max="120" step="5" value="${ihcEsc(a.window_reminder_minutes ?? 15)}">
+                <span class="form-hint">Nur bei unter 15 °C draußen. 0 = aus. Löst auch das Event <code>intelligent_heating_control_window_open_too_long</code> für eigene Automationen aus.</span>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-window">💾 Speichern</button></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ══ Komfort ══════════════════════════════════════════════════ -->
+      <section class="set-section" id="sec-comfort">
+        <div class="set-section-head"><h2>🛋️ Komfort</h2><p>Wohlfühlen: warm aufwachen, persönliches Wärmeempfinden und gute Luft.</p></div>
+
+        <details class="ihc-card set-card" id="card-comfort" open>
+          <summary><div class="set-sum"><span class="ihc-card-title">⏰ Aufwachen & Wärmeempfinden</span><span class="ihc-card-sub">Warm aufwachen, wer es wärmer mag und „Mir ist kalt/warm“.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>⏰ Warm aufwachen – so lange vor dem Wecker heizen (min)</label>
+                <input type="number" class="form-input" id="wakeup-preheat" min="0" max="180" step="5" value="${ihcEsc(a.wakeup_preheat_minutes ?? 30)}">
+              </div>
+              <div class="settings-item">
+                <label>… und danach warm halten (min)</label>
+                <input type="number" class="form-input" id="wakeup-comfort" min="0" max="240" step="5" value="${ihcEsc(a.wakeup_comfort_minutes ?? 60)}">
+              </div>
+            </div>
+            <span class="form-hint">${alarms.length
+              ? `Gefundene Wecker: ${alarms.map(e => this._esc(this._friendly(e))).join(", ")}. Pro Zimmer einschalten unter Zimmer → ⚙️ Einstellungen → Warm aufwachen.`
+              : "Kein Handy-Wecker gefunden – in der Home-Assistant-App den Sensor „Nächster Wecker“ aktivieren."}</span>
+            <hr class="divider">
+            <div class="settings-item">
+              <label>🧑‍🤝‍🧑 Wärmeempfinden pro Person (°C)</label>
+              ${persons.length ? persons.map(p => `
+                <div class="entity-row" style="margin-top:4px">
+                  <span style="flex:1">${this._esc(this._friendly(p))}</span>
+                  <input type="number" class="form-input person-pref" data-person="${this._esc(p)}" min="-3" max="3" step="0.5" value="${prefOffset(p)}" style="max-width:90px">
+                </div>`).join("") : `<span class="form-hint">Keine Personen in Home Assistant angelegt.</span>`}
+              <span class="form-hint">z. B. +1 = mag es 1 °C wärmer. Es gilt der Durchschnitt aller, die gerade zu Hause sind. Frostschutz, Abwesend und manuelle Werte bleiben unverändert.</span>
+            </div>
+            <hr class="divider">
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>🥶/🥵 „Mir ist kalt/warm“ wirkt für (min)</label>
+                <input type="number" class="form-input" id="feel-duration" min="15" max="480" step="15" value="${ihcEsc(a.feel_duration_minutes ?? 120)}">
+              </div>
+              <div class="settings-item">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+                  <input type="checkbox" id="feel-learning" ${a.feel_learning_enabled !== false ? "checked" : ""}>
+                  🧠 Daraus lernen
+                </label>
+                <span class="form-hint">Wer mehrmals zur gleichen Tageszeit friert, bekommt dann dauerhaft etwas mehr Wärme (max. ±1,5 °C).</span>
+              </div>
+            </div>
+            <div class="expert-only">
+              <hr class="divider">
               <div class="settings-grid">
-                <div class="settings-item">
-                  <label>ETA-Vorheizen</label>
-                  <select class="form-select" id="eta-preheat-enabled">
-                    <option value="false" ${!a.eta_preheat_enabled ? "selected" : ""}>Deaktiviert</option>
-                    <option value="true"  ${a.eta_preheat_enabled  ? "selected" : ""}>Aktiviert</option>
+                <div class="settings-item expert-only">
+                  <label>Gefühlte Temperatur berücksichtigen</label>
+                  <select class="form-select" id="felt-temp-enabled">
+                    <option value="false" ${!a.felt_temp_adjustment_enabled ? "selected" : ""}>Deaktiviert (Standard)</option>
+                    <option value="true" ${a.felt_temp_adjustment_enabled ? "selected" : ""}>Aktiviert</option>
                   </select>
+                  <span class="form-hint">
+                    Wirkt sich nur auf Zimmer mit Feuchtesensor aus: fühlt sich der Raum laut Luftfeuchte kälter an
+                    als der Sensor misst (trockene Luft), wird der Sollwert leicht angehoben – gedeckelt durch die
+                Max. Anhebung. Reine Komfort-Feinjustierung, ersetzt nicht den Raumsensor.
+                  </span>
                 </div>
-                <div class="settings-item">
-                  <label>Vorheizen ab (min vor Ankunft)</label>
-                  <input type="number" class="form-input" id="eta-preheat-threshold"
-                    min="10" max="120" step="5" value="${ihcEsc(a.eta_preheat_threshold_minutes ?? 90)}">
-                  <span class="form-hint">Vorheizen startet wenn Ankunft ≤ diesem Wert (Standard: 90 min)</span>
+                <div class="settings-item expert-only">
+                  <label>Max. Anhebung (°C)</label>
+                  <input type="number" class="form-input" id="felt-temp-max" min="0.5" max="4" step="0.5" value="${ihcEsc(a.felt_temp_adjustment_max ?? 1.5)}">
+                  <span class="form-hint">Obergrenze für die Sollwert-Anhebung durch die gefühlte Temperatur.</span>
                 </div>
               </div>
-              ${a.eta_preheat_enabled ? (() => {
-                const entities = a.presence_entities || [];
-                const arrivals = entities.map(eid => {
-                  const st = this._hass?.states[eid];
-                  if (!st) return null;
-                  const t = st.attributes?.estimated_arrival_time;
-                  if (!t) return null;
-                  const arrival = new Date(t);
-                  const mins = Math.round((arrival - new Date()) / 60000);
-                  if (mins < 0 || mins > (a.eta_preheat_threshold_minutes ?? 90)) return null;
-                  const name = st.attributes?.friendly_name || eid;
-                  const time = arrival.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
-                  return `<div style="font-size:11px;color:#1565c0;margin-top:4px">⏱ ${this._esc(name)}: ~${ihcEsc(mins)} min (${ihcEsc(time)} Uhr)</div>`;
-                }).filter(Boolean);
-                if (!arrivals.length) return `<div style="font-size:11px;color:var(--secondary-text-color);margin-top:6px">Kein ETA erkannt im konfigurierten Fenster</div>`;
-                return `<div style="margin-top:8px;padding:8px;background:#e3f2fd;border-radius:8px;border:1px solid #1565c0">${arrivals.join("")}</div>`;
-              })() : ""}
             </div>
-          </details>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-presence-settings">💾 Anwesenheit speichern</button>
+            <div class="btn-row">
+              <button class="btn btn-primary card-save" id="save-comfort">💾 Speichern</button>
+              <button class="btn btn-secondary" id="reset-comfort-learning">🧠 Gelerntes zurücksetzen</button>
+            </div>
           </div>
-        </div>
-      </details>
+        </details>
 
-      <!-- ── Gäste-Modus ────────────────────────────────── -->
-      <details class="ihc-card" ${g.guest_mode_active ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">🎉 Gäste-Modus
-            ${g.guest_mode_active ? activeBadge(`Aktiv${g.guest_remaining_minutes != null ? " · " + g.guest_remaining_minutes + "min" : ""}`, "warn") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="info-box">
-            Aktiviert einen temporären Komfort-Modus für Gäste: alle Zimmer werden auf volle Komfortheizung geschaltet –
-            unabhängig von Zeitplänen. Nach Ablauf der Dauer kehrt IHC automatisch zum normalen Betrieb zurück.
-          </div>
-          ${g.guest_mode_active ? `<div class="info-box" style="background:#fce4ec;border-color:#880e4f;">🎉 Gäste-Modus ist <strong>aktiv</strong></div>` : ""}
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Standarddauer (Stunden)</label>
-              <input type="number" class="form-input" id="guest-duration" min="0" max="168" step="1" value="${ihcEsc(a.guest_duration_hours ?? 24)}">
-              <span class="form-hint">Wie lange der Gäste-Modus aktiv bleibt. 0 = unbegrenzt (bis manuell beendet). Max 168 h (7 Tage).</span>
+        <details class="ihc-card set-card expert-only" id="card-air" ${a.outdoor_humidity_sensor ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🌬️ Lüften &amp; Schimmel
+              ${g.outdoor_humidity != null ? activeBadge(`${g.outdoor_humidity.toFixed(0)}% Außenfeuchte`) : ""}
+            </span><span class="ihc-card-sub">Lüftungshinweise aus Feuchte und CO₂, Schimmelschutz.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="info-box">
+              IHC analysiert Luftfeuchtigkeit und CO₂-Werte und zeigt im Dashboard einen Lüftungshinweis an
+              (🪟 oder 🌬️) wenn Lüften empfohlen wird. Je mehr Sensoren konfiguriert sind desto präziser die Empfehlung –
+              aber alles optional.
             </div>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Außenfeuchte-Sensor</label>
+                <input type="text" class="form-input" id="outdoor-humidity-sensor"
+                  placeholder="sensor.aussenfeuchte (leer = deaktiviert)"
+                  value="${ihcEsc(a.outdoor_humidity_sensor ?? '')}" data-ep-domains="sensor" autocomplete="off">
+                <span class="form-hint">Wird genutzt um zu prüfen ob Lüften bei hoher Außenfeuchte (Nebel, Regen) sinnvoll ist. Verhindert unnötige Empfehlungen.</span>
+              </div>
+              <div class="settings-item">
+                <label>Lüftungsempfehlungen</label>
+                <select class="form-select" id="ventilation-advice-enabled">
+                  <option value="true"  ${a.ventilation_advice_enabled !== false ? "selected" : ""}>Aktiviert</option>
+                  <option value="false" ${a.ventilation_advice_enabled === false  ? "selected" : ""}>Deaktiviert</option>
+                </select>
+                <span class="form-hint">CO₂- und Feuchtesensoren trägst du pro Zimmer ein: Zimmer → ⚙️ Einstellungen.</span>
+              </div>
+              <div class="settings-item">
+                <label>Schimmelschutz darf Preset-Maximum überschreiten</label>
+                <select class="form-select" id="mold-boost-exceeds-max">
+                  <option value="false" ${!a.mold_boost_exceeds_preset_max ? "selected" : ""}>Nein – Eco-/Schlaf-/Abwesend-Maximum bleibt hart</option>
+                  <option value="true"  ${a.mold_boost_exceeds_preset_max  ? "selected" : ""}>Ja – +1 °C Aufschlag bei Schimmelrisiko erlaubt</option>
+                </select>
+  <span class="form-hint">Bei Schimmelgefahr heizt IHC das Zimmer 1 °C wärmer.</span>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-ventilation-settings">💾 Speichern</button></div>
           </div>
-          <div class="btn-row">
-            ${g.guest_mode_active
-              ? `<button class="btn btn-secondary" id="deactivate-guest-mode">✕ Gäste-Modus beenden</button>`
-              : `<button class="btn btn-primary" id="activate-guest-mode">🎉 Gäste-Modus aktivieren</button>`}
-            <button class="btn btn-secondary" id="save-guest-duration">💾 Standarddauer speichern</button>
-          </div>
-        </div>
-      </details>
+        </details>
+      </section>
 
-      <!-- ── Energie & Solar ────────────────────────────── -->
-      <details class="ihc-card expert-only" id="energie-details" ${hasEnergy ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">⚡ Energie &amp; Solar
-            ${g.solar_boost > 0 ? activeBadge("☀️ Solar-Boost") : ""}
-            ${g.energy_price_eco_active ? activeBadge("💶 Eco","warn") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="settings-grid">
+      <!-- ══ Sparen & Energie ═════════════════════════════════════════ -->
+      <section class="set-section" id="sec-energy">
+        <div class="set-section-head"><h2>💶 Sparen &amp; Energie</h2><p>Weniger verbrauchen: Spar-Regler, Restwärme, Berichte – für Profis außerdem Strompreis, Solar und Rollläden.</p></div>
+
+        <details class="ihc-card set-card" id="card-saving" open>
+          <summary><div class="set-sum"><span class="ihc-card-title">💶 Heizkosten sparen</span><span class="ihc-card-sub">Ein Regler für alle Zimmer, Restwärme nutzen und Berichte.</span></div></summary>
+          <div class="ihc-card-body">
             <div class="settings-item">
-              <label>Laufzeit im Dashboard anzeigen</label>
-              <select class="form-select" id="show-runtime-stats">
-                <option value="true"  ${this._lsGet("ihc_show_runtime") !== "false" ? "selected" : ""}>Aktiviert</option>
-                <option value="false" ${this._lsGet("ihc_show_runtime") === "false"  ? "selected" : ""}>Deaktiviert</option>
-              </select>
-              <span class="form-hint">Zeigt in jedem Zimmer-Karte wie lange die Heizung heute schon gelaufen ist (in Minuten).</span>
+              <label>Spar-Regler: alle Wohlfühltemperaturen absenken um</label>
+              <div class="comfort-pick">
+                <input type="range" id="saving-offset" min="0" max="3" step="0.5" value="${ihcEsc(saving)}">
+                <span id="saving-offset-val">${saving.toFixed(1)} °C</span>
+              </div>
+              <span class="form-hint"><span id="saving-offset-est">${saving > 0 ? `≈ ${Math.round(saving * 6)} % weniger Heizenergie.` : "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie."}</span> Frostschutz, Abwesend, Urlaub und manuell eingestellte Werte bleiben unverändert.</span>
             </div>
-            <div class="settings-item">
-              <label>Kosten/kWh im Dashboard anzeigen</label>
-              <select class="form-select" id="show-cost-stats">
-                <option value="true"  ${this._lsGet("ihc_show_costs") !== "false" ? "selected" : ""}>Aktiviert</option>
-                <option value="false" ${this._lsGet("ihc_show_costs") === "false"  ? "selected" : ""}>Deaktiviert</option>
-              </select>
-              <span class="form-hint">Zeigt geschätzte Kilowattstunden und (wenn Preis konfiguriert) die Kosten des Tages.</span>
+            <div class="settings-grid" style="margin-top:8px">
+              <div class="settings-item" style="grid-column:1/-1">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                  <input type="checkbox" id="afterheat-enabled" ${a.afterheat_enabled !== false ? "checked" : ""}>
+                  ♨️ Restwärme nutzen
+                </label>
+                <span class="form-hint">IHC lernt pro Zimmer, wie weit die Temperatur nach dem Schließen des Ventils noch steigt, und schließt es entsprechend früher – nicht mehr zu warm, weniger Verbrauch. Braucht ein Raumthermometer, greift nach 3 gemessenen Heizphasen.</span>
+              </div>
+              <div class="settings-item">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+                  <input type="checkbox" id="monthly-report" ${a.monthly_report_enabled !== false ? "checked" : ""}>
+                  📬 Monatsbericht
+                </label>
+                <span class="form-hint">Am Monatsanfang eine Benachrichtigung: Verbrauch, Vergleich zum Vormonat, was IHC gespart hat und Hinweise.</span>
+              </div>
+              <div class="settings-item">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+                  <input type="checkbox" id="weekly-report" ${a.weekly_report_enabled ? "checked" : ""}>
+                  🗓 Wochenbericht
+                </label>
+                <span class="form-hint">Montags kurz: Verbrauch, gespart, feuchte Zimmer, wie oft von Hand verstellt.</span>
+              </div>
+              <div class="settings-item">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+                  <input type="checkbox" id="solar-gain-forecast" ${a.solar_gain_forecast_enabled ? "checked" : ""}>
+                  ☀️ Sonnenprognose
+                </label>
+                <span class="form-hint">An sonnigen Tagen heizen Zimmer mit Fensterausrichtung kurz bevor die Sonne kommt etwas weniger – die Sonne heizt gratis.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:22px">
+                  <input type="checkbox" id="setback-limit" ${a.setback_limit_enabled ? "checked" : ""}>
+                  📉 Absenkung automatisch begrenzen
+                </label>
+                <span class="form-hint">Eco/Schlafen nie tiefer als das Zimmer nachts sinnvoll abkühlt – bei Wärmepumpe höchstens 2 °C. Empfehlung je Zimmer: Status → Raumphysik.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>Sonnenprognose – Absenkung (°C)</label>
+                <input type="number" class="form-input" id="solar-gain-offset" value="${ihcEsc(a.solar_gain_offset ?? 1)}" step="0.5" min="0.5" max="4">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:6px">
+                  <input type="checkbox" id="solar-gain-partly" ${a.solar_gain_include_partly ? "checked" : ""}> auch bei „teils bewölkt“
+                </label>
+              </div>
             </div>
-            <div class="settings-item">
-              <label>Fester Energiepreis (€/kWh) <span style="font-size:10px;color:var(--secondary-text-color)">(optional)</span></label>
-              <input type="number" class="form-input" id="static-energy-price" min="0.01" max="2" step="0.01" value="${ihcEsc(a.static_energy_price ?? '')}" placeholder="z.B. 0.09 (leer = nur kWh)">
-              <span class="form-hint">Wenn kein dynamischer Preis-Sensor vorhanden: fester Preis für die Kostenanzeige (Gas ≈ 0,09 €/kWh, Fernwärme ≈ 0,11 €/kWh).</span>
-            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-saving">💾 Speichern</button></div>
           </div>
-          <hr class="divider">
-          <div class="card-title" style="font-size:13px;margin:8px 0">☀️ Solarüberschuss-Heizung</div>
-          <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
-            Wenn die Photovoltaik-Anlage mehr Strom produziert als verbraucht wird, heizt IHC etwas kräftiger – so nutzt du den Überschuss sinnvoll.
-          </p>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Solar-Leistungssensor</label>
-              <input type="text" class="form-input" id="solar-entity"
-                placeholder="sensor.solar_power (leer = aus)"
-                value="${ihcEsc(a.solar_entity ?? '')}" data-ep-domains="sensor" autocomplete="off">
-              <span class="form-hint">Sensor der die aktuelle Erzeugungsleistung in Watt liefert.</span>
+        </details>
+
+        <details class="ihc-card set-card expert-only" id="card-power" ${hasEnergy ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">⚡ Strompreis &amp; Solar
+              ${g.solar_boost > 0 ? activeBadge("☀️ Solar-Boost") : ""}
+              ${g.energy_price_eco_active ? activeBadge("💶 Eco","warn") : ""}
+            </span><span class="ihc-card-sub">Fester oder dynamischer Strompreis, PV-Überschuss und Hausbatterie.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Fester Energiepreis (€/kWh) <span style="font-size:10px;color:var(--secondary-text-color)">(optional)</span></label>
+                <input type="number" class="form-input" id="static-energy-price" min="0.01" max="2" step="0.01" value="${ihcEsc(a.static_energy_price ?? '')}" placeholder="z.B. 0.09 (leer = nur kWh)">
+                <span class="form-hint">Wenn kein dynamischer Preis-Sensor vorhanden: fester Preis für die Kostenanzeige (Gas ≈ 0,09 €/kWh, Fernwärme ≈ 0,11 €/kWh).</span>
+              </div>
             </div>
-            <div class="settings-item">
-              <label>Überschuss-Schwelle (W)</label>
-              <input type="number" class="form-input" id="solar-surplus-threshold" min="100" max="10000" step="100" value="${ihcEsc(a.solar_surplus_threshold ?? 1000)}">
-              <span class="form-hint">Erst ab diesem Überschuss wird der Heizboost aktiviert.</span>
+            <hr class="divider">
+            <div class="card-title" style="font-size:13px;margin:8px 0">☀️ Solarüberschuss-Heizung</div>
+            <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
+              Wenn die Photovoltaik-Anlage mehr Strom produziert als verbraucht wird, heizt IHC etwas kräftiger – so nutzt du den Überschuss sinnvoll.
+            </p>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Solar-Leistungssensor</label>
+                <input type="text" class="form-input" id="solar-entity"
+                  placeholder="sensor.solar_power (leer = aus)"
+                  value="${ihcEsc(a.solar_entity ?? '')}" data-ep-domains="sensor" autocomplete="off">
+                <span class="form-hint">Sensor der die aktuelle Erzeugungsleistung in Watt liefert.</span>
+              </div>
+              <div class="settings-item">
+                <label>Überschuss-Schwelle (W)</label>
+                <input type="number" class="form-input" id="solar-surplus-threshold" min="100" max="10000" step="100" value="${ihcEsc(a.solar_surplus_threshold ?? 1000)}">
+                <span class="form-hint">Erst ab diesem Überschuss wird der Heizboost aktiviert.</span>
+              </div>
+              <div class="settings-item">
+                <label>Heizboost bei Solar (°C)</label>
+                <input type="number" class="form-input" id="solar-boost-temp" min="0.5" max="5" step="0.5" value="${ihcEsc(a.solar_boost_temp ?? 1)}">
+                <span class="form-hint">Alle Zieltemperaturen werden um diesen Wert angehoben wenn Solar-Überschuss vorhanden ist.</span>
+              </div>
             </div>
-            <div class="settings-item">
-              <label>Heizboost bei Solar (°C)</label>
-              <input type="number" class="form-input" id="solar-boost-temp" min="0.5" max="5" step="0.5" value="${ihcEsc(a.solar_boost_temp ?? 1)}">
-              <span class="form-hint">Alle Zieltemperaturen werden um diesen Wert angehoben wenn Solar-Überschuss vorhanden ist.</span>
+            <hr class="divider">
+            <div class="card-title" style="font-size:13px;margin:8px 0">💶 Dynamischer Strompreis (z.B. Tibber)</div>
+            <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
+              Bei sehr hohen Strompreisen senkt IHC die Zieltemperaturen etwas ab – du heizt dann weniger in der teuren Zeit.
+            </p>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Preis-Sensor</label>
+                <input type="text" class="form-input" id="energy-price-entity"
+                  placeholder="sensor.strompreis (leer = aus)"
+                  value="${ihcEsc(a.energy_price_entity ?? '')}" data-ep-domains="sensor" autocomplete="off">
+                <span class="form-hint">z.B. Tibber-Integration <code>sensor.tibber_current_price</code>.</span>
+              </div>
+              <div class="settings-item">
+                <label>Teuer-Schwelle (€/kWh)</label>
+                <input type="number" class="form-input" id="energy-price-threshold" min="0.05" max="2" step="0.01" value="${ihcEsc(a.energy_price_threshold ?? 0.30)}">
+                <span class="form-hint">Über diesem Preis gilt Strom als „teuer" und der Eco-Modus wird aktiv.</span>
+              </div>
+              <div class="settings-item">
+                <label>Eco-Absenkung bei hohem Preis (°C)</label>
+                <input type="number" class="form-input" id="energy-price-eco-offset" min="0.5" max="6" step="0.5" value="${ihcEsc(a.energy_price_eco_offset ?? 2)}">
+                <span class="form-hint">Um diesen Betrag werden die Zieltemperaturen in der teuren Zeit reduziert.</span>
+              </div>
+              <div class="settings-item">
+                <label>Preis-Prognose-Attribut</label>
+                <input type="text" class="form-input" id="price-forecast-attribute"
+                  placeholder="today_prices"
+                  value="${ihcEsc(a.price_forecast_attribute ?? 'today_prices')}">
+                <span class="form-hint">Attributname für stündliche Preise (Tibber/Nordpool). Standard: <code>today_prices</code>.</span>
+              </div>
             </div>
-          </div>
-          <hr class="divider">
-          <div class="card-title" style="font-size:13px;margin:8px 0">☀️ Rollladen-Automatik (wie Loxone)</div>
-          <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
-            Pro Zimmer aktivieren (Zimmer → ⚙️ Einstellungen → Rollläden). Tagesablauf in der Heizsaison:
-            nachts zu (Wärmedämmung) → morgens zu, bis die Sonne auf die Fassade kommt → Sonne nutzen,
-            erst bei Überhitzung beschatten → abends wieder zu. Im Sommer wird vorsorglich beschattet.
-            Bewölkung erkennt IHC über den Helligkeitssensor des Zimmers oder – ohne Sensor – über die Wettervorhersage.
-          </p>
-          <div class="settings-grid">
-            <div class="settings-item" style="grid-column:1/-1">
+            <hr class="divider">
+            <div class="card-title" style="font-size:13px;margin:8px 0">🔋 Echtes Lastmanagement
+              ${a.load_management_enabled && g.battery_soc != null ? activeBadge(`${g.battery_soc.toFixed(0)}% Batterie`) : ""}
+            </div>
+            <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
+              Koppelt den Solar-Boost und den Strompreis-Offset oben an den Batteriestand, statt beide
+              isoliert reagieren zu lassen: Solar-Boost erst wenn die Batterie ausreichend voll ist,
+              Eco-Absenkung auch bei niedrigem Batteriestand ohne aktuellen Solarüberschuss. Ohne
+              diese Einstellung verhalten sich Solar-Boost/Preis-Offset exakt wie bisher.
+            </p>
+            <div class="settings-item" style="margin-bottom:10px">
               <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-                <input type="checkbox" id="solar-night-insulation" ${a.solar_night_insulation_enabled !== false ? "checked" : ""}>
-                🌙 Nachts schließen (Wärmedämmung, nur Heizsaison)
+                <input type="checkbox" id="load-management-enabled" ${a.load_management_enabled ? "checked" : ""}>
+                Lastmanagement aktivieren
               </label>
             </div>
-            <div class="settings-item">
-              <label>Morgens öffnen</label>
-              <select class="form-select" id="solar-morning-mode">
-                <option value="sun" ${(a.solar_morning_mode || "sun") === "sun" ? "selected" : ""}>wenn die Sonne auf die Fassade kommt</option>
-                <option value="sunrise" ${a.solar_morning_mode === "sunrise" ? "selected" : ""}>bei Sonnenaufgang</option>
-              </select>
-            </div>
-            <div class="settings-item">
-              <label>Spätestens öffnen um</label>
-              <input type="time" class="form-input" id="solar-morning-latest" value="${ihcEsc(a.solar_morning_latest_time || "09:30")}">
-              <span class="form-hint">Für Fassaden ohne Sonne (z. B. Nordseite) oder trübe Tage.</span>
-            </div>
-          </div>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Min. Sonnenhöhe (°)</label>
-              <input type="number" class="form-input" id="solar-min-elevation" min="0" max="45" step="1" value="${ihcEsc(a.solar_min_elevation ?? 10)}">
-              <span class="form-hint">Erst ab dieser Sonnenelevation wird die passive Solarheizung/-beschattung aktiv.</span>
-            </div>
-            <div class="settings-item">
-              <label>Beschattungs-Position (%)</label>
-              <input type="number" class="form-input" id="solar-shade-position" min="0" max="100" step="5" value="${ihcEsc(a.solar_shade_position ?? 20)}">
-              <span class="form-hint">Rolladen-Position bei aktiver Beschattung (0 = ganz zu, 100 = ganz offen).</span>
-            </div>
-            <div class="settings-item">
-              <label>Min. Außentemp. für Solarheizung (°C)</label>
-              <input type="number" class="form-input" id="solar-heat-min-outdoor" min="-25" max="15" step="0.5" value="${ihcEsc(a.solar_heat_min_outdoor ?? -20)}">
-              <span class="form-hint">Standard −20 °C: Sonne durchs Fenster lohnt sich auch bei Frost.</span>
-            </div>
-          </div>
-          <div class="settings-item" style="margin-top:10px">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-              <input type="checkbox" id="solar-weather-protection-enabled" ${a.solar_weather_protection_enabled ? "checked" : ""}>
-              🌬️ Wetterschutz: Rolladen bei Wind/Regen/Schnee/Hagel automatisch anheben
-            </label>
-            <span class="form-hint">Nutzt das oben konfigurierte Wetter-Entity (Wettervorhersage-Sektion). Sicherheits-Override, übersteuert die normale Solarlogik.</span>
-          </div>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Wind-Schwelle (km/h)</label>
-              <input type="number" class="form-input" id="solar-wind-speed-threshold" min="10" max="120" step="5" value="${ihcEsc(a.solar_wind_speed_threshold ?? 40)}">
-              <span class="form-hint">Stufe 2 (Sturm): ab dieser Windgeschwindigkeit oder Böe fahren die Rolladen in Schutzstellung. Muss zur Einheit des Wetter-Entity passen.</span>
-            </div>
-            <div class="settings-item">
-              <label>Warn-Schwelle (km/h)</label>
-              <input type="number" class="form-input" id="solar-wind-warn-threshold" min="0" max="120" step="5" value="${ihcEsc(a.solar_wind_warn_threshold ?? 25)}">
-              <span class="form-hint">Stufe 1 (Wind): ab hier bewegt IHC die Rolladen nicht mehr. 0 = aus.</span>
-            </div>
-            <div class="settings-item">
-              <label>Wartezeit nach dem Sturm (min)</label>
-              <input type="number" class="form-input" id="solar-weather-resume" min="0" max="120" step="5" value="${ihcEsc(a.solar_weather_resume_minutes ?? 15)}">
-              <span class="form-hint">So lange muss es ruhig bleiben, bevor die Rolladen wieder normal gesteuert werden – kein Hin und Her bei Böen.</span>
-            </div>
-            <div class="settings-item">
-              <label>Rollo-Übersteuerung – Re-Arm-Zeit (min)</label>
-              <input type="number" class="form-input" id="solar-override-rearm" min="10" max="720" step="10" value="${ihcEsc(a.solar_cover_override_rearm_minutes ?? 120)}">
-              <span class="form-hint">Wie lange IHC ein von Hand verstelltes Rollo in Ruhe lässt, bevor es die Steuerung wieder übernimmt.</span>
-            </div>
-          </div>
-          <hr class="divider">
-          <div class="card-title" style="font-size:13px;margin:8px 0">🌙 Abendliche Privatsphäre-Schließung</div>
-          <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
-            Schließt opt-in konfigurierte Zimmer (Zimmer → ⚙️ Einstellungen → Rollläden) fix nach Uhrzeit oder Sonnenuntergang,
-            unabhängig von der Heiz-/Kühllogik.
-          </p>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Modus</label>
-              <select class="form-select" id="solar-privacy-mode">
-                <option value="sunset" ${(a.solar_evening_privacy_mode ?? "sunset") === "sunset" ? "selected" : ""}>Bei Sonnenuntergang</option>
-                <option value="time" ${a.solar_evening_privacy_mode === "time" ? "selected" : ""}>Feste Uhrzeit</option>
-              </select>
-            </div>
-            <div class="settings-item">
-              <label>Uhrzeit (nur Modus "Feste Uhrzeit")</label>
-              <input type="time" class="form-input" id="solar-privacy-time" value="${ihcEsc(a.solar_evening_privacy_time ?? "21:00")}">
-            </div>
-            <div class="settings-item">
-              <label>Rolladen-Position (%)</label>
-              <input type="number" class="form-input" id="solar-privacy-position" min="0" max="100" step="5" value="${ihcEsc(a.solar_evening_privacy_position ?? 0)}">
-            </div>
-          </div>
-          <hr class="divider">
-          <div class="card-title" style="font-size:13px;margin:8px 0">💡 Helligkeits-/Lux-Hysterese</div>
-          <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
-            Nur relevant für Zimmer mit konfiguriertem Lux-Sensor (Zimmer → ⚙️ Einstellungen → Rollläden) – verschärft den
-            geometrischen Sonnenwinkel-Check, um Flackern bei durchziehenden Wolken zu vermeiden.
-          </p>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Ein-Schwelle (lx)</label>
-              <input type="number" class="form-input" id="solar-lux-on" min="0" max="2000" step="10" value="${ihcEsc(a.lux_on_threshold ?? 350)}">
-            </div>
-            <div class="settings-item">
-              <label>Aus-Schwelle (lx)</label>
-              <input type="number" class="form-input" id="solar-lux-off" min="0" max="2000" step="10" value="${ihcEsc(a.lux_off_threshold ?? 270)}">
-            </div>
-          </div>
-          <hr class="divider">
-          <div class="card-title" style="font-size:13px;margin:8px 0">📺 Blendschutz-Zone (TV/Bildschirm)</div>
-          <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
-            Nur relevant für Zimmer mit aktiviertem Blendschutz (Zimmer → ⚙️ Einstellungen → Rollläden) – fährt bei niedrigem
-            Sonnenwinkel stärker runter als die Heiz-/Kühllogik verlangen würde.
-          </p>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Max. Sonnenhöhe (°)</label>
-              <input type="number" class="form-input" id="solar-glare-max-elevation" min="0" max="30" step="1" value="${ihcEsc(a.solar_glare_max_elevation ?? 15)}">
-            </div>
-            <div class="settings-item">
-              <label>Rolladen-Position (%)</label>
-              <input type="number" class="form-input" id="solar-glare-position" min="0" max="100" step="5" value="${ihcEsc(a.solar_glare_position ?? 30)}">
-            </div>
-          </div>
-          <hr class="divider">
-          <div class="card-title" style="font-size:13px;margin:8px 0">💶 Dynamischer Strompreis (z.B. Tibber)</div>
-          <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
-            Bei sehr hohen Strompreisen senkt IHC die Zieltemperaturen etwas ab – du heizt dann weniger in der teuren Zeit.
-          </p>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Preis-Sensor</label>
-              <input type="text" class="form-input" id="energy-price-entity"
-                placeholder="sensor.strompreis (leer = aus)"
-                value="${ihcEsc(a.energy_price_entity ?? '')}" data-ep-domains="sensor" autocomplete="off">
-              <span class="form-hint">z.B. Tibber-Integration <code>sensor.tibber_current_price</code>.</span>
-            </div>
-            <div class="settings-item">
-              <label>Teuer-Schwelle (€/kWh)</label>
-              <input type="number" class="form-input" id="energy-price-threshold" min="0.05" max="2" step="0.01" value="${ihcEsc(a.energy_price_threshold ?? 0.30)}">
-              <span class="form-hint">Über diesem Preis gilt Strom als „teuer" und der Eco-Modus wird aktiv.</span>
-            </div>
-            <div class="settings-item">
-              <label>Eco-Absenkung bei hohem Preis (°C)</label>
-              <input type="number" class="form-input" id="energy-price-eco-offset" min="0.5" max="6" step="0.5" value="${ihcEsc(a.energy_price_eco_offset ?? 2)}">
-              <span class="form-hint">Um diesen Betrag werden die Zieltemperaturen in der teuren Zeit reduziert.</span>
-            </div>
-            <div class="settings-item">
-              <label>Preis-Prognose-Attribut</label>
-              <input type="text" class="form-input" id="price-forecast-attribute"
-                placeholder="today_prices"
-                value="${ihcEsc(a.price_forecast_attribute ?? 'today_prices')}">
-              <span class="form-hint">Attributname für stündliche Preise (Tibber/Nordpool). Standard: <code>today_prices</code>.</span>
-            </div>
-          </div>
-          <hr class="divider">
-          <div class="card-title" style="font-size:13px;margin:8px 0">🔋 Echtes Lastmanagement
-            ${a.load_management_enabled && g.battery_soc != null ? activeBadge(`${g.battery_soc.toFixed(0)}% Batterie`) : ""}
-          </div>
-          <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
-            Koppelt den Solar-Boost und den Strompreis-Offset oben an den Batteriestand, statt beide
-            isoliert reagieren zu lassen: Solar-Boost erst wenn die Batterie ausreichend voll ist,
-            Eco-Absenkung auch bei niedrigem Batteriestand ohne aktuellen Solarüberschuss. Ohne
-            diese Einstellung verhalten sich Solar-Boost/Preis-Offset exakt wie bisher.
-          </p>
-          <div class="settings-item" style="margin-bottom:10px">
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-              <input type="checkbox" id="load-management-enabled" ${a.load_management_enabled ? "checked" : ""}>
-              Lastmanagement aktivieren
-            </label>
-          </div>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Batterie-Ladestand-Sensor</label>
-              <input type="text" class="form-input" id="battery-soc-entity" value="${ihcEsc(a.battery_soc_entity ?? "")}"
-                placeholder="sensor.hausbatterie_ladestand" data-ep-domains="sensor" autocomplete="off">
-            </div>
-            <div class="settings-item">
-              <label>Batterie niedrig ab (%)</label>
-              <input type="number" class="form-input" id="battery-soc-low" min="0" max="50" step="5" value="${ihcEsc(a.battery_soc_low_threshold ?? 20)}">
-            </div>
-            <div class="settings-item">
-              <label>Batterie voll genug ab (%)</label>
-              <input type="number" class="form-input" id="battery-soc-full" min="50" max="100" step="5" value="${ihcEsc(a.battery_soc_full_threshold ?? 90)}">
-              <span class="form-hint">Solar-Boost wird erst ab diesem Ladestand freigegeben.</span>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-energy-settings">💾 Energie / Solar speichern</button>
-          </div>
-          <div class="info-box" style="margin-top:8px">💡 Aktuelle Messwerte (Laufzeit, Energie, Solar, Preis, Batterie) sind im Tab <strong>📊 Übersicht</strong> zu sehen.</div>
-        </div>
-      </details>
-
-      <!-- ── Lüftungsempfehlung ──────────────────────────── -->
-      <details class="ihc-card expert-only" ${a.outdoor_humidity_sensor ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">🌬️ Lüftungsempfehlung
-            ${g.outdoor_humidity != null ? activeBadge(`${g.outdoor_humidity.toFixed(0)}% Außenfeuchte`) : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="info-box">
-            IHC analysiert Luftfeuchtigkeit und CO₂-Werte und zeigt im Dashboard einen Lüftungshinweis an
-            (🪟 oder 🌬️) wenn Lüften empfohlen wird. Je mehr Sensoren konfiguriert sind desto präziser die Empfehlung –
-            aber alles optional.
-          </div>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Außenfeuchte-Sensor</label>
-              <input type="text" class="form-input" id="outdoor-humidity-sensor"
-                placeholder="sensor.aussenfeuchte (leer = deaktiviert)"
-                value="${ihcEsc(a.outdoor_humidity_sensor ?? '')}" data-ep-domains="sensor" autocomplete="off">
-              <span class="form-hint">Wird genutzt um zu prüfen ob Lüften bei hoher Außenfeuchte (Nebel, Regen) sinnvoll ist. Verhindert unnötige Empfehlungen.</span>
-            </div>
-            <div class="settings-item">
-              <label>Lüftungsempfehlungen</label>
-              <select class="form-select" id="ventilation-advice-enabled">
-                <option value="true"  ${a.ventilation_advice_enabled !== false ? "selected" : ""}>Aktiviert</option>
-                <option value="false" ${a.ventilation_advice_enabled === false  ? "selected" : ""}>Deaktiviert</option>
-              </select>
-              <span class="form-hint">CO₂- und Feuchtigkeitssensoren pro Zimmer im Zimmer-Bearbeitungsdialog (🚪 Zimmer-Tab) konfigurieren.</span>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-ventilation-settings">💾 Lüftung speichern</button>
-          </div>
-        </div>
-      </details>
-
-      <!-- ── Intelligente Regelung ──────────────────────── -->
-      <details class="ihc-card expert-only" ${a.eta_preheat_enabled || a.vacation_calendar ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">🧠 Intelligente Regelung
-            ${g.eta_preheat_minutes != null && g.eta_preheat_minutes <= 90 ? activeBadge(`ETA ${Math.round(g.eta_preheat_minutes)}min`, "info") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Adaptives Vorheizen <span style="font-weight:400;font-size:10px">(lernbasiert)</span></label>
-              <select class="form-select" id="adaptive-preheat-enabled">
-                <option value="true"  ${a.adaptive_preheat_enabled !== false ? "selected" : ""}>Aktiviert</option>
-                <option value="false" ${a.adaptive_preheat_enabled === false  ? "selected" : ""}>Deaktiviert – nur fixer Vorlauf-Wert</option>
-              </select>
-              <span class="form-hint">
-                IHC misst bei jedem Aufheizzyklus wie lange es dauert bis der Raum die Solltemperatur erreicht.
-                Aus diesen Messungen berechnet es automatisch den optimalen Startzeitpunkt –
-                damit die Heizung genau dann fertig ist wenn der Zeitplan beginnt.<br>
-                <strong>Benötigt:</strong> globale Vorheizzeit &gt; 0 min (Einstellung darunter).
-                ${a.adaptive_preheat_enabled !== false && a.preheat_minutes > 0 ? `
-                <br>Aktuell: fixer Basiswert ${ihcEsc(a.preheat_minutes)} min – IHC passt diesen pro Zimmer an.` : ""}
-              </span>
-            </div>
-            <div class="settings-item">
-              <label>Optimum Start <span style="font-weight:400;font-size:10px">(lernt Aufheizrate je Außentemperatur)</span></label>
-              <select class="form-select" id="optimum-start-enabled">
-                <option value="false" ${!a.optimum_start_enabled ? "selected" : ""}>Deaktiviert</option>
-                <option value="true"  ${a.optimum_start_enabled  ? "selected" : ""}>Aktiviert</option>
-              </select>
-              <span class="form-hint">
-                IHC misst bei jedem Aufheizzyklus wie lange der Raum braucht – getrennt nach Außentemperatur.
-                Bei −5 °C draußen wird länger vorgeheizt als bei +10 °C.
-                Ergebnisse sichtbar im Zimmer-Detail → Verlauf → Lernkurve.
-                Ersetzt das klassische adaptive Vorheizen sobald genug Messungen vorliegen.
-              </span>
-            </div>
-            <div class="settings-item">
-              <label>ETA-basiertes Vorheizen</label>
-              <div style="font-size:12px;color:var(--secondary-text-color);padding:6px 0">
-                ${a.eta_preheat_enabled
-                  ? `✓ Aktiv – einstellbar unter <strong>Anwesenheitserkennung → ETA-Vorheizen</strong>`
-                  : `Deaktiviert – einstellbar unter <strong>Anwesenheitserkennung → ETA-Vorheizen</strong>`}
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Batterie-Ladestand-Sensor</label>
+                <input type="text" class="form-input" id="battery-soc-entity" value="${ihcEsc(a.battery_soc_entity ?? "")}"
+                  placeholder="sensor.hausbatterie_ladestand" data-ep-domains="sensor" autocomplete="off">
+              </div>
+              <div class="settings-item">
+                <label>Batterie niedrig ab (%)</label>
+                <input type="number" class="form-input" id="battery-soc-low" min="0" max="50" step="5" value="${ihcEsc(a.battery_soc_low_threshold ?? 20)}">
+              </div>
+              <div class="settings-item">
+                <label>Batterie voll genug ab (%)</label>
+                <input type="number" class="form-input" id="battery-soc-full" min="50" max="100" step="5" value="${ihcEsc(a.battery_soc_full_threshold ?? 90)}">
+                <span class="form-hint">Solar-Boost wird erst ab diesem Ladestand freigegeben.</span>
               </div>
             </div>
-            <div class="settings-item">
-              <label>Urlaubs-Kalender</label>
-              <input type="text" class="form-input" id="vacation-calendar"
-                placeholder="calendar.urlaub (leer = aus)"
-                value="${ihcEsc(a.vacation_calendar ?? '')}" data-ep-domains="calendar" autocomplete="off">
-              <span class="form-hint">Kalender-Entität aus HA. Termine die das Schlüsselwort „urlaub" im Namen enthalten schalten automatisch den Urlaubs-Modus ein.</span>
-            </div>
-            <div class="settings-item">
-              <label>Urlaubs-Kalender Stichwort</label>
-              <input type="text" class="form-input" id="vacation-calendar-keyword"
-                placeholder="urlaub"
-                value="${ihcEsc(a.vacation_calendar_keyword ?? 'urlaub')}">
-              <span class="form-hint">Stichwort im Termintext das den Urlaubs-Kalender oben auslöst (Standard: „urlaub").</span>
-            </div>
-            <div class="settings-item">
-              <label>Feiertags-/Ferienkalender</label>
-              <input type="text" class="form-input" id="holiday-calendar"
-                placeholder="calendar.feiertage (leer = aus)"
-                value="${ihcEsc(a.holiday_calendar ?? '')}" data-ep-domains="calendar" autocomplete="off">
-              <span class="form-hint">HA-Kalender-Entität. Wenn ein Termin aktiv → Wochenend-Zeitplan oder Komfortmodus.
-                ${g.holiday_active ? '<strong style="color:#1565c0">📅 Feiertag/Ferien aktiv</strong>' : ""}</span>
-            </div>
-            <div class="settings-item">
-              <label>Feiertagsmodus</label>
-              <select class="form-select" id="holiday-schedule-mode">
-                <option value="weekend" ${(a.holiday_schedule_mode || 'weekend') === 'weekend' ? 'selected' : ''}>Wochenend-Zeitplan nutzen</option>
-                <option value="comfort" ${a.holiday_schedule_mode === 'comfort' ? 'selected' : ''}>Komforttemperatur halten</option>
-              </select>
-            </div>
-            <div class="settings-item">
-              <label>Gefühlte Temperatur berücksichtigen</label>
-              <select class="form-select" id="felt-temp-enabled">
-                <option value="false" ${!a.felt_temp_adjustment_enabled ? "selected" : ""}>Deaktiviert (Standard)</option>
-                <option value="true" ${a.felt_temp_adjustment_enabled ? "selected" : ""}>Aktiviert</option>
-              </select>
-              <span class="form-hint">
-                Wirkt sich nur auf Zimmer mit Feuchtesensor aus: fühlt sich der Raum laut Luftfeuchte kälter an
-                als der Sensor misst (trockene Luft), wird der Sollwert leicht angehoben – gedeckelt durch den
-                Wert rechts. Reine Komfort-Feinjustierung, ersetzt nicht den Raumsensor.
-              </span>
-            </div>
-            <div class="settings-item">
-              <label>Max. Anhebung (°C)</label>
-              <input type="number" class="form-input" id="felt-temp-max" min="0.5" max="4" step="0.5" value="${ihcEsc(a.felt_temp_adjustment_max ?? 1.5)}">
-              <span class="form-hint">Obergrenze für die Sollwert-Anhebung durch die gefühlte Temperatur.</span>
-            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-energy-settings">💾 Speichern</button></div>
+            <div class="info-box" style="margin-top:8px">💡 Aktuelle Messwerte (Laufzeit, Energie, Solar, Preis, Batterie) stehen im Tab <strong>📊 Status</strong>.</div>
           </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-intelligent-settings">💾 Intelligente Regelung speichern</button>
-          </div>
-        </div>
-      </details>
+        </details>
 
-      <!-- ── Kalkschutz & TRV-Wartung ───────────────────── -->
-      <details class="ihc-card expert-only" ${a.limescale_protection_enabled ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">🔩 Kalkschutz &amp; Stuck-Valve-Erkennung
-            ${a.limescale_protection_enabled ? activeBadge("Aktiv") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="info-box">Verhindert das Festfressen von TRV-Ventilen durch Kalk. Bewegt die Ventile regelmäßig durch den vollen Hub.</div>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Kalkschutz aktiviert</label>
-              <select class="form-select" id="limescale-enabled">
-                <option value="false" ${!a.limescale_protection_enabled ? "selected" : ""}>Deaktiviert</option>
-                <option value="true"  ${a.limescale_protection_enabled  ? "selected" : ""}>Aktiviert</option>
-              </select>
-              <span class="form-hint">Öffnet alle TRV-Ventile vollständig für kurze Zeit in regelmäßigen Abständen.</span>
-            </div>
-            <div class="settings-item">
-              <label>Intervall (Tage)</label>
-              <input type="number" class="form-input" id="limescale-interval" min="7" max="90" step="1"
-                value="${ihcEsc(a.limescale_interval_days ?? 14)}">
-              <span class="form-hint">Alle N Tage wird die Übung durchgeführt (Standard: 14 Tage).</span>
-            </div>
-            <div class="settings-item">
-              <label>Uhrzeit (HH:MM)</label>
-              <input type="text" class="form-input" id="limescale-time" placeholder="10:00"
-                value="${ihcEsc(a.limescale_time ?? '10:00')}">
-              <span class="form-hint">Zeitfenster (±15 min) für die Ventil-Übung. Wähle eine Zeit wenn niemand zuhause friert.</span>
-            </div>
-            <div class="settings-item">
-              <label>Dauer (min)</label>
-              <input type="number" class="form-input" id="limescale-duration" min="1" max="30" step="1"
-                value="${ihcEsc(a.limescale_duration_minutes ?? 5)}">
-              <span class="form-hint">Wie lange die Ventile vollständig geöffnet bleiben (Standard: 5 min).</span>
-            </div>
-            <div class="settings-item">
-              <label>Stuck-Valve Timeout (s)</label>
-              <input type="number" class="form-input" id="stuck-valve-timeout" min="300" max="7200" step="300"
-                value="${ihcEsc(a.stuck_valve_timeout ?? 1800)}">
-              <span class="form-hint">Sekunden bis ein klemmendes Ventil als Fehler gemeldet wird (Standard: 1800 = 30 min). Erkannte Fehler erscheinen als binary_sensor.</span>
-            </div>
-            <div class="settings-item">
-              <label>Startup-Gnadenfrist (s)</label>
-              <input type="number" class="form-input" id="startup-grace-seconds" min="0" max="300" step="10"
-                value="${ihcEsc(a.startup_grace_seconds ?? 60)}">
-              <span class="form-hint">Sekunden nach HA-Start bevor Zigbee/Z-Wave-Sensoren als ungültig gelten (Standard: 60s). Verhindert Fehlalarme beim Neustart.</span>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-limescale-settings">💾 Kalkschutz speichern</button>
-          </div>
-        </div>
-      </details>
-
-      <!-- ── Peak Shaving ───────────────────────────── -->
-      <details class="ihc-card expert-only" ${a.peak_shaving_enabled ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">⚡ Peak Shaving – Heizungsstaffelung
-            ${a.peak_shaving_enabled ? activeBadge("Aktiv") : ""}
-            ${g.peak_shaving_active ? activeBadge("Läuft","warn") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="info-box">Verhindert Lastspitzen beim Hochfahren der Heizung. Räume mit niedrigerer Priorität werden gestaffelt zugeschaltet, statt alle gleichzeitig.</div>
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Peak Shaving aktiviert</label>
-              <select class="form-select" id="peak-shaving-enabled">
-                <option value="false" ${!a.peak_shaving_enabled ? "selected" : ""}>Deaktiviert</option>
-                <option value="true"  ${a.peak_shaving_enabled  ? "selected" : ""}>Aktiviert</option>
-              </select>
-            </div>
-            <div class="settings-item">
-              <label>Staffelungsverzögerung (min)</label>
-              <input type="number" class="form-input" id="peak-shaving-delay" min="1" max="15" step="1"
-                value="${ihcEsc(a.peak_shaving_delay_minutes ?? 3)}">
-              <span class="form-hint">Nach dem Einschalten der Heizung werden Räume mit niedrigerer Anforderung erst nach dieser Zeit voll gezählt.</span>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-peak-shaving-settings">💾 Peak Shaving speichern</button>
-          </div>
-        </div>
-      </details>
-
-      <!-- ── Kessel-Relais-Signal ───────────────────────────── -->
-      <details class="ihc-card expert-only" ${a.boiler_switch_entity ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">🔥 Kessel-/Pumpen-Relais
-            ${a.boiler_switch_entity ? activeBadge("Aktiv") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="info-box">
-            Zusätzlich zur TRV-Steuerung: schaltet einen externen Kessel-/Pumpen-Schalter ein/aus,
-            je nachdem ob irgendein Zimmer gerade Wärme anfordert. Die TRVs regeln weiterhin jedes
-            Zimmer einzeln – das hier ist nur ein zusätzliches Ausgangssignal für Nutzer mit TRVs
-            UND einem Wärmeerzeuger, der ein Ein/Aus-Signal braucht. Ohne konfigurierten Schalter
-            passiert nichts.
-          </div>
-          <div class="settings-grid">
-            <div class="settings-item" style="grid-column:1/-1">
-              <label>Kessel-/Pumpen-Schalter</label>
-              <input type="text" class="form-input" id="boiler-switch-entity" value="${ihcEsc(a.boiler_switch_entity ?? "")}"
-                placeholder="switch.heizungspumpe" data-ep-domains="switch" autocomplete="off">
-            </div>
-            <div class="settings-item">
-              <label>Mindest-Einschaltzeit (s)</label>
-              <input type="number" class="form-input" id="boiler-min-on" min="0" max="1800" step="30" value="${ihcEsc(a.boiler_min_on_seconds ?? 300)}">
-              <span class="form-hint">Schützt die Hardware vor Kurztakten.</span>
-            </div>
-            <div class="settings-item">
-              <label>Mindest-Ausschaltzeit (s)</label>
-              <input type="number" class="form-input" id="boiler-min-off" min="0" max="1800" step="30" value="${ihcEsc(a.boiler_min_off_seconds ?? 300)}">
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-boiler-settings">💾 Kessel-Relais speichern</button>
-          </div>
-        </div>
-      </details>
-
-      <details class="ihc-card expert-only">
-        <summary>💧 Schimmelschutz &amp; Maximaltemperatur</summary>
-        <div class="settings-grid">
-          <div class="settings-item">
-            <label>Schimmelschutz darf Preset-Maximum überschreiten</label>
-            <select class="form-select" id="mold-boost-exceeds-max">
-              <option value="false" ${!a.mold_boost_exceeds_preset_max ? "selected" : ""}>Nein – Eco-/Schlaf-/Abwesend-Maximum bleibt hart</option>
-              <option value="true"  ${a.mold_boost_exceeds_preset_max  ? "selected" : ""}>Ja – +1 °C Aufschlag bei Schimmelrisiko erlaubt</option>
-            </select>
-          </div>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-primary" id="save-mold-settings">💾 Speichern</button>
-        </div>
-      </details>
-
-      <!-- ── Urlaubs-Assistent ───────────────────────────── -->
-      <details class="ihc-card" ${g.vacation_auto_active || a.vacation_start ? "open" : ""}>
-        <summary>
-          <span class="ihc-card-title">✈️ Urlaubs-Assistent
-            ${g.vacation_auto_active ? activeBadge("Aktiv","info") : ""}
-            ${g.return_preheat_active ? activeBadge("Vorheizen","info") : ""}
-          </span>
-        </summary>
-        <div class="ihc-card-body">
-          <div class="info-box">Schaltet auf Urlaub wenn heutiges Datum im eingegebenen Zeitraum liegt.</div>
-          ${g.vacation_auto_active ? `<div class="info-box" style="background:#e3f2fd;border-color:#1565c0;">✈️ Automatischer Urlaubs-Modus ist <strong>aktiv</strong></div>` : ""}
-          <div class="settings-grid">
-            <div class="settings-item">
-              <label>Urlaub von</label>
-              <input type="date" class="form-input" id="vacation-start" value="${ihcEsc(a.vacation_start || "")}">
-            </div>
-            <div class="settings-item">
-              <label>Urlaub bis (inkl.)</label>
-              <input type="date" class="form-input" id="vacation-end" value="${ihcEsc(a.vacation_end || "")}">
-            </div>
-            <div class="settings-item">
-              <label>Rückkehr-Vorheizung (Tage)</label>
-              <input type="number" class="form-input" id="vacation-return-preheat" min="0" max="14" step="1" value="${ihcEsc(a.vacation_return_preheat_days ?? 0)}">
-              <span class="form-hint">N Tage vor Ende auf Auto schalten (0 = aus)</span>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="save-vacation-range">💾 Urlaub speichern</button>
-            <button class="btn btn-secondary" id="clear-vacation-range">✕ Urlaub löschen</button>
-          </div>
-        </div>
-      </details>
-
-      <!-- ── Backup ─────────────────────────────────────── -->
-      <details class="ihc-card">
-        <summary><span class="ihc-card-title">💾 Backup &amp; Restore</span></summary>
-        <div class="ihc-card-body">
-          <div style="display:flex;flex-direction:column;gap:16px">
-            <div>
-              <div style="font-weight:600;margin-bottom:4px">📤 Export</div>
-              <span class="form-hint">Speichert die gesamte Konfiguration (Einstellungen + alle Zimmer) als JSON-Datei direkt im Browser.</span>
-              <div class="btn-row" style="margin-top:8px">
-                <button class="btn btn-secondary" id="export-config-btn">📤 Konfiguration herunterladen</button>
+        <details class="ihc-card set-card expert-only" id="card-covers" ${hasCovers ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🪟 Rollläden</span><span class="ihc-card-sub">Wie bei Loxone: Sonne nutzen, beschatten, nachts dämmen, Sturmschutz.</span></div></summary>
+          <div class="ihc-card-body">
+            <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
+              Pro Zimmer aktivieren (Zimmer → ⚙️ Einstellungen → Rollläden). Tagesablauf in der Heizsaison:
+              nachts zu (Wärmedämmung) → morgens zu, bis die Sonne auf die Fassade kommt → Sonne nutzen,
+              erst bei Überhitzung beschatten → abends wieder zu. Im Sommer wird vorsorglich beschattet.
+              Bewölkung erkennt IHC über den Helligkeitssensor des Zimmers oder – ohne Sensor – über die Wettervorhersage.
+            </p>
+            <div class="settings-grid">
+              <div class="settings-item" style="grid-column:1/-1">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                  <input type="checkbox" id="solar-night-insulation" ${a.solar_night_insulation_enabled !== false ? "checked" : ""}>
+                  🌙 Nachts schließen (Wärmedämmung, nur Heizsaison)
+                </label>
+              </div>
+              <div class="settings-item">
+                <label>Morgens öffnen</label>
+                <select class="form-select" id="solar-morning-mode">
+                  <option value="sun" ${(a.solar_morning_mode || "sun") === "sun" ? "selected" : ""}>wenn die Sonne auf die Fassade kommt</option>
+                  <option value="sunrise" ${a.solar_morning_mode === "sunrise" ? "selected" : ""}>bei Sonnenaufgang</option>
+                </select>
+              </div>
+              <div class="settings-item">
+                <label>Spätestens öffnen um</label>
+                <input type="time" class="form-input" id="solar-morning-latest" value="${ihcEsc(a.solar_morning_latest_time || "09:30")}">
+                <span class="form-hint">Für Fassaden ohne Sonne (z. B. Nordseite) oder trübe Tage.</span>
               </div>
             </div>
-            <hr style="border:none;border-top:1px solid var(--divider-color);margin:0">
-            <div>
-              <div style="font-weight:600;margin-bottom:4px">🔄 Zurücksetzen</div>
-              <span class="form-hint">Setzt gelernte oder berechnete Werte zurück auf den Ausgangszustand.</span>
-              <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
-                <button class="btn btn-secondary" id="reset-learned-btn">🔄 Kurvenkorrektur zurücksetzen<br><small style="font-weight:400;opacity:0.8">Adaptive Heizkurven-Offset zurück auf 0</small></button>
-                <button class="btn btn-secondary" id="reset-stats-btn">📊 Statistiken zurücksetzen<br><small style="font-weight:400;opacity:0.8">Laufzeiten + Energiedaten heute</small></button>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Min. Sonnenhöhe (°)</label>
+                <input type="number" class="form-input" id="solar-min-elevation" min="0" max="45" step="1" value="${ihcEsc(a.solar_min_elevation ?? 10)}">
+                <span class="form-hint">Erst ab dieser Sonnenelevation wird die passive Solarheizung/-beschattung aktiv.</span>
+              </div>
+              <div class="settings-item">
+                <label>Beschattungs-Position (%)</label>
+                <input type="number" class="form-input" id="solar-shade-position" min="0" max="100" step="5" value="${ihcEsc(a.solar_shade_position ?? 20)}">
+                <span class="form-hint">Rolladen-Position bei aktiver Beschattung (0 = ganz zu, 100 = ganz offen).</span>
+              </div>
+              <div class="settings-item">
+                <label>Min. Außentemp. für Solarheizung (°C)</label>
+                <input type="number" class="form-input" id="solar-heat-min-outdoor" min="-25" max="15" step="0.5" value="${ihcEsc(a.solar_heat_min_outdoor ?? -20)}">
+                <span class="form-hint">Standard −20 °C: Sonne durchs Fenster lohnt sich auch bei Frost.</span>
               </div>
             </div>
-            <hr style="border:none;border-top:1px solid var(--divider-color);margin:0">
-            <div>
-              <div style="font-weight:600;margin-bottom:4px">📥 Import</div>
-              <span class="form-hint">JSON-Backup einspielen. <strong>Achtung:</strong> Bestehende Zimmer werden ersetzt.</span>
-              <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <input type="file" id="import-config-file" accept=".json,application/json"
-                  style="font-size:12px;color:var(--primary-text-color)">
-                <button class="btn btn-secondary" id="import-config-btn">📥 Importieren</button>
+            <div class="settings-item" style="margin-top:10px">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="solar-weather-protection-enabled" ${a.solar_weather_protection_enabled ? "checked" : ""}>
+                🌬️ Wetterschutz: Rolladen bei Wind/Regen/Schnee/Hagel automatisch anheben
+              </label>
+              <span class="form-hint">Nutzt die Wettervorhersage (Grundlagen → Außentemperatur &amp; Wetter). Sicherheits-Override, übersteuert die normale Solarlogik.</span>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Wind-Schwelle (km/h)</label>
+                <input type="number" class="form-input" id="solar-wind-speed-threshold" min="10" max="120" step="5" value="${ihcEsc(a.solar_wind_speed_threshold ?? 40)}">
+                <span class="form-hint">Stufe 2 (Sturm): ab dieser Windgeschwindigkeit oder Böe fahren die Rolladen in Schutzstellung. Muss zur Einheit des Wetter-Entity passen.</span>
               </div>
-              <div id="import-status" style="margin-top:6px;font-size:12px;color:var(--secondary-text-color)"></div>
+              <div class="settings-item">
+                <label>Warn-Schwelle (km/h)</label>
+                <input type="number" class="form-input" id="solar-wind-warn-threshold" min="0" max="120" step="5" value="${ihcEsc(a.solar_wind_warn_threshold ?? 25)}">
+                <span class="form-hint">Stufe 1 (Wind): ab hier bewegt IHC die Rolladen nicht mehr. 0 = aus.</span>
+              </div>
+              <div class="settings-item">
+                <label>Wartezeit nach dem Sturm (min)</label>
+                <input type="number" class="form-input" id="solar-weather-resume" min="0" max="120" step="5" value="${ihcEsc(a.solar_weather_resume_minutes ?? 15)}">
+                <span class="form-hint">So lange muss es ruhig bleiben, bevor die Rolladen wieder normal gesteuert werden – kein Hin und Her bei Böen.</span>
+              </div>
+              <div class="settings-item">
+                <label>Rollo-Übersteuerung – Re-Arm-Zeit (min)</label>
+                <input type="number" class="form-input" id="solar-override-rearm" min="10" max="720" step="10" value="${ihcEsc(a.solar_cover_override_rearm_minutes ?? 120)}">
+                <span class="form-hint">Wie lange IHC ein von Hand verstelltes Rollo in Ruhe lässt, bevor es die Steuerung wieder übernimmt.</span>
+              </div>
+            </div>
+            <hr class="divider">
+            <div class="card-title" style="font-size:13px;margin:8px 0">🌙 Abendliche Privatsphäre-Schließung</div>
+            <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
+              Schließt opt-in konfigurierte Zimmer (Zimmer → ⚙️ Einstellungen → Rollläden) fix nach Uhrzeit oder Sonnenuntergang,
+              unabhängig von der Heiz-/Kühllogik.
+            </p>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Modus</label>
+                <select class="form-select" id="solar-privacy-mode">
+                  <option value="sunset" ${(a.solar_evening_privacy_mode ?? "sunset") === "sunset" ? "selected" : ""}>Bei Sonnenuntergang</option>
+                  <option value="time" ${a.solar_evening_privacy_mode === "time" ? "selected" : ""}>Feste Uhrzeit</option>
+                </select>
+              </div>
+              <div class="settings-item">
+                <label>Uhrzeit (nur Modus "Feste Uhrzeit")</label>
+                <input type="time" class="form-input" id="solar-privacy-time" value="${ihcEsc(a.solar_evening_privacy_time ?? "21:00")}">
+              </div>
+              <div class="settings-item">
+                <label>Rolladen-Position (%)</label>
+                <input type="number" class="form-input" id="solar-privacy-position" min="0" max="100" step="5" value="${ihcEsc(a.solar_evening_privacy_position ?? 0)}">
+              </div>
+            </div>
+            <hr class="divider">
+            <div class="card-title" style="font-size:13px;margin:8px 0">💡 Helligkeits-/Lux-Hysterese</div>
+            <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
+              Nur relevant für Zimmer mit konfiguriertem Lux-Sensor (Zimmer → ⚙️ Einstellungen → Rollläden) – verschärft den
+              geometrischen Sonnenwinkel-Check, um Flackern bei durchziehenden Wolken zu vermeiden.
+            </p>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Ein-Schwelle (lx)</label>
+                <input type="number" class="form-input" id="solar-lux-on" min="0" max="2000" step="10" value="${ihcEsc(a.lux_on_threshold ?? 350)}">
+              </div>
+              <div class="settings-item">
+                <label>Aus-Schwelle (lx)</label>
+                <input type="number" class="form-input" id="solar-lux-off" min="0" max="2000" step="10" value="${ihcEsc(a.lux_off_threshold ?? 270)}">
+              </div>
+            </div>
+            <hr class="divider">
+            <div class="card-title" style="font-size:13px;margin:8px 0">📺 Blendschutz-Zone (TV/Bildschirm)</div>
+            <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
+              Nur relevant für Zimmer mit aktiviertem Blendschutz (Zimmer → ⚙️ Einstellungen → Rollläden) – fährt bei niedrigem
+              Sonnenwinkel stärker runter als die Heiz-/Kühllogik verlangen würde.
+            </p>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Max. Sonnenhöhe (°)</label>
+                <input type="number" class="form-input" id="solar-glare-max-elevation" min="0" max="30" step="1" value="${ihcEsc(a.solar_glare_max_elevation ?? 15)}">
+              </div>
+              <div class="settings-item">
+                <label>Rolladen-Position (%)</label>
+                <input type="number" class="form-input" id="solar-glare-position" min="0" max="100" step="5" value="${ihcEsc(a.solar_glare_position ?? 30)}">
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-covers">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card expert-only" id="card-loadshed" ${a.load_shed_limit_w > 0 ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🔌 Lastabwurf
+              ${a.load_shed_active ? activeBadge("Gerade aktiv","warn") : ""}
+            </span><span class="ihc-card-sub">Elektrische Heizung: kurz zurücknehmen, wenn die Hausleistung zu hoch ist.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="form-hint" style="margin-bottom:8px">Für elektrische Heizung (Wärmepumpe, Heizstab, Infrarot): Überschreitet die Hausleistung die Grenze, nimmt IHC alle Zimmer kurz etwas zurück – bis die Leistung wieder unter 90 % liegt.${a.load_shed_active ? " <strong>Gerade aktiv.</strong>" : ""}</div>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Leistungssensor (W oder kW)</label>
+                <input type="text" class="form-input" id="load-shed-entity" value="${ihcEsc(a.load_shed_power_entity || "")}" placeholder="sensor.hausleistung" data-ep-domains="sensor" autocomplete="off">
+              </div>
+              <div class="settings-item">
+                <label>Grenze (W, 0 = aus)</label>
+                <input type="number" class="form-input" id="load-shed-limit" value="${ihcEsc(a.load_shed_limit_w ?? 0)}" step="100" min="0" max="50000">
+              </div>
+              <div class="settings-item">
+                <label>Absenkung (°C)</label>
+                <input type="number" class="form-input" id="load-shed-offset" value="${ihcEsc(a.load_shed_offset ?? 2)}" step="0.5" min="0.5" max="5">
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-load-shed">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card expert-only" id="card-peak" ${a.peak_shaving_enabled ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">📶 Peak Shaving – Heizungsstaffelung
+              ${a.peak_shaving_enabled ? activeBadge("Aktiv") : ""}
+              ${g.peak_shaving_active ? activeBadge("Läuft","warn") : ""}
+            </span><span class="ihc-card-sub">Zimmer nacheinander statt alle gleichzeitig hochfahren.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="info-box">Verhindert Lastspitzen beim Hochfahren der Heizung. Räume mit niedrigerer Priorität werden gestaffelt zugeschaltet, statt alle gleichzeitig.</div>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Peak Shaving aktiviert</label>
+                <select class="form-select" id="peak-shaving-enabled">
+                  <option value="false" ${!a.peak_shaving_enabled ? "selected" : ""}>Deaktiviert</option>
+                  <option value="true"  ${a.peak_shaving_enabled  ? "selected" : ""}>Aktiviert</option>
+                </select>
+              </div>
+              <div class="settings-item">
+                <label>Staffelungsverzögerung (min)</label>
+                <input type="number" class="form-input" id="peak-shaving-delay" min="1" max="15" step="1"
+                  value="${ihcEsc(a.peak_shaving_delay_minutes ?? 3)}">
+                <span class="form-hint">Nach dem Einschalten der Heizung werden Räume mit niedrigerer Anforderung erst nach dieser Zeit voll gezählt.</span>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-peak-shaving-settings">💾 Speichern</button></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ══ Technik ══════════════════════════════════════════════════ -->
+      <section class="set-section" id="sec-tech">
+        <div class="set-section-head"><h2>🔧 Technik</h2><p>Für Bastler: Ventilpflege, Kessel-Relais, Durchfluss, Gruppen und Statistik.</p></div>
+
+        <details class="ihc-card set-card expert-only" id="card-valves" ${a.limescale_protection_enabled ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🔩 Ventile &amp; Wartung
+              ${a.limescale_protection_enabled ? activeBadge("Kalkschutz aktiv") : ""}
+            </span><span class="ihc-card-sub">Kalkschutz, klemmende Ventile, Neustart und Aufheiz-Überwachung.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="info-box">Verhindert das Festfressen von TRV-Ventilen durch Kalk. Bewegt die Ventile regelmäßig durch den vollen Hub.</div>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Kalkschutz aktiviert</label>
+                <select class="form-select" id="limescale-enabled">
+                  <option value="false" ${!a.limescale_protection_enabled ? "selected" : ""}>Deaktiviert</option>
+                  <option value="true"  ${a.limescale_protection_enabled  ? "selected" : ""}>Aktiviert</option>
+                </select>
+                <span class="form-hint">Öffnet alle TRV-Ventile vollständig für kurze Zeit in regelmäßigen Abständen.</span>
+              </div>
+              <div class="settings-item">
+                <label>Intervall (Tage)</label>
+                <input type="number" class="form-input" id="limescale-interval" min="7" max="90" step="1"
+                  value="${ihcEsc(a.limescale_interval_days ?? 14)}">
+                <span class="form-hint">Alle N Tage wird die Übung durchgeführt (Standard: 14 Tage).</span>
+              </div>
+              <div class="settings-item">
+                <label>Uhrzeit</label>
+                <input type="time" class="form-input" id="limescale-time"
+                  value="${ihcEsc(a.limescale_time ?? '10:00')}">
+                <span class="form-hint">Zeitfenster (±15 min) für die Ventil-Übung. Wähle eine Zeit wenn niemand zuhause friert.</span>
+              </div>
+              <div class="settings-item">
+                <label>Dauer (min)</label>
+                <input type="number" class="form-input" id="limescale-duration" min="1" max="30" step="1"
+                  value="${ihcEsc(a.limescale_duration_minutes ?? 5)}">
+                <span class="form-hint">Wie lange die Ventile vollständig geöffnet bleiben (Standard: 5 min).</span>
+              </div>
+              <div class="settings-item">
+                <label>Stuck-Valve Timeout (s)</label>
+                <input type="number" class="form-input" id="stuck-valve-timeout" min="300" max="7200" step="300"
+                  value="${ihcEsc(a.stuck_valve_timeout ?? 1800)}">
+                <span class="form-hint">Sekunden bis ein klemmendes Ventil als Fehler gemeldet wird (Standard: 1800 = 30 min). Erkannte Fehler erscheinen als binary_sensor.</span>
+              </div>
+              <div class="settings-item">
+                <label>Startup-Gnadenfrist (s)</label>
+                <input type="number" class="form-input" id="startup-grace-seconds" min="0" max="300" step="10"
+                  value="${ihcEsc(a.startup_grace_seconds ?? 60)}">
+                <span class="form-hint">Sekunden nach HA-Start bevor Zigbee/Z-Wave-Sensoren als ungültig gelten (Standard: 60s). Verhindert Fehlalarme beim Neustart.</span>
+              </div>
+              <div class="settings-item expert-only" style="grid-column:1/-1">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                  <input type="checkbox" id="warmup-stall-notify-enabled" ${a.warmup_stall_notify_enabled !== false ? "checked" : ""}>
+                  🩺 Benachrichtigen bei Warmup-Stillstand
+                </label>
+                <span class="form-hint">Meldet sich, wenn ein Zimmer weit länger als seine gelernte Aufheizzeit heizt, ohne tatsächlich wärmer zu werden (Luft im System, Kessel feuert nicht, Tür zu).</span>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-limescale-settings">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card expert-only" id="card-boiler" ${a.boiler_switch_entity ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🔥 Kessel-/Pumpen-Relais
+              ${a.boiler_switch_entity ? activeBadge("Aktiv") : ""}
+            </span><span class="ihc-card-sub">Zusätzliches Ein/Aus-Signal für Kessel oder Pumpe, sobald ein Zimmer Wärme will.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="info-box">
+              Zusätzlich zur TRV-Steuerung: schaltet einen externen Kessel-/Pumpen-Schalter ein/aus,
+              je nachdem ob irgendein Zimmer gerade Wärme anfordert. Die TRVs regeln weiterhin jedes
+              Zimmer einzeln – das hier ist nur ein zusätzliches Ausgangssignal für Nutzer mit TRVs
+              UND einem Wärmeerzeuger, der ein Ein/Aus-Signal braucht. Ohne konfigurierten Schalter
+              passiert nichts.
+            </div>
+            <div class="settings-grid">
+              <div class="settings-item" style="grid-column:1/-1">
+                <label>Kessel-/Pumpen-Schalter</label>
+                <input type="text" class="form-input" id="boiler-switch-entity" value="${ihcEsc(a.boiler_switch_entity ?? "")}"
+                  placeholder="switch.heizungspumpe" data-ep-domains="switch" autocomplete="off">
+              </div>
+              <div class="settings-item">
+                <label>Mindest-Einschaltzeit (s)</label>
+                <input type="number" class="form-input" id="boiler-min-on" min="0" max="1800" step="30" value="${ihcEsc(a.boiler_min_on_seconds ?? 300)}">
+                <span class="form-hint">Schützt die Hardware vor Kurztakten.</span>
+              </div>
+              <div class="settings-item">
+                <label>Mindest-Ausschaltzeit (s)</label>
+                <input type="number" class="form-input" id="boiler-min-off" min="0" max="1800" step="30" value="${ihcEsc(a.boiler_min_off_seconds ?? 300)}">
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-boiler-settings">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card expert-only" id="card-minflow" ${a.min_flow_room ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🔧 Durchfluss-Zimmer (Wärmepumpe)</span><span class="ihc-card-sub">Ein Zimmer bleibt leicht offen, damit immer etwas Wasser fließt.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="form-hint" style="margin-bottom:8px">Wärmepumpen (Abtauen) und viele Kessel brauchen immer etwas Wasserdurchfluss. Heizt gerade kein Zimmer, hält IHC das Ventil in diesem Zimmer leicht offen – am besten ein Raum, in dem etwas mehr Wärme nicht stört (Flur, Bad). Hat die Anlage einen Pufferspeicher oder ein Überströmventil, ist das nicht nötig.</div>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Zimmer</label>
+                <select class="form-select" id="min-flow-room">
+                  <option value="">– aus –</option>
+                  ${Object.values(this._getRoomData()).map(r => `<option value="${ihcEsc(r.room_id)}" ${a.min_flow_room === r.room_id ? "selected" : ""}>${ihcEsc(r.name)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-min-flow">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card expert-only" id="card-stats">
+          <summary><div class="set-sum"><span class="ihc-card-title">📊 Anzeige &amp; Statistik</span><span class="ihc-card-sub">Was das Dashboard zeigt und wie Heizgradtage gerechnet werden.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Laufzeit im Dashboard anzeigen</label>
+                <select class="form-select" id="show-runtime-stats" data-instant>
+                  <option value="true"  ${this._lsGet("ihc_show_runtime") !== "false" ? "selected" : ""}>Aktiviert</option>
+                  <option value="false" ${this._lsGet("ihc_show_runtime") === "false"  ? "selected" : ""}>Deaktiviert</option>
+                </select>
+                <span class="form-hint">Zeigt in jeder Zimmer-Karte, wie lange die Heizung heute schon gelaufen ist (in Minuten).</span>
+              </div>
+              <div class="settings-item">
+                <label>Kosten/kWh im Dashboard anzeigen</label>
+                <select class="form-select" id="show-cost-stats" data-instant>
+                  <option value="true"  ${this._lsGet("ihc_show_costs") !== "false" ? "selected" : ""}>Aktiviert</option>
+                  <option value="false" ${this._lsGet("ihc_show_costs") === "false"  ? "selected" : ""}>Deaktiviert</option>
+                </select>
+                <span class="form-hint">Zeigt geschätzte Kilowattstunden und (wenn Preis konfiguriert) die Kosten des Tages.</span>
+              </div>
+              <div class="settings-item expert-only">
+                <label>🔥 Heizgradtage – Basis- / Schwellentemperatur (°C)</label>
+                <div style="display:flex;gap:8px">
+                  <input type="number" class="form-input" id="dd-base-temp" min="15" max="22" step="0.5" value="${ihcEsc(a.degree_day_base_temp ?? 20)}" title="Basistemperatur" style="flex:1">
+                  <input type="number" class="form-input" id="dd-threshold-temp" min="10" max="20" step="0.5" value="${ihcEsc(a.degree_day_threshold_temp ?? 15)}" title="Schwelle" style="flex:1">
+                </div>
+                <span class="form-hint">Speist sensor.ihc_heizgradtage (kumulativ – HA liefert daraus Monats-/Jahressummen). Gradtag = Basis − Tagesmittel Außentemp., nur an Tagen mit Tagesmittel unter der Schwelle.</span>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-stats">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <div id="groups-slot"></div>
+      </section>
+
+      <!-- ══ Sicherung ════════════════════════════════════════════════ -->
+      <section class="set-section" id="sec-backup">
+        <div class="set-section-head"><h2>💾 Sicherung</h2><p>Konfiguration sichern und wiederherstellen, Statistik zurücksetzen.</p></div>
+
+        <details class="ihc-card set-card" id="card-backup">
+          <summary><div class="set-sum"><span class="ihc-card-title">💾 Backup &amp; Wiederherstellen</span><span class="ihc-card-sub">Alle Einstellungen, Zimmer, Zeitpläne und Gruppen als Datei.</span></div></summary>
+          <div class="ihc-card-body">
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div>
+                <div style="font-weight:600;margin-bottom:4px">📤 Sichern</div>
+                <span class="form-hint">Lädt die komplette Konfiguration als JSON-Datei herunter.</span>
+                <div class="btn-row" style="margin-top:8px">
+                  <button class="btn btn-secondary" id="export-config-btn">📤 Konfiguration herunterladen</button>
+                </div>
+              </div>
+              <hr class="divider" style="margin:0">
+              <div>
+                <div style="font-weight:600;margin-bottom:4px">📥 Wiederherstellen</div>
+                <span class="form-hint">Spielt eine Sicherung in einem Schritt ein und ersetzt die aktuelle Konfiguration. Ist die Datei unbrauchbar, bleibt alles, wie es ist.</span>
+                <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <input type="file" id="import-config-file" accept=".json,application/json" style="font-size:12px;color:var(--primary-text-color)">
+                  <button class="btn btn-secondary" id="import-config-btn">📥 Wiederherstellen</button>
+                </div>
+                <div id="import-status" style="margin-top:6px;font-size:12px;color:var(--secondary-text-color)"></div>
+              </div>
+              <hr class="divider" style="margin:0">
+              <div>
+                <div style="font-weight:600;margin-bottom:4px">🔄 Zurücksetzen</div>
+                <div class="btn-row" style="margin-top:8px">
+                  <button class="btn btn-secondary" id="reset-stats-btn">📊 Statistik von heute zurücksetzen</button>
+                </div>
+                <span class="form-hint">Laufzeiten und Energiedaten von heute. Einstellungen bleiben erhalten.</span>
+              </div>
             </div>
           </div>
-        </div>
-      </details>
+        </details>
+      </section>
+
+      <div class="set-unsaved" id="set-unsaved" hidden>
+        <span class="set-unsaved-label">✏️ Nicht gespeichert:</span>
+        <span class="set-unsaved-list"></span>
+        <button class="btn btn-primary" id="save-all">💾 Alle speichern</button>
+      </div>
     `;
 
-    content.querySelector("#save-hardware-settings").addEventListener("click", () => {
-      this._callService("update_global_settings", {
-        outdoor_temp_sensor:          content.querySelector("#outdoor-sensor").value.trim(),
-        outdoor_temp_smoothing_minutes: parseInt(content.querySelector("#outdoor-smoothing").value, 10) || 0,
-        weather_entity:           content.querySelector("#weather-entity").value.trim(),
-        weather_cold_threshold:   parseFloat(content.querySelector("#weather-cold-threshold").value) || 0,
-        weather_cold_boost:       parseFloat(content.querySelector("#weather-cold-boost").value) || 0,
+    // ── Save handlers ────────────────────────────────────────────────────────
+    // v3.0.0: the success toast only appears once the service really succeeded
+    // (_callService returns false and shows the error otherwise); invalid numbers are
+    // marked red instead of silently saving a default. Every key is written out
+    // literally - tests/test_frontend_sync.py checks them against the backend.
+    const q = sel => content.querySelector(sel);
+    const on = (sel, fn) => q(sel)?.addEventListener("click", e => fn(e.currentTarget));
+    const txt = sel => q(sel)?.value.trim() || "";
+    const chk = sel => q(sel)?.checked === true;
+    const isTrue = sel => q(sel)?.value === "true";
+    const form = () => {
+      const bad = [];
+      // number from an input; `empty` = value for an empty field. A value outside the
+      // input's own min/max is marked red and nothing is saved - never silently changed.
+      const n = (sel, { int = false, empty } = {}) => {
+        const el = q(sel);
+        if (!el) return undefined;
+        if (el.value.trim() === "" && empty !== undefined) { el.classList.remove("invalid"); return empty; }
+        const v = int ? parseInt(el.value, 10) : parseFloat(el.value);
+        const min = parseFloat(el.min), max = parseFloat(el.max);
+        const wrong = Number.isNaN(v) || (!Number.isNaN(min) && v < min) || (!Number.isNaN(max) && v > max);
+        el.classList.toggle("invalid", wrong);
+        if (wrong) { bad.push(el); return undefined; }
+        return v;
+      };
+      const ok = () => {
+        if (!bad.length) return true;
+        const el = bad[0];
+        el.closest("details")?.setAttribute("open", "");
+        el.focus();
+        const min = parseFloat(el.min), max = parseFloat(el.max);
+        this._toast(!Number.isNaN(min) && !Number.isNaN(max)
+          ? `⚠️ Bitte die rot markierten Felder prüfen (erlaubt: ${min} bis ${max})`
+          : "⚠️ Bitte die rot markierten Felder prüfen");
+        return false;
+      };
+      return { n, ok };
+    };
+
+    on("#save-heating", async btn => {
+      const f = form();
+      const efficiency = f.n("#heating-efficiency", { empty: 0 });
+      const flowTemp = f.n("#design-flow-temp", { empty: 0 });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        heating_system: q("#heating-system")?.value || "gas",
+        heating_efficiency: efficiency,
+        design_flow_temp: flowTemp,
+        flow_temp_sensor: txt("#flow-temp-sensor"),
+        energy_meter_entity: txt("#energy-meter-entity"),
       });
-      this._toast("✓ Hardware-Einstellungen gespeichert");
+      this._settingsSaved(btn, ok, "✓ Heizung gespeichert");
     });
 
-    content.querySelector("#save-temp-settings").addEventListener("click", () => {
-      const awayT  = parseFloat(content.querySelector("#away-temp").value);
-      const vacT   = parseFloat(content.querySelector("#vacation-temp").value);
-      const frostT = parseFloat(content.querySelector("#frost-temp").value);
-      const sumT     = parseFloat(content.querySelector("#summer-threshold").value);
-      const sumBand  = parseFloat(content.querySelector("#summer-hysteresis-band")?.value);
-      const sumDays  = parseInt(content.querySelector("#summer-hysteresis-days")?.value, 10);
-      const hpLow    = parseFloat(content.querySelector("#hp-auto-low")?.value);
-      const hpHigh   = parseFloat(content.querySelector("#hp-auto-high")?.value);
-      const hpDays   = parseInt(content.querySelector("#hp-auto-days")?.value, 10);
-      const ddBase      = parseFloat(content.querySelector("#dd-base-temp")?.value);
-      const ddThreshold = parseFloat(content.querySelector("#dd-threshold-temp")?.value);
-      if ([awayT, vacT, frostT, sumT, sumBand, sumDays, hpLow, hpHigh, hpDays, ddBase, ddThreshold].some(isNaN)) { this._toast("⚠️ Ungültiger Temperaturwert"); return; }
-      this._callService("update_global_settings", {
-        away_temp:                awayT,
-        vacation_temp:            vacT,
-        frost_protection_temp:    frostT,
-        summer_mode_enabled:      content.querySelector("#summer-enabled").value === "true",
-        summer_threshold:         sumT,
-        summer_mode_entity:       content.querySelector("#s-summer-mode-entity")?.value.trim() || "",
-        summer_mode_hysteresis_enabled: content.querySelector("#summer-hysteresis-enabled")?.value === "true",
-        summer_mode_hysteresis_band:    sumBand,
-        summer_mode_hysteresis_days:    sumDays,
-        off_use_frost_protection: content.querySelector("#off-use-frost").value === "true",
-        heating_period_entity:    content.querySelector("#s-heating-period-entity")?.value.trim() || "",
-        heating_period_auto_enabled:   content.querySelector("#hp-auto-enabled")?.value === "true",
-        heating_period_auto_low_temp:  hpLow,
+    on("#save-hardware-settings", async btn => {
+      const f = form();
+      const smoothing = f.n("#outdoor-smoothing", { int: true, empty: 0 });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        outdoor_temp_sensor: txt("#outdoor-sensor"),
+        outdoor_temp_smoothing_minutes: smoothing,
+        weather_entity: txt("#weather-entity"),
+        outdoor_running_mean_enabled: chk("#outdoor-running-mean"),
+        sun_entity: txt("#sun-entity") || "sun.sun",
+      });
+      this._settingsSaved(btn, ok, "✓ Außentemperatur & Wetter gespeichert");
+    });
+
+    on("#save-temp-settings", async btn => {
+      const f = form();
+      const awayT = f.n("#away-temp"), vacT = f.n("#vacation-temp"), frostT = f.n("#frost-temp");
+      const overrideTimeout = f.n("#manual-override-timeout", { int: true, empty: 0 });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        away_temp: awayT,
+        vacation_temp: vacT,
+        frost_protection_temp: frostT,
+        off_use_frost_protection: isTrue("#off-use-frost"),
+        manual_override_timeout_minutes: overrideTimeout,
+      });
+      this._settingsSaved(btn, ok, "✓ Temperaturen gespeichert");
+    });
+
+    on("#save-season", async btn => {
+      const f = form();
+      const sumT = f.n("#summer-threshold");
+      const sumBand = f.n("#summer-hysteresis-band"), sumDays = f.n("#summer-hysteresis-days", { int: true });
+      const hpLow = f.n("#hp-auto-low"), hpHigh = f.n("#hp-auto-high"), hpDays = f.n("#hp-auto-days", { int: true });
+      if (!f.ok()) return;
+      if (hpLow >= hpHigh) {
+        q("#hp-auto-low")?.classList.add("invalid");
+        this._toast("⚠️ Die Grenze „aktiv“ muss unter der Grenze „inaktiv“ liegen");
+        return;
+      }
+      const ok = await this._callService("update_global_settings", {
+        summer_mode_enabled: isTrue("#summer-enabled"),
+        summer_threshold: sumT,
+        summer_mode_entity: txt("#s-summer-mode-entity"),
+        summer_mode_hysteresis_enabled: isTrue("#summer-hysteresis-enabled"),
+        summer_mode_hysteresis_band: sumBand,
+        summer_mode_hysteresis_days: sumDays,
+        heating_period_entity: txt("#s-heating-period-entity"),
+        heating_period_auto_enabled: isTrue("#hp-auto-enabled"),
+        heating_period_auto_low_temp: hpLow,
         heating_period_auto_high_temp: hpHigh,
-        heating_period_auto_days:      hpDays,
-        heating_period_notify_enabled: content.querySelector("#hp-notify-enabled")?.checked === true,
-        warmup_stall_notify_enabled: content.querySelector("#warmup-stall-notify-enabled")?.checked === true,
-        window_auto_detect_enabled: content.querySelector("#window-auto-detect-enabled")?.checked === true,
-        afterheat_enabled: content.querySelector("#afterheat-enabled")?.checked === true,
-        window_auto_detect_drop: Math.min(3, Math.max(0.3, parseFloat(content.querySelector("#window-auto-detect-drop")?.value) || 0.8)),
-        window_auto_detect_minutes: Math.min(20, Math.max(2, parseInt(content.querySelector("#window-auto-detect-minutes")?.value, 10) || 6)),
-        window_auto_detect_hold_minutes: Math.min(90, Math.max(5, parseInt(content.querySelector("#window-auto-detect-hold")?.value, 10) || 20)),
-        degree_day_base_temp:      ddBase,
-        degree_day_threshold_temp: ddThreshold,
+        heating_period_auto_days: hpDays,
+        heating_period_notify_enabled: chk("#hp-notify-enabled"),
       });
-      this._toast("✓ Temperatur-Einstellungen gespeichert");
+      this._settingsSaved(btn, ok, "✓ Sommerpause & Heizperiode gespeichert");
     });
 
-    content.querySelector("#save-forecast-settings")?.addEventListener("click", () => {
-      const cnTemp = parseFloat(content.querySelector("#s-forecast-coldnight-temp").value);
-      const advH   = parseInt(content.querySelector("#s-forecast-advance-hours").value, 10);
-      const lookaheadDays = parseInt(content.querySelector("#s-forecast-lookahead-days")?.value ?? "1", 10);
-      if (isNaN(cnTemp) || isNaN(advH) || isNaN(lookaheadDays)) { this._toast("⚠️ Ungültiger Wert"); return; }
-      this._callService("update_global_settings", {
-        forecast_coldnight_enabled: content.querySelector("#s-forecast-coldnight-enabled").value === "true",
-        forecast_coldnight_temp:    cnTemp,
-        forecast_advance_hours:     advH,
-        forecast_lookahead_days:    lookaheadDays,
+    on("#save-forecast-settings", async btn => {
+      const f = form();
+      const cnTemp = f.n("#s-forecast-coldnight-temp"), advH = f.n("#s-forecast-advance-hours", { int: true });
+      const lookahead = f.n("#s-forecast-lookahead-days", { int: true });
+      const coldThreshold = f.n("#weather-cold-threshold", { empty: 0 }), coldBoost = f.n("#weather-cold-boost", { empty: 0 });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        forecast_coldnight_enabled: isTrue("#s-forecast-coldnight-enabled"),
+        forecast_coldnight_temp: cnTemp,
+        forecast_advance_hours: advH,
+        forecast_lookahead_days: lookahead,
+        weather_cold_threshold: coldThreshold,
+        weather_cold_boost: coldBoost,
       });
-      this._toast("✓ Kälteprognose gespeichert");
-    });
-
-    content.querySelector("#save-night-settings").addEventListener("click", () => {
-      const offset = parseFloat(content.querySelector("#night-setback-offset").value);
-      const preheat = parseInt(content.querySelector("#preheat-minutes").value, 10);
-      if (isNaN(offset) || isNaN(preheat)) { this._toast("⚠️ Ungültiger Wert"); return; }
-      this._callService("update_global_settings", {
-        night_setback_enabled:  content.querySelector("#night-setback-enabled").value === "true",
-        night_setback_offset:   offset,
-        preheat_minutes:        preheat,
-        sun_entity:             content.querySelector("#sun-entity").value.trim() || "sun.sun",
-      });
-      this._toast("✓ Nachtabsenkung/Vorheizen gespeichert");
+      this._settingsSaved(btn, ok, "✓ Kälteprognose gespeichert");
     });
 
     // Presence tracker overflow toggle
-    const trackerToggle = content.querySelector("#tracker-toggle");
+    const trackerToggle = q("#tracker-toggle");
     if (trackerToggle) {
       trackerToggle.addEventListener("click", () => {
-        const overflow = content.querySelector("#tracker-overflow");
+        const overflow = q("#tracker-overflow");
         const open = overflow.style.display === "flex";
         overflow.style.display = open ? "none" : "flex";
         trackerToggle.textContent = open
@@ -7528,253 +7884,327 @@ class IHCPanel extends HTMLElement {
           : `▾ Weniger anzeigen`;
       });
     }
-
-    content.querySelector("#s-presence-away-delay")?.addEventListener("input", e => {
-      const el = content.querySelector("#s-presence-away-delay-val");
+    q("#s-presence-away-delay")?.addEventListener("input", e => {
+      const el = q("#s-presence-away-delay-val");
+      if (el) el.textContent = e.target.value + " min";
+    });
+    q("#s-presence-arrive-delay")?.addEventListener("input", e => {
+      const el = q("#s-presence-arrive-delay-val");
       if (el) el.textContent = e.target.value + " min";
     });
 
-    content.querySelector("#s-presence-arrive-delay")?.addEventListener("input", e => {
-      const el = content.querySelector("#s-presence-arrive-delay-val");
-      if (el) el.textContent = e.target.value + " min";
+    on("#save-presence-settings", async btn => {
+      const f = form();
+      const awayDelay = f.n("#s-presence-away-delay", { int: true, empty: 0 });
+      const arriveDelay = f.n("#s-presence-arrive-delay", { int: true, empty: 0 });
+      const etaThreshold = f.n("#eta-preheat-threshold", { int: true });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        presence_entities: [...content.querySelectorAll(".presence-cb:checked")].map(cb => cb.value),
+        presence_away_delay_minutes: awayDelay,
+        presence_arrive_delay_minutes: arriveDelay,
+        presence_auto_persons: chk("#presence-auto-persons"),
+        eta_preheat_enabled: isTrue("#eta-preheat-enabled"),
+        eta_preheat_threshold_minutes: etaThreshold,
+      });
+      this._settingsSaved(btn, ok, "✓ Anwesenheit gespeichert");
     });
 
-    content.querySelector("#save-presence-settings").addEventListener("click", () => {
-      const checked = [...content.querySelectorAll(".presence-cb:checked")].map(cb => cb.value);
-      this._callService("update_global_settings", {
-        presence_entities: checked,
-        presence_away_delay_minutes:   parseInt(content.querySelector("#s-presence-away-delay")?.value ?? "0", 10),
-        presence_arrive_delay_minutes: parseInt(content.querySelector("#s-presence-arrive-delay")?.value ?? "0", 10),
-        manual_override_timeout_minutes: parseInt(content.querySelector("#manual-override-timeout")?.value ?? "0", 10),
-        eta_preheat_enabled:           content.querySelector("#eta-preheat-enabled")?.value === "true",
-        eta_preheat_threshold_minutes: parseInt(content.querySelector("#eta-preheat-threshold")?.value ?? "90", 10),
+    on("#save-night-settings", async btn => {
+      const f = form();
+      const offset = f.n("#night-setback-offset"), preheat = f.n("#preheat-minutes", { int: true, empty: 0 });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        night_setback_enabled: isTrue("#night-setback-enabled"),
+        night_setback_offset: offset,
+        preheat_minutes: preheat,
+        adaptive_preheat_enabled: isTrue("#adaptive-preheat-enabled"),
+        optimum_start_enabled: isTrue("#optimum-start-enabled"),
       });
-      this._toast("✓ Anwesenheitserkennung gespeichert");
+      this._settingsSaved(btn, ok, "✓ Nacht & Vorheizen gespeichert");
     });
 
-    content.querySelector("#save-heating")?.addEventListener("click", () => {
-      this._callService("update_global_settings", {
-        heating_system: content.querySelector("#heating-system")?.value || "gas",
-        heating_efficiency: Math.min(7, Math.max(0, parseFloat(content.querySelector("#heating-efficiency")?.value) || 0)),
-        design_flow_temp: Math.min(90, Math.max(0, parseFloat(content.querySelector("#design-flow-temp")?.value) || 0)),
-        flow_temp_sensor: content.querySelector("#flow-temp-sensor")?.value.trim() || "",
-        energy_meter_entity: content.querySelector("#energy-meter-entity")?.value.trim() || "",
+    on("#save-vacation-range", async btn => {
+      const start = q("#vacation-start")?.value || "", end = q("#vacation-end")?.value || "";
+      if (!!start !== !!end) { this._toast("⚠️ Bitte Von- und Bis-Datum angeben (oder beide leer lassen)"); return; }
+      if (start && start > end) { this._toast("⚠️ Das Von-Datum muss vor dem Bis-Datum liegen"); return; }
+      const f = form();
+      const preheatDays = f.n("#vacation-return-preheat", { int: true, empty: 0 });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        ...(start ? { vacation_start: start, vacation_end: end } : {}),
+        vacation_return_preheat_days: preheatDays,
+        vacation_calendar: txt("#vacation-calendar"),
+        vacation_calendar_keyword: txt("#vacation-calendar-keyword") || "urlaub",
+        holiday_calendar: txt("#holiday-calendar"),
+        holiday_schedule_mode: q("#holiday-schedule-mode")?.value || "weekend",
       });
-      this._toast("✓ Heizung gespeichert");
+      this._settingsSaved(btn, ok, "✓ Urlaub & Feiertage gespeichert");
+    });
+    on("#clear-vacation-range", async () => {
+      const ok = await this._callService("update_global_settings", { vacation_start: "", vacation_end: "" });
+      if (!ok) return;
+      ["#vacation-start", "#vacation-end"].forEach(sel => { const el = q(sel); if (el) el.value = ""; });
+      this._toast("✓ Urlaubszeitraum gelöscht");
+    });
+
+    // Gäste-Modus
+    on("#activate-guest-mode", async () => {
+      const dur = parseInt(q("#guest-duration")?.value, 10);
+      const hours = Number.isNaN(dur) ? 24 : dur;
+      if (await this._callService("activate_guest_mode", { duration_hours: hours })) {
+        this._toast(hours ? `🎉 Gäste-Modus aktiviert (${hours} h)` : "🎉 Gäste-Modus aktiviert");
+        this._rerenderSettingsIfClean();
+      }
+    });
+    on("#deactivate-guest-mode", async () => {
+      if (await this._callService("deactivate_guest_mode", {})) {
+        this._toast("✓ Gäste-Modus beendet");
+        this._rerenderSettingsIfClean();
+      }
+    });
+    on("#save-guest-duration", async btn => {
+      const f = form();
+      const dur = f.n("#guest-duration", { int: true });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", { guest_duration_hours: dur });
+      this._settingsSaved(btn, ok, "✓ Standarddauer gespeichert");
+    });
+
+    on("#save-window", async btn => {
+      const f = form();
+      const drop = f.n("#window-auto-detect-drop", { empty: 0.8 });
+      const minutes = f.n("#window-auto-detect-minutes", { int: true, empty: 6 });
+      const hold = f.n("#window-auto-detect-hold", { int: true, empty: 20 });
+      const reminder = f.n("#window-reminder-minutes", { int: true, empty: 0 });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        window_auto_detect_enabled: chk("#window-auto-detect-enabled"),
+        window_auto_detect_drop: drop,
+        window_auto_detect_minutes: minutes,
+        window_auto_detect_hold_minutes: hold,
+        window_reminder_minutes: reminder,
+      });
+      this._settingsSaved(btn, ok, "✓ Fenster gespeichert");
     });
 
     // v2.6 – Komfort
-    content.querySelector("#save-comfort")?.addEventListener("click", () => {
-      const num = (id, def, lo, hi) => { const v = parseInt(content.querySelector(id)?.value, 10); return isNaN(v) ? def : Math.min(hi, Math.max(lo, v)); };
-      const person_preferences = [...content.querySelectorAll(".person-pref")]
+    on("#save-comfort", async btn => {
+      const f = form();
+      const wakePre = f.n("#wakeup-preheat", { int: true, empty: 0 }), wakeComfort = f.n("#wakeup-comfort", { int: true, empty: 0 });
+      const feelDur = f.n("#feel-duration", { int: true }), feltMax = f.n("#felt-temp-max");
+      if (!f.ok()) return;
+      const prefList = [...content.querySelectorAll(".person-pref")]
         .map(i => ({ person: i.dataset.person, offset: Math.min(3, Math.max(-3, parseFloat(i.value) || 0)) }))
         .filter(p => p.offset !== 0);
-      this._callService("update_global_settings", {
-        wakeup_preheat_minutes: num("#wakeup-preheat", 30, 0, 180),
-        wakeup_comfort_minutes: num("#wakeup-comfort", 60, 0, 240),
-        feel_duration_minutes: num("#feel-duration", 120, 15, 480),
-        feel_learning_enabled: content.querySelector("#feel-learning")?.checked === true,
-        person_preferences,
+      const ok = await this._callService("update_global_settings", {
+        wakeup_preheat_minutes: wakePre,
+        wakeup_comfort_minutes: wakeComfort,
+        feel_duration_minutes: feelDur,
+        feel_learning_enabled: chk("#feel-learning"),
+        person_preferences: prefList,
+        felt_temp_adjustment_enabled: isTrue("#felt-temp-enabled"),
+        felt_temp_adjustment_max: feltMax,
       });
-      this._toast("✓ Komfort-Einstellungen gespeichert");
+      this._settingsSaved(btn, ok, "✓ Aufwachen & Wärmeempfinden gespeichert");
     });
-    content.querySelector("#reset-comfort-learning")?.addEventListener("click", () => {
-      this._callService("reset_comfort_learning", {});
-      this._toast("✓ Gelerntes Wärmeempfinden zurückgesetzt");
+    on("#reset-comfort-learning", async () => {
+      if (await this._callService("reset_comfort_learning", {})) this._toast("✓ Gelerntes Wärmeempfinden zurückgesetzt");
+    });
+
+    on("#save-ventilation-settings", async btn => {
+      const ok = await this._callService("update_global_settings", {
+        outdoor_humidity_sensor: txt("#outdoor-humidity-sensor"),
+        ventilation_advice_enabled: isTrue("#ventilation-advice-enabled"),
+        mold_boost_exceeds_preset_max: isTrue("#mold-boost-exceeds-max"),
+      });
+      this._settingsSaved(btn, ok, "✓ Lüften & Schimmel gespeichert");
     });
 
     // v2.6 – Heizkosten sparen
-    const savingRange = content.querySelector("#saving-offset");
+    const savingRange = q("#saving-offset");
     savingRange?.addEventListener("input", () => {
       const v = parseFloat(savingRange.value) || 0;
-      content.querySelector("#saving-offset-val").textContent = `${v.toFixed(1)} °C`;
-      content.querySelector("#saving-offset-est").textContent =
+      q("#saving-offset-val").textContent = `${v.toFixed(1)} °C`;
+      q("#saving-offset-est").textContent =
         v > 0 ? `≈ ${Math.round(v * 6)} % weniger Heizenergie.` : "Faustregel: jedes Grad weniger spart rund 6 % Heizenergie.";
     });
-    content.querySelector("#save-saving")?.addEventListener("click", () => {
-      const reminder = parseInt(content.querySelector("#window-reminder-minutes")?.value, 10);
-      this._callService("update_global_settings", {
-        saving_offset: Math.min(3, Math.max(0, parseFloat(savingRange?.value) || 0)),
-        window_reminder_minutes: isNaN(reminder) ? 15 : Math.min(120, Math.max(0, reminder)),
-        presence_auto_persons: content.querySelector("#presence-auto-persons")?.checked === true,
-        monthly_report_enabled: content.querySelector("#monthly-report")?.checked === true,
-        weekly_report_enabled: content.querySelector("#weekly-report")?.checked === true,
-        solar_gain_forecast_enabled: content.querySelector("#solar-gain-forecast")?.checked === true,
-        solar_gain_offset: Math.min(4, Math.max(0.5, parseFloat(content.querySelector("#solar-gain-offset")?.value) || 1)),
-        solar_gain_include_partly: content.querySelector("#solar-gain-partly")?.checked === true,
-        outdoor_running_mean_enabled: content.querySelector("#outdoor-running-mean")?.checked === true,
-        setback_limit_enabled: content.querySelector("#setback-limit")?.checked === true,
+    on("#save-saving", async btn => {
+      const f = form();
+      const savingOffset = f.n("#saving-offset", { empty: 0 }), gainOffset = f.n("#solar-gain-offset", { empty: 1 });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        saving_offset: savingOffset,
+        afterheat_enabled: chk("#afterheat-enabled"),
+        monthly_report_enabled: chk("#monthly-report"),
+        weekly_report_enabled: chk("#weekly-report"),
+        solar_gain_forecast_enabled: chk("#solar-gain-forecast"),
+        solar_gain_offset: gainOffset,
+        solar_gain_include_partly: chk("#solar-gain-partly"),
+        setback_limit_enabled: chk("#setback-limit"),
       });
-      this._toast("✓ Spar-Einstellungen gespeichert");
-    });
-    content.querySelector("#save-min-flow")?.addEventListener("click", () => {
-      this._callService("update_global_settings", { min_flow_room: content.querySelector("#min-flow-room")?.value || "" });
-      this._toast("✓ Durchfluss-Zimmer gespeichert");
-    });
-    content.querySelector("#save-load-shed")?.addEventListener("click", () => {
-      this._callService("update_global_settings", {
-        load_shed_power_entity: content.querySelector("#load-shed-entity")?.value.trim() || "",
-        load_shed_limit_w: Math.max(0, parseInt(content.querySelector("#load-shed-limit")?.value, 10) || 0),
-        load_shed_offset: Math.min(5, Math.max(0.5, parseFloat(content.querySelector("#load-shed-offset")?.value) || 2)),
-      });
-      this._toast("✓ Lastabwurf gespeichert");
+      this._settingsSaved(btn, ok, "✓ Spar-Einstellungen gespeichert");
     });
 
-    // Runtime / costs visibility toggles – stored in localStorage (frontend-only)
-    content.querySelector("#show-runtime-stats").addEventListener("change", e => {
+    on("#save-energy-settings", async btn => {
+      const f = form();
+      // empty = no fixed price (before 3.0.0 a price once entered could never be removed)
+      const staticPrice = f.n("#static-energy-price", { empty: null });
+      const solarSurplus = f.n("#solar-surplus-threshold"), solarBoost = f.n("#solar-boost-temp");
+      const priceThresh = f.n("#energy-price-threshold"), priceEco = f.n("#energy-price-eco-offset");
+      const socLow = f.n("#battery-soc-low"), socFull = f.n("#battery-soc-full");
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        static_energy_price: staticPrice,
+        solar_entity: txt("#solar-entity"),
+        solar_surplus_threshold: solarSurplus,
+        solar_boost_temp: solarBoost,
+        energy_price_entity: txt("#energy-price-entity"),
+        energy_price_threshold: priceThresh,
+        energy_price_eco_offset: priceEco,
+        price_forecast_attribute: txt("#price-forecast-attribute") || "today_prices",
+        load_management_enabled: chk("#load-management-enabled"),
+        battery_soc_entity: txt("#battery-soc-entity"),
+        battery_soc_low_threshold: socLow,
+        battery_soc_full_threshold: socFull,
+      });
+      this._settingsSaved(btn, ok, "✓ Strompreis & Solar gespeichert");
+    });
+
+    on("#save-covers", async btn => {
+      const f = form();
+      const minElev = f.n("#solar-min-elevation"), shadePos = f.n("#solar-shade-position", { int: true });
+      const heatMinOutdoor = f.n("#solar-heat-min-outdoor");
+      const windStorm = f.n("#solar-wind-speed-threshold"), windWarn = f.n("#solar-wind-warn-threshold", { empty: 0 });
+      const resume = f.n("#solar-weather-resume", { int: true, empty: 0 }), rearm = f.n("#solar-override-rearm", { int: true });
+      const privacyPos = f.n("#solar-privacy-position", { int: true });
+      const luxOn = f.n("#solar-lux-on"), luxOff = f.n("#solar-lux-off");
+      const glareElev = f.n("#solar-glare-max-elevation"), glarePos = f.n("#solar-glare-position", { int: true });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        solar_night_insulation_enabled: chk("#solar-night-insulation"),
+        solar_morning_mode: q("#solar-morning-mode")?.value || "sun",
+        solar_morning_latest_time: q("#solar-morning-latest")?.value || "09:30",
+        solar_min_elevation: minElev,
+        solar_shade_position: shadePos,
+        solar_heat_min_outdoor: heatMinOutdoor,
+        solar_weather_protection_enabled: chk("#solar-weather-protection-enabled"),
+        solar_wind_speed_threshold: windStorm,
+        solar_wind_warn_threshold: windWarn,
+        solar_weather_resume_minutes: resume,
+        solar_cover_override_rearm_minutes: rearm,
+        solar_evening_privacy_mode: q("#solar-privacy-mode")?.value || "sunset",
+        solar_evening_privacy_time: q("#solar-privacy-time")?.value || "21:00",
+        solar_evening_privacy_position: privacyPos,
+        lux_on_threshold: luxOn,
+        lux_off_threshold: luxOff,
+        solar_glare_max_elevation: glareElev,
+        solar_glare_position: glarePos,
+      });
+      this._settingsSaved(btn, ok, "✓ Rollläden gespeichert");
+    });
+
+    on("#save-load-shed", async btn => {
+      const f = form();
+      const limit = f.n("#load-shed-limit", { int: true, empty: 0 }), offset = f.n("#load-shed-offset");
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        load_shed_power_entity: txt("#load-shed-entity"),
+        load_shed_limit_w: limit,
+        load_shed_offset: offset,
+      });
+      this._settingsSaved(btn, ok, "✓ Lastabwurf gespeichert");
+    });
+
+    on("#save-peak-shaving-settings", async btn => {
+      const f = form();
+      const delay = f.n("#peak-shaving-delay", { int: true });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        peak_shaving_enabled: isTrue("#peak-shaving-enabled"),
+        peak_shaving_delay_minutes: delay,
+      });
+      this._settingsSaved(btn, ok, "✓ Peak Shaving gespeichert");
+    });
+
+    on("#save-limescale-settings", async btn => {
+      const f = form();
+      const interval = f.n("#limescale-interval", { int: true }), duration = f.n("#limescale-duration", { int: true });
+      const stuck = f.n("#stuck-valve-timeout", { int: true }), grace = f.n("#startup-grace-seconds", { int: true, empty: 60 });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        limescale_protection_enabled: isTrue("#limescale-enabled"),
+        limescale_interval_days: interval,
+        limescale_time: q("#limescale-time")?.value || "10:00",
+        limescale_duration_minutes: duration,
+        stuck_valve_timeout: stuck,
+        startup_grace_seconds: grace,
+        warmup_stall_notify_enabled: chk("#warmup-stall-notify-enabled"),
+      });
+      this._settingsSaved(btn, ok, "✓ Ventile & Wartung gespeichert");
+    });
+
+    on("#save-boiler-settings", async btn => {
+      const f = form();
+      const minOn = f.n("#boiler-min-on", { int: true }), minOff = f.n("#boiler-min-off", { int: true });
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        boiler_switch_entity: txt("#boiler-switch-entity"),
+        boiler_min_on_seconds: minOn,
+        boiler_min_off_seconds: minOff,
+      });
+      this._settingsSaved(btn, ok, "✓ Kessel-Relais gespeichert");
+    });
+
+    on("#save-min-flow", async btn => {
+      const ok = await this._callService("update_global_settings", {
+        min_flow_room: q("#min-flow-room")?.value || "",
+      });
+      this._settingsSaved(btn, ok, "✓ Durchfluss-Zimmer gespeichert");
+    });
+
+    on("#save-stats", async btn => {
+      const f = form();
+      const ddBase = f.n("#dd-base-temp"), ddThreshold = f.n("#dd-threshold-temp");
+      if (!f.ok()) return;
+      const ok = await this._callService("update_global_settings", {
+        degree_day_base_temp: ddBase,
+        degree_day_threshold_temp: ddThreshold,
+      });
+      this._settingsSaved(btn, ok, "✓ Heizgradtage gespeichert");
+    });
+
+    // Runtime / costs visibility toggles – stored in localStorage (frontend-only, instant)
+    q("#show-runtime-stats")?.addEventListener("change", e => {
       this._lsSet("ihc_show_runtime", e.target.value);
       this._toast(e.target.value === "true" ? "✓ Laufzeit-Anzeige aktiviert" : "✓ Laufzeit-Anzeige deaktiviert");
     });
-    content.querySelector("#show-cost-stats").addEventListener("change", e => {
+    q("#show-cost-stats")?.addEventListener("change", e => {
       this._lsSet("ihc_show_costs", e.target.value);
       this._toast(e.target.value === "true" ? "✓ Kostenanzeige aktiviert" : "✓ Kostenanzeige deaktiviert");
     });
 
-    content.querySelector("#save-energy-settings").addEventListener("click", () => {
-      const solarSurplus = parseFloat(content.querySelector("#solar-surplus-threshold").value);
-      const solarBoost   = parseFloat(content.querySelector("#solar-boost-temp").value);
-      const priceThresh  = parseFloat(content.querySelector("#energy-price-threshold").value);
-      const priceEco     = parseFloat(content.querySelector("#energy-price-eco-offset").value);
-      const solarMinElevation = parseFloat(content.querySelector("#solar-min-elevation")?.value);
-      const solarShadePosition = parseInt(content.querySelector("#solar-shade-position")?.value, 10);
-      const solarHeatMinOutdoor = parseFloat(content.querySelector("#solar-heat-min-outdoor")?.value);
-      const solarWindSpeedThreshold = parseFloat(content.querySelector("#solar-wind-speed-threshold")?.value);
-      const solarOverrideRearm = parseInt(content.querySelector("#solar-override-rearm")?.value, 10);
-      const solarPrivacyPosition = parseInt(content.querySelector("#solar-privacy-position")?.value, 10);
-      const solarLuxOn = parseFloat(content.querySelector("#solar-lux-on")?.value);
-      const solarLuxOff = parseFloat(content.querySelector("#solar-lux-off")?.value);
-      const solarGlareMaxElevation = parseFloat(content.querySelector("#solar-glare-max-elevation")?.value);
-      const solarGlarePosition = parseInt(content.querySelector("#solar-glare-position")?.value, 10);
-      const batterySocLow = parseFloat(content.querySelector("#battery-soc-low")?.value);
-      const batterySocFull = parseFloat(content.querySelector("#battery-soc-full")?.value);
-      if ([solarSurplus, solarBoost, priceThresh, priceEco, solarMinElevation, solarShadePosition, solarHeatMinOutdoor, solarWindSpeedThreshold,
-           solarOverrideRearm, solarPrivacyPosition, solarLuxOn, solarLuxOff, solarGlareMaxElevation, solarGlarePosition,
-           batterySocLow, batterySocFull].some(isNaN)) {
-        this._toast("⚠️ Ungültiger Wert"); return;
-      }
-      const staticPrice = parseFloat(content.querySelector("#static-energy-price").value);
-      this._callService("update_global_settings", {
-        solar_entity:            content.querySelector("#solar-entity").value.trim(),
-        solar_surplus_threshold: solarSurplus,
-        solar_boost_temp:        solarBoost,
-        solar_min_elevation:     solarMinElevation,
-        solar_shade_position:    solarShadePosition,
-        solar_heat_min_outdoor:  solarHeatMinOutdoor,
-        solar_night_insulation_enabled: content.querySelector("#solar-night-insulation")?.checked === true,
-        solar_morning_mode:      content.querySelector("#solar-morning-mode")?.value || "sun",
-        solar_morning_latest_time: content.querySelector("#solar-morning-latest")?.value || "09:30",
-        solar_weather_protection_enabled: content.querySelector("#solar-weather-protection-enabled")?.checked === true,
-        solar_wind_speed_threshold: solarWindSpeedThreshold,
-        solar_wind_warn_threshold: Math.min(120, Math.max(0, parseFloat(content.querySelector("#solar-wind-warn-threshold")?.value) || 0)),
-        solar_weather_resume_minutes: Math.min(120, Math.max(0, parseInt(content.querySelector("#solar-weather-resume")?.value, 10) || 0)),
-        solar_cover_override_rearm_minutes: solarOverrideRearm,
-        solar_evening_privacy_mode:     content.querySelector("#solar-privacy-mode")?.value || "sunset",
-        solar_evening_privacy_time:     content.querySelector("#solar-privacy-time")?.value || "21:00",
-        solar_evening_privacy_position: solarPrivacyPosition,
-        lux_on_threshold:  solarLuxOn,
-        lux_off_threshold: solarLuxOff,
-        solar_glare_max_elevation: solarGlareMaxElevation,
-        solar_glare_position:      solarGlarePosition,
-        energy_price_entity:     content.querySelector("#energy-price-entity").value.trim(),
-        energy_price_threshold:  priceThresh,
-        energy_price_eco_offset: priceEco,
-        load_management_enabled: content.querySelector("#load-management-enabled")?.checked === true,
-        battery_soc_entity:      content.querySelector("#battery-soc-entity")?.value.trim() || "",
-        battery_soc_low_threshold:  batterySocLow,
-        battery_soc_full_threshold: batterySocFull,
-        ...((!isNaN(staticPrice) && staticPrice > 0) ? { static_energy_price: staticPrice } : {}),
-        price_forecast_attribute: content.querySelector("#price-forecast-attribute")?.value.trim() || "today_prices",
-      });
-      this._toast("✓ Energie/Solar-Einstellungen gespeichert");
-    });
-
-    content.querySelector("#save-ventilation-settings").addEventListener("click", () => {
-      this._callService("update_global_settings", {
-        outdoor_humidity_sensor:    content.querySelector("#outdoor-humidity-sensor").value.trim(),
-        ventilation_advice_enabled: content.querySelector("#ventilation-advice-enabled").value === "true",
-      });
-      this._toast("✓ Lüftungseinstellungen gespeichert");
-    });
-
-    content.querySelector("#save-intelligent-settings")?.addEventListener("click", () => {
-      this._callService("update_global_settings", {
-        adaptive_preheat_enabled: content.querySelector("#adaptive-preheat-enabled")?.value === "true",
-        optimum_start_enabled:    content.querySelector("#optimum-start-enabled")?.value === "true",
-        eta_preheat_enabled:      content.querySelector("#eta-preheat-enabled")?.value === "true",
-        vacation_calendar:        content.querySelector("#vacation-calendar")?.value.trim() ?? "",
-        vacation_calendar_keyword: content.querySelector("#vacation-calendar-keyword")?.value.trim() || "urlaub",
-        holiday_calendar:         content.querySelector("#holiday-calendar")?.value.trim() ?? "",
-        holiday_schedule_mode:    content.querySelector("#holiday-schedule-mode")?.value ?? "weekend",
-        felt_temp_adjustment_enabled: content.querySelector("#felt-temp-enabled")?.value === "true",
-        felt_temp_adjustment_max:     parseFloat(content.querySelector("#felt-temp-max")?.value) || 1.5,
-      });
-      this._toast("✓ Intelligente Regelung gespeichert");
-    });
-
-    content.querySelector("#save-peak-shaving-settings")?.addEventListener("click", () => {
-      this._callService("update_global_settings", {
-        peak_shaving_enabled:       content.querySelector("#peak-shaving-enabled")?.value === "true",
-        peak_shaving_delay_minutes: parseInt(content.querySelector("#peak-shaving-delay")?.value, 10) || 3,
-      });
-      this._toast("✓ Peak Shaving gespeichert");
-    });
-
-    content.querySelector("#save-boiler-settings")?.addEventListener("click", () => {
-      const boilerMinOn  = parseInt(content.querySelector("#boiler-min-on")?.value, 10);
-      const boilerMinOff = parseInt(content.querySelector("#boiler-min-off")?.value, 10);
-      if ([boilerMinOn, boilerMinOff].some(isNaN)) { this._toast("⚠️ Ungültiger Wert"); return; }
-      this._callService("update_global_settings", {
-        boiler_switch_entity:    content.querySelector("#boiler-switch-entity")?.value.trim() || "",
-        boiler_min_on_seconds:   boilerMinOn,
-        boiler_min_off_seconds:  boilerMinOff,
-      });
-      this._toast("✓ Kessel-Relais gespeichert");
-    });
-
-    content.querySelector("#save-mold-settings")?.addEventListener("click", () => {
-      this._callService("update_global_settings", {
-        mold_boost_exceeds_preset_max: content.querySelector("#mold-boost-exceeds-max")?.value === "true",
-      });
-      this._toast("✓ Schimmelschutz-Einstellung gespeichert");
-    });
-
-    content.querySelector("#save-limescale-settings")?.addEventListener("click", () => {
-      this._callService("update_global_settings", {
-        limescale_protection_enabled: content.querySelector("#limescale-enabled")?.value === "true",
-        limescale_interval_days:      parseInt(content.querySelector("#limescale-interval")?.value, 10) || 14,
-        limescale_time:               content.querySelector("#limescale-time")?.value.trim() || "10:00",
-        limescale_duration_minutes:   parseInt(content.querySelector("#limescale-duration")?.value, 10) || 5,
-        stuck_valve_timeout:          parseInt(content.querySelector("#stuck-valve-timeout")?.value, 10) || 1800,
-        startup_grace_seconds:        (v => Number.isNaN(v) ? 60 : v)(parseInt(content.querySelector("#startup-grace-seconds")?.value, 10)),
-      });
-      this._toast("✓ Kalkschutz gespeichert");
-    });
-
-    content.querySelector("#reset-stats-btn")?.addEventListener("click", () => {
-      if (!confirm("Laufzeit- und Energiestatistiken für heute zurücksetzen?")) return;
-      this._callService("reset_stats", {}).then(() => {
-        setTimeout(() => { if (this._activeTab === "settings") this._renderTabContent(); }, 400);
-      });
+    on("#reset-stats-btn", async () => {
+      if (!confirm(this._tr("Laufzeit- und Energiestatistiken für heute zurücksetzen?"))) return;
+      if (!(await this._callService("reset_stats", {}))) return;
       this._toast("📊 Statistiken zurückgesetzt");
+      this._rerenderSettingsIfClean();
     });
 
-    content.querySelector("#export-config-btn").addEventListener("click", async () => {
-      // Fetch full config from backend via service, then offer as browser download
+    // ── Backup (v3.0.0: the backend builds and restores it - complete and atomic) ──
+    on("#export-config-btn", async () => {
       try {
-        // Build export from current state attributes (available in frontend)
-        const exportData = {
-          version: "1.2.0",
-          exported_at: new Date().toISOString(),
-          global_settings: { ...a },
-          rooms: Object.values(this._getRoomData()).map(r => ({ ...r })),
-        };
-        // Also trigger HA notification for completeness
-        this._callService("export_config", {});
-        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+        const res = await this._hass.callWS({
+          type: "call_service", domain: DOMAIN, service: "export_config",
+          service_data: {}, return_response: true,
+        });
+        const backup = res?.response;
+        if (!backup || typeof backup.config !== "object") throw new Error("keine Daten");
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `ihc_backup_${new Date().toISOString().slice(0,10)}.json`;
+        link.download = `ihc_backup_${new Date().toISOString().slice(0, 10)}.json`;
         link.click();
         URL.revokeObjectURL(url);
         this._toast("✓ Konfiguration heruntergeladen");
@@ -7783,82 +8213,30 @@ class IHCPanel extends HTMLElement {
       }
     });
 
-    content.querySelector("#import-config-btn").addEventListener("click", async () => {
-      const fileInput = content.querySelector("#import-config-file");
-      const statusEl  = content.querySelector("#import-status");
-      if (!fileInput.files.length) { statusEl.textContent = "⚠ Bitte zuerst eine JSON-Datei auswählen."; return; }
-      let cfg;
+    on("#import-config-btn", async () => {
+      const fileInput = q("#import-config-file");
+      const statusEl = q("#import-status");
+      if (!fileInput.files.length) { statusEl.textContent = "⚠ Bitte zuerst eine Sicherungsdatei auswählen."; return; }
+      let backup;
       try {
-        const text = await fileInput.files[0].text();
-        cfg = JSON.parse(text);
+        backup = JSON.parse(await fileInput.files[0].text());
       } catch {
-        statusEl.textContent = "❌ Ungültige JSON-Datei."; return;
+        statusEl.textContent = "❌ Die Datei ist kein gültiges JSON."; return;
       }
-      if (!cfg.global_settings && !cfg.rooms) {
-        statusEl.textContent = "❌ Kein gültiges IHC-Backup (fehlende Felder)."; return;
+      const rooms = backup?.config?.rooms ?? backup?.rooms;
+      if (!backup || typeof backup !== "object" || (!backup.config && !backup.global_settings && !backup.rooms)) {
+        statusEl.textContent = "❌ Das ist keine IHC-Sicherung."; return;
       }
-      if (!confirm(`IHC-Backup vom ${cfg.exported_at?.slice(0,10) || "??"} einspielen?\nBestehende Zimmer werden ersetzt.`)) return;
-      statusEl.textContent = "⏳ Importiere…";
-      try {
-        // 1. Apply global settings
-        if (cfg.global_settings) await this._callService("update_global_settings", cfg.global_settings);
-        // 2. Remove existing rooms
-        const existingRooms = Object.values(this._hass?.states || {})
-          .filter(s => s.entity_id.startsWith("climate.ihc_") && s.entity_id !== "climate.intelligent_heating_control")
-          .map(s => s.attributes?.room_id).filter(Boolean);
-        for (const id of existingRooms) await this._callService("remove_room", { id });
-        // 3. Add rooms from backup
-        if (Array.isArray(cfg.rooms)) {
-          for (const room of cfg.rooms) await this._callService("add_room", room);
-        }
-        await this._callService("reload", {});
-        statusEl.textContent = `✅ Import abgeschlossen (${cfg.rooms?.length ?? 0} Zimmer)`;
-        this._toast("✓ Konfiguration importiert");
-      } catch (e) {
-        statusEl.textContent = "❌ Import fehlgeschlagen: " + (e.message || e);
+      const count = Array.isArray(rooms) ? rooms.length : 0;
+      if (!confirm(this._tr(`Sicherung vom ${backup.exported_at?.slice(0, 10) || "??"} mit ${count} Zimmer(n) einspielen? Die aktuelle Konfiguration wird komplett ersetzt.`))) return;
+      statusEl.textContent = "⏳ Wird eingespielt …";
+      if (await this._callService("import_config", { backup })) {
+        statusEl.textContent = `✅ Wiederhergestellt (${count} Zimmer). IHC startet neu …`;
+        this._toast("✓ Konfiguration wiederhergestellt");
+        setTimeout(() => { if (this._activeTab === "settings") this._renderTabContent(); }, 2500);
+      } else {
+        statusEl.textContent = "❌ Wiederherstellen fehlgeschlagen – es wurde nichts geändert.";
       }
-    });
-
-    content.querySelector("#save-vacation-range").addEventListener("click", () => {
-      const start = content.querySelector("#vacation-start").value;
-      const end   = content.querySelector("#vacation-end").value;
-      const preheatDays = parseInt(content.querySelector("#vacation-return-preheat").value, 10) || 0;
-      if (!start || !end) { this._toast("⚠️ Bitte Von- und Bis-Datum angeben"); return; }
-      if (start > end) { this._toast("⚠️ Das Von-Datum muss vor dem Bis-Datum liegen"); return; }
-      this._callService("update_global_settings", {
-        vacation_start: start,
-        vacation_end: end,
-        vacation_return_preheat_days: preheatDays,
-      });
-      this._toast("✓ Urlaubszeitraum gespeichert");
-    });
-
-    content.querySelector("#clear-vacation-range").addEventListener("click", () => {
-      this._callService("update_global_settings", { vacation_start: "", vacation_end: "" });
-      this._toast("✓ Urlaubszeitraum gelöscht");
-    });
-
-    // Gäste-Modus
-    const activateGuest = content.querySelector("#activate-guest-mode");
-    if (activateGuest) {
-      activateGuest.addEventListener("click", () => {
-        const dur = parseInt(content.querySelector("#guest-duration").value, 10) || 24;
-        this._callService("activate_guest_mode", { duration_hours: dur });
-        this._toast(`🎉 Gäste-Modus aktiviert (${dur} h)`);
-      });
-    }
-    const deactivateGuest = content.querySelector("#deactivate-guest-mode");
-    if (deactivateGuest) {
-      deactivateGuest.addEventListener("click", () => {
-        this._callService("deactivate_guest_mode", {});
-        this._toast("✓ Gäste-Modus beendet");
-      });
-    }
-    content.querySelector("#save-guest-duration").addEventListener("click", () => {
-      const dur = parseInt(content.querySelector("#guest-duration").value, 10);
-      if (isNaN(dur)) { this._toast("⚠️ Ungültiger Wert"); return; }
-      this._callService("update_global_settings", { guest_duration_hours: dur });
-      this._toast("✓ Standarddauer gespeichert");
     });
 
     // ── v1.7 Heizgruppen ────────────────────────────────────────────────────
@@ -7866,6 +8244,113 @@ class IHCPanel extends HTMLElement {
 
     // Attach HA-style entity pickers to all entity inputs
     this._attachEntityPickers(content);
+    this._initSettingsUx(content);
+  }
+
+  // ── v3.0.0: navigation, search and "unsaved changes" for the settings tab ──
+
+  _initSettingsUx(content) {
+    const bar = content.querySelector("#set-unsaved");
+    const list = bar?.querySelector(".set-unsaved-list");
+    const refresh = () => {
+      if (!bar) return;
+      const dirty = [...content.querySelectorAll(".set-card.dirty")];
+      bar.hidden = dirty.length === 0;
+      list.innerHTML = dirty
+        .map(c => `<span class="set-unsaved-item">${this._esc((c.querySelector(".ihc-card-title")?.firstChild?.textContent || "").trim())}</span>`)
+        .join("");
+    };
+    this._settingsRefreshDirty = refresh;
+    const markDirty = e => {
+      const t = e.target;
+      if (!t || t.id === "set-search" || t.type === "file" || t.hasAttribute?.("data-instant")) return;
+      const card = t.closest(".set-card");
+      if (!card || !card.querySelector(".card-save") || card.classList.contains("dirty")) return;
+      card.classList.add("dirty");
+      refresh();
+    };
+    content.addEventListener("input", markDirty);
+    content.addEventListener("change", markDirty);
+    content.querySelector("#save-all")?.addEventListener("click", () => {
+      content.querySelectorAll(".set-card.dirty .card-save").forEach(b => b.click());
+    });
+
+    // quick navigation – hide chips whose section has nothing visible (simple mode)
+    const chips = [...content.querySelectorAll(".set-chip")];
+    chips.forEach(chip => chip.addEventListener("click", () => {
+      content.querySelector(`#${chip.dataset.sec}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
+    requestAnimationFrame(() => chips.forEach(chip => {
+      const sec = content.querySelector(`#${chip.dataset.sec}`);
+      chip.hidden = !sec || sec.offsetParent === null;
+    }));
+
+    // search: cards whose title matches stay whole, otherwise only matching items
+    const search = content.querySelector("#set-search");
+    const norm = s => (s || "").toLocaleLowerCase();
+    search?.addEventListener("input", () => {
+      const term = norm(search.value.trim());
+      const simple = this.classList.contains("ui-simple");
+      const shown = el => !(simple && el.closest(".expert-only:not(.in-use)"));
+      let hits = 0, hiddenHits = 0;
+      content.classList.toggle("set-searching", !!term);
+      content.querySelectorAll(".set-section").forEach(sec => {
+        let secHits = 0;
+        sec.querySelectorAll(":scope > .set-card").forEach(card => {
+          const items = [...card.querySelectorAll(".settings-item")];
+          items.forEach(it => it.classList.remove("search-miss"));
+          card.classList.remove("search-miss");
+          if (!term) {
+            if (card.dataset.searchOpened) { card.open = false; delete card.dataset.searchOpened; }
+            return;
+          }
+          let match;
+          if (norm(card.querySelector(":scope > summary")?.textContent).includes(term)) {
+            match = shown(card);
+            if (!match) hiddenHits++;
+          } else {
+            const found = items.filter(it => norm(it.textContent).includes(term));
+            const visible = found.filter(shown);
+            hiddenHits += found.length - visible.length;
+            if (visible.length) items.forEach(it => it.classList.toggle("search-miss", !visible.includes(it)));
+            match = visible.length > 0 || (!found.length && shown(card) && norm(card.textContent).includes(term));
+          }
+          card.classList.toggle("search-miss", !match);
+          if (match) {
+            hits++; secHits++;
+            if (!card.open) { card.open = true; card.dataset.searchOpened = "1"; }
+          }
+        });
+        sec.classList.toggle("search-miss", !!term && !secHits);
+      });
+      content.querySelector("#set-search-empty").hidden = !term || hits > 0;
+      content.querySelector("#set-search-more").hidden = !term || !hiddenHits;
+    });
+
+    refresh();
+  }
+
+  _settingsSaved(btn, ok, msg) {
+    if (!ok) return;
+    this._toast(msg);
+    btn?.closest(".set-card")?.classList.remove("dirty");
+    this._settingsRefreshDirty?.();
+  }
+
+  _settingsHaveUnsaved() {
+    return this._activeTab === "settings" && !!this.shadowRoot?.querySelector(".set-card.dirty");
+  }
+
+  // Leaving the tab (or switching simple/expert, which re-renders it) loses unsaved input.
+  _confirmLeaveSettings() {
+    return !this._settingsHaveUnsaved()
+      || confirm(this._tr("Es gibt nicht gespeicherte Einstellungen. Trotzdem verlassen?"));
+  }
+
+  _rerenderSettingsIfClean() {
+    setTimeout(() => {
+      if (this._activeTab === "settings" && !this._settingsHaveUnsaved()) this._renderTabContent();
+    }, 700);
   }
 
   // ── v1.7 Heizgruppen: Render-Methode ────────────────────────────────────────
@@ -7876,21 +8361,20 @@ class IHCPanel extends HTMLElement {
     const roomList = Object.values(rooms);
 
     const groupsCard = document.createElement("details");
-    groupsCard.className = "settings-section expert-only";
+    groupsCard.className = "ihc-card set-card expert-only";
+    groupsCard.id = "card-groups";
     groupsCard.open = groups.length > 0;
     groupsCard.innerHTML = `
-      <summary class="settings-section-title">👥 Heizgruppen</summary>
-      <div id="groups-body" style="padding-top:8px">
-        <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 12px">
-          Zusammenfassen von Zimmern zu Gruppen für schnelle Modus-Änderungen.
-          Ideal für Etagen, Wohnbereiche oder Schlafzimmer.
-        </p>
+      <summary><div class="set-sum"><span class="ihc-card-title">👥 Heizgruppen</span><span class="ihc-card-sub">Mehrere Zimmer mit einem Klick umschalten – z. B. eine Etage.</span></div></summary>
+      <div class="ihc-card-body" id="groups-body">
+        <p class="set-lead">Ein Klick auf einen Modus setzt ihn einmalig in allen Zimmern der Gruppe. Danach kann jedes Zimmer wieder einzeln verstellt werden.</p>
         <div id="groups-list"></div>
         <div class="btn-row">
           <button class="btn btn-secondary" id="add-group-btn">+ Gruppe hinzufügen</button>
         </div>
       </div>`;
-    parentContent.appendChild(groupsCard);
+    const slot = parentContent.querySelector("#groups-slot");
+    if (slot) slot.replaceWith(groupsCard); else parentContent.appendChild(groupsCard);
 
     const groupsList = groupsCard.querySelector("#groups-list");
 
@@ -8014,46 +8498,110 @@ class IHCPanel extends HTMLElement {
 // === 07_tab_curve.js ===
 /**
  * 07_tab_curve.js
- * IHC Frontend – Heating Curve Tab
- * Contains: _renderCurve, _collectCurvePoints, _drawCurve
+ * IHC Frontend – Room temperature curve tab ("Raumtemperatur-Kurve")
+ * Contains: _renderCurve, _collectCurveRows, _drawCurve
+ *
+ * v3.0.0 – the curve is the weather correction on top of every room's own
+ * Wohlfühltemperatur: 0 K at 10 °C outside (CURVE_REFERENCE_OUTDOOR), more when it is
+ * colder (cold walls), less when it is warmer. It is edited as that correction in K and
+ * stored as absolute points (anchor + correction), so the backend, the curve sensor and
+ * older backups keep working - only the differences matter for the rooms.
+ * A second column shows the same curve in °C for one example room (Wohlfühltemperatur +
+ * correction) and can be edited as well - both columns stay in step.
  */
   _renderCurve(content) {
-    const defaultCurve = [
-      { outdoor_temp: -20, target_temp: 24.0 }, { outdoor_temp: -10, target_temp: 23.0 },
-      { outdoor_temp:   0, target_temp: 22.0 }, { outdoor_temp:  10, target_temp: 20.5 },
-      { outdoor_temp:  15, target_temp: 19.5 }, { outdoor_temp:  20, target_temp: 18.0 },
-      { outdoor_temp:  25, target_temp: 16.0 },
-    ];
-    const ot = this._stSuffix("sensor", "ihc_aussentemperatur");
+    const FLAT = [[-20, 1.5], [-10, 1.0], [0, 0.5], [10, 0], [20, -0.5]];
     const ct = this._stSuffix("sensor", "ihc_heizkurven_zieltemperatur");
+    const ot = this._stSuffix("sensor", "ihc_aussentemperatur");
+    const REF = Number.isFinite(parseFloat(ct?.attributes?.reference_outdoor)) ? parseFloat(ct.attributes.reference_outdoor) : 10;
+    const r1 = v => Math.round(v * 10) / 10;
+    const interp = (pts, x) => {           // pts: [{o, d}] sorted by o; clamped at both ends
+      if (!pts.length) return 0;
+      if (x <= pts[0].o) return pts[0].d;
+      if (x >= pts[pts.length - 1].o) return pts[pts.length - 1].d;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const lo = pts[i], hi = pts[i + 1];
+        if (x >= lo.o && x <= hi.o) return hi.o === lo.o ? lo.d : lo.d + (x - lo.o) / (hi.o - lo.o) * (hi.d - lo.d);
+      }
+      return pts[pts.length - 1].d;
+    };
+    const saved = (ct?.attributes?.curve_points || [])
+      .map(p => ({ o: parseFloat(p.outdoor_temp), d: parseFloat(p.target_temp) }))
+      .filter(p => Number.isFinite(p.o) && Number.isFinite(p.d))
+      .sort((p1, p2) => p1.o - p2.o);
+    // absolute height of the stored curve at 10 °C - kept when saving
+    const anchor = saved.length >= 2 ? r1(interp(saved, REF)) : 20.5;
+    const startRows = saved.length >= 2
+      ? saved.map(p => ({ o: p.o, d: r1(p.d - anchor) }))
+      : FLAT.map(([o, d]) => ({ o, d }));
+    if (!startRows.some(p => p.o === REF)) startRows.push({ o: REF, d: 0 });
+    startRows.sort((p1, p2) => p1.o - p2.o);
 
-    // Load actual curve from sensor attributes (set by backend)
-    const savedPoints = ct?.attributes?.curve_points;
-    const curve = (savedPoints && savedPoints.length >= 2) ? savedPoints : defaultCurve;
+    const fmtK = v => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)} K`;
 
-    const rows = curve.map((pt, i) => `
-      <tr>
-        <td><input type="number" class="curve-outdoor" value="${ihcEsc(pt.outdoor_temp)}" step="1" min="-30" max="40"> °C</td>
-        <td><input type="number" class="curve-target"  value="${ihcEsc(pt.target_temp)}"  step="0.5" min="10" max="35"> °C</td>
-        <td><button class="btn btn-danger btn-icon" data-action="del-row">✕</button></td>
-      </tr>`).join("");
+    // Example room for the °C column: the one picked last, else the warmest room.
+    const roomList = Object.values(this._getRoomData());
+    const roomComfort = r => {
+      const live = r.comfort_temp_entity ? parseFloat(this._st(r.comfort_temp_entity)?.state) : NaN;
+      if (Number.isFinite(live)) return live;
+      const v = parseFloat(r.comfort_temp);
+      return Number.isFinite(v) ? v : null;
+    };
+    const examples = roomList.map(r => ({ id: r.entity_id, name: r.name, base: roomComfort(r) }))
+      .filter(e => e.base != null);
+    let ex = examples.find(e => e.id === this._lsGet("ihc_curve_room"))
+      || examples.reduce((best, e) => (!best || e.base > best.base ? e : best), null)
+      || { id: "", name: this._tr("Beispiel-Zimmer"), base: 21 };
+    const absOf = d => r1(ex.base + d);
+
+    const rowHtml = ({ o, d }) => {
+      const fixed = o === REF;
+      return `
+      <tr${fixed ? ' class="curve-ref"' : ""}>
+        <td><input type="number" class="curve-outdoor" value="${ihcEsc(o)}" step="1" min="-30" max="40"${fixed ? " readonly" : ""}> °C</td>
+        <td><input type="number" class="curve-delta" value="${ihcEsc(fixed ? 0 : d)}" step="0.1" min="-10" max="10"${fixed ? " readonly" : ""}> K</td>
+        <td><input type="number" class="curve-abs" value="${ihcEsc(absOf(fixed ? 0 : d))}" step="0.1"${fixed ? " readonly" : ""}> °C</td>
+        <td>${fixed
+          ? `<span class="curve-ref-tag" title="Bezugspunkt">📌<span class="curve-wide"> Bezugspunkt</span></span>`
+          : `<button class="btn btn-danger btn-icon" data-action="del-row" title="Punkt löschen">✕</button>`}</td>
+      </tr>`;
+    };
+
+    const otNum = ot ? parseFloat(ot.state) : NaN;
+    const realCorr = parseFloat(ct?.attributes?.weather_correction);
 
     content.innerHTML = `
       <div class="card">
-        <div class="card-title">📈 Raumtemperatur-Kurve</div>
+        <div class="card-title">📈 Raumtemperatur-Kurve – Wetter-Zuschlag</div>
         <div class="info-box">
-          Basis-Solltemperatur in Abhängigkeit der Außentemperatur.
-          Jetzt: Außen <strong>${ot ? ihcEsc(ot.state) + " °C" : "—"}</strong>
-          → Ziel <strong>${ct ? ihcEsc(ct.state) + " °C" : "—"}</strong>
+          Die Temperatur stellst du <strong>pro Zimmer</strong> ein (Wohlfühltemperatur). Die Kurve legt nur fest,
+          wie viel IHC bei Kälte draufgibt – kalte Wände fühlen sich kühler an. Bei ${ihcEsc(REF)} °C draußen ist
+          der Zuschlag immer 0, ist es wärmer, senkt IHC etwas ab. Üblich sind +0,5 bis +1,5 K bei −10 °C.
+          Rechts steht, was das für ein Zimmer in °C bedeutet – du kannst die Kurve auch dort eintragen,
+          sie gilt dann für alle Zimmer gleichermaßen.
+        </div>
+        <div class="curve-example">
+          <label for="curve-example">Beispiel-Zimmer:</label>
+          ${examples.length ? `<select id="curve-example" class="form-select">${examples.map(e =>
+            `<option value="${ihcEsc(e.id)}"${e.id === ex.id ? " selected" : ""}>${ihcEsc(e.name)} (${ihcEsc(e.base.toFixed(1))} °C)</option>`).join("")}</select>`
+            : `<span>${ihcEsc(ex.name)} (${ihcEsc(ex.base.toFixed(1))} °C)</span>`}
+        </div>
+        <div class="curve-now" id="curve-now">
+          Jetzt: draußen <strong>${Number.isFinite(otNum) ? ihcEsc(otNum.toFixed(1)) + " °C" : "—"}</strong>
+          → Zuschlag <strong>${Number.isFinite(realCorr) ? ihcEsc(fmtK(realCorr)) : "—"}</strong>
+        </div>
+        <div class="curve-steep" id="curve-steep" hidden>
+          <div id="curve-steep-text"></div>
+          <button class="btn btn-secondary" id="curve-load-flat">📉 Empfohlene flache Kurve übernehmen</button>
         </div>
         <table class="curve-table">
-          <thead><tr>
-            <th>Außentemperatur</th><th>Ziel-Temperatur</th><th></th>
-          </tr></thead>
-          <tbody id="curve-rows">${rows}</tbody>
+          <thead><tr><th><span class="curve-wide">Außentemperatur</span><span class="curve-narrow">Außen</span></th>
+            <th>Zuschlag</th><th id="curve-abs-head" class="curve-abs-head">${ihcEsc(ex.name)}</th><th></th></tr></thead>
+          <tbody id="curve-rows">${startRows.map(rowHtml).join("")}</tbody>
         </table>
         <div class="btn-row">
           <button class="btn btn-secondary" id="add-curve-row">+ Punkt</button>
+          <button class="btn btn-secondary" id="curve-reset-flat">↺ Empfohlene Kurve</button>
           <button class="btn btn-primary" id="save-curve">💾 Raumtemperatur-Kurve speichern</button>
         </div>
       </div>
@@ -8061,159 +8609,200 @@ class IHCPanel extends HTMLElement {
         <div class="card-title">Vorschau</div>
         <canvas id="curve-canvas" width="700" height="260"
           style="max-width:100%;border:1px solid var(--divider-color,#e0e0e0);border-radius:8px"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title">🏠 So warm wird es in deinen Zimmern</div>
+        <p class="curve-sim-hint">
+          Wohlfühltemperatur des Zimmers + Zuschlag der Kurve (ohne Zeitplan-Absenkung, Fenster oder Boost).
+        </p>
+        <div class="curve-sim-row">
+          <label for="sim-outdoor">Draußen:</label>
+          <input type="range" id="sim-outdoor" min="-20" max="25" step="0.5"
+            value="${ihcEsc(Number.isFinite(otNum) ? Math.max(-20, Math.min(25, Math.round(otNum * 2) / 2)) : 0)}">
+          <span id="sim-outdoor-val" class="curve-sim-val">0 °C</span>
+          <span id="sim-corr-val" class="curve-sim-corr"></span>
+        </div>
+        <div id="sim-rooms" class="curve-sim-rooms"></div>
       </div>`;
 
-    content.querySelectorAll("[data-action='del-row']").forEach(btn =>
-      btn.addEventListener("click", () => { btn.closest("tr").remove(); this._drawCurve(content); })
-    );
-
-    content.querySelector("#add-curve-row").addEventListener("click", () => {
-      const tbody = content.querySelector("#curve-rows");
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><input type="number" class="curve-outdoor" value="5" step="1" min="-30" max="40"> °C</td>
-        <td><input type="number" class="curve-target"  value="21" step="0.5" min="10" max="35"> °C</td>
-        <td><button class="btn btn-danger btn-icon" data-action="del-row">✕</button></td>`;
-      tbody.appendChild(tr);
-      tr.querySelector("[data-action='del-row']").addEventListener("click", () => { tr.remove(); this._drawCurve(content); });
-      this._drawCurve(content);
-    });
-
-    content.querySelectorAll(".curve-outdoor,.curve-target").forEach(inp =>
-      inp.addEventListener("input", () => this._drawCurve(content))
-    );
-
-    content.querySelector("#save-curve").addEventListener("click", () => {
-      const pts = this._collectCurvePoints(content);
-      if (pts.length < 2) { this._toast("❌ Mindestens 2 Punkte erforderlich"); return; }
-      this._callService("update_global_settings", { heating_curve: { points: pts } });
-      this._toast("✓ Raumtemperatur-Kurve gespeichert");
-    });
-
-    this._drawCurve(content);
-
-    // ── v1.7 Heizkurven-Simulation ─────────────────────────────────────────
-    const simCard = document.createElement("div");
-    simCard.className = "card";
-    simCard.style.marginTop = "16px";
-    simCard.innerHTML = `
-      <div class="card-title">🔬 Simulation – Was-Wenn?</div>
-      <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 12px">
-        Schieberegler für Außentemperatur → zeigt die berechnete Ziel-Temperatur laut aktueller Raumtemperatur-Kurve.
-      </p>
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px">
-        <label style="font-size:13px;font-weight:600;min-width:120px">Außentemp:</label>
-        <input type="range" id="sim-outdoor" min="-20" max="25" step="0.5" value="0"
-          style="flex:1;min-width:160px;accent-color:var(--primary-color)">
-        <span id="sim-outdoor-val" style="font-size:15px;font-weight:700;min-width:50px;text-align:right">0 °C</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px">
-        <label style="font-size:13px;color:var(--secondary-text-color);min-width:120px">Ziel-Temperatur:</label>
-        <span id="sim-target-val" style="font-size:26px;font-weight:700;color:var(--primary-color)">—</span>
-      </div>
-      <div id="sim-room-offsets" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>`;
-    content.appendChild(simCard);
-
-    const rooms = this._getRoomData();
-    const roomList = Object.values(rooms);
-
-    const calcCurveTemp = (outdoorTemp) => {
-      const pts = this._collectCurvePoints(content);
-      if (pts.length < 2) return null;
-      // Clamp to range
-      if (outdoorTemp <= pts[0].outdoor_temp) return pts[0].target_temp;
-      if (outdoorTemp >= pts[pts.length - 1].outdoor_temp) return pts[pts.length - 1].target_temp;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const lo = pts[i], hi = pts[i + 1];
-        if (outdoorTemp >= lo.outdoor_temp && outdoorTemp <= hi.outdoor_temp) {
-          const t = (outdoorTemp - lo.outdoor_temp) / (hi.outdoor_temp - lo.outdoor_temp);
-          return lo.target_temp + t * (hi.target_temp - lo.target_temp);
-        }
+    const tbody = content.querySelector("#curve-rows");
+    const setRows = rows => {
+      tbody.innerHTML = rows.map(rowHtml).join("");
+      bindRows();
+      refresh();
+    };
+    const refresh = () => {
+      const pts = this._collectCurveRows(content).filter(p => p.ok).sort((p1, p2) => p1.o - p2.o);
+      this._drawCurve(content, pts, REF);
+      // steep-curve warning (the typical pre-3.0.0 curve was an absolute target and is too steep now)
+      const cold = interp(pts, -10), warm = interp(pts, 20);
+      const steep = cold > 2 || warm < -2;
+      const box = content.querySelector("#curve-steep");
+      box.hidden = !steep;
+      if (steep) {
+        const base = ex.base;
+        content.querySelector("#curve-steep-text").textContent = cold > 2
+          ? `⚠️ Sehr steile Kurve: bei −10 °C draußen heizt jedes Zimmer ${fmtK(r1(cold))} über seine Wohlfühltemperatur – ein Zimmer mit ${base.toFixed(1)} °C also auf ${(base + r1(cold)).toFixed(1)} °C. Üblich sind +0,5 bis +1,5 K. Bis Version 2.8 war die Kurve selbst die Zieltemperatur, dafür passte eine steile Kurve – jetzt nicht mehr.`
+          : `⚠️ Sehr steile Kurve: bei 20 °C draußen senkt IHC jedes Zimmer um ${fmtK(r1(-warm)).replace("+", "")} ab. Üblich ist höchstens −1 K.`;
       }
-      return null;
+      // per-room preview
+      const x = parseFloat(content.querySelector("#sim-outdoor").value);
+      const corr = r1(interp(pts, x));
+      content.querySelector("#sim-outdoor-val").textContent = `${x.toFixed(1)} °C`;
+      content.querySelector("#sim-corr-val").textContent = `Zuschlag ${fmtK(corr)}`;
+      content.querySelector("#sim-rooms").innerHTML = roomList.length ? roomList.map(r => {
+        const comfort = parseFloat(r.comfort_temp);
+        const offset = parseFloat(r.room_offset) || 0;
+        if (r.comfort_temp_entity) {
+          return `<div class="curve-sim-room"><span>${this._esc(r.name)}</span><span class="curve-sim-note">folgt ${this._esc(r.comfort_temp_entity)}</span></div>`;
+        }
+        const floor = Math.max(parseFloat(r.min_temp) || 5, parseFloat(r.absolute_min_temp) || 0);
+        const ceil = parseFloat(r.max_temp) || 30;
+        const eff = Math.min(ceil, Math.max(floor, comfort + corr)) + offset;
+        return `<div class="curve-sim-room">
+          <span>${this._esc(r.name)}</span>
+          <span class="curve-sim-note">${ihcEsc(comfort.toFixed(1))} °C${offset ? ` ${offset > 0 ? "+" : "−"} ${ihcEsc(Math.abs(offset).toFixed(1))} Versatz` : ""}</span>
+          <strong>${ihcEsc(eff.toFixed(1))} °C</strong>
+        </div>`;
+      }).join("") : `<em class="curve-sim-note">Noch keine Zimmer angelegt.</em>`;
     };
-
-    const updateSim = () => {
-      const outdoorVal = parseFloat(simCard.querySelector("#sim-outdoor").value);
-      simCard.querySelector("#sim-outdoor-val").textContent = outdoorVal.toFixed(1) + " °C";
-      const base = calcCurveTemp(outdoorVal);
-      if (base == null) { simCard.querySelector("#sim-target-val").textContent = "—"; return; }
-      simCard.querySelector("#sim-target-val").textContent = base.toFixed(1) + " °C";
-      // Show per-room effective target
-      const offsets = simCard.querySelector("#sim-room-offsets");
-      offsets.innerHTML = roomList.map(r => {
-        const offset = parseFloat(r.room_offset ?? 0);
-        const eff = (base + offset).toFixed(1);
-        return `<span style="font-size:11px;padding:3px 8px;border-radius:8px;background:var(--secondary-background-color);border:1px solid var(--divider-color)">
-          ${this._esc(r.name)}: <strong>${ihcEsc(eff)} °C</strong>${offset !== 0 ? ` <span style="color:var(--secondary-text-color)">(${offset > 0 ? "+" : ""}${ihcEsc(offset)})</span>` : ""}
-        </span>`;
-      }).join("");
+    // K and °C column stay in step: typing in one updates the other
+    const bindRow = row => {
+      row.querySelector("[data-action='del-row']")?.addEventListener("click", () => { row.remove(); refresh(); });
+      const di = row.querySelector(".curve-delta"), ai = row.querySelector(".curve-abs");
+      row.querySelector(".curve-outdoor").addEventListener("input", refresh);
+      di.addEventListener("input", () => {
+        const d = parseFloat(di.value);
+        if (Number.isFinite(d)) ai.value = absOf(d);
+        refresh();
+      });
+      ai.addEventListener("input", () => {
+        const a = parseFloat(ai.value);
+        if (Number.isFinite(a)) di.value = r1(a - ex.base);
+        refresh();
+      });
     };
+    const bindRows = () => [...tbody.rows].forEach(bindRow);
+    bindRows();
+    content.querySelector("#curve-example")?.addEventListener("change", ev => {
+      ex = examples.find(e => e.id === ev.target.value) || ex;
+      this._lsSet("ihc_curve_room", ex.id);
+      content.querySelector("#curve-abs-head").textContent = ex.name;
+      [...tbody.rows].forEach(row => {
+        const d = parseFloat(row.querySelector(".curve-delta").value);
+        if (Number.isFinite(d)) row.querySelector(".curve-abs").value = absOf(d);
+      });
+      refresh();
+    });
 
-    simCard.querySelector("#sim-outdoor").addEventListener("input", updateSim);
-    // Recompute when curve points change
-    content.querySelectorAll(".curve-outdoor,.curve-target").forEach(inp =>
-      inp.addEventListener("input", updateSim)
-    );
-    updateSim();
+    content.querySelector("#sim-outdoor").addEventListener("input", refresh);
+    content.querySelector("#add-curve-row").addEventListener("click", () => {
+      const used = new Set(this._collectCurveRows(content).map(p => p.o));
+      const o = [-15, -5, 5, 15, -25, 25, 0, -10, -20, 20].find(v => !used.has(v)) ?? 5;
+      const pts = this._collectCurveRows(content).filter(p => p.ok).sort((p1, p2) => p1.o - p2.o);
+      const tr = document.createElement("tbody");
+      tr.innerHTML = rowHtml({ o, d: r1(interp(pts, o)) });
+      const row = tr.firstElementChild;
+      const after = [...tbody.rows].find(rw => parseFloat(rw.querySelector(".curve-outdoor").value) > o);
+      tbody.insertBefore(row, after || null);
+      bindRow(row);
+      refresh();
+    });
+    const loadFlat = () => setRows(FLAT.map(([o, d]) => ({ o, d })));
+    content.querySelector("#curve-load-flat").addEventListener("click", () => {
+      loadFlat();
+      this._toast("Empfohlene Kurve geladen – mit „Speichern“ übernehmen");
+    });
+    content.querySelector("#curve-reset-flat").addEventListener("click", loadFlat);
+
+    content.querySelector("#save-curve").addEventListener("click", async () => {
+      const rows = this._collectCurveRows(content);
+      tbody.querySelectorAll("input").forEach(i => i.classList.remove("invalid"));
+      // mark only the field that is wrong: outdoor (range / used twice) or correction (range)
+      const seen = new Set();
+      let bad = 0;
+      rows.forEach(p => {
+        const oBad = !p.oOk || seen.has(p.o);
+        seen.add(p.o);
+        if (oBad) p.inputs.o?.classList.add("invalid");
+        if (!p.dOk) [p.inputs.d, p.inputs.a].forEach(i => i?.classList.add("invalid"));
+        if (oBad || !p.dOk) bad++;
+      });
+      if (bad) {
+        this._toast("⚠️ Bitte die rot markierten Punkte prüfen (Außentemperatur −30 bis 40 °C, jede nur einmal; Zuschlag −10 bis +10 K)");
+        return;
+      }
+      if (rows.length < 2) { this._toast("❌ Mindestens 2 Punkte erforderlich"); return; }
+      const points = rows.sort((p1, p2) => p1.o - p2.o)
+        .map(p => ({ outdoor_temp: p.o, target_temp: r1(anchor + (p.o === REF ? 0 : p.d)) }));
+      if (await this._callService("update_global_settings", { heating_curve: { points } })) {
+        this._toast("✓ Raumtemperatur-Kurve gespeichert");
+      }
+    });
+
+    refresh();
   }
 
-  _collectCurvePoints(content) {
-    const outs = [...content.querySelectorAll(".curve-outdoor")].map(i => parseFloat(i.value));
-    const tgts = [...content.querySelectorAll(".curve-target")].map(i => parseFloat(i.value));
-    return outs
-      .map((o, i) => ({ outdoor_temp: o, target_temp: tgts[i] }))
-      .filter(p => !isNaN(p.outdoor_temp) && !isNaN(p.target_temp))
-      .sort((a, b) => a.outdoor_temp - b.outdoor_temp);
+  /** Rows of the curve table: { o, d, ok, oOk, dOk, inputs: {o, d, a} } (o = outdoor °C,
+   *  d = correction K). ±10 K: an old absolute curve (+5.5 K at −15 °C is common) must stay
+   *  savable - the steep warning advises against it. */
+  _collectCurveRows(content) {
+    return [...content.querySelectorAll("#curve-rows tr")].map(tr => {
+      const oi = tr.querySelector(".curve-outdoor"), di = tr.querySelector(".curve-delta");
+      const o = parseFloat(oi?.value), d = parseFloat(di?.value);
+      const oOk = Number.isFinite(o) && o >= -30 && o <= 40;
+      const dOk = Number.isFinite(d) && d >= -10 && d <= 10;
+      return { o, d, ok: oOk && dOk, oOk, dOk, inputs: { o: oi, d: di, a: tr.querySelector(".curve-abs") } };
+    });
   }
 
-  _drawCurve(content) {
+  _drawCurve(content, pts, ref = 10) {
     const canvas = content.querySelector("#curve-canvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const pts = this._collectCurvePoints(content);
-    if (pts.length < 2) return;
     const W = canvas.width, H = canvas.height, PAD = 44;
     ctx.clearRect(0, 0, W, H);
-    const minX = Math.min(...pts.map(p => p.outdoor_temp)) - 3;
-    const maxX = Math.max(...pts.map(p => p.outdoor_temp)) + 3;
-    const minY = Math.min(...pts.map(p => p.target_temp)) - 1;
-    const maxY = Math.max(...pts.map(p => p.target_temp)) + 1;
+    if (!pts || pts.length < 2) return;
+    const minX = Math.min(-20, ...pts.map(p => p.o)) - 2;
+    const maxX = Math.max(25, ...pts.map(p => p.o)) + 2;
+    const minY = Math.min(-1, Math.floor(Math.min(...pts.map(p => p.d)))) - 0.5;
+    const maxY = Math.max(2, Math.ceil(Math.max(...pts.map(p => p.d)))) + 0.5;
     const tx = v => PAD + ((v - minX) / (maxX - minX)) * (W - 2 * PAD);
     const ty = v => H - PAD - ((v - minY) / (maxY - minY)) * (H - 2 * PAD);
-    ctx.strokeStyle = "#e0e0e0"; ctx.lineWidth = 1;
-    for (let t = Math.ceil(minX); t <= maxX; t += 5) {
-      ctx.beginPath(); ctx.moveTo(tx(t), PAD); ctx.lineTo(tx(t), H - PAD); ctx.stroke();
-      ctx.fillStyle = "#9e9e9e"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(t + "°", tx(t), H - 6);
+    const grid = "#e0e0e0", label = "#9e9e9e";
+    ctx.lineWidth = 1; ctx.font = "11px sans-serif";
+    for (let t = Math.ceil(minX / 5) * 5; t <= maxX; t += 5) {
+      ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(tx(t), PAD); ctx.lineTo(tx(t), H - PAD); ctx.stroke();
+      ctx.fillStyle = label; ctx.textAlign = "center"; ctx.fillText(t + "°", tx(t), H - 6);
     }
-    for (let t = Math.ceil(minY); t <= maxY; t += 1) {
+    const yStep = maxY - minY > 8 ? 2 : 1;
+    for (let t = Math.ceil(minY); t <= maxY; t += yStep) {
+      ctx.strokeStyle = t === 0 ? "#9e9e9e" : grid; ctx.lineWidth = t === 0 ? 1.5 : 1;
       ctx.beginPath(); ctx.moveTo(PAD, ty(t)); ctx.lineTo(W - PAD, ty(t)); ctx.stroke();
-      ctx.fillStyle = "#9e9e9e"; ctx.textAlign = "right";
-      ctx.fillText(t + "°", PAD - 5, ty(t) + 4);
+      ctx.fillStyle = label; ctx.textAlign = "right";
+      ctx.fillText((t > 0 ? "+" : "") + t + " K", PAD - 5, ty(t) + 4);
     }
-    // Curve
+    // the curve itself, extended flat to the edges (the backend clamps there too)
     const grad = ctx.createLinearGradient(0, PAD, 0, H - PAD);
     grad.addColorStop(0, "#e53935"); grad.addColorStop(1, "#43a047");
     ctx.strokeStyle = grad; ctx.lineWidth = 2.5; ctx.beginPath();
-    pts.forEach((p, i) => i === 0 ? ctx.moveTo(tx(p.outdoor_temp), ty(p.target_temp))
-                                   : ctx.lineTo(tx(p.outdoor_temp), ty(p.target_temp)));
+    ctx.moveTo(tx(minX), ty(pts[0].d));
+    pts.forEach(p => ctx.lineTo(tx(p.o), ty(p.d)));
+    ctx.lineTo(tx(maxX), ty(pts[pts.length - 1].d));
     ctx.stroke();
     pts.forEach(p => {
-      ctx.fillStyle = "#e53935"; ctx.beginPath();
-      ctx.arc(tx(p.outdoor_temp), ty(p.target_temp), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.o === ref ? "#1e88e5" : "#e53935"; ctx.beginPath();
+      ctx.arc(tx(p.o), ty(p.d), p.o === ref ? 6 : 5, 0, Math.PI * 2); ctx.fill();
     });
-    // Current marker
+    // current outdoor temperature
     const ot = this._stSuffix("sensor", "ihc_aussentemperatur");
-    if (ot && !isNaN(parseFloat(ot.state))) {
-      const v = parseFloat(ot.state);
-      if (v >= minX && v <= maxX) {
-        ctx.strokeStyle = "#1e88e5"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-        ctx.beginPath(); ctx.moveTo(tx(v), PAD); ctx.lineTo(tx(v), H - PAD); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = "#1e88e5"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText("Jetzt", tx(v), PAD - 5);
-      }
+    const v = ot ? parseFloat(ot.state) : NaN;
+    if (Number.isFinite(v) && v >= minX && v <= maxX) {
+      ctx.strokeStyle = "#1e88e5"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(tx(v), PAD); ctx.lineTo(tx(v), H - PAD); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#1e88e5"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(this._tr("Jetzt"), tx(v), PAD - 8);
     }
   }
 
@@ -8442,30 +9031,181 @@ class IHCPanel extends HTMLElement {
     this._modalOpen = false;
   }
 
+  // ── Schedule conditions / plan variants (v3.0.0) ───────────────────────
+  // Shared by IHC schedule groups and HA schedule rows. Stored fields: condition_type,
+  // condition_entity, condition_state, condition_keyword, condition_replace.
+
+  _conditionTypeOf(entry = {}) {
+    if (entry.condition_type) return entry.condition_type;
+    const e = entry.condition_entity || "";
+    return e ? (e.startsWith("calendar.") ? "calendar" : "entity") : "";
+  }
+
+  _conditionEditorHtml(entry = {}, replaceLabel = "Plan-Variante: ersetzt den normalen Plan (sonst ergänzt sie ihn)") {
+    const type = this._conditionTypeOf(entry);
+    const TYPES = [
+      ["", "Immer (normaler Plan)"],
+      ["entity", "Wenn eine Entität einen Zustand hat"],
+      ["calendar", "Wenn ein Kalender-Termin läuft"],
+      ["guest", "Wenn der Gäste-Modus an ist"],
+      ["holiday", "An Feiertagen / in den Ferien"],
+      ["home", "Wenn jemand zu Hause ist"],
+      ["nobody_home", "Wenn niemand zu Hause ist"],
+    ];
+    const opts = TYPES.map(([v, l]) => `<option value="${ihcEsc(v)}" ${type === v ? "selected" : ""}>${ihcEsc(l)}</option>`).join("");
+    const holidayCal = this._stSuffix("sensor", "ihc_gesamtanforderung")?.attributes?.holiday_calendar;
+    const holidayHint = !holidayCal
+      ? `<div class="form-hint cond-holiday-hint" style="display:${type === "holiday" ? "block" : "none"}">💡 Dafür unter ⚙️ Einstellungen einen Feiertags-/Ferienkalender wählen.</div>` : "";
+    return `
+      <div class="cond-editor">
+        <select class="form-select cond-type" style="width:100%">${opts}</select>
+        <div class="cond-entity-wrap" style="display:${type === "entity" ? "flex" : "none"};gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
+          <input type="text" class="form-input cond-entity" style="flex:2;min-width:160px" autocomplete="off"
+            placeholder="input_boolean.gaeste" value="${ihcEsc(type === "entity" ? (entry.condition_entity || "") : "")}"
+            data-ep-domains="input_boolean,binary_sensor,person,device_tracker,switch,sensor,input_select,group,zone">
+          <span style="font-size:12px;color:var(--secondary-text-color)">Zustand =</span>
+          <input type="text" class="form-input cond-state" style="width:90px" placeholder="on"
+            value="${ihcEsc(entry.condition_state || "on")}" title="Mehrere Zustände mit Komma: home,on">
+        </div>
+        <div class="cond-cal-wrap" style="display:${type === "calendar" ? "flex" : "none"};gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">
+          <input type="text" class="form-input cond-calendar" style="flex:2;min-width:160px" autocomplete="off"
+            placeholder="calendar.familie" value="${ihcEsc(type === "calendar" ? (entry.condition_entity || "") : "")}"
+            data-ep-domains="calendar">
+          <input type="text" class="form-input cond-keyword" style="flex:1;min-width:110px"
+            placeholder="Stichwort, z. B. Kids" value="${ihcEsc(entry.condition_keyword || "")}">
+        </div>
+        ${holidayHint}
+        <label class="cond-replace-wrap" style="display:${type ? "flex" : "none"};gap:6px;align-items:center;margin-top:6px;font-size:12px">
+          <input type="checkbox" class="cond-replace" ${entry.condition_replace ? "checked" : ""}>
+          <span>${ihcEsc(replaceLabel)}</span>
+        </label>
+      </div>`;
+  }
+
+  /** Reads the condition fields of one .cond-editor into a clean object (no empty keys). */
+  _collectCondition(root) {
+    const ed = root.querySelector(".cond-editor");
+    const out = { condition_type: "", condition_entity: "", condition_state: "", condition_keyword: "", condition_replace: false };
+    if (!ed) return out;
+    const type = ed.querySelector(".cond-type").value;
+    if (!type) return out;
+    out.condition_type = type;
+    out.condition_replace = ed.querySelector(".cond-replace").checked;
+    if (type === "entity") {
+      out.condition_entity = ed.querySelector(".cond-entity").value.trim();
+      out.condition_state = ed.querySelector(".cond-state").value.trim() || "on";
+      if (!out.condition_entity) out.condition_type = "";
+    } else if (type === "calendar") {
+      out.condition_entity = ed.querySelector(".cond-calendar").value.trim();
+      out.condition_keyword = ed.querySelector(".cond-keyword").value.trim();
+      out.condition_state = "on";
+      if (!out.condition_entity) out.condition_type = "";
+    }
+    if (!out.condition_type) out.condition_replace = false;
+    return out;
+  }
+
+  /** Writes a collected condition into an entry object: sets used fields, drops the rest. */
+  _applyCondition(entry, cond) {
+    for (const k of ["condition_type", "condition_entity", "condition_state", "condition_keyword", "condition_replace"]) {
+      if (cond[k]) entry[k] = cond[k]; else delete entry[k];
+    }
+    return entry;
+  }
+
+  /** Shows the inputs that belong to the chosen condition type; onChange(cond) on every edit. */
+  _bindConditionEditor(root, onChange) {
+    const ed = root.querySelector(".cond-editor");
+    if (!ed) return;
+    const sync = () => {
+      const type = ed.querySelector(".cond-type").value;
+      ed.querySelector(".cond-entity-wrap").style.display = type === "entity" ? "flex" : "none";
+      ed.querySelector(".cond-cal-wrap").style.display = type === "calendar" ? "flex" : "none";
+      ed.querySelector(".cond-replace-wrap").style.display = type ? "flex" : "none";
+      const hh = ed.querySelector(".cond-holiday-hint");
+      if (hh) hh.style.display = type === "holiday" ? "block" : "none";
+      if (onChange) onChange(this._collectCondition(root));
+    };
+    ed.querySelectorAll("select, input").forEach(el => {
+      el.addEventListener("change", sync);
+      if (el.type === "text") el.addEventListener("input", sync);
+    });
+    this._attachEntityPickers(ed);
+  }
+
+  /** Client-side mirror of the backend's condition check (status display only):
+   *  null = no condition, otherwise true/false. */
+  _conditionMet(entry = {}) {
+    const type = this._conditionTypeOf(entry);
+    if (!type) return null;
+    const g = this._getGlobal();
+    if (type === "guest") return g.system_mode === "guest";
+    if (type === "holiday") return !!g.holiday_active;
+    if (type === "home") return g.someone_home !== false;
+    if (type === "nobody_home") return g.someone_home === false;
+    const st = this._hass?.states?.[entry.condition_entity || ""];
+    if (!st) return false;
+    const kw = (entry.condition_keyword || "").trim().toLowerCase();
+    if ((entry.condition_entity || "").startsWith("calendar.") && kw) {
+      const text = `${st.attributes?.message || ""} ${st.attributes?.description || ""}`.toLowerCase();
+      return st.state === "on" && text.includes(kw);
+    }
+    const wanted = String(entry.condition_state || "on").split(",").map(x => x.trim()).filter(Boolean);
+    return (wanted.length ? wanted : ["on"]).includes(st.state);
+  }
+
+  /** Mirror of schedule_manager.pick_schedule_groups: groups that apply (on weekday index
+   *  0 = Monday, null = no days, HA schedules), met conditions first, variants replace. */
+  _pickScheduleGroups(groups, weekdayIdx = null) {
+    const variants = [], extra = [], always = [];
+    for (const g of groups || []) {
+      const c = this._conditionMet(g);
+      if (c === null) always.push(g);
+      else if (c) (g.condition_replace ? variants : extra).push(g);
+    }
+    const dayKey = weekdayIdx == null ? null : DAY_KEYS[weekdayIdx];
+    const covers = variants.some(g => dayKey == null || ((g.days || []).includes(dayKey) && (g.periods || []).length));
+    return covers ? [...variants, ...extra] : [...extra, ...always, ...variants];
+  }
+
+  /** Short text for a condition, e.g. "📅 calendar.familie: „Kids“" (status lines). */
+  _conditionLabel(entry = {}) {
+    const type = this._conditionTypeOf(entry);
+    switch (type) {
+      case "guest": return "🎉 Gäste-Modus";
+      case "holiday": return "🎌 Feiertag / Ferien";
+      case "home": return "🏠 Jemand zu Hause";
+      case "nobody_home": return "🚶 Niemand zu Hause";
+      case "calendar": return `📅 ${entry.condition_entity || ""}${entry.condition_keyword ? ` „${entry.condition_keyword}“` : ""}`;
+      case "entity": return `${entry.condition_entity || ""} = ${entry.condition_state || "on"}`;
+      default: return "Immer";
+    }
+  }
+
   // ── HA Schedule row helpers ─────────────────────────────────────────────
 
   /** Renders a single HA schedule row and returns its element. */
   _makeHaSchedRow(entry = {}) {
     const row = document.createElement("div");
     row.className = "ha-sched-row";
-    row.style.cssText = "display:grid;grid-template-columns:1fr auto 1fr auto auto;gap:6px;align-items:center;margin-bottom:6px";
+    row.style.cssText = "padding:8px;border:1px solid var(--divider-color);border-radius:8px;margin-bottom:8px";
     row.innerHTML = `
-      <input type="text" class="form-input hs-entity" placeholder="schedule.zimmer"
-        data-ep-domains="schedule" autocomplete="off" value="${ihcEsc(entry.entity || '')}">
-      <select class="form-select hs-mode" style="min-width:90px">
-        <option value="comfort" ${(entry.mode||'comfort')==='comfort'?'selected':''}>Komfort</option>
-        <option value="eco"     ${entry.mode==='eco'    ?'selected':''}>Eco</option>
-        <option value="sleep"   ${entry.mode==='sleep'  ?'selected':''}>Schlaf</option>
-        <option value="away"    ${entry.mode==='away'   ?'selected':''}>Abwesend</option>
-      </select>
-      <input type="text" class="form-input hs-cond" placeholder="Bedingung (optional)"
-        data-ep-domains="input_boolean,binary_sensor,person,device_tracker" autocomplete="off" value="${ihcEsc(entry.condition_entity || '')}">
-      <input type="text" class="form-input hs-cond-state" placeholder="Zustand"
-        style="width:70px" value="${ihcEsc(entry.condition_state || 'on')}">
-      <button class="btn btn-danger btn-icon hs-remove" title="Entfernen">✕</button>`;
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center">
+        <input type="text" class="form-input hs-entity" placeholder="schedule.zimmer"
+          data-ep-domains="schedule" autocomplete="off" value="${ihcEsc(entry.entity || '')}">
+        <select class="form-select hs-mode" style="min-width:90px">
+          <option value="comfort" ${(entry.mode||'comfort')==='comfort'?'selected':''}>Komfort</option>
+          <option value="eco"     ${entry.mode==='eco'    ?'selected':''}>Eco</option>
+          <option value="sleep"   ${entry.mode==='sleep'  ?'selected':''}>Schlaf</option>
+          <option value="away"    ${entry.mode==='away'   ?'selected':''}>Abwesend</option>
+        </select>
+        <button class="btn btn-danger btn-icon hs-remove" title="Entfernen">✕</button>
+      </div>
+      <div class="form-label" style="margin:6px 0 4px">🔀 Wann gilt dieser Zeitplan?</div>
+      ${this._conditionEditorHtml(entry, "Plan-Variante: ersetzt die Zeitpläne ohne Bedingung (sonst ergänzt sie sie)")}`;
     row.querySelector(".hs-remove").addEventListener("click", () => row.remove());
-    // Attach entity pickers after row is appended (caller must ensure DOM is ready)
-    setTimeout(() => this._attachEntityPickers(row), 0);
+    // Attach pickers/toggles after row is appended (caller must ensure DOM is ready)
+    setTimeout(() => { this._attachEntityPickers(row); this._bindConditionEditor(row); }, 0);
     return row;
   }
 
@@ -8478,33 +9218,6 @@ class IHCPanel extends HTMLElement {
       existingEntries.forEach(entry => list.appendChild(this._makeHaSchedRow(entry)));
       const btn = this.shadowRoot.querySelector(`#${addBtnId}`);
       if (btn) btn.addEventListener("click", () => list.appendChild(this._makeHaSchedRow()));
-    }, 50);
-  }
-
-  /** Binds the add/remove buttons for comfort-extend entry rows. */
-  _bindComfortExtendAdder(listId, addBtnId) {
-    setTimeout(() => {
-      const list = this.shadowRoot.querySelector(`#${listId}`);
-      if (!list) return;
-      // Bind existing remove buttons
-      list.querySelectorAll(".remove-ce-entry").forEach(btn => {
-        btn.addEventListener("click", () => btn.closest(".ce-row").remove());
-      });
-      const addBtn = this.shadowRoot.querySelector(`#${addBtnId}`);
-      if (addBtn) {
-        addBtn.addEventListener("click", () => {
-          const row = document.createElement("div");
-          row.className = "entity-row ce-row";
-          row.innerHTML = `
-            <input type="text" class="form-input" placeholder="entity_id" value="" autocomplete="off" data-ce-field="entity"
-              data-ep-domains="media_player,switch,binary_sensor,input_boolean,person,device_tracker">
-            <input type="text" class="form-input" style="max-width:90px" placeholder="on" value="on" data-ce-field="state">
-            <button class="btn btn-danger btn-icon remove-ce-entry">✕</button>`;
-          row.querySelector(".remove-ce-entry").addEventListener("click", () => row.remove());
-          list.appendChild(row);
-          this._attachEntityPickers(row);
-        });
-      }
     }, 50);
   }
 
@@ -8539,12 +9252,7 @@ class IHCPanel extends HTMLElement {
         const entity = row.querySelector(".hs-entity").value.trim();
         if (!entity) return null;
         const entry = { entity, mode: row.querySelector(".hs-mode").value };
-        const cond = row.querySelector(".hs-cond").value.trim();
-        if (cond) {
-          entry.condition_entity = cond;
-          entry.condition_state  = row.querySelector(".hs-cond-state").value.trim() || "on";
-        }
-        return entry;
+        return this._applyCondition(entry, this._collectCondition(row));
       })
       .filter(Boolean);
   }

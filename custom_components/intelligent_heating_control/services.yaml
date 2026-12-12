@@ -397,11 +397,20 @@ add_room:
         boolean:
     schedules:
       name: IHC-Zeitpläne
+      description: >-
+        Liste von Gruppen {days, periods, name?, condition_*}. Zeiträume {start, end, mode}
+        mit mode comfort/eco/sleep/away (Temperatur des Zimmers) oder manual + temperature.
+        Bedingung: condition_type entity/calendar/guest/holiday/home/nobody_home,
+        condition_entity, condition_state (mehrere mit Komma), condition_keyword (Kalender),
+        condition_replace true = Plan-Variante (ersetzt den normalen Plan an ihren Tagen).
       required: false
       selector:
         object:
     ha_schedules:
       name: HA-Zeitpläne
+      description: >-
+        Liste von {entity: schedule.*, mode} mit denselben condition_*-Feldern wie bei den
+        IHC-Zeitplänen (condition_replace = ersetzt die Einträge ohne Bedingung).
       required: false
       selector:
         object:
@@ -798,11 +807,20 @@ update_room:
         text:
     schedules:
       name: IHC-Zeitpläne
+      description: >-
+        Liste von Gruppen {days, periods, name?, condition_*}. Zeiträume {start, end, mode}
+        mit mode comfort/eco/sleep/away (Temperatur des Zimmers) oder manual + temperature.
+        Bedingung: condition_type entity/calendar/guest/holiday/home/nobody_home,
+        condition_entity, condition_state (mehrere mit Komma), condition_keyword (Kalender),
+        condition_replace true = Plan-Variante (ersetzt den normalen Plan an ihren Tagen).
       required: false
       selector:
         object:
     ha_schedules:
       name: HA-Zeitpläne
+      description: >-
+        Liste von {entity: schedule.*, mode} mit denselben condition_*-Feldern wie bei den
+        IHC-Zeitplänen (condition_replace = ersetzt die Einträge ohne Bedingung).
       required: false
       selector:
         object:
@@ -2350,7 +2368,24 @@ reload:
 
 export_config:
   name: Konfiguration exportieren
-  description: Exportiert die aktuelle IHC-Konfiguration als JSON in eine persistente Benachrichtigung.
+  description: >-
+    Exportiert die komplette IHC-Konfiguration (Einstellungen, Zimmer, Gruppen). Mit
+    Antwort (z. B. in einem Skript mit response_variable) kommt das Backup als Antwort
+    zurück, sonst erscheint es als JSON in einer persistenten Benachrichtigung.
+
+import_config:
+  name: Konfiguration wiederherstellen
+  description: >-
+    Spielt ein mit export_config erstelltes Backup in einem Schritt ein und ersetzt die
+    aktuelle Konfiguration komplett. Ist das Backup unbrauchbar, bleibt alles unverändert.
+    Ältere Panel-Backups (global_settings + rooms) werden ebenfalls angenommen.
+  fields:
+    backup:
+      name: Backup
+      description: Inhalt der Backup-Datei (JSON-Objekt mit "config").
+      required: true
+      selector:
+        object:
 
 activate_guest_mode:
   name: Gäste-Modus aktivieren

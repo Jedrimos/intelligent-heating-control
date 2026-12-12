@@ -2,7 +2,7 @@
 
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 [![HA Version](https://img.shields.io/badge/HA-2024.2%2B-blue.svg)](https://home-assistant.io)
-[![Version](https://img.shields.io/badge/Version-2.8.6-green.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.0.0-green.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Die intelligente Mehrzimmer-Heizungssteuerung für Thermostat-Ventile (TRVs) in Home Assistant.**
@@ -16,8 +16,9 @@ und ein vollwertiges eigenes Dashboard-Panel in der HA-Seitenleiste.
 
 **Das Grundprinzip:** IHC berechnet für jedes Zimmer laufend die richtige Solltemperatur und schreibt sie
 **direkt auf die TRVs des Raums** – es gibt keinen zentralen Kessel-Schalter und keine Aggregation dazwischen.
-**Alle Preset-Temperaturen** (Komfort / Eco / Schlaf / Abwesend) werden dynamisch aus der
-Außentemperatur-Heizkurve abgeleitet – Eco, Schlaf und Abwesend als konfigurierbarer Abzug von der
+**Alle Preset-Temperaturen** (Komfort / Eco / Schlaf / Abwesend) gehen von der Wohlfühltemperatur
+des Zimmers aus; die Raumtemperatur-Kurve gibt bei Kälte einen kleinen Zuschlag (Wetter-Korrektur,
+0 K bei 10 °C draußen). Eco, Schlaf und Abwesend sind ein konfigurierbarer Abzug von der
 Komforttemperatur, jeweils mit einstellbarer Obergrenze. Zusätzlich lernt IHC pro Zimmer die
 **Aufheizzeit** und die **thermische Masse**, um Zeitpläne punktgenau statt pauschal vorzuheizen.
 
@@ -28,7 +29,7 @@ Komforttemperatur, jeweils mit einstellbarer Obergrenze. Zusätzlich lernt IHC p
 | Feature | Beschreibung |
 |---------|-------------|
 | 🎯 **TRV-Direktsteuerung** | Jedes Ventil bekommt seinen eigenen berechneten Sollwert – inklusive Erkennung manueller Eingriffe am Thermostat mit Auto-Reset |
-| 📈 **Heizkurve** | Außentemperaturgeführte Basistemperatur – alle Presets (Komfort/Eco/Schlaf/Abwesend) folgen der Kurve |
+| 📈 **Raumtemperatur-Kurve** | Wetter-Zuschlag auf die Wohlfühltemperatur jedes Zimmers (0 K bei 10 °C draußen) – alle Presets folgen ihm |
 | 📅 **Zeitpläne** | Wöchentliche Zeitpläne + HA `schedule.*` Entities als Heizplan pro Zimmer |
 | 🚪 **Multi-TRV** | Mehrere Thermostate + Fenstersensoren pro Zimmer |
 | 🪟 **Fenstererkennung** | Ereignisgesteuert (keine Abfrageverzögerung), mit Reaktions- und Schließverzögerung – optional auch **ohne Sensor** per Temperatursturz-Erkennung |
@@ -155,27 +156,30 @@ Pro Zimmer konfigurierbar:
 - Temperatursensor (`sensor.*`)
 - Ein oder mehrere Thermostate/TRVs (`climate.*`)
 - Ein oder mehrere Fenstersensoren (`binary_sensor.*`)
-- Komfort-Fallback-Temperatur + Eco/Schlaf/Abwesend als Abzug von der Heizkurve
+- Wohlfühltemperatur + Eco/Schlaf/Abwesend als Abzug davon
 - HA `schedule.*` Entities als Heizplan (mit Temperaturmodus und optionaler Bedingung)
 - Zimmer-Offset, Totband
 - Luftfeuchtigkeit-Sensor + Schimmelschutz, CO₂-Sensor
 - Heizkörperleistung (kW) und optionaler HKV-Sensor für die Energieschätzung
 
-### 3. Heizkurve anpassen
+### 3. Raumtemperatur-Kurve anpassen (optional)
 
-**IHC Panel → Heizkurve** – Stützpunkte anpassen, grafisch prüfen, speichern.
+**IHC Panel → Raumtemperatur-Kurve** (Expertenansicht) – die Temperatur selbst stellst du pro Zimmer
+ein (Wohlfühltemperatur). Die Kurve legt nur fest, wie viel IHC bei Kälte draufgibt, weil sich kalte
+Wände kühler anfühlen. Sie wird als Zuschlag in K bearbeitet, bei 10 °C draußen ist er immer 0.
+Daneben steht dieselbe Kurve in °C für ein wählbares Beispiel-Zimmer – wer lieber in Grad denkt,
+trägt sie dort ein. Eine Vorschau zeigt pro Zimmer die tatsächliche Temperatur, eine zu steile Kurve
+wird markiert.
 
-Standardkurve (für Niedertemperatur-Heizsysteme geeignet):
+Standardkurve (flach, seit 3.0.0):
 
-| Außentemperatur | Basistemperatur |
-|----------------|-----------------|
-| -20 °C         | 24,0 °C         |
-| -10 °C         | 23,0 °C         |
-|   0 °C         | 22,0 °C         |
-|  10 °C         | 20,5 °C         |
-|  15 °C         | 19,5 °C         |
-|  20 °C         | 18,0 °C         |
-|  25 °C         | 16,0 °C         |
+| Außentemperatur | Zuschlag |
+|----------------|----------|
+| -20 °C         | +1,5 K   |
+| -10 °C         | +1,0 K   |
+|   0 °C         | +0,5 K   |
+|  10 °C         | ±0 K     |
+|  20 °C         | −0,5 K   |
 
 ### 4. Zeitpläne erstellen
 
@@ -187,9 +191,9 @@ Standardkurve (für Niedertemperatur-Heizsysteme geeignet):
 
 ### Solltemperatur-Berechnung (Prioritäten)
 
-Alle Preset-Temperaturen werden zuvor aus der Heizkurve berechnet:
+Alle Preset-Temperaturen gehen von der Wohlfühltemperatur des Zimmers aus:
 ```
-comfort_base  = Heizkurve(Außentemperatur)           [Fallback: comfort_temp falls kein Sensor]
+comfort_base  = comfort_temp + Kurve(außen) − Kurve(10 °C)   [ohne Außentemperatur: comfort_temp]
 eco_base      = min(eco_max_temp,    comfort_base − eco_offset)
 sleep_base    = min(sleep_max_temp,  comfort_base − sleep_offset)
 away_base     = min(away_max_temp,   comfort_base − away_offset)
@@ -207,7 +211,7 @@ Dann die Prioritätskette pro Zimmer:
 8. Aktiver HA-Zeitplan     → Preset des Zeitplan-Modus (Komfort/Eco/Schlaf/Abwesend)
 9. Aktiver interner Zeitplan → Zeitplan-Temp + Zeitplan-Offset + Zimmer-Offset
 10. Vorheizen              → Nächste Zeitplan-Temperatur (wenn Pre-Heat aktiv)
-11. Heizkurve              → comfort_base + Zimmer-Offset
+11. Kein Zeitplan           → comfort_base + Zimmer-Offset
 ```
 
 Korrekturen werden zusätzlich angewendet:
@@ -270,7 +274,7 @@ Vorheiz-Zeitfensters.
 |---------|-----|-------------|
 | `sensor.ihc_gesamtanforderung` | Sensor | Gesamtanforderung % (Durchschnitt aller aktiven Zimmer); dazu umfangreiche Status-Attribute (Systemmodus, Sommer-/Nachtabsenkung, Anwesenheit, Urlaub, Gäste, Feiertag, Peak Shaving, Wetterprognose, Gruppen …) |
 | `sensor.ihc_aussentemperatur` | Sensor | Außentemperatur (Spiegel-Sensor) |
-| `sensor.ihc_heizkurven_zieltemperatur` | Sensor | Aktueller Heizkurven-Basiswert; `curve_points`-Attribut |
+| `sensor.ihc_heizkurven_zieltemperatur` | Sensor | Rohwert der Raumtemperatur-Kurve; Attribute `weather_correction` (der Zuschlag, den jedes Zimmer bekommt), `curve_points` (wirksame Kurve), `reference_outdoor` |
 | `sensor.ihc_heizlaufzeit_heute` | Sensor | Gesamte Heizlaufzeit heute in Minuten |
 | `sensor.ihc_heizlaufzeit_gestern` | Sensor | Gesamte Heizlaufzeit gestern in Minuten |
 | `sensor.ihc_energie_heute` | Sensor | Geschätzter Energieverbrauch heute in kWh |
@@ -390,8 +394,13 @@ data:
   vacation_temp: 14.0
   frost_protection_temp: 7.0
 
-# Konfiguration exportieren (als HA-Benachrichtigung)
+# Konfiguration sichern (Antwort = vollständige Sicherung; ohne Antwort als HA-Benachrichtigung)
 service: intelligent_heating_control.export_config
+
+# Sicherung in einem Schritt wiederherstellen (ersetzt die aktuelle Konfiguration)
+service: intelligent_heating_control.import_config
+data:
+  backup: { ... }   # Inhalt der Sicherungsdatei
 
 # Laufzeit- und Energiestatistiken zurücksetzen
 service: intelligent_heating_control.reset_stats
@@ -450,13 +459,15 @@ Das Plugin registriert ein eigenes Panel unter dem Seitenleisten-Eintrag **IHC**
 - Gäste-Modus & Urlaubs-Assistent
 - Energie & Solar: Solar-Sensor, Strompreis-Sensor, Energiepreis *(die kWh-Schätzung erfolgt pro Zimmer über Heizkörperleistung und optionalen HKV-Sensor)*
 - Lüftungsempfehlung, Intelligente Regelung, Kalkschutz & Stuck-Valve-Erkennung, Peak Shaving
-- Backup & Restore: Export als JSON-Datei, Import via Datei-Upload
+- Backup & Wiederherstellen: vollständige Sicherung als JSON-Datei, Einspielen in einem Schritt
+- Gegliedert in Grundlagen, Heizsaison, Alltag, Komfort, Sparen & Energie, Technik, Sicherung –
+  mit Suche, Sprungleiste und Hinweis auf nicht gespeicherte Änderungen
 
-#### 📈 Heizkurve
-- Stützpunkte bearbeiten (Außentemperatur → Zieltemperatur)
-- Live-Canvas-Vorschau mit Farbverlauf
+#### 📈 Raumtemperatur-Kurve
+- Stützpunkte als Zuschlag in K bearbeiten (10 °C draußen = 0) – oder als °C eines Beispiel-Zimmers
+- Vorschau pro Zimmer: Wohlfühltemperatur + Zuschlag bei frei wählbarer Außentemperatur
+- Warnung bei zu steiler Kurve, Knopf für die empfohlene flache Kurve
 - Aktueller Außentemperatur-Marker
-- Speichert direkt in die Integration
 
 ---
 
@@ -568,4 +579,4 @@ MIT License – siehe [LICENSE](LICENSE)
 
 ---
 
-> **Hinweis:** Bugs und Feature-Wünsche bitte als [GitHub Issue](https://github.com/Jedrimos/intelligent-heating-control/issues) melden. Aktuell ist Version 2.8.6 stabil und HACS-kompatibel.
+> **Hinweis:** Bugs und Feature-Wünsche bitte als [GitHub Issue](https://github.com/Jedrimos/intelligent-heating-control/issues) melden. Aktuell ist Version 3.0.0 stabil und HACS-kompatibel.

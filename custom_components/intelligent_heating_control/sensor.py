@@ -17,6 +17,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
+    CURVE_REFERENCE_OUTDOOR,
     CONF_MIN_FLOW_ROOM,
     CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
     DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED,
@@ -199,7 +200,7 @@ async def async_setup_entry(
 class _IHCBase(CoordinatorEntity):
     # Recorder: only the state (plus unit/device class/friendly name). The attributes are a
     # live mirror for the panel, which never reads them from history - recording them wrote
-    # several KB per minute into the database (v2.9).
+    # several KB per minute into the database (v3.0).
     _unrecorded_attributes = frozenset({MATCH_ALL})
 
     # Some HA versions combine the device name into the friendly_name (and the
@@ -291,6 +292,7 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "weather_entity_effective":    d.get("weather_entity_effective"),
             # v1.8 – Holiday calendar + Peak Shaving
             "holiday_active":              d.get("holiday_active", False),
+            "someone_home":                d.get("someone_home", True),
             "holiday_schedule_mode":       d.get("holiday_schedule_mode", "weekend"),
             "peak_shaving_active":         d.get("peak_shaving_active", False),
             # v1.7 – Heizgruppen (read by frontend panel)
@@ -501,12 +503,13 @@ class IHCCurveTargetSensor(_IHCBase, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        cfg = self.coordinator.get_config()
-        curve_data = cfg.get("heating_curve") or {}
-        if not isinstance(curve_data, dict):
-            curve_data = {}
         return {
-            "curve_points": curve_data.get("points", []),
+            # v3.0.0: the curve in use (flat default when none is saved), not the raw option
+            "curve_points": self.coordinator.heating_curve_points(),
+            "reference_outdoor": CURVE_REFERENCE_OUTDOOR,
+            # v3.0.0 – the state is the raw curve value; what rooms get is this correction
+            # on top of their own Wohlfühltemperatur (0 at 10 °C outside)
+            "weather_correction": (self.coordinator.data or {}).get("curve_correction"),
         }
 
 
@@ -787,7 +790,7 @@ class IHCRoomEnergySensor(_IHCBase, SensorEntity):
         if self.coordinator.data:
             room = self.coordinator.data.get("rooms", {}).get(self._room_id)
             if room:
-                # 0.01 kWh steps: a new database row every ~minute of heating is plenty (v2.9)
+                # 0.01 kWh steps: a new database row every ~minute of heating is plenty (v3.0)
                 return round(room.get("energy_today_kwh", 0.0) or 0.0, 2)
         return None
 

@@ -305,7 +305,6 @@ from .const import (
     DEFAULT_HEATING_SYSTEM,
     CONF_HEATING_EFFICIENCY,
     CONF_DESIGN_FLOW_TEMP,
-    CONF_ENERGY_METER_ENTITY,
     DEFAULT_ROOM_IGNORE_HEATING_PERIOD,
     CONF_COMFORT_TEMP_ENTITY,
     CONF_ECO_TEMP_ENTITY,
@@ -329,7 +328,6 @@ from .const import (
     DEFAULT_VACATION_TEMP,
     DEFAULT_MIN_TEMP,
     DEFAULT_MAX_TEMP,
-    DEFAULT_HEATING_CURVE,
     DEFAULT_HEATING_CURVE_FLAT,
     DEFAULT_WINDOW_REACTION_TIME,
     DEFAULT_WINDOW_CLOSE_DELAY,
@@ -400,6 +398,8 @@ class IHCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle the initial setup flow for Intelligent Heating Control."""
 
     VERSION = 1
+    # 1.2 (v3.0.0): unchanged old default curve -> flat curve, see async_migrate_entry
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         self._data: dict = {}
@@ -1084,7 +1084,7 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
         """Edit the heating curve as a text field (JSON-like)."""
         cfg = dict(self._config_entry.data)
         cfg.update(self._options)
-        current_curve = cfg.get(CONF_HEATING_CURVE, {}).get(CONF_CURVE_POINTS, DEFAULT_HEATING_CURVE)
+        current_curve = cfg.get(CONF_HEATING_CURVE, {}).get(CONF_CURVE_POINTS, DEFAULT_HEATING_CURVE_FLAT)
         errors: dict = {}
 
         if user_input is not None:

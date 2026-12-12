@@ -18,7 +18,7 @@ import math
 import time
 import uuid
 from collections import deque
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from homeassistant.core import HomeAssistant, callback, Event
@@ -29,7 +29,8 @@ from .manual_cause import LOG_MAXLEN
 from .comfort_physics import comfort_boost, felt as comfort_felt, running_mean as en16798_running_mean
 from .comfort_physics import CORNER_FRSI, mould_level, mould_step, surface_rh
 from . import setback as setback_mod, thermal_model as thermal_model_mod
-CURVE_REFERENCE_OUTDOOR = 10.0   # °C: where the heating curve is "neutral" (no wall compensation)
+from .const import CURVE_REFERENCE_OUTDOOR  # °C: where the heating curve is "neutral"
+from .const import BACKUP_FORMAT
 from . import load_shedding as load_shed_mod, occupancy as occupancy_mod, solar_forecast as solar_forecast_mod
 from . import valve_control as valve_control_mod
 from .weekly_report import text as weekly_report_text
@@ -38,11 +39,11 @@ from .dewpoint_guard import (
     evaluate as dewpoint_evaluate, guard_target as dewpoint_guard_target, step as dewpoint_step,
 )
 from .afterheat import add_sample as afterheat_add_sample, coast_setpoint, coast_step, learned as afterheat_learned, update_tracker as afterheat_update_tracker
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_state_change_event
-from homeassistant.const import STATE_ON, STATE_OFF, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.util import dt as dt_util
 from homeassistant.helpers import issue_registry as ir
 
@@ -107,24 +108,17 @@ from .const import (
     CONF_TEMP_SENSORS,
     CONF_COVER_ENTITIES,
     CONF_VALVE_ENTITY,
-    CONF_ROOM_OFFSET,
     CONF_DEADBAND,
-    CONF_COMFORT_TEMP,
-    CONF_AWAY_TEMP_ROOM,
     CONF_WINDOW_SENSOR,
     CONF_WINDOW_SENSORS,
-    CONF_WINDOW_REACTION_TIME,
     CONF_VALVE_ENTITIES,
     CONF_SCHEDULES,
     CONF_MIN_TEMP,
     CONF_MAX_TEMP,
     STORAGE_KEY,
-    CONF_AWAY_TEMP,
-    CONF_VACATION_TEMP,
     CONF_CURVE_POINTS,
     CONF_SUMMER_MODE_ENABLED,
     CONF_SUMMER_THRESHOLD,
-    CONF_PRESENCE_ENTITIES,
     CONF_HEATING_PERIOD_ENTITY,
     CONF_HEATING_PERIOD_AUTO_ENABLED,
     DEFAULT_HEATING_PERIOD_AUTO_ENABLED,
@@ -144,8 +138,6 @@ from .const import (
     DEFAULT_DEGREE_DAY_THRESHOLD_TEMP,
     CONF_PRESENCE_AWAY_DELAY_MINUTES,
     DEFAULT_PRESENCE_AWAY_DELAY_MINUTES,
-    CONF_PRESENCE_ARRIVE_DELAY_MINUTES,
-    DEFAULT_PRESENCE_ARRIVE_DELAY_MINUTES,
     CONF_PRESENCE_SENSOR,
     CONF_PRESENCE_SENSOR_ON_DELAY,
     CONF_PRESENCE_SENSOR_OFF_DELAY,
@@ -160,25 +152,15 @@ from .const import (
     CONF_WINDOW_CASCADE_OFFSET,
     DEFAULT_WINDOW_CASCADE_DELAY_MINUTES,
     DEFAULT_WINDOW_CASCADE_OFFSET,
-    CONF_FROST_PROTECTION_TEMP,
     CONF_OFF_USE_FROST_PROTECTION,
-    CONF_NIGHT_SETBACK_ENABLED,
-    CONF_NIGHT_SETBACK_OFFSET,
     CONF_SUN_ENTITY,
-    CONF_PREHEAT_MINUTES,
     CONF_FELT_TEMP_ADJUSTMENT_ENABLED,
     DEFAULT_FELT_TEMP_ADJUSTMENT_ENABLED,
     CONF_FELT_TEMP_ADJUSTMENT_MAX,
     DEFAULT_FELT_TEMP_ADJUSTMENT_MAX,
     # Roadmap 1.3 – Energy
-    CONF_SOLAR_ENTITY,
-    CONF_SOLAR_SURPLUS_THRESHOLD,
-    CONF_SOLAR_BOOST_TEMP,
     CONF_ENERGY_PRICE_ENTITY,
-    CONF_ENERGY_PRICE_THRESHOLD,
-    CONF_ENERGY_PRICE_ECO_OFFSET,
     # Roadmap 1.4
-    CONF_TEMP_CALIBRATION,
     CONF_ROOM_PRESENCE_ENTITIES,
     # Roadmap 1.1
     CONF_TEMP_HISTORY_SIZE,
@@ -202,28 +184,14 @@ from .const import (
     DEFAULT_FORECAST_ADVANCE_HOURS,
     CONF_FORECAST_LOOKAHEAD_DAYS,
     DEFAULT_FORECAST_LOOKAHEAD_DAYS,
-    DEFAULT_FROST_PROTECTION_TEMP,
     DEFAULT_OFF_USE_FROST_PROTECTION,
-    DEFAULT_NIGHT_SETBACK_OFFSET,
-    DEFAULT_PREHEAT_MINUTES,
-    DEFAULT_SOLAR_SURPLUS_THRESHOLD,
-    DEFAULT_SOLAR_BOOST_TEMP,
-    DEFAULT_ENERGY_PRICE_THRESHOLD,
-    DEFAULT_ENERGY_PRICE_ECO_OFFSET,
     DEFAULT_DEADBAND,
-    DEFAULT_COMFORT_TEMP,
-    DEFAULT_AWAY_TEMP_ROOM,
-    DEFAULT_AWAY_TEMP,
-    DEFAULT_VACATION_TEMP,
     DEFAULT_MIN_TEMP,
     DEFAULT_MAX_TEMP,
-    DEFAULT_HEATING_CURVE,
-    DEFAULT_WINDOW_REACTION_TIME,
+    DEFAULT_HEATING_CURVE_FLAT,
     ROOM_MODE_AUTO,
     ROOM_MODE_COMFORT,
-    ROOM_MODE_ECO,
     ROOM_MODE_SLEEP,
-    ROOM_MODE_AWAY,
     ROOM_MODE_OFF,
     ROOM_MODE_MANUAL,
     SYSTEM_MODES,
@@ -233,68 +201,31 @@ from .const import (
     SYSTEM_MODE_VACATION,
     SYSTEM_MODE_HEAT,
     # Roadmap 1.2 – Vacation assistant
-    CONF_VACATION_START,
-    CONF_VACATION_END,
     SYSTEM_MODE_GUEST,
     CONF_GUEST_DURATION_HOURS,
     DEFAULT_GUEST_DURATION_HOURS,
-    CONF_VACATION_RETURN_PREHEAT_DAYS,
-    DEFAULT_VACATION_RETURN_PREHEAT_DAYS,
     CONF_WEATHER_ENTITY,
-    CONF_WEATHER_COLD_THRESHOLD,
-    DEFAULT_WEATHER_COLD_THRESHOLD,
-    CONF_WEATHER_COLD_BOOST,
-    DEFAULT_WEATHER_COLD_BOOST,
 
     CONF_HA_SCHEDULES,
-    CONF_ECO_OFFSET,
-    CONF_SLEEP_OFFSET,
-    CONF_AWAY_OFFSET,
     CONF_ECO_MAX_TEMP,
     CONF_SLEEP_MAX_TEMP,
     CONF_SLEEP_TEMP_PROFILE,
     CONF_MOLD_BOOST_EXCEEDS_PRESET_MAX,
     DEFAULT_MOLD_BOOST_EXCEEDS_PRESET_MAX,
     CONF_AWAY_MAX_TEMP,
-    CONF_HA_SCHEDULE_OFF_MODE,
-    DEFAULT_ECO_OFFSET,
-    DEFAULT_SLEEP_OFFSET,
-    DEFAULT_AWAY_OFFSET,
     DEFAULT_ECO_MAX_TEMP,
     DEFAULT_SLEEP_MAX_TEMP,
     DEFAULT_AWAY_MAX_TEMP,
-    DEFAULT_HA_SCHEDULE_OFF_MODE,
     CONF_HUMIDITY_SENSOR,
-    CONF_MOLD_PROTECTION_ENABLED,
-    CONF_MOLD_HUMIDITY_THRESHOLD,
-    DEFAULT_MOLD_HUMIDITY_THRESHOLD,
-    DEFAULT_MOLD_PROTECTION_ENABLED,
     # Ventilation advice
-    CONF_OUTDOOR_HUMIDITY_SENSOR,
     CONF_CO2_SENSOR,
-    CONF_CO2_THRESHOLD_GOOD,
-    CONF_CO2_THRESHOLD_BAD,
-    DEFAULT_CO2_THRESHOLD_GOOD,
-    DEFAULT_CO2_THRESHOLD_BAD,
-    CONF_VENTILATION_ADVICE_ENABLED,
-    DEFAULT_VENTILATION_ADVICE_ENABLED,
     # Per-room energy / HKV
     CONF_RADIATOR_KW,
-    CONF_HKV_SENSOR,
-    CONF_HKV_FACTOR,
     DEFAULT_RADIATOR_KW,
-    DEFAULT_HKV_FACTOR,
     # v1.3 – Predictive pre-heat
-    CONF_ADAPTIVE_PREHEAT_ENABLED,
     CONF_OPTIMUM_START_ENABLED,
     DEFAULT_OPTIMUM_START_ENABLED,
-    DEFAULT_ADAPTIVE_PREHEAT_ENABLED,
     # v1.4 – ETA pre-heat, vacation calendar
-    CONF_ETA_PREHEAT_ENABLED,
-    DEFAULT_ETA_PREHEAT_ENABLED,
-    CONF_VACATION_CALENDAR,
-    CONF_VACATION_CALENDAR_KEYWORD,
-    DEFAULT_VACATION_CALENDAR_KEYWORD,
     # v1.8 – Holiday calendar
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_SCHEDULE_MODE,
@@ -348,22 +279,7 @@ from .const import (
     CONF_PRICE_FORECAST_ATTRIBUTE,
     DEFAULT_PRICE_FORECAST_ATTRIBUTE,
     # v2.x – per-room advanced settings
-    CONF_ABSOLUTE_MIN_TEMP,
-    CONF_ROOM_PREHEAT_MINUTES,
-    CONF_WINDOW_CLOSE_DELAY,
-    DEFAULT_ABSOLUTE_MIN_TEMP,
-    DEFAULT_ROOM_PREHEAT_MINUTES,
-    DEFAULT_WINDOW_CLOSE_DELAY,
-    DEFAULT_WINDOW_REACTION_TIME,
     # TRV sensor data integration
-    CONF_TRV_TEMP_WEIGHT,
-    DEFAULT_TRV_TEMP_WEIGHT,
-    CONF_TRV_TEMP_OFFSET,
-    DEFAULT_TRV_TEMP_OFFSET,
-    CONF_TRV_MIN_SEND_INTERVAL,
-    DEFAULT_TRV_MIN_SEND_INTERVAL,
-    CONF_BOOST_DEFAULT_DURATION,
-    DEFAULT_BOOST_DEFAULT_DURATION,
     CONF_AGGRESSIVE_MODE_ENABLED,
     DEFAULT_AGGRESSIVE_MODE_ENABLED,
     CONF_AGGRESSIVE_MODE_RANGE,
@@ -377,7 +293,6 @@ from .const import (
     CONF_GROUP_ROOMS,
 )
 from .heating_curve import HeatingCurve
-from .schedule_manager import ScheduleManager
 from .window_auto_detect import new_state as window_auto_new_state, update_auto_window
 from . import comfort_learning
 from .heating_controller import HeatingController
@@ -428,6 +343,7 @@ class IHCCoordinator(
         # Manual-override tracking: reset to AUTO on schedule transition
         self._room_manual_since: Dict[str, datetime] = {}       # room_id → when manual was set
         self._room_manual_period_key: Dict[str, str] = {}       # room_id → "start|end" snapshot
+        self._room_manual_sched_states: Dict[str, Dict[str, str]] = {}  # room_id → {schedule entity: state}
         # v2.7.1 – why a room went to manual (manual_cause.py): current trigger per room,
         # a short persisted log, IHC's own command contexts and recent TRV setpoint steps
         self._manual_trigger: Dict[str, dict] = {}
@@ -477,6 +393,7 @@ class IHCCoordinator(
 
         # Roadmap 1.2 – Vacation assistant: track auto-vacation mode
         self._vacation_auto_active: bool = False  # True when activated by date range
+        self._vacation_dismissed_range: Optional[str] = None  # "start|end" left by hand (early return)
 
         # Roadmap 2.0 – Guest mode
         self._guest_mode_active: bool = False
@@ -525,6 +442,7 @@ class IHCCoordinator(
         # transient like _room_demand_started, resets cleanly on HA restart) + rolling lux buffers.
         self._cover_cmd_pending: Dict[str, dict] = {}     # cover_entity -> {"position", "sent_at"}
         self._cover_override_since: Dict[str, "datetime"] = {}  # cover_entity -> when override was detected
+        self._cover_confirmed: Dict[str, int] = {}  # cover_entity -> position IHC sent and the cover reached
         self._lux_buffer: Dict[str, "deque"] = {}         # room_id -> deque of recent lux readings
 
         # Heating-automation backlog – warmup-stall watchdog: room_id → (start_time, start_temp)
@@ -707,27 +625,29 @@ class IHCCoordinator(
     # Configuration helpers
     # ------------------------------------------------------------------
 
+    def heating_curve_points(self) -> list:
+        """The curve that is really in use (after the default fallback), sorted."""
+        return [dict(p) for p in self._heating_curve.points]
+
     def _rebuild_from_config(self) -> None:
         """Re-build all sub-components from the current config entry options."""
         opts = dict(self._config_entry.data)
         opts.update(self._config_entry.options)
 
-        # Heating curve – fall back to defaults if saved curve has fewer than 2 points
-        curve_points = opts.get(CONF_HEATING_CURVE, {}).get(
-            CONF_CURVE_POINTS, DEFAULT_HEATING_CURVE
-        )
+        # Heating curve – fall back to the flat default if none (or < 2 points) is saved.
+        # v3.0.0: the curve is only the weather correction on top of each room's
+        # Wohlfühltemperatur (0 at 10 °C outside). An unchanged old steep default was
+        # replaced once by async_migrate_entry (__init__.py).
+        curve_cfg = opts.get(CONF_HEATING_CURVE, {})
+        curve_points = curve_cfg.get(CONF_CURVE_POINTS) if isinstance(curve_cfg, dict) else None
         if not isinstance(curve_points, list) or len(curve_points) < 2:
-            _LOGGER.warning("IHC: Heating curve has < 2 points, using defaults")
-            curve_points = DEFAULT_HEATING_CURVE
+            if curve_points:
+                _LOGGER.warning("IHC: Heating curve has < 2 points, using defaults")
+            curve_points = DEFAULT_HEATING_CURVE_FLAT
         self._heating_curve = HeatingCurve(curve_points)
 
-        # Schedule managers per room
-        rooms = opts.get(CONF_ROOMS, [])
-        self._schedule_managers: Dict[str, ScheduleManager] = {}
-        for room in rooms:
-            rid = room.get(CONF_ROOM_ID, "")
-            schedules = room.get(CONF_SCHEDULES, [])
-            self._schedule_managers[rid] = ScheduleManager(schedules)
+        # (v3.0.0: no per-room ScheduleManager cache any more - room_logic builds one per
+        # cycle from the groups that apply now, see _room_schedule_manager)
 
         # Per-room demand engine + cooling-switch gate
         self._controller = HeatingController()
@@ -777,6 +697,7 @@ class IHCCoordinator(
             except (ValueError, TypeError):
                 self._presence_arrive_pending_since = None
         self._vacation_auto_active = data.get("vacation_auto_active", False)
+        self._vacation_dismissed_range = data.get("vacation_dismissed_range")
         self._heating_runtime_today = data.get("heating_runtime_today", 0.0)
         self._heating_runtime_yesterday = data.get("heating_runtime_yesterday", 0.0)
         self._room_runtime_today = data.get("room_runtime_today", {})
@@ -892,7 +813,7 @@ class IHCCoordinator(
     def _schedule_save(self) -> None:
         """Request a debounced save – coalesces rapid successive calls into one write.
 
-        v2.9: HA's own delayed save. It also writes on Home Assistant shutdown (final write),
+        v3.0: HA's own delayed save. It also writes on Home Assistant shutdown (final write),
         which the old loop.call_later timer did not - a restart could lose up to an hour of
         learned data (thermal model, occupancy, mould index, ...)."""
         self._store.async_delay_save(self._runtime_state_data, self._SAVE_DEBOUNCE_SECONDS)
@@ -939,6 +860,7 @@ class IHCCoordinator(
             "presence_away_pending_since": self._presence_away_pending_since.isoformat() if self._presence_away_pending_since else None,
             "presence_arrive_pending_since": self._presence_arrive_pending_since.isoformat() if self._presence_arrive_pending_since else None,
             "vacation_auto_active": self._vacation_auto_active,
+            "vacation_dismissed_range": self._vacation_dismissed_range,
             "heating_runtime_today": self._heating_runtime_today,
             "heating_runtime_yesterday": self._heating_runtime_yesterday,
             "room_runtime_today": self._room_runtime_today,
@@ -1071,6 +993,24 @@ class IHCCoordinator(
     # ------------------------------------------------------------------
 
     def set_system_mode(self, mode: str) -> None:
+        if mode != self._system_mode:
+            # v3.0.0 – a mode chosen by hand (panel, select, service) ends the automatic
+            # presence-away: coming home used to switch a hand-picked "Aus"/"Urlaub" back
+            # to auto. Presence and vacation logic set _system_mode directly, not via here.
+            self._presence_away_active = False
+            self._presence_arrive_pending_since = None
+            # Same for the vacation assistant: leaving an automatic vacation by hand (back
+            # early) must stick - it used to switch back to vacation within a minute, and a
+            # mode picked during the trip was replaced by auto when the range ended.
+            if self._vacation_auto_active:
+                self._vacation_auto_active = False
+                self._vacation_dismissed_range = self._vacation_range_key()
+            # ... but picking "Urlaub" by hand again inside the range (e.g. after a guest
+            # evening during the trip) hands it back to the assistant, so the end of the range
+            # and the return pre-heat still switch back to auto.
+            if mode == SYSTEM_MODE_VACATION and self._today_in_vacation_range():
+                self._vacation_auto_active = True
+                self._vacation_dismissed_range = None
         self._system_mode = mode
         # Re-check window states immediately so already-open windows are detected
         # on the very first update cycle after a mode change (e.g. OFF → AUTO).
@@ -1100,6 +1040,7 @@ class IHCCoordinator(
             # Track when manual mode was entered (for auto-reset on schedule transition)
             self._room_manual_since[room_id] = dt_util.utcnow()
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states[room_id] = self._ha_schedule_states(room_id)
             # Set through IHC (panel, IHC climate/select entity, service). The thermostat
             # override detection replaces this with the real cause right afterwards.
             if self._room_modes.get(room_id) != ROOM_MODE_MANUAL or room_id not in self._manual_trigger:
@@ -1108,6 +1049,7 @@ class IHCCoordinator(
             # Clear manual tracking when leaving manual mode
             self._room_manual_since.pop(room_id, None)
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states.pop(room_id, None)
             self._manual_trigger.pop(room_id, None)
         self._room_modes[room_id] = mode
         # Same fix: re-check open windows so mode changes react immediately
@@ -1118,6 +1060,16 @@ class IHCCoordinator(
         self.async_update_listeners()
         self._schedule_save()
         self.hass.async_create_task(self.async_request_refresh())
+
+    def _ha_schedule_states(self, room_id: str) -> Dict[str, str]:
+        """Current known states of the room's bound schedule.* entities."""
+        room = self.get_room_config(room_id) or {}
+        out: Dict[str, str] = {}
+        for ha_sched in room.get(CONF_HA_SCHEDULES, []) or []:
+            st = self.hass.states.get(ha_sched.get("entity", ""))
+            if st is not None and st.state not in ("unknown", "unavailable"):
+                out[st.entity_id] = st.state
+        return out
 
     def get_room_mode(self, room_id: str) -> str:
         return self._room_modes.get(room_id, ROOM_MODE_AUTO)
@@ -1147,6 +1099,7 @@ class IHCCoordinator(
                 self._room_pre_boost_mode.pop(room_id, None)
             self._room_manual_since.pop(room_id, None)
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states.pop(room_id, None)
             self._room_modes[room_id] = ROOM_MODE_AUTO
         self._prefill_window_states()
         self.async_update_listeners()
@@ -1862,6 +1815,11 @@ class IHCCoordinator(
                 cond_entity = ha_sched.get("condition_entity", "")
                 if cond_entity:
                     entity_ids.add(cond_entity)
+            # v3.0.0 – also the conditions of IHC schedule groups (plan variants)
+            for group in room.get(CONF_SCHEDULES, []) or []:
+                cond_entity = group.get("condition_entity", "")
+                if cond_entity:
+                    entity_ids.add(cond_entity)
 
         # No-op if entity set hasn't changed
         if entity_ids == self._ha_sched_listener_entities:
@@ -2311,6 +2269,12 @@ class IHCCoordinator(
             if outdoor_temp is not None
             else None
         )
+        # v3.0.0 – what the curve actually does now: the weather correction every room gets
+        # on top of its Wohlfühltemperatur (0 at 10 °C outside)
+        curve_correction = (
+            round(curve_target - self._heating_curve.get_target_temp(CURVE_REFERENCE_OUTDOOR), 2)
+            if curve_target is not None else None
+        )
         # Feed the automatic Heizperioden-Erkennung + Sommerautomatik-Hysterese once per
         # cycle (independent of whether either is actually in effect) BEFORE evaluating
         # them below, so the hysteresis states are current for this cycle, not stale.
@@ -2362,6 +2326,7 @@ class IHCCoordinator(
         ctx.update({
             "outdoor_temp": outdoor_temp,
             "curve_target": curve_target,
+            "curve_correction": curve_correction,
             "summer_mode": summer_mode,
             "summer_mode_auto_active": self._summer_mode_auto_active,
             "summer_mode_rolling_avg": self.get_summer_mode_rolling_avg(),
@@ -2493,18 +2458,29 @@ class IHCCoordinator(
             manual_since = self._room_manual_since.get(room_id)
             if manual_since is not None:
                 reset_to_auto = False
-                # 1. HA schedule: reset if any bound schedule entity changed state after manual was set
+                # 1. HA schedule: reset when a bound schedule entity really switched since
+                # manual was set. v3.0.0 – compares the state, not last_changed: a schedule
+                # helper that loads after IHC (every HA restart) or comes back from
+                # "unavailable" got a fresh last_changed and reset manual mode to auto.
+                snap = self._room_manual_sched_states.setdefault(room_id, {})
                 for ha_sched in room.get(CONF_HA_SCHEDULES, []):
                     eid = ha_sched.get("entity", "")
                     st = self.hass.states.get(eid)
-                    if st is not None and st.last_changed > manual_since:
+                    if st is None or st.state in ("unknown", "unavailable"):
+                        continue
+                    if eid not in snap:
+                        snap[eid] = st.state   # first real state since manual was set
+                    elif snap[eid] != st.state:
                         reset_to_auto = True
                         break
                 # 2. IHC schedule: reset if the active period has changed since manual was set
-                if not reset_to_auto:
-                    mgr = self._schedule_managers.get(room_id)
+                if not reset_to_auto and room.get(CONF_SCHEDULES):
+                    # only the groups that apply now (v3.0.0 - a group whose condition is not
+                    # met changing its period used to end manual mode too)
+                    _now = dt_util.now()
+                    mgr = self._room_schedule_manager(room, _now)
                     if mgr:
-                        active = mgr.get_active_period(now=dt_util.now())
+                        active = mgr.get_active_period(now=_now)
                         current_key = f"{active.get('start')}|{active.get('end')}" if active else "none"
                         stored_key = self._room_manual_period_key.get(room_id)
                         if stored_key is None:
@@ -2670,7 +2646,7 @@ class IHCCoordinator(
         # max_temp, so they used to push an eco/sleep/away target past that preset's own
         # configured maximum (e.g. sleep_max 17 -> 16.8 + mold +1 = 17.8 shown as 18).
         _src = meta.get("source", "")
-        _mode_tag = meta.get("schedule_mode") or meta.get("ha_schedule_mode") or ""
+        _mode_tag = meta.get("schedule_mode") or meta.get("ha_schedule_mode") or meta.get("off_mode") or ""
         _preset_max = None
         if _src in ("eco", "ha_schedule_eco") or _mode_tag == "eco":
             _preset_max = float(room.get(CONF_ECO_MAX_TEMP, DEFAULT_ECO_MAX_TEMP))
@@ -2791,7 +2767,8 @@ class IHCCoordinator(
         if (_adv and cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED) and not _manual_target
                 and comfort_eff is not None and (meta.get("source") in ("eco", "sleep", "ha_schedule_eco", "ha_schedule_sleep")
                                                  or meta.get("schedule_mode") in ("eco", "sleep")
-                                                 or meta.get("ha_schedule_mode") in ("eco", "sleep"))):
+                                                 or meta.get("ha_schedule_mode") in ("eco", "sleep")
+                                                 or meta.get("off_mode") in ("eco", "sleep"))):
             _floor = comfort_eff - _adv["recommended_k"]
             if target_temp < _floor:
                 _t0 = target_temp
@@ -2897,7 +2874,7 @@ class IHCCoordinator(
             and room_mode not in (ROOM_MODE_OFF, ROOM_MODE_MANUAL, ROOM_MODE_COMFORT)
         ):
             optimum_stop_info = self.get_optimum_stop_info(
-                room_id, current_temp, outdoor_temp, room
+                room_id, current_temp, outdoor_temp, room, target_temp, deadband
             )
             if optimum_stop_info.get("active"):
                 demand = 0.0
@@ -3324,7 +3301,8 @@ class IHCCoordinator(
             src = meta.get("source", "")
             sleeping = bool(room.get(CONF_DEWPOINT_GUARD_SKIP_SLEEP, DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP)) and (
                 room_mode == ROOM_MODE_SLEEP or src in ("sleep", "ha_schedule_sleep")
-                or meta.get("schedule_mode") == "sleep" or meta.get("ha_schedule_mode") == "sleep")
+                or meta.get("schedule_mode") == "sleep" or meta.get("ha_schedule_mode") == "sleep"
+                or meta.get("off_mode") == "sleep")
             nobody = src in ("system_away", "system_vacation", "room_presence_away", "pir_absence")
             state, action = dewpoint_step(
                 self._dewpoint_state.get(room_id), info, now, can_ventilate=not nobody,
@@ -3955,6 +3933,7 @@ class IHCCoordinator(
             "meter_today_kwh": self._meter_today_kwh(),
             "weather_entity_effective": self._get_weather_entity_id(),
             "curve_target": ctx["curve_target"],
+            "curve_correction": ctx["curve_correction"],
             "total_demand": ctx["total_demand"],
             "rooms_demanding": ctx["rooms_demanding"],
             "heating_active": ctx["any_room_heating"],
@@ -4000,6 +3979,7 @@ class IHCCoordinator(
             "outdoor_humidity": ctx["outdoor_humidity_out"],
             # v1.8 – Holiday calendar
             "holiday_active": ctx["holiday_active"],
+            "someone_home": self._check_presence(),   # v3.0.0 – plan-variant conditions in the panel
             "holiday_schedule_mode": ctx["holiday_schedule_mode"],
             # v1.8 – Peak Shaving
             "peak_shaving_active": ctx["peak_shaving_active"],
@@ -4153,6 +4133,62 @@ class IHCCoordinator(
         self._rebuild_from_config()
         await self.async_request_refresh()
 
+    def build_backup(self) -> dict:
+        """v3.0.0 – the complete configuration (settings, rooms, groups) as a backup
+        that async_import_backup restores unchanged."""
+        import json
+        return {
+            "ihc_backup": BACKUP_FORMAT,
+            "exported_at": dt_util.now().isoformat(),
+            "config": json.loads(json.dumps(self.get_config(), default=str)),
+        }
+
+    async def async_import_backup(self, backup: dict) -> int:
+        """v3.0.0 – replace the whole configuration with a backup in ONE options update.
+
+        Validates everything first and raises ValueError without changing anything if
+        the backup is unusable. Room ids from the backup are kept, so restored rooms get
+        their old entity ids back (automations keep working). Returns the room count.
+        """
+        cfg = backup.get("config") if isinstance(backup, dict) else None
+        if not isinstance(cfg, dict):
+            raise ValueError("no configuration in backup")
+        rooms = cfg.get(CONF_ROOMS, [])
+        if not isinstance(rooms, list) or not all(isinstance(r, dict) and r.get(CONF_ROOM_NAME) for r in rooms):
+            raise ValueError("rooms are not valid")
+        rooms = [dict(r) for r in rooms]
+        seen: set = set()
+        for room in rooms:
+            rid = str(room.get(CONF_ROOM_ID) or "")
+            if not rid or rid in seen:
+                rid = str(uuid.uuid4())[:8]
+            room[CONF_ROOM_ID] = rid
+            seen.add(rid)
+        new_options = dict(cfg)
+        new_options[CONF_ROOMS] = rooms
+        for old in self.get_rooms():
+            if old.get(CONF_ROOM_ID) not in seen:
+                self._remove_room_entities(old.get(CONF_ROOM_ID))
+        # No _suppress_reload: entities change, the entry reloads with the backup.
+        self.hass.config_entries.async_update_entry(self._config_entry, options=new_options)
+        return len(rooms)
+
+    def _remove_room_entities(self, room_id) -> None:
+        """Remove every registry entity of a room (unique ids {entry_id}_room_{room_id}*)."""
+        try:
+            registry = er.async_get(self.hass)
+            entry_id = self._config_entry.entry_id
+            room_uid_prefix = f"{entry_id}_room_{room_id}"
+            entities_to_remove = [
+                entity for entity in er.async_entries_for_config_entry(registry, entry_id)
+                if entity.unique_id and entity.unique_id.startswith(room_uid_prefix)
+            ]
+            for entity_entry in entities_to_remove:
+                registry.async_remove(entity_entry.entity_id)
+                _LOGGER.debug("IHC: Removed entity %s for deleted room %s", entity_entry.entity_id, room_id)
+        except Exception as exc:
+            _LOGGER.warning("IHC: Could not clean up entities for room %s: %s", room_id, exc)
+
     async def async_remove_room(self, room_id: str) -> None:
         """Remove a room by ID and clean up all associated entities from the registry."""
         new_options = dict(self._config_entry.options)
@@ -4164,24 +4200,9 @@ class IHCCoordinator(
         self._room_modes.pop(room_id, None)
         self._room_manual_temps.pop(room_id, None)
         self._room_child_locks.pop(room_id, None)
-        self._schedule_managers.pop(room_id, None)
 
         # Remove all HA entities associated with this room from the entity registry
-        try:
-            registry = er.async_get(self.hass)
-            entry_id = self._config_entry.entry_id
-            # Find all entities for this config entry that belong to this room
-            # Unique IDs follow the pattern: {entry_id}_room_{room_id}*
-            room_uid_prefix = f"{entry_id}_room_{room_id}"
-            entities_to_remove = [
-                entity for entity in er.async_entries_for_config_entry(registry, entry_id)
-                if entity.unique_id and entity.unique_id.startswith(room_uid_prefix)
-            ]
-            for entity_entry in entities_to_remove:
-                registry.async_remove(entity_entry.entity_id)
-                _LOGGER.debug("IHC: Removed entity %s for deleted room %s", entity_entry.entity_id, room_id)
-        except Exception as exc:
-            _LOGGER.warning("IHC: Could not clean up entities for room %s: %s", room_id, exc)
+        self._remove_room_entities(room_id)
 
         self._rebuild_from_config()
         await self.async_request_refresh()

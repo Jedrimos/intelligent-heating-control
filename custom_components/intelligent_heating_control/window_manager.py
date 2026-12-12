@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any, Dict, Optional
+from typing import Optional
 
 # States that mean "sensor has no real value yet"
 _UNKNOWN_STATES = frozenset(("unknown", "unavailable"))
@@ -18,10 +18,8 @@ from .const import (
     CONF_WINDOW_SENSORS,
     CONF_WINDOW_REACTION_TIME,
     CONF_WINDOW_CLOSE_DELAY,
-    CONF_WINDOW_RESTORE_MODE,
     DEFAULT_WINDOW_REACTION_TIME,
     DEFAULT_WINDOW_CLOSE_DELAY,
-    DEFAULT_WINDOW_RESTORE_MODE,
     CONF_WINDOW_TILT_MODE,
     DEFAULT_WINDOW_TILT_MODE,
     CONF_WINDOW_TILT_OPEN_AFTER_MINUTES,
@@ -154,7 +152,8 @@ class WindowManagerMixin:
             for sensor in sensors:
                 state = self.hass.states.get(sensor)
                 if state is not None:
-                    levels.append(classify(sensor, state.state, state.attributes))
+                    levels.append(classify(sensor, state.state, state.attributes,
+                                           state.attributes.get("friendly_name", "")))
             level = combine(levels)
             sensor_open = effective_open(level, room.get(CONF_WINDOW_TILT_MODE, DEFAULT_WINDOW_TILT_MODE), 0, 0)
 
@@ -212,8 +211,10 @@ class WindowManagerMixin:
             entity_id = event.data.get("entity_id")
             # v2.8: compare open/tilted/closed - a Homematic handle stays "on" while its
             # window_state attribute goes OPEN -> TILTED
-            if classify(entity_id, new_s, new_state.attributes if new_state else None) == classify(
-                    entity_id, old_s, old_state.attributes if old_state else None):
+            def _lvl(st):
+                return classify(entity_id, st.state if st else None, st.attributes if st else None,
+                                st.attributes.get("friendly_name", "") if st else "")
+            if _lvl(new_state) == _lvl(old_state):
                 return
 
             _LOGGER.debug(
@@ -234,8 +235,7 @@ class WindowManagerMixin:
                 if single and single not in room_sensors:
                     room_sensors.append(single)
                 if entity_id in room_sensors:
-                    _ns = event.data.get("new_state")
-                    if classify(entity_id, new_s, _ns.attributes if _ns else None) in (OPEN, TILTED):
+                    if _lvl(new_state) in (OPEN, TILTED):
                         delay = int(room.get(CONF_WINDOW_REACTION_TIME, DEFAULT_WINDOW_REACTION_TIME))
                     else:
                         delay = int(room.get(CONF_WINDOW_CLOSE_DELAY, DEFAULT_WINDOW_CLOSE_DELAY))

@@ -42,12 +42,6 @@ from .const import (
     DEFAULT_LIMESCALE_TIME,
     CONF_LIMESCALE_DURATION_MINUTES,
     DEFAULT_LIMESCALE_DURATION_MINUTES,
-    CONF_AGGRESSIVE_MODE_ENABLED,
-    DEFAULT_AGGRESSIVE_MODE_ENABLED,
-    CONF_AGGRESSIVE_MODE_RANGE,
-    DEFAULT_AGGRESSIVE_MODE_RANGE,
-    CONF_AGGRESSIVE_MODE_OFFSET,
-    DEFAULT_AGGRESSIVE_MODE_OFFSET,
     ROOM_MODE_MANUAL,
 )
 
@@ -1114,7 +1108,10 @@ class TRVControllerMixin:
                 days_since = (today - last_exercise).days if last_exercise else interval_days + 1
 
                 if days_since >= interval_days and in_window and not any_demand:
-                    max_temp = float(state.attributes.get("max_temp", 30.0))
+                    try:
+                        max_temp = float(state.attributes.get("max_temp") or 30.0)
+                    except (TypeError, ValueError):
+                        max_temp = 30.0
                     _LOGGER.info(
                         "IHC: Kalkschutz gestartet für %s (letzter: %s, max=%.1f°C)",
                         eid, last_exercise, max_temp,
