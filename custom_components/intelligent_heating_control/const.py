@@ -753,3 +753,12 @@ DEFAULT_HEATING_CURVE_FLAT: Final = [
     {"outdoor_temp":  10.0, "target_temp": 20.5},
     {"outdoor_temp":  20.0, "target_temp": 20.0},
 ]
+# v3.0.0 – update assistant: an installation updated from 2.x gets this notice once (config
+# entry migration 1.2 -> 1.3). It keeps the curve that applied before, so the panel can show
+# per room what the room heated to before and what it heats to now.
+# {"version": "3.0.0", "old_curve": [points], "dismissed": bool}
+CONF_UPGRADE_NOTICE: Final = "upgrade_notice"
+UPGRADE_NOTICE_VERSION: Final = "3.0.0"
+UPGRADE_COLD_OUTDOOR: Final = -10.0                  # second comparison column: a cold day
+SERVICE_UPGRADE_REPORT: Final = "upgrade_report"
+SERVICE_DISMISS_UPGRADE_NOTICE: Final = "dismiss_upgrade_notice"

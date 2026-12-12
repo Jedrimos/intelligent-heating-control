@@ -55,6 +55,7 @@ from .const import (
     CONF_HEATING_PERIOD_AUTO_DAYS,
     DEFAULT_HEATING_PERIOD_AUTO_DAYS,
     CONF_HEATING_PERIOD_NOTIFY_ENABLED,
+    CONF_UPGRADE_NOTICE,
     DEFAULT_HEATING_PERIOD_NOTIFY_ENABLED,
     CONF_WARMUP_STALL_NOTIFY_ENABLED,
     DEFAULT_WARMUP_STALL_NOTIFY_ENABLED,
@@ -401,6 +402,11 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "heating_period_auto_days":        cfg.get(CONF_HEATING_PERIOD_AUTO_DAYS, DEFAULT_HEATING_PERIOD_AUTO_DAYS),
             "heating_period_notify_enabled":   cfg.get(CONF_HEATING_PERIOD_NOTIFY_ENABLED, DEFAULT_HEATING_PERIOD_NOTIFY_ENABLED),
             "warmup_stall_notify_enabled":     cfg.get(CONF_WARMUP_STALL_NOTIFY_ENABLED, DEFAULT_WARMUP_STALL_NOTIFY_ENABLED),
+            # v3.0.0 – update assistant: opens by itself while pending, from the settings after
+            "upgrade_notice_version":          (cfg.get(CONF_UPGRADE_NOTICE) or {}).get("version", "")
+                                               if isinstance(cfg.get(CONF_UPGRADE_NOTICE), dict) else "",
+            "upgrade_notice_pending":          isinstance(cfg.get(CONF_UPGRADE_NOTICE), dict)
+                                               and not cfg[CONF_UPGRADE_NOTICE].get("dismissed", False),
             # were read by the settings tab but never exposed -> fields showed defaults and
             # saving the temperature card overwrote the user's values with them
             "degree_day_base_temp":            cfg.get(CONF_DEGREE_DAY_BASE_TEMP, DEFAULT_DEGREE_DAY_BASE_TEMP),

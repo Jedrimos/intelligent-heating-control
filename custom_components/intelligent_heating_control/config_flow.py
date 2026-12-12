@@ -398,8 +398,10 @@ class IHCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle the initial setup flow for Intelligent Heating Control."""
 
     VERSION = 1
-    # 1.2 (v3.0.0): unchanged old default curve -> flat curve, see async_migrate_entry
-    MINOR_VERSION = 2
+    # 1.2 (v3.0.0): unchanged old default curve -> flat curve; 1.3: update assistant notice.
+    # See async_migrate_entry. A new installation starts at the current minor version and
+    # therefore never gets the notice.
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         self._data: dict = {}

@@ -50,7 +50,7 @@ async def test_unchanged_old_default_is_replaced_by_the_flat_curve(hass, setup_i
     assert same_curve(coord.heating_curve_points(), DEFAULT_HEATING_CURVE_FLAT)
     assert coord.data["rooms"]["wz"]["target_temp"] == 22.0
     entry = hass.config_entries.async_entries("intelligent_heating_control")[0]
-    assert entry.minor_version == 2                                   # migrated once ...
+    assert entry.minor_version == 3                                   # migrated once ...
     assert same_curve(entry.options["heating_curve"]["points"], DEFAULT_HEATING_CURVE_FLAT)
 
 

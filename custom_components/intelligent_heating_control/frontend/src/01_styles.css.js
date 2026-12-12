@@ -525,6 +525,41 @@ const STYLES = `
     display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
   }
   .curve-steep[hidden] { display: none; }
+  /* v3.0.0 – update assistant */
+  .upg-switch { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  .upg-when {
+    border: 1px solid var(--divider-color, #444); background: transparent; color: var(--primary-text-color);
+    border-radius: 16px; padding: 5px 12px; font-size: 12px; cursor: pointer;
+  }
+  .upg-when.active { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+  .upg-scroll { overflow-x: auto; }
+  .upg-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .upg-table th { text-align: left; font-size: 11px; font-weight: 600; color: var(--secondary-text-color); padding: 4px 6px; }
+  .upg-table td { padding: 6px; border-top: 1px solid var(--divider-color, #333); vertical-align: middle; }
+  .upg-name { font-weight: 600; }
+  .upg-comfort.form-input { width: 68px; min-width: 0; padding: 5px 6px; box-sizing: border-box; }
+  .upg-table th { overflow-wrap: anywhere; }
+  .upg-entity { font-size: 11px; color: var(--secondary-text-color); word-break: break-all; }
+  .upg-old { color: var(--secondary-text-color); white-space: nowrap; }
+  .upg-new { white-space: nowrap; font-weight: 600; }
+  .upg-diff { display: block; font-size: 11px; font-weight: 500; }
+  .upg-diff.colder { color: #42a5f5; }
+  .upg-diff.warmer { color: #fb8c00; }
+  .upg-diff.same { color: var(--secondary-text-color); }
+  .upg-box {
+    margin: 10px 0; padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.45;
+    background: rgba(66,165,245,.08); border-left: 4px solid #42a5f5;
+  }
+  .upg-box.warn { background: rgba(255,152,0,.10); border-left-color: #fb8c00; }
+  .upg-box .btn { margin-top: 8px; }
+  .upg-list { margin: 6px 0; padding-left: 18px; }
+  .upg-actions { margin-top: 14px; justify-content: flex-end; flex-wrap: wrap; }
+  @media (max-width: 500px) {
+    .upg-table { font-size: 12px; }
+    .upg-table td, .upg-table th { padding: 5px 3px; }
+    .upg-name { white-space: nowrap; }
+    .upg-comfort.form-input { width: 58px; padding: 4px; }
+  }
   .curve-sim-hint { font-size: 12px; color: var(--secondary-text-color); margin: 0 0 12px; }
   .curve-sim-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .curve-sim-row label { font-size: 13px; font-weight: 600; }

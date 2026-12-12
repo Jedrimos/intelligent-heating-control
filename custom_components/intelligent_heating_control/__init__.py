@@ -17,6 +17,10 @@ from .const import (
     CONF_HEATING_CURVE,
     DEFAULT_HEATING_CURVE,
     DEFAULT_HEATING_CURVE_FLAT,
+    CONF_UPGRADE_NOTICE,
+    UPGRADE_NOTICE_VERSION,
+    SERVICE_UPGRADE_REPORT,
+    SERVICE_DISMISS_UPGRADE_NOTICE,
     SERVICE_COPY_SCHEDULE,
     SERVICE_APPLY_SCHEDULE_SUGGESTION,
     CONF_DIRECT_VALVE_CONTROL,
@@ -233,18 +237,48 @@ def _flat_if_old_default(curve):
     return None
 
 
+def _curve_points_ok(pts) -> bool:
+    """True if ``pts`` is a usable list of curve points (at least two, numeric)."""
+    if not isinstance(pts, list) or len(pts) < 2:
+        return False
+    try:
+        return all(isinstance(p, dict) and float(p["outdoor_temp"]) == float(p["outdoor_temp"])
+                   and float(p["target_temp"]) == float(p["target_temp"]) for p in pts)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """1.1 -> 1.2 (v3.0.0): the room temperature curve is only the weather correction on
-    top of each room's Wohlfühltemperatur now. The old steep default (+2.5 K at -10 °C)
-    was meant as an absolute target for all rooms; an installation that still has it
-    unchanged gets the flat curve. Once - a user who saves that shape later keeps it."""
-    if entry.version == 1 and entry.minor_version < 2:
+    """Config entry migrations (all v3.0.0).
+
+    1.1 -> 1.2: the room temperature curve is only the weather correction on top of each
+    room's Wohlfühltemperatur now. The old steep default (+2.5 K at -10 °C) was meant as an
+    absolute target for all rooms; an installation that still has it unchanged gets the
+    flat curve. Once - a user who saves that shape later keeps it.
+
+    1.2 -> 1.3: an installation with rooms gets the update assistant notice. It keeps the
+    curve that applied up to 2.8 (the saved one, or the old default when none was saved)
+    so the panel can show per room "heated to before -> heats to now".
+    """
+    if entry.version == 1 and entry.minor_version < 3:
         options = dict(entry.options)
-        flat = _flat_if_old_default({**entry.data, **entry.options}.get(CONF_HEATING_CURVE))
-        if flat is not None:
-            options[CONF_HEATING_CURVE] = flat
-            _LOGGER.info("IHC: unchanged old default curve replaced by the flat curve")
-        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+        cfg = {**entry.data, **entry.options}
+        curve = cfg.get(CONF_HEATING_CURVE)
+        pts = curve.get(CONF_CURVE_POINTS) if isinstance(curve, dict) else None
+        # up to 2.8 an installation without a saved curve used the old default
+        old_points = [dict(p) for p in (pts if _curve_points_ok(pts) else DEFAULT_HEATING_CURVE)]
+        if entry.minor_version < 2:
+            flat = _flat_if_old_default(curve)
+            if flat is not None:
+                options[CONF_HEATING_CURVE] = flat
+                _LOGGER.info("IHC: unchanged old default curve replaced by the flat curve")
+        if cfg.get(CONF_ROOMS) and not isinstance(options.get(CONF_UPGRADE_NOTICE), dict):
+            options[CONF_UPGRADE_NOTICE] = {
+                "version": UPGRADE_NOTICE_VERSION,
+                "old_curve": old_points,
+                "dismissed": False,
+            }
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=3)
     return True
 
 
@@ -293,6 +327,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         SERVICE_ACTIVATE_GUEST_MODE, SERVICE_DEACTIVATE_GUEST_MODE, SERVICE_RESET_STATS,
         SERVICE_RESET_ALL_ROOMS, SERVICE_FEEL, SERVICE_RESET_COMFORT_LEARNING,
         SERVICE_COPY_SCHEDULE, SERVICE_APPLY_SCHEDULE_SUGGESTION,
+        SERVICE_UPGRADE_REPORT, SERVICE_DISMISS_UPGRADE_NOTICE,
         # v1.7 – Heizgruppen (must be unregistered here too)
         SERVICE_ADD_GROUP, SERVICE_REMOVE_GROUP, SERVICE_UPDATE_GROUP, SERVICE_SET_GROUP_MODE,
     ]:
@@ -901,6 +936,14 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             group_rooms=call.data.get(CONF_GROUP_ROOMS),
         )
 
+    async def handle_upgrade_report(call: ServiceCall):
+        """v3.0.0 – update assistant: per room what it heated to up to 2.8 and now."""
+        return coordinator.build_upgrade_report()
+
+    async def handle_dismiss_upgrade_notice(call: ServiceCall) -> None:
+        """v3.0.0 – the update assistant was read: don't open it by itself any more."""
+        await coordinator.async_dismiss_upgrade_notice()
+
     async def handle_set_group_mode(call: ServiceCall) -> None:
         group_id = call.data.get(CONF_GROUP_ID)
         mode = call.data.get("mode", "auto")
@@ -918,6 +961,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
     async_register_admin_service(hass, DOMAIN, SERVICE_UPDATE_GLOBAL_SETTINGS, handle_update_global_settings)
     async_register_admin_service(hass, DOMAIN, SERVICE_RESET_STATS, handle_reset_stats)
     async_register_admin_service(hass, DOMAIN, SERVICE_IMPORT_CONFIG, handle_import_config)
+    async_register_admin_service(hass, DOMAIN, SERVICE_DISMISS_UPGRADE_NOTICE, handle_dismiss_upgrade_notice)
 
     # Day-to-day operational services stay open to any authenticated user,
     # same as HA's own built-in climate services.
@@ -927,6 +971,10 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
     hass.services.async_register(
         DOMAIN, SERVICE_EXPORT_CONFIG, handle_export_config,
         supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_UPGRADE_REPORT, handle_upgrade_report,
+        supports_response=SupportsResponse.ONLY,
     )
     hass.services.async_register(DOMAIN, SERVICE_ACTIVATE_GUEST_MODE, handle_activate_guest_mode)
     hass.services.async_register(DOMAIN, SERVICE_DEACTIVATE_GUEST_MODE, handle_deactivate_guest_mode)

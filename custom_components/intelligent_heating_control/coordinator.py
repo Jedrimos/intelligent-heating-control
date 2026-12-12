@@ -189,6 +189,7 @@ from .const import (
     DEFAULT_MIN_TEMP,
     DEFAULT_MAX_TEMP,
     DEFAULT_HEATING_CURVE_FLAT,
+    CONF_UPGRADE_NOTICE,
     ROOM_MODE_AUTO,
     ROOM_MODE_COMFORT,
     ROOM_MODE_SLEEP,
@@ -4140,7 +4141,9 @@ class IHCCoordinator(
         return {
             "ihc_backup": BACKUP_FORMAT,
             "exported_at": dt_util.now().isoformat(),
-            "config": json.loads(json.dumps(self.get_config(), default=str)),
+            # the update assistant notice belongs to this installation, not to its backup
+            "config": json.loads(json.dumps(
+                {k: v for k, v in self.get_config().items() if k != CONF_UPGRADE_NOTICE}, default=str)),
         }
 
     async def async_import_backup(self, backup: dict) -> int:
@@ -4166,6 +4169,11 @@ class IHCCoordinator(
             seen.add(rid)
         new_options = dict(cfg)
         new_options[CONF_ROOMS] = rooms
+        # v3.0.0 – keep this installation's update assistant notice, never take one from a file
+        new_options.pop(CONF_UPGRADE_NOTICE, None)
+        notice = self._config_entry.options.get(CONF_UPGRADE_NOTICE)
+        if isinstance(notice, dict):
+            new_options[CONF_UPGRADE_NOTICE] = notice
         for old in self.get_rooms():
             if old.get(CONF_ROOM_ID) not in seen:
                 self._remove_room_entities(old.get(CONF_ROOM_ID))
@@ -4224,6 +4232,17 @@ class IHCCoordinator(
         finally:
             self._suppress_reload = False
         self._rebuild_from_config()
+        await self.async_request_refresh()
+
+    async def async_dismiss_upgrade_notice(self) -> None:
+        """v3.0.0 – the update assistant was read. The notice (with the old curve) stays,
+        so the assistant can still be opened from the settings - it just doesn't pop up."""
+        notice = self._config_entry.options.get(CONF_UPGRADE_NOTICE)
+        if not isinstance(notice, dict) or notice.get("dismissed"):
+            return
+        new_options = dict(self._config_entry.options)
+        new_options[CONF_UPGRADE_NOTICE] = {**notice, "dismissed": True}
+        self._update_options_without_reload(new_options)
         await self.async_request_refresh()
 
     async def async_update_global_settings(self, updates: dict) -> None:

@@ -12,7 +12,7 @@
  * correction) and can be edited as well - both columns stay in step.
  */
   _renderCurve(content) {
-    const FLAT = [[-20, 1.5], [-10, 1.0], [0, 0.5], [10, 0], [20, -0.5]];
+    const FLAT = CURVE_FLAT_K;
     const ct = this._stSuffix("sensor", "ihc_heizkurven_zieltemperatur");
     const ot = this._stSuffix("sensor", "ihc_aussentemperatur");
     const REF = Number.isFinite(parseFloat(ct?.attributes?.reference_outdoor)) ? parseFloat(ct.attributes.reference_outdoor) : 10;

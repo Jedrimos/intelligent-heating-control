@@ -10,6 +10,31 @@ entries show up as mixed German/English for English-speaking users.
 """
 
 EXACT = {
+    # v3.0.0 – update assistant
+    'Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur. Bis Version 2.8 bekam jedes Zimmer im Komfort denselben Wert aus der Raumtemperatur-Kurve – egal, was im Zimmer eingestellt war. Die Kurve gibt jetzt nur noch die Wetter-Korrektur dazu (bei 10 °C draußen: nichts).': 'Every room now heats to its own comfort temperature. Up to version 2.8 every room got the same value from the room temperature curve in comfort mode – whatever was set for the room. The curve now only adds the weather correction (at 10 °C outside: nothing).',
+    'Heute': 'Today',
+    'bisher': 'before',
+    'ab jetzt': 'from now',
+    'gleich': 'same',
+    'Später': 'Later',
+    'Passt so': 'Looks good',
+    'Wie bisher eintragen': 'Fill in as before',
+    'Trägt pro Zimmer die Wohlfühltemperatur ein, mit der es heute so warm wird wie bisher': 'Fills in, per room, the comfort temperature that makes it as warm today as before',
+    '„bisher“ = Komfort bis Version 2.8, „ab jetzt“ = mit dieser Version. Die Wohlfühltemperatur lässt sich hier direkt ändern – „ab jetzt“ rechnet mit.': '“before” = comfort up to version 2.8, “from now” = with this version. The comfort temperature can be changed right here – “from now” follows along.',
+    'Gerade gibt es keine Außentemperatur – dann gilt genau die Wohlfühltemperatur, wie bisher.': 'There is no outdoor temperature right now – then exactly the comfort temperature applies, as before.',
+    'Deine Raumtemperatur-Kurve war noch die alte Standardkurve. IHC nutzt jetzt die flache Kurve: bei −10 °C draußen +1 K auf die Wohlfühltemperatur.': 'Your room temperature curve was still the old default curve. IHC now uses the flat curve: +1 K on the comfort temperature at −10 °C outside.',
+    'Deine Kurve ist für 3.0 sehr steil:': 'Your curve is very steep for 3.0:',
+    'Flache Kurve übernehmen': 'Use the flat curve',
+    'Wochenplan spart jetzt:': 'The week plan saves now:',
+    'Zwischen den Zeiträumen gilt „Außerhalb der Heizzeiten“ statt Komfort. Heute bei den gespeicherten Werten:': 'Between the periods “Outside heating times” applies instead of comfort. Today with the saved values:',
+    'Ändern lässt sich das im Zimmer unter 📅 Zeitplan („Außerhalb der Heizzeiten“).': 'You can change this in the room under 📅 Schedule (“Outside heating times”).',
+    'Eingetragen – so heizen die Zimmer heute wie bisher. Noch nicht gespeichert.': 'Filled in – this way the rooms heat as before today. Not saved yet.',
+    'Flache Kurve gespeichert': 'Flat curve saved',
+    'Fertig – der Assistent bleibt unter Einstellungen → Sicherung erreichbar': 'Done – the assistant stays available under Settings → Backup',
+    'Bitte die rot markierten Werte prüfen (15–30 °C)': 'Please check the values marked red (15–30 °C)',
+    'Kein Update-Bericht – diese Installation wurde mit Version 3 eingerichtet.': 'No update report – this installation was set up with version 3.',
+    'Zeigt noch einmal, worauf jedes Zimmer vor dem Update geheizt hat und worauf jetzt.': 'Shows again what each room heated to before the update and what it heats to now.',
+    'Was sich geändert hat': 'What has changed',
     '🔧 Durchfluss-Zimmer (Wärmepumpe)': '🔧 Minimum-flow room (heat pump)',
     'Wärmepumpen (Abtauen) und viele Kessel brauchen immer etwas Wasserdurchfluss. Heizt gerade kein Zimmer, hält IHC das Ventil in diesem Zimmer leicht offen – am besten ein Raum, in dem etwas mehr Wärme nicht stört (Flur, Bad). Hat die Anlage einen Pufferspeicher oder ein Überströmventil, ist das nicht nötig.': 'Heat pumps (defrosting) and many boilers always need some water flow. When no room is heating, IHC keeps the valve in this room slightly open – best a room where a little extra warmth does no harm (hallway, bathroom). Not needed with a buffer tank or a bypass valve.',
     '– aus –': '– off –',
@@ -818,6 +843,17 @@ EXACT.update({
 
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
+    # v3.0.0 – update assistant
+    ('^IHC (\\S+) – das ändert sich für dich$', 'IHC $1 – what changes for you'),
+    ('^Heute \\((\\S+) °C draußen\\)$', 'Today ($1 °C outside)'),
+    ('^Bei (\\S+) °C draußen$', 'At $1 °C outside'),
+    ('^Bei (\\S+) °C draußen bekommt jedes Zimmer (\\S+) K auf seine Wohlfühltemperatur\\. Üblich sind \\+0,5 bis \\+1,5 K\\.$', 'At $1 °C outside every room gets $2 K on top of its comfort temperature. Usual is +0.5 to +1.5 K.'),
+    ('^(.+): Eco (\\S+) °C \\(bisher (\\S+) °C\\)$', '$1: Eco $2 °C (before $3 °C)'),
+    ('^(.+): Schlafen (\\S+) °C \\(bisher (\\S+) °C\\)$', '$1: Sleep $2 °C (before $3 °C)'),
+    ('^(.+): Abwesend (\\S+) °C \\(bisher (\\S+) °C\\)$', '$1: Away $2 °C (before $3 °C)'),
+    ('^Speichern \\((\\d+)\\) & fertig$', 'Save ($1) & done'),
+    ('^Update-Bericht nicht verfügbar: (.+)$', 'Update report not available: $1'),
+    ('^Update auf (\\S+)$', 'Update to $1'),
     (r"^(.+) °C \(außerhalb der Heizzeiten\)$", r"$1 °C (outside heating times)"),
     (r"^(.+) °C \(Bedingung nicht erfüllt\)$", r"$1 °C (condition not met)"),
     (r"^\(ist: (.+)\)$", r"(is: $1)"),

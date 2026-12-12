@@ -16,6 +16,10 @@ from .const import (
     CONF_ROOM_OFFSET,
     CONF_COMFORT_TEMP,
     CURVE_REFERENCE_OUTDOOR,
+    CONF_UPGRADE_NOTICE,
+    UPGRADE_COLD_OUTDOOR,
+    DEFAULT_HEATING_CURVE,
+    CONF_ROOM_NAME,
     CONF_COMFORT_TEMP_ENTITY,
     CONF_ECO_TEMP_ENTITY,
     CONF_COMFORT_EXTEND_ENTITY,
@@ -89,6 +93,7 @@ from .const import (
     SYSTEM_MODE_GUEST,
     SYSTEM_MODE_HEAT,
 )
+from .heating_curve import HeatingCurve, same_curve
 from .schedule_manager import (
     ScheduleManager, group_covers_day, interpolate_sleep_profile, pick_schedule_groups,
 )
@@ -607,6 +612,103 @@ class RoomLogicMixin:
         away_base    = min(away_max, min(max_temp, max(effective_floor, comfort_base - away_offset)))
 
         return comfort_base, eco_base, sleep_base, away_base
+
+    def build_upgrade_report(self) -> dict:
+        """v3.0.0 – update assistant: per room what it heated to up to 2.8 and what it heats
+        to now, at today's outdoor temperature and at -10 °C.
+
+        Up to 2.8 the curve value replaced the Wohlfühltemperatur (comfort = curve(outdoor),
+        the same for every room); now comfort = Wohlfühltemperatur + curve(outdoor) -
+        curve(10 °C). Between the periods of an IHC week plan the room heated to comfort,
+        now it uses "Außerhalb der Heizzeiten". The old curve comes from the migration notice
+        (async_migrate_entry), because the migration may have replaced it.
+        """
+        notice = self.get_config().get(CONF_UPGRADE_NOTICE)
+        if not isinstance(notice, dict):
+            return {"available": False}
+        try:
+            old_curve = HeatingCurve(notice.get("old_curve"))
+        except (TypeError, ValueError, KeyError):
+            old_curve = HeatingCurve(DEFAULT_HEATING_CURVE)
+        r1 = lambda v: None if v is None else round(float(v), 1)  # noqa: E731
+        # the value of the last cycle - _get_outdoor_temp() has side effects (source, cache)
+        outdoor = (getattr(self, "data", None) or {}).get("outdoor_temp")
+        curve_out = self._curve_outdoor(outdoor) if hasattr(self, "_curve_outdoor") else outdoor
+        ref = self._heating_curve.get_target_temp(CURVE_REFERENCE_OUTDOOR)
+        corr = lambda o: self._heating_curve.get_target_temp(o) - ref  # noqa: E731
+        corr_now = corr(curve_out) if curve_out is not None else 0.0
+        corr_cold = corr(UPGRADE_COLD_OUTDOOR)
+        corr_warm = corr(20.0)
+        old_points = [dict(p) for p in old_curve.points]
+        rooms = []
+        for room in self.get_rooms():
+            floor = max(float(room.get(CONF_MIN_TEMP, DEFAULT_MIN_TEMP)),
+                        float(room.get(CONF_ABSOLUTE_MIN_TEMP, DEFAULT_ABSOLUTE_MIN_TEMP)))
+            max_t = float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP))
+            clamp = lambda v: min(max_t, max(floor, v))  # noqa: E731
+            offset = float(room.get(CONF_ROOM_OFFSET, 0.0) or 0.0)
+            comfort = float(room.get(CONF_COMFORT_TEMP, DEFAULT_COMFORT_TEMP))
+            # a comfort entity (input_number) set the value before and still does
+            entity_id = room.get(CONF_COMFORT_TEMP_ENTITY, "") or ""
+            entity_val = None
+            if entity_id:
+                st = self.hass.states.get(entity_id)
+                if st and st.state not in ("unknown", "unavailable"):
+                    try:
+                        entity_val = clamp(float(st.state))
+                    except (TypeError, ValueError):
+                        entity_val = None
+
+            def old_base(o):
+                if entity_val is not None:
+                    return entity_val
+                return clamp(comfort if o is None else old_curve.get_target_temp(o))
+
+            def new_base(c):
+                return entity_val if entity_val is not None else clamp(comfort + c)
+
+            old_now, new_now = old_base(curve_out), new_base(corr_now)
+            between = None
+            if any(isinstance(g, dict) and g.get("periods") for g in room.get(CONF_SCHEDULES, []) or []):
+                _c, eco, sleep, away = self._get_room_preset_temps(room, outdoor)
+                mode = room.get(CONF_HA_SCHEDULE_OFF_MODE, DEFAULT_HA_SCHEDULE_OFF_MODE)
+                temp = {"eco": eco, "sleep": sleep, "away": away}.get(mode, eco)
+                between = {"mode": mode if mode in ("eco", "sleep", "away") else "eco",
+                           "old": r1(old_now + offset), "new": r1(temp + offset)}
+            rooms.append({
+                "room_id": room.get(CONF_ROOM_ID),
+                "name": room.get(CONF_ROOM_NAME, ""),
+                "comfort_temp": r1(comfort),
+                "comfort_entity": entity_id if entity_val is not None else "",
+                "floor": r1(floor),
+                "max": r1(max_t),
+                "offset": r1(offset),
+                "old_now": r1(old_now + offset),
+                "new_now": r1(new_now + offset),
+                "old_cold": r1(old_base(UPGRADE_COLD_OUTDOOR) + offset),
+                "new_cold": r1(new_base(corr_cold) + offset),
+                # Wohlfühltemperatur that heats like before at today's weather (with an
+                # unchanged curve: at every outdoor temperature)
+                "comfort_like_before": r1(old_base(curve_out) - corr_now) if entity_val is None else None,
+                "between": between,
+            })
+        effective = self.heating_curve_points() if hasattr(self, "heating_curve_points") else []
+        return {
+            "available": True,
+            "version": notice.get("version", ""),
+            "pending": not notice.get("dismissed", False),
+            "outdoor": r1(curve_out),
+            "cold_outdoor": UPGRADE_COLD_OUTDOOR,
+            "correction_now": r1(corr_now),
+            "correction_cold": r1(corr_cold),
+            # same rule as the curve tab's warning
+            "steep": corr_cold > 2 or corr_warm < -2,
+            "curve_anchor": r1(ref),
+            # the unchanged old default was replaced by the flat curve during the update
+            "curve_replaced": same_curve(old_points, DEFAULT_HEATING_CURVE)
+                              and not same_curve(effective, DEFAULT_HEATING_CURVE),
+            "rooms": rooms,
+        }
 
     def _comfort_extend_active(self, room: dict) -> bool:
         """Return True if ANY comfort-extension condition is currently met."""

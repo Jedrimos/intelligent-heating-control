@@ -28,6 +28,8 @@ auf dem Tisch liegen.
 - Einstellungen neu gegliedert, Raumtemperatur-Kurve als Wetter-Zuschlag (auch in °C für ein
   Beispiel-Zimmer), Backup in einem Schritt.
 - Fehlersuche über das ganze Repository, siehe CHANGELOG 3.0.0.
+- Update-Assistent: zeigt nach dem Update pro Zimmer „bisher → ab jetzt“, Wohlfühltemperatur
+  direkt anpassbar, flache Kurve mit einem Klick.
 
 Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
 Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.

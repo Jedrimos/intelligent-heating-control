@@ -634,9 +634,18 @@ Beide Stellen sind immer gemeinsam zu ändern:
   (Höhe des alten Werts bei 10 °C bleibt). Ohne gespeicherte Kurve gilt
   `DEFAULT_HEATING_CURVE_FLAT` (`coordinator._rebuild_from_config`); eine unveränderte alte
   Standardkurve ersetzt EINMALIG die Config-Entry-Migration 1.1 → 1.2 (`async_migrate_entry` in
-  `__init__.py`, `MINOR_VERSION = 2` im ConfigFlow) – nie bei jedem Laden vergleichen, sonst
+  `__init__.py`, `MINOR_VERSION` im ConfigFlow, seit dem Update-Assistenten 3) – nie bei jedem Laden vergleichen, sonst
   verliert ein Nutzer die alte Form, wenn er sie bewusst speichert. Der Kurven-Sensor liefert die
   wirksame Kurve (`heating_curve_points()`).
+- **Update-Assistent (seit 3.0.0):** Config-Entry-Migration 1.2 → 1.3 (`async_migrate_entry`)
+  legt bei Installationen mit Zimmern `upgrade_notice` = `{version, old_curve, dismissed}` in die
+  Options – `old_curve` ist die Kurve VOR der 1.1→1.2-Ersetzung (ohne gespeicherte Kurve die alte
+  Standardkurve). `room_logic.build_upgrade_report()` (Dienst `upgrade_report`, nur Antwort)
+  rechnet „bisher“ mit der alten Formel (Kurvenwert = Komfort), „ab jetzt“ mit der neuen; das
+  Panel (`_showUpgradeAssistant` in 08_modals.js) öffnet sich bei `upgrade_notice_pending` einmal
+  pro Seitenaufruf für Admins. `build_backup` lässt den Hinweis weg, `async_import_backup` behält
+  den eigenen. Eine weitere Verhaltensänderung, die Nutzer nach dem Update sehen sollen, gehört in
+  diesen Bericht (neues Feld + Zeile im Dialog), nicht in einen zweiten Dialog.
 - **Import-Prüfung:** `import_config` prüft vor dem Einspielen (`_backup_problem` in `__init__.py`):
   Listen-/Objekt-Felder eines Zimmers müssen Listen/Objekte sein, Zahlen Zahlen (auch als Text),
   Zeitpläne/Kurve/Gruppen ihre Struktur haben. Text-/Ja-Nein-Felder bleiben großzügig (ältere

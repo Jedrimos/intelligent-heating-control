@@ -1243,6 +1243,15 @@
                 </div>
                 <div id="import-status" style="margin-top:6px;font-size:12px;color:var(--secondary-text-color)"></div>
               </div>
+              ${a.upgrade_notice_version ? `
+              <hr class="divider" style="margin:0">
+              <div>
+                <div style="font-weight:600;margin-bottom:4px">🎉 Update auf ${this._esc(a.upgrade_notice_version)}</div>
+                <span class="form-hint">Zeigt noch einmal, worauf jedes Zimmer vor dem Update geheizt hat und worauf jetzt.</span>
+                <div class="btn-row" style="margin-top:8px">
+                  <button class="btn btn-secondary" id="upgrade-assistant-btn">🎉 Was sich geändert hat</button>
+                </div>
+              </div>` : ""}
               <hr class="divider" style="margin:0">
               <div>
                 <div style="font-weight:600;margin-bottom:4px">🔄 Zurücksetzen</div>
@@ -1709,6 +1718,8 @@
       this._toast("📊 Statistiken zurückgesetzt");
       this._rerenderSettingsIfClean();
     });
+
+    on("#upgrade-assistant-btn", () => this._showUpgradeAssistant());
 
     // ── Backup (v3.0.0: the backend builds and restores it - complete and atomic) ──
     on("#export-config-btn", async () => {

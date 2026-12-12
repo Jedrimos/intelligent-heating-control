@@ -50,6 +50,15 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   weiter auf die Wohlfühltemperatur.
 
 ### Neu
+- **Update-Assistent:** Nach dem Update von 2.x öffnet sich einmal ein Dialog „Das ändert sich
+  für dich“: pro Zimmer, worauf es bisher geheizt hat und worauf jetzt – heute und bei −10 °C
+  draußen. Die Wohlfühltemperatur lässt sich dort direkt ändern (die Spalte „ab jetzt“ rechnet
+  mit), „↩ Wie bisher eintragen“ trägt die Werte ein, mit denen die Zimmer so warm werden wie
+  vorher, eine zu steile Kurve lässt sich mit einem Klick durch die flache ersetzen, und Zimmer
+  mit Wochenplan zeigen, was jetzt zwischen den Zeiträumen gilt. Danach bleibt der Assistent
+  unter Einstellungen → Sicherung erreichbar. Neue Dienste `upgrade_report` (mit Antwort) und
+  `dismiss_upgrade_notice`; die Config-Entry-Migration 1.2 → 1.3 merkt sich dafür die Kurve von
+  vorher. Neue Installationen sehen ihn nie, Sicherungen nehmen den Hinweis nicht mit.
 - **Wochenplan mit Modi statt Gradzahlen:** Pro Zeitraum Komfort, Eco, Schlafen oder Abwesend –
   dann gilt die Temperatur des Zimmers samt Wetter-Korrektur. „✏️ Manuell“ bleibt für eine feste
   Gradzahl. Der Import aus HA-Zeitplänen übernimmt den Modus, statt nach Grad zu fragen, und die

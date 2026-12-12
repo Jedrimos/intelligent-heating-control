@@ -94,6 +94,7 @@ class IHCPanel extends HTMLElement {
     }
     this._refreshTimer = setInterval(() => {
       if (!this._hass || this._modalOpen || this._userInteracting) return;
+      if (!this._upgradeAsked) this._maybeShowUpgradeAssistant();   // v3.0.0 update assistant
       const content = this.shadowRoot?.querySelector("#tab-content");
       // Always re-render if the content area is empty (recovery from blank screen)
       const isEmpty = content && content.childElementCount === 0;
@@ -241,6 +242,8 @@ class IHCPanel extends HTMLElement {
     if (this._i18nActive()) requestAnimationFrame(() => this._translateTree(shadow));
     this._updateActiveTab();
     this._renderTabContent();
+    // v3.0.0 – after an update from 2.x: show once what changes per room
+    setTimeout(() => this._maybeShowUpgradeAssistant(), 1200);
   }
 
   _updateActiveTab() {

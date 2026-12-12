@@ -3,7 +3,8 @@
  * IHC Frontend – Modals
  * Contains: _showAddRoomModal (Schnellstart), _showDiscoverRoomsModal, _showConfirmModal,
  *           _showModal, _closeModal, _cleanupEntityPickers,
- *           _bindEntityListAdders, _makeHaSchedRow, _bindHaSchedAdder, _collectHaScheduleRows
+ *           _bindEntityListAdders, _makeHaSchedRow, _bindHaSchedAdder, _collectHaScheduleRows,
+ *           _maybeShowUpgradeAssistant, _showUpgradeAssistant (v3.0.0)
  */
 
   // ── Zimmer hinzufügen – Schnellstart (v2.6) ────────────────────────────────
@@ -218,6 +219,170 @@
       root.innerHTML = "";
     }
     this._modalOpen = false;
+  }
+
+  // ── Update-Assistent (v3.0.0) ───────────────────────────────────────────
+  // After an update from 2.x: per room what it heated to before and what it heats to now
+  // (the curve no longer replaces the Wohlfühltemperatur). Opens once by itself for an
+  // admin; afterwards from Einstellungen → Sicherung. The numbers come from the backend
+  // (service upgrade_report), the "ab jetzt" column is recomputed here while typing.
+
+  async _maybeShowUpgradeAssistant() {
+    if (this._upgradeAsked || this._modalOpen || !this._hass) return;
+    const dem = this._stSuffix("sensor", "ihc_gesamtanforderung");
+    if (!dem) return;                       // not loaded yet - the refresh tick tries again
+    this._upgradeAsked = true;              // once per page load ("Später" = next visit)
+    if (dem.attributes?.upgrade_notice_pending !== true) return;
+    if (this._hass.user && this._hass.user.is_admin === false) return;   // can't save anyway
+    await this._showUpgradeAssistant();
+  }
+
+  async _showUpgradeAssistant(keep = {}) {
+    let rep;
+    try {
+      const res = await this._hass.callWS({
+        type: "call_service", domain: DOMAIN, service: "upgrade_report",
+        service_data: {}, return_response: true,
+      });
+      rep = res?.response;
+    } catch (e) {
+      this._toast("❌ Update-Bericht nicht verfügbar: " + (e.message || e));
+      return;
+    }
+    if (!rep || !rep.available) {
+      this._toast("ℹ️ Kein Update-Bericht – diese Installation wurde mit Version 3 eingerichtet.");
+      return;
+    }
+    const num = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v))) ? null : Number(v);
+    const f1 = v => num(v) === null ? "–" : `${Number(v).toFixed(1)} °C`;
+    const half = v => Math.round(v * 2) / 2;
+    const rooms = Array.isArray(rep.rooms) ? rep.rooms : [];
+    const outdoor = num(rep.outdoor);
+    const cold = num(rep.cold_outdoor) ?? -10;
+    const corr = { now: num(rep.correction_now) ?? 0, cold: num(rep.correction_cold) ?? 0 };
+    let when = keep.when || "now";
+    const MODE = { eco: "Eco", sleep: "Schlafen", away: "Abwesend" };
+
+    const rowsHtml = rooms.map(x => {
+      const id = ihcEsc(x.room_id);
+      const val = keep.values && keep.values[x.room_id] !== undefined ? keep.values[x.room_id] : x.comfort_temp;
+      const comfortCell = x.comfort_entity
+        ? `<span class="upg-entity">🔗 ${ihcEsc(x.comfort_entity)}</span>`
+        : `<input type="number" class="form-input upg-comfort" data-id="${id}" value="${ihcEsc(val)}"
+             step="0.5" min="15" max="30" inputmode="decimal">`;
+      return `<tr data-id="${id}">
+        <td class="upg-name">${ihcEsc(x.name)}</td>
+        <td>${comfortCell}</td>
+        <td class="upg-old"></td>
+        <td class="upg-new"></td>
+      </tr>`;
+    }).join("");
+
+    const between = rooms.filter(x => x.between);
+    const betweenHtml = between.length ? `
+      <div class="upg-box">
+        <strong>📅 Wochenplan spart jetzt:</strong> Zwischen den Zeiträumen gilt „Außerhalb der Heizzeiten“
+        statt Komfort. Heute bei den gespeicherten Werten:
+        <ul class="upg-list">${between.map(x => `<li>${ihcEsc(x.name)}: ${ihcEsc(MODE[x.between.mode] || "Eco")} ${ihcEsc(f1(x.between.new))} (bisher ${ihcEsc(f1(x.between.old))})</li>`).join("")}</ul>
+        Ändern lässt sich das im Zimmer unter 📅 Zeitplan („Außerhalb der Heizzeiten“).
+      </div>` : "";
+
+    this._showModal(`
+      <div class="modal-title">🎉 IHC ${ihcEsc(rep.version || "3.0.0")} – das ändert sich für dich</div>
+      <p class="modal-lead">Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.
+        Bis Version 2.8 bekam jedes Zimmer im Komfort denselben Wert aus der Raumtemperatur-Kurve –
+        egal, was im Zimmer eingestellt war. Die Kurve gibt jetzt nur noch die Wetter-Korrektur dazu
+        (bei 10 °C draußen: nichts).</p>
+      <div class="upg-switch" role="tablist">
+        <button class="upg-when" data-when="now">${outdoor === null ? "Heute" : `Heute (${ihcEsc(outdoor.toFixed(1))} °C draußen)`}</button>
+        <button class="upg-when" data-when="cold">Bei ${ihcEsc(cold.toFixed(0))} °C draußen</button>
+      </div>
+      <div class="upg-scroll">
+        <table class="upg-table">
+          <thead><tr><th>Zimmer</th><th>Wohlfühltemperatur</th><th>bisher</th><th>ab jetzt</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div class="form-hint">„bisher“ = Komfort bis Version 2.8, „ab jetzt“ = mit dieser Version. Die
+        Wohlfühltemperatur lässt sich hier direkt ändern – „ab jetzt“ rechnet mit.${outdoor === null ? ` <span>Gerade gibt es keine Außentemperatur – dann gilt genau die Wohlfühltemperatur, wie bisher.</span>` : ""}</div>
+      ${rep.curve_replaced ? `<div class="upg-box">📈 Deine Raumtemperatur-Kurve war noch die alte Standardkurve.
+        IHC nutzt jetzt die flache Kurve: bei −10 °C draußen +1 K auf die Wohlfühltemperatur.</div>` : ""}
+      ${rep.steep ? `<div class="upg-box warn">⚠️ <strong>Deine Kurve ist für 3.0 sehr steil:</strong> Bei ${ihcEsc(cold.toFixed(0))} °C draußen
+        bekommt jedes Zimmer ${ihcEsc((corr.cold >= 0 ? "+" : "") + corr.cold.toFixed(1))} K auf seine Wohlfühltemperatur. Üblich sind +0,5 bis +1,5 K.
+        <div><button class="btn btn-secondary" id="upg-flat">📉 Flache Kurve übernehmen</button></div></div>` : ""}
+      ${betweenHtml}
+      <div class="btn-row upg-actions">
+        <button class="btn btn-secondary" id="upg-like-before" title="Trägt pro Zimmer die Wohlfühltemperatur ein, mit der es heute so warm wird wie bisher">↩ Wie bisher eintragen</button>
+        <button class="btn btn-secondary modal-close-btn">Später</button>
+        <button class="btn btn-primary" id="upg-done">✓ Passt so</button>
+      </div>`);
+
+    const root = this.shadowRoot.querySelector("#modal-root");
+    const q = sel => root.querySelector(sel);
+    const inputs = () => [...root.querySelectorAll(".upg-comfort")];
+    const byId = Object.fromEntries(rooms.map(x => [String(x.room_id), x]));
+    const changed = () => inputs().filter(inp => {
+      const v = parseFloat(inp.value);
+      return Number.isFinite(v) && Math.abs(v - Number(byId[inp.dataset.id]?.comfort_temp)) >= 0.05;
+    });
+    const paint = () => {
+      root.querySelectorAll(".upg-when").forEach(b => b.classList.toggle("active", b.dataset.when === when));
+      root.querySelectorAll("tbody tr").forEach(tr => {
+        const x = byId[tr.dataset.id];
+        if (!x) return;
+        const oldV = num(when === "now" ? x.old_now : x.old_cold);
+        let newV = num(when === "now" ? x.new_now : x.new_cold);
+        const inp = tr.querySelector(".upg-comfort");
+        if (inp) {
+          const c = parseFloat(inp.value);
+          const ok = Number.isFinite(c) && c >= 15 && c <= 30;
+          inp.classList.toggle("invalid", !ok);
+          if (ok) newV = Math.min(num(x.max) ?? 30, Math.max(num(x.floor) ?? 5, c + corr[when])) + (num(x.offset) ?? 0);
+        }
+        tr.querySelector(".upg-old").textContent = f1(oldV);
+        const cell = tr.querySelector(".upg-new");
+        const d = (newV !== null && oldV !== null) ? Math.round((newV - oldV) * 10) / 10 : null;
+        const cls = d === null || Math.abs(d) < 0.25 ? "same" : (d < 0 ? "colder" : "warmer");
+        const dTxt = d === null || Math.abs(d) < 0.25 ? "gleich" : `${d > 0 ? "+" : ""}${d.toFixed(1)} K`;
+        cell.innerHTML = `${ihcEsc(f1(newV))}<span class="upg-diff ${ihcEsc(cls)}">${ihcEsc(dTxt)}</span>`;
+      });
+      const n = changed().length;
+      q("#upg-done").textContent = n ? `✓ Speichern (${n}) & fertig` : "✓ Passt so";
+    };
+    root.querySelectorAll(".upg-when").forEach(b => b.addEventListener("click", () => { when = b.dataset.when; paint(); }));
+    inputs().forEach(inp => inp.addEventListener("input", paint));
+    q("#upg-like-before").addEventListener("click", () => {
+      inputs().forEach(inp => {
+        const v = num(byId[inp.dataset.id]?.comfort_like_before);
+        if (v !== null) inp.value = Math.min(30, Math.max(15, half(v))).toFixed(1);
+      });
+      paint();
+      this._toast("↩ Eingetragen – so heizen die Zimmer heute wie bisher. Noch nicht gespeichert.");
+    });
+    q("#upg-flat")?.addEventListener("click", async () => {
+      const anchor = num(rep.curve_anchor) ?? 20.5;
+      const points = CURVE_FLAT_K.map(([o, d]) => ({ outdoor_temp: o, target_temp: Math.round((anchor + d) * 10) / 10 }));
+      if (!(await this._callService("update_global_settings", { heating_curve: { points } }))) return;
+      this._toast("✓ Flache Kurve gespeichert");
+      const values = Object.fromEntries(inputs().map(inp => [inp.dataset.id, inp.value]));
+      this._showUpgradeAssistant({ when, values });   // fresh numbers for the new curve
+    });
+    q("#upg-done").addEventListener("click", async () => {
+      const bad = inputs().filter(inp => inp.classList.contains("invalid"));
+      if (bad.length) { this._toast("⚠️ Bitte die rot markierten Werte prüfen (15–30 °C)"); return; }
+      const btn = q("#upg-done");
+      btn.disabled = true;
+      let ok = true;
+      for (const inp of changed()) {
+        ok = (await this._callService("update_room", { id: inp.dataset.id, comfort_temp: parseFloat(inp.value) })) && ok;
+      }
+      if (!ok) { btn.disabled = false; return; }
+      if (rep.pending) await this._callService("dismiss_upgrade_notice", {});
+      this._closeModal();
+      this._toast("✓ Fertig – der Assistent bleibt unter Einstellungen → Sicherung erreichbar");
+      this._renderTabContent();
+    });
+    paint();
   }
 
   // ── Schedule conditions / plan variants (v3.0.0) ───────────────────────
