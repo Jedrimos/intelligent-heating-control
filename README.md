@@ -56,6 +56,7 @@ Komforttemperatur, jeweils mit einstellbarer Obergrenze. Zusätzlich lernt IHC p
 | 💬 **Frag deine Heizung** | „Warum ist es im Bad kalt?“, „Wann ist das Wohnzimmer warm?“, „Wie viel habe ich heute verbraucht?“ – IHC antwortet aus seinen eigenen Daten, ohne KI und ohne Internet; auch per Sprachassistent |
 | ♨️ **Vor- und Rücklauf messen** | Zwei Anlegefühler am Heizkörper: IHC misst die Spreizung, gleicht die Zimmer danach ab (wer bekommt zu wenig Heizwasser?), rechnet die Wärmeabgabe aus echten Wassertemperaturen und warnt bei zu heißem Rücklauf (Brennwert) oder zu großer Spreizung (Wärmepumpe) |
 | 💶 **Vorausschauend nach Strompreis** | Mit Tibber/Nordpool-Stundenpreisen heizt IHC vor teuren Stunden gerade so weit vor, wie jedes Zimmer laut gelerntem Modell durchhält; §14a-Dimmung des Netzbetreibers senkt automatisch ab |
+| 🌡️ **Vorlauf nach Bedarf** (Beta) | Kessel oder Wärmepumpe mit einstellbarem Vorlauf (OpenTherm, EMS-ESP, ebusd …): das Zimmer, das das wärmste Wasser braucht, bestimmt den Vorlauf – so warm wie nötig, so kühl wie möglich |
 | 📱 **Hinweise aufs Handy** | Push über die HA-App mit Knöpfen (in 30 min erinnern, 1 h heizen, zurück auf Auto), Ruhezeit |
 | ⚠️ **Sicherheitsmodus** | Eingefrorene oder ausgefallene Raumthermometer werden erkannt, das Thermostat übernimmt |
 | 🧩 **Für Einsteiger & Bastler** | Zimmer werden automatisch aus HA-Bereichen erkannt; einfache Ansicht mit dem Nötigsten, Expertenansicht mit allem. Ohne Außensensor → Wettervorhersage, ohne Fensterkontakt → Temperatursturz-Erkennung |

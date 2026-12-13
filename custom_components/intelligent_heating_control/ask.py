@@ -644,6 +644,26 @@ def _savings(house: dict, de: bool) -> list:
     return lines
 
 
+def _flow_line(rooms: list, house: dict, de: bool) -> Optional[str]:
+    """v3.0.0 (Beta) – demand-driven flow temperature, if IHC sets it."""
+    fc = house.get("flow_control") or {}
+    if not fc.get("enabled"):
+        return None
+    flow = fc.get("flow") if fc.get("flow") is not None else fc.get("target")
+    if fc.get("status") == "active" and flow is not None:
+        who = fc.get("leader_name") or ""
+        if de:
+            return f"Vorlauf {flow:.0f} °C – {who} braucht das wärmste Wasser." if who else f"Vorlauf {flow:.0f} °C."
+        return f"Flow temperature {flow:.0f} °C – {who} needs the warmest water." if who else f"Flow temperature {flow:.0f} °C."
+    if fc.get("status") == "idle":
+        return ("Vorlauf auf der Untergrenze – kein Zimmer braucht Wärme." if de
+                else "Flow temperature at its minimum – no room needs heat.")
+    if fc.get("status") == "unavailable":
+        return ("Die Vorlauf-Entität ist nicht erreichbar." if de
+                else "The flow temperature entity is unavailable.")
+    return None
+
+
 def _status(rooms: list, house: dict, de: bool, now: Optional[datetime] = None) -> list:
     lines = []
     out = house.get("outdoor_temp")
@@ -661,6 +681,9 @@ def _status(rooms: list, house: dict, de: bool, now: Optional[datetime] = None) 
     if house.get("guest_mode_active"):
         lines.append("Gäste-Modus ist an." if de else "Guest mode is on.")
     lines += _price_lines(rooms, house, now or datetime.now(), de)
+    flow = _flow_line(rooms, house, de)
+    if flow:
+        lines.append(flow)
     heating = [r.get("name") for r in rooms if r.get("heating")]
     if heating:
         lines.append(("Es heizen: " if de else "Heating: ") + ", ".join(heating) + ".")

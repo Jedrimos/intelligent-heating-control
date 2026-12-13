@@ -25,7 +25,7 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 `tests_ha/test_curve.py`, `tests_ha/test_push.py`, `tests_ha/test_heat_check.py`,
 `tests_ha/test_floor_heating.py`, `tests_ha/test_ask.py`, `tests_ha/test_radiator_sensors.py`, `tests/test_schedule_variants.py`,
 `tests/test_heat_load.py`, `tests/test_floor_heating.py`, `tests/test_ask.py`, `tests/test_radiator_sensors.py`, `tests/test_price_planner.py`,
-`tests_ha/test_price_preheat.py`).
+`tests_ha/test_price_preheat.py`, `tests/test_flow_control.py`, `tests_ha/test_flow_control.py`).
 
 ### ⚠️ Bitte nach dem Update prüfen
 - **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
@@ -154,6 +154,15 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 - **§14a-Dimmung:** Ein Dimmsignal des Netzbetreibers (Steuerbox → `binary_sensor`/`input_boolean`)
   senkt alle Zimmer um 1 °C (einstellbar) und unterbindet Vorheizen und Billig-Stunden-Zuschlag,
   solange gedimmt wird. Zusammen mit dem Lastabwurf gilt die größere Absenkung.
+- **Vorlauftemperatur nach Bedarf (Beta):** Für Kessel und Wärmepumpen, deren Vorlauf sich in
+  Home Assistant einstellen lässt (OpenTherm Gateway, EMS-ESP, ebusd, Wärmepumpen-Integrationen).
+  Das Zimmer, das das wärmste Wasser braucht, bestimmt den Vorlauf: mit gelerntem Zimmer-Modell
+  genau so warm, dass der Heizkörper das Zimmer hält (und bis 1 K/h aufheizt), sonst nach der
+  Heizkurve des Wärmeerzeugers. Dazu eine Korrektur über die Ventile (ganz offen und zu kalt →
+  wärmer, alle kaum offen → kühler). Ziel ist ein `number`/`input_number` (Vorlauf-Sollwert in °C
+  oder Verschiebung der Heizkurve in K) oder ein `script`. Unter-/Obergrenze, höchstens alle
+  10 Minuten und erst ab 1 K Änderung; ohne Außentemperatur oder beim Ausschalten bekommt der
+  Wärmeerzeuger seine eigene Kurve zurück. Standard aus (Einstellungen → Technik).
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &

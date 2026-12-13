@@ -1176,7 +1176,7 @@
 
       <!-- ══ Technik ══════════════════════════════════════════════════ -->
       <section class="set-section" id="sec-tech">
-        <div class="set-section-head"><h2>🔧 Technik</h2><p>Für Bastler: Ventilpflege, Kessel-Relais, Durchfluss, Gruppen und Statistik.</p></div>
+        <div class="set-section-head"><h2>🔧 Technik</h2><p>Für Bastler: Ventilpflege, Kessel-Relais, Vorlauf, Durchfluss, Gruppen und Statistik.</p></div>
 
         <details class="ihc-card set-card expert-only" id="card-valves" ${a.limescale_protection_enabled ? "open" : ""}>
           <summary><div class="set-sum"><span class="ihc-card-title">🔩 Ventile &amp; Wartung
@@ -1264,6 +1264,83 @@
               </div>
             </div>
             <div class="btn-row"><button class="btn btn-primary card-save" id="save-boiler-settings">💾 Speichern</button></div>
+          </div>
+        </details>
+
+        <details class="ihc-card set-card expert-only" id="card-flowctl" ${a.flow_control_enabled ? "open" : ""}>
+          <summary><div class="set-sum"><span class="ihc-card-title">🌡️ Vorlauftemperatur nach Bedarf (Beta)
+              ${a.flow_control_enabled && a.flow_control_entity ? activeBadge("Aktiv") : ""}
+            </span><span class="ihc-card-sub">Das Zimmer, das am meisten Wärme braucht, bestimmt den Vorlauf – so warm wie nötig, so kühl wie möglich.</span></div></summary>
+          <div class="ihc-card-body">
+            <div class="info-box">
+              Für Kessel und Wärmepumpen, deren Vorlauf sich in Home Assistant einstellen lässt (OpenTherm Gateway,
+              EMS-ESP, ebusd, Wärmepumpen-Integrationen). IHC rechnet für jedes heizende Zimmer aus, wie warm das
+              Wasser sein muss – mit dem gelernten Zimmer-Modell, sonst nach der Heizkurve des Wärmeerzeugers – und
+              korrigiert nach den Ventilstellungen: Ventil ganz offen und Zimmer zu kalt → wärmer, alle Ventile kaum
+              offen → kühler. Schaltest du es aus, bekommt der Wärmeerzeuger seine eigene Kurve zurück.
+              Beta: bitte Rückmeldung über die Issue-Vorlage „🧪 Beta-Rückmeldung“.
+            </div>
+            ${(() => {
+              const fc = g.flow_control;
+              if (!a.flow_control_enabled || !fc) return "";
+              const unit = fc.mode === "offset" ? "K" : "°C";
+              const num = v => Number.isInteger(Number(v)) ? String(Number(v)) : Number(v).toFixed(1);
+              const sent = fc.sent == null ? "–" : `${fc.mode === "offset" && fc.sent > 0 ? "+" : ""}${num(fc.sent)} ${unit}`;
+              const names = Object.fromEntries(Object.values(this._getRoomData()).map(r => [r.room_id, r.name]));
+              const basis = { model: "gelernt", curve: "nach Heizkurve", floor: "Fußbodenheizung" }[fc.basis] || "";
+              const perRoom = Object.entries(fc.rooms || {}).sort((x, y) => y[1] - x[1])
+                .map(([rid, v]) => `<span class="trv-chip" style="background:var(--secondary-background-color,#f0f0f0);font-size:12px"><span>${ihcEsc(names[rid] || rid)}</span> <span>${ihcEsc(Number(v).toFixed(0))} °C</span></span>`).join(" ");
+              let line;
+              if (fc.status === "active") {
+                line = `<div style="font-size:13px"><span>Jetzt:</span> <strong>${ihcEsc(Number(fc.flow ?? fc.target).toFixed(0))} °C</strong> · <strong>${ihcEsc(fc.leader_name || "")}</strong> <span>bestimmt den Vorlauf</span>${basis ? ` <span class="form-hint">(<span>${ihcEsc(basis)}</span>)</span>` : ""}</div>`;
+              } else if (fc.status === "idle") {
+                line = `<div style="font-size:13px"><span>Kein Zimmer heizt – Vorlauf auf der Untergrenze.</span></div>`;
+              } else if (fc.status === "fallback") {
+                line = `<div style="font-size:13px"><span>Keine Außentemperatur – der Wärmeerzeuger nutzt seine eigene Kurve.</span></div>`;
+              } else if (fc.status === "unavailable") {
+                line = `<div style="font-size:13px;color:var(--warning-color,#e67e22)"><span>⚠️ Ziel-Entität nicht erreichbar.</span></div>`;
+              } else {
+                line = `<div style="font-size:13px"><span>Startet nach der Gnadenfrist.</span></div>`;
+              }
+              return `<div class="settings-item" style="grid-column:1/-1;margin-bottom:8px">
+                <label>Status</label>
+                ${line}
+                <div class="form-hint"><span>Gesendet:</span> <span>${ihcEsc(sent)}</span> · <span>Heizkurve jetzt:</span> <span>${ihcEsc(Number(fc.curve).toFixed(0))} °C</span> · <span>Ventil-Korrektur:</span> <span>${ihcEsc((fc.trim > 0 ? "+" : "") + num(fc.trim || 0))} K</span></div>
+                ${perRoom ? `<div class="trv-chips" style="margin-top:6px">${perRoom}</div>` : ""}
+              </div>`;
+            })()}
+            <div class="settings-grid">
+              <div class="settings-item" style="grid-column:1/-1">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                  <input type="checkbox" id="flow-control-enabled" ${a.flow_control_enabled ? "checked" : ""}>
+                  Vorlauf nach Bedarf regeln
+                </label>
+              </div>
+              <div class="settings-item" style="grid-column:1/-1">
+                <label>Ziel-Entität</label>
+                <input type="text" class="form-input" id="flow-control-entity" value="${ihcEsc(a.flow_control_entity || "")}"
+                  placeholder="number.boiler_vorlauf_soll" data-ep-domains="number,input_number,script" autocomplete="off">
+                <span class="form-hint">Ein Skript bekommt die Variablen flow_temperature (°C), value und mode.</span>
+              </div>
+              <div class="settings-item">
+                <label>Art des Werts</label>
+                <select class="form-select" id="flow-control-mode">
+                  <option value="setpoint" ${a.flow_control_mode !== "offset" ? "selected" : ""}>Vorlauf-Sollwert (°C)</option>
+                  <option value="offset" ${a.flow_control_mode === "offset" ? "selected" : ""}>Verschiebung der Heizkurve (K)</option>
+                </select>
+                <span class="form-hint">Bei „Verschiebung“ rechnet IHC mit dem Auslegungs-Vorlauf aus „Meine Heizung“ – der sollte zur Heizkurve des Wärmeerzeugers passen.</span>
+              </div>
+              <div class="settings-item">
+                <label>Untergrenze (°C)</label>
+                <input type="number" class="form-input" id="flow-control-min" min="15" max="60" step="1" value="${ihcEsc(a.flow_control_min ?? 25)}">
+              </div>
+              <div class="settings-item">
+                <label>Obergrenze (°C)</label>
+                <input type="number" class="form-input" id="flow-control-max" min="0" max="90" step="1" value="${ihcEsc(a.flow_control_max ?? 0)}">
+                <span class="form-hint">0 = Auslegungs-Vorlauf der Heizung.</span>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn btn-primary card-save" id="save-flow-control">💾 Speichern</button></div>
           </div>
         </details>
 
@@ -1820,6 +1897,25 @@
         boiler_min_off_seconds: minOff,
       });
       this._settingsSaved(btn, ok, "✓ Kessel-Relais gespeichert");
+    });
+
+    on("#save-flow-control", async btn => {
+      const f = form();
+      const lo = f.n("#flow-control-min"), hi = f.n("#flow-control-max");
+      if (!f.ok()) return;
+      if (hi > 0 && hi < lo) {
+        q("#flow-control-max")?.classList.add("invalid");
+        this._toast("⚠️ Die Obergrenze muss über der Untergrenze liegen");
+        return;
+      }
+      const ok = await this._callService("update_global_settings", {
+        flow_control_enabled: chk("#flow-control-enabled"),
+        flow_control_entity: txt("#flow-control-entity"),
+        flow_control_mode: q("#flow-control-mode")?.value || "setpoint",
+        flow_control_min: lo,
+        flow_control_max: hi,
+      });
+      this._settingsSaved(btn, ok, "✓ Vorlauf nach Bedarf gespeichert");
     });
 
     on("#save-min-flow", async btn => {

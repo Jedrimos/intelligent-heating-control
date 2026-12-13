@@ -39,6 +39,7 @@ from . import push as push_mod
 from . import ask as ask_mod
 from . import radiator_sensors as radiator_sensors_mod
 from . import price_planner as price_planner_mod
+from . import flow_control as flow_control_mod
 
 # v3.0.0 – rooms that never pre-heat for an expensive stretch: fixed targets, set-back
 # rooms (storing heat there defeats the set-back) and hand-set values
@@ -669,6 +670,11 @@ class IHCCoordinator(
         # min-on/off-time protection in energy_manager.py's _update_boiler_relay().
         self._boiler_state: Optional[bool] = None
         self._boiler_last_change: Optional[datetime] = None
+        # v3.0.0 (Beta) – demand-driven flow temperature (energy_manager._update_flow_control):
+        # sent = last value written (°C or K), flow = its absolute flow, trim = valve feedback (K)
+        self._flow_ctrl: Dict[str, Any] = {"sent": None, "flow": None, "sent_at": None,
+                                           "trim": 0.0, "trim_at": None, "heating": False}
+        self._flow_ctrl_info: Optional[dict] = None
 
         # v1.8 – Holiday calendar: cached per-cycle flags (set in _async_update_data)
         self._holiday_active: bool = False
@@ -869,6 +875,14 @@ class IHCCoordinator(
                 self._boiler_last_change = datetime.fromisoformat(boiler_change_str)
             except (ValueError, TypeError):
                 self._boiler_last_change = None
+        fc_saved = data.get("flow_control")
+        if isinstance(fc_saved, dict):
+            for key in ("sent", "flow", "trim"):
+                val = flow_control_mod.finite(fc_saved.get(key))
+                if val is not None:
+                    self._flow_ctrl[key] = val
+            self._flow_ctrl["mode"] = fc_saved.get("mode")
+            self._flow_ctrl["entity"] = fc_saved.get("entity")
         self._summer_mode_auto_active = (
             self.get_summer_mode_rolling_avg() is not None
             and bool(data.get("summer_mode_auto_active", False))
@@ -977,6 +991,7 @@ class IHCCoordinator(
             "cumulative_degree_days": self._cumulative_degree_days,
             "boiler_state": self._boiler_state,
             "boiler_last_change": self._boiler_last_change.isoformat() if self._boiler_last_change else None,
+            "flow_control": {k: self._flow_ctrl.get(k) for k in ("sent", "flow", "trim", "mode", "entity")},
             "summer_mode_auto_active": self._summer_mode_auto_active,
         }
 
@@ -3362,6 +3377,10 @@ class IHCCoordinator(
             any_room_heating = any(self._trv_room_is_heating(rd) for rd in room_data.values())
 
         self._update_boiler_relay(any_room_heating)
+        try:
+            self._update_flow_control(room_data, ctx.get("outdoor_temp"), any_room_heating, startup_grace_active)
+        except Exception:
+            self._log_problem_once("flow_control", "IHC: flow temperature control failed")
 
         # v1.8 – Peak Shaving: stagger room demand during the first N minutes after
         # heating starts (trigger: any room just went from idle to demanding heat).
@@ -3841,7 +3860,7 @@ class IHCCoordinator(
         house = {k: data.get(k) for k in (
             "outdoor_temp", "system_mode", "summer_mode", "heating_period_active", "startup_grace_active",
             "guest_mode_active", "energy_today_kwh", "energy_yesterday_kwh", "heating_runtime_today",
-            "meter_today_kwh", "savings", "grid_dimming_active", "price_plan")}
+            "meter_today_kwh", "savings", "grid_dimming_active", "price_plan", "flow_control")}
         house["price"] = self._savings_price()
         room_id = None
         if room:
@@ -4428,6 +4447,7 @@ class IHCCoordinator(
             "load_shed_active": self._load_shed_active,
             "grid_dimming_active": self._grid_dimmed,
             "price_plan": self._price_plan_summary(room_data),
+            "flow_control": self._flow_ctrl_info,
             "outdoor_running_mean": self.get_outdoor_running_mean(),
             "energy_calibration_factor": self._energy_calibration_factor,
             "meter_today_kwh": self._meter_today_kwh(),

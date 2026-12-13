@@ -42,6 +42,7 @@ auf dem Tisch liegen.
 - Vor-/Rücklauffühler am Heizkörper: gemessene Spreizung für Abgleich, Wärmeabgabe und
   Heizkörper-Check, Hinweise zu Rücklauf (Brennwert) und Spreizung (Wärmepumpe) (Punkt 4 aus Teil 2).
 - Vorausschauendes Heizen nach Strompreis und §14a-Dimmung (Punkt 3 aus Teil 2).
+- Vorlauftemperatur nach Bedarf, Beta (Punkt 2 aus Teil 2).
 
 Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
 Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
@@ -63,9 +64,12 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 1. ✅ **Heizlast- und Heizkörper-Check** (nur Hinweise, umgesetzt in Teil 1: `heat_load.py`,
    Tab „Analyse“, Dienst `heat_check_report` mit Markdown-Bericht). Mit Anlegefühlern (Punkt 4)
    rechnet er mit den gemessenen Wassertemperaturen. Offen: PDF statt Markdown.
-2. **Bedarfsgeführte Vorlauftemperatur** über OpenTherm Gateway, EMS-ESP, ebusd oder
+2. ✅ **Bedarfsgeführte Vorlauftemperatur** über OpenTherm Gateway, EMS-ESP, ebusd oder
    Wärmepumpen-Integrationen: das am meisten fordernde Zimmer bestimmt den Vorlauf, mit festen
-   Ober-/Untergrenzen und Rückfall auf die Kesselkurve.
+   Ober-/Untergrenzen und Rückfall auf die Kesselkurve (umgesetzt in Teil 1 als Beta:
+   `flow_control.py`, Ziel `number`/`input_number`/`script`, Sollwert oder Kurvenverschiebung,
+   Ventil-Korrektur). Offen: Rückmeldungen echter Anlagen, OpenTherm-Dienste direkt
+   (`opentherm_gw.set_control_setpoint`), Vorlauf je Heizkreis (Mischer).
 3. ✅ **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells
    (umgesetzt in Teil 1: `price_planner.py`): Vorheizen vor teuren Phasen, so weit wie das Zimmer
    laut Modell durchhält, Preise von heute und morgen; §14a-Dimmsignal senkt ab und sperrt

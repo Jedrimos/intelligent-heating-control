@@ -547,7 +547,9 @@
               ? `🔺 <strong>${this._esc(r.name)}</strong>: bekommt zu wenig Heizwasser – Voreinstellung am Ventilunterteil höher stellen.${r.hydraulic_basis === "measured" ? " <span>(gemessen)</span>" : ""}`
               : `🔻 <strong>${this._esc(r.name)}</strong>: bekommt mehr als nötig – Voreinstellung am Ventilunterteil kleiner stellen.${r.hydraulic_basis === "measured" ? " <span>(gemessen)</span>" : ""}`}</div>`).join("")
             : `<div style="font-size:13px">✓ Die Zimmer werden gleichmäßig versorgt.</div>`}
-          <div style="font-size:13px;margin-top:8px">${fr
+          <div style="font-size:13px;margin-top:8px">${g.flow_control && g.flow_control.enabled
+            ? `🌡️ <span>IHC regelt die Vorlauftemperatur selbst (Beta) – Einstellungen → Technik.</span>`
+            : fr
             ? (fr.direction === "down"
               ? `🌡️ <strong>Vorlauftemperatur senken:</strong> Alle Zimmer werden mit halb offenen Ventilen warm – die Heizkurve am ${ihcEsc(sysName)} kann etwa <strong>${ihcEsc(fr.kelvin)} K</strong> tiefer. Spart Energie${g.heating_system === "heatpump" ? " (bei Wärmepumpen besonders viel)" : ""}.`
               : `🌡️ <strong>Vorlauftemperatur zu niedrig:</strong> Mehrere Zimmer bleiben trotz voll offener Ventile kalt – die Heizkurve am ${ihcEsc(sysName)} etwa <strong>${ihcEsc(fr.kelvin)} K</strong> anheben.`)

@@ -1518,6 +1518,19 @@ sonst 2 h vorher), max. `CONF_PRICE_PREHEAT_MAX_K`, halbe Grad. `rdata["price_pr
 `price_plan` (Haus, Sensor-Attribut), §14a: `_grid_dimmed` aus `_update_load_shedding()`
 (`price_planner.is_dimmed`). Panel: Karte Strompreis (Schalter, Höchstwert, nächste Phase),
 Lastabwurf-Karte (§14a), Dashboard-Hinweise, Zimmer-Chip; `ask._price_lines()`.
+**Vorlauftemperatur nach Bedarf (3.0.0, Beta):** `flow_control.py` (HA-frei, unit-getestet) – NICHT
+die in 2.0.0 entfernte Vorlauf-PID, sondern ein zusätzliches Ausgangssignal wie das Kessel-Relais.
+`energy_manager._update_flow_control()` läuft in Phase 5 direkt nach `_update_boiler_relay()`:
+pro heizendem Zimmer `room_flow()` (RC-Modell: nötiger Leistungsfaktor
+`factor·(a·(T−außen)+Aufheizrate)/b / HEADROOM`, per EN 442 nach Vorlauf aufgelöst; ohne Modell
+`curve_flow()` = Kesselkurve aus `design_flow` + (Soll − 20); FBH mind. 35 °C), Maximum +
+`trim_step()` (Ventil-Korrektur ±1 K je 10 min, klingt ab), Grenzen, `to_command()` (Sollwert oder
+Abstand zur Kurve, Schritt/Grenzen der Entität), `should_send()` (≥ 1 K, ≥ 10 min, außer ein Zimmer
+fängt an). Zustand `_flow_ctrl` (persistiert: sent/flow/trim/mode/entity), Anzeige
+`_flow_ctrl_info` → Sensor-Attribut `flow_control`. Aus/keine Außentemperatur:
+`fallback_command()` (Offset 0 bzw. Kurvenwert). Solange aktiv, nimmt `_current_flow_return()` den
+gesendeten Vorlauf statt der Kurve (RC-Modell/Verbrauch). Panel: Karte „Vorlauftemperatur nach
+Bedarf“ (Technik), Hinweis im Abgleich (Analyse), `ask._flow_line()`.
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
 mit `context=self._ihc_context()` (trv_controller) – **neue climate-Aufrufe immer mit diesem
 Context**, sonst hält IHC das Echo für eine Bedienung von Hand. `_setup_trv_listeners()` zählt

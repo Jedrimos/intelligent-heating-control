@@ -734,6 +734,18 @@ DEFAULT_PRICE_PREHEAT_MAX_K: Final = 1.5
 CONF_GRID_DIMMING_ENTITY: Final = "grid_dimming_entity"     # on = Netzbetreiber dimmt (§14a)
 CONF_GRID_DIMMING_OFFSET: Final = "grid_dimming_offset"
 DEFAULT_GRID_DIMMING_OFFSET: Final = 1.0
+# v3.0.0 (Beta) – Vorlauftemperatur nach Bedarf (flow_control.py): das Zimmer, das das wärmste
+# Wasser braucht, bestimmt den Vorlauf. Ziel: number/input_number (Sollwert °C oder
+# Verschiebung der Kesselkurve in K) oder script (bekommt beides als Variablen).
+CONF_FLOW_CONTROL_ENABLED: Final = "flow_control_enabled"
+DEFAULT_FLOW_CONTROL_ENABLED: Final = False
+CONF_FLOW_CONTROL_ENTITY: Final = "flow_control_entity"
+CONF_FLOW_CONTROL_MODE: Final = "flow_control_mode"         # setpoint | offset
+DEFAULT_FLOW_CONTROL_MODE: Final = "setpoint"
+CONF_FLOW_CONTROL_MIN: Final = "flow_control_min"           # °C
+DEFAULT_FLOW_CONTROL_MIN: Final = 25.0
+CONF_FLOW_CONTROL_MAX: Final = "flow_control_max"           # °C, 0 = Auslegungs-Vorlauf
+DEFAULT_FLOW_CONTROL_MAX: Final = 0.0
 CONF_WEEKLY_REPORT_ENABLED: Final = "weekly_report_enabled"
 DEFAULT_WEEKLY_REPORT_ENABLED: Final = False
 EVENT_WEEKLY_REPORT: Final = "intelligent_heating_control_weekly_report"

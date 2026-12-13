@@ -793,7 +793,7 @@ EXACT.update({
         "Uses the weather forecast (Basics → Outdoor temperature & weather). Safety override, overrides the normal solar logic.",
     "Elektrische Heizung: kurz zurücknehmen, wenn die Hausleistung zu hoch ist.": "Electric heating: back off briefly when the house power is too high.",
     "Zimmer nacheinander statt alle gleichzeitig hochfahren.": "Warm up rooms one after another instead of all at once.",
-    "Für Bastler: Ventilpflege, Kessel-Relais, Durchfluss, Gruppen und Statistik.": "For tinkerers: valve care, boiler relay, minimum flow, groups and statistics.",
+    "Für Bastler: Ventilpflege, Kessel-Relais, Vorlauf, Durchfluss, Gruppen und Statistik.": "For tinkerers: valve care, boiler relay, flow temperature, minimum flow, groups and statistics.",
     "Ventile & Wartung": "Valves & maintenance", "Kalkschutz, klemmende Ventile, Neustart und Aufheiz-Überwachung.": "Limescale protection, stuck valves, restart and warm-up monitoring.",
     "Uhrzeit": "Time",
     "Meldet sich, wenn ein Zimmer weit länger als seine gelernte Aufheizzeit heizt, ohne tatsächlich wärmer zu werden (Luft im System, Kessel feuert nicht, Tür zu).":
@@ -1020,6 +1020,37 @@ EXACT.update({
     'Dimmsignal (an = gedimmt)': 'Dimming signal (on = dimmed)',
     'Absenkung beim Dimmen (°C)': 'Reduction while dimmed (°C)',
     'Vor einer teuren Phase etwas vorheizen': 'Pre-heat a little before an expensive stretch',
+})
+
+EXACT.update({
+    'Vorlauftemperatur nach Bedarf (Beta)': 'Demand-driven flow temperature (beta)',
+    'Das Zimmer, das am meisten Wärme braucht, bestimmt den Vorlauf – so warm wie nötig, so kühl wie möglich.': 'The room that needs the most heat sets the flow temperature – as warm as needed, as cool as possible.',
+    'Für Kessel und Wärmepumpen, deren Vorlauf sich in Home Assistant einstellen lässt (OpenTherm Gateway, EMS-ESP, ebusd, Wärmepumpen-Integrationen). IHC rechnet für jedes heizende Zimmer aus, wie warm das Wasser sein muss – mit dem gelernten Zimmer-Modell, sonst nach der Heizkurve des Wärmeerzeugers – und korrigiert nach den Ventilstellungen: Ventil ganz offen und Zimmer zu kalt → wärmer, alle Ventile kaum offen → kühler. Schaltest du es aus, bekommt der Wärmeerzeuger seine eigene Kurve zurück. Beta: bitte Rückmeldung über die Issue-Vorlage „🧪 Beta-Rückmeldung“.': "For boilers and heat pumps whose flow temperature can be set in Home Assistant (OpenTherm Gateway, EMS-ESP, ebusd, heat-pump integrations). For every heating room IHC works out how warm the water has to be – with the learned room model, otherwise from the heat source's heating curve – and corrects by the valve positions: valve wide open and room too cold → warmer, all valves barely open → cooler. Switch it off and the heat source gets its own curve back. Beta: please report back via the issue template “🧪 Beta feedback”.",
+    'Jetzt:': 'Now:',
+    'bestimmt den Vorlauf': 'sets the flow temperature',
+    'gelernt': 'learned',
+    'nach Heizkurve': 'from the heating curve',
+    'Fußbodenheizung': 'Underfloor heating',
+    'Kein Zimmer heizt – Vorlauf auf der Untergrenze.': 'No room is heating – flow temperature at its minimum.',
+    'Keine Außentemperatur – der Wärmeerzeuger nutzt seine eigene Kurve.': 'No outdoor temperature – the heat source uses its own curve.',
+    '⚠️ Ziel-Entität nicht erreichbar.': '⚠️ Target entity unavailable.',
+    'Startet nach der Gnadenfrist.': 'Starts after the grace period.',
+    'Gesendet:': 'Sent:',
+    'Heizkurve jetzt:': 'Heating curve now:',
+    'Ventil-Korrektur:': 'Valve correction:',
+    'Vorlauf nach Bedarf regeln': 'Control the flow temperature by demand',
+    'Ziel-Entität': 'Target entity',
+    'Ein Skript bekommt die Variablen flow_temperature (°C), value und mode.': 'A script receives the variables flow_temperature (°C), value and mode.',
+    'Art des Werts': 'Kind of value',
+    'Vorlauf-Sollwert (°C)': 'Flow set point (°C)',
+    'Verschiebung der Heizkurve (K)': 'Heating curve shift (K)',
+    'Bei „Verschiebung“ rechnet IHC mit dem Auslegungs-Vorlauf aus „Meine Heizung“ – der sollte zur Heizkurve des Wärmeerzeugers passen.': "With “shift”, IHC calculates with the design flow temperature from “My heating” – it should match the heat source's heating curve.",
+    'Untergrenze (°C)': 'Minimum (°C)',
+    'Obergrenze (°C)': 'Maximum (°C)',
+    '0 = Auslegungs-Vorlauf der Heizung.': '0 = design flow temperature of the heating.',
+    'IHC regelt die Vorlauftemperatur selbst (Beta) – Einstellungen → Technik.': 'IHC sets the flow temperature itself (beta) – Settings → Technical.',
+    '✓ Vorlauf nach Bedarf gespeichert': '✓ Demand-driven flow saved',
+    '⚠️ Die Obergrenze muss über der Untergrenze liegen': '⚠️ The maximum must be above the minimum',
 })
 
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.

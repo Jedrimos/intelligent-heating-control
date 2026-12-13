@@ -262,3 +262,16 @@ def test_price_plan_and_dimming_sentences():
             "target_base": 21.0, "target_adjustments": [{"key": "price_preheat", "delta": 1.5}]}
     text = ask.answer("Warum ist es im Wohnzimmer so warm?", [room], {}, "de", now)["answer"]
     assert "Vorheizen vor teurem Strom" in text and "Ab 17:00 wird Strom teuer" in text
+
+
+def test_flow_control_sentence():
+    house = {"flow_control": {"enabled": True, "status": "active", "flow": 46.0, "leader_name": "Bad"}}
+    assert ask._flow_line([], house, True) == "Vorlauf 46 °C – Bad braucht das wärmste Wasser."
+    assert ask._flow_line([], house, False) == "Flow temperature 46 °C – Bad needs the warmest water."
+    house["flow_control"].update(status="idle")
+    assert "Untergrenze" in ask._flow_line([], house, True)
+    assert ask._flow_line([], {"flow_control": {"enabled": False}}, True) is None
+    assert ask._flow_line([], {}, True) is None
+    house["flow_control"].update(status="active")
+    text = ask.answer("Wie ist der Stand?", [], house, "de")["answer"]
+    assert "Vorlauf 46 °C" in text

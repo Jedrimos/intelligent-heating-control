@@ -50,6 +50,15 @@ from .const import (
     CONF_GRID_DIMMING_ENTITY,
     CONF_GRID_DIMMING_OFFSET,
     DEFAULT_GRID_DIMMING_OFFSET,
+    CONF_FLOW_CONTROL_ENABLED,
+    DEFAULT_FLOW_CONTROL_ENABLED,
+    CONF_FLOW_CONTROL_ENTITY,
+    CONF_FLOW_CONTROL_MODE,
+    DEFAULT_FLOW_CONTROL_MODE,
+    CONF_FLOW_CONTROL_MIN,
+    DEFAULT_FLOW_CONTROL_MIN,
+    CONF_FLOW_CONTROL_MAX,
+    DEFAULT_FLOW_CONTROL_MAX,
     CONF_WEEKLY_REPORT_ENABLED,
     DEFAULT_WEEKLY_REPORT_ENABLED,
     CONF_WINDOW_TILT_MODE,
@@ -401,7 +410,8 @@ _LOGGER = logging.getLogger(__name__)
 
 
 _ENTITY_KEYS_GLOBAL = (CONF_SUMMER_MODE_ENTITY, CONF_HEATING_PERIOD_ENTITY, CONF_BATTERY_SOC_ENTITY,
-                       CONF_BOILER_SWITCH_ENTITY, CONF_LOAD_SHED_POWER_ENTITY, CONF_GRID_DIMMING_ENTITY)
+                       CONF_BOILER_SWITCH_ENTITY, CONF_LOAD_SHED_POWER_ENTITY, CONF_GRID_DIMMING_ENTITY,
+                       CONF_FLOW_CONTROL_ENTITY)
 _ENTITY_KEYS_ROOM = (CONF_LUX_SENSOR, CONF_PRESENCE_SENSOR, CONF_FLOOR_TEMP_SENSOR,
                      CONF_RADIATOR_FLOW_SENSOR, CONF_RADIATOR_RETURN_SENSOR)
 
@@ -1078,6 +1088,25 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_BOILER_MIN_OFF_SECONDS,
                 default=int(cfg.get(CONF_BOILER_MIN_OFF_SECONDS, DEFAULT_BOILER_MIN_OFF_SECONDS))
             ): selector.selector({"number": {"min": 0, "max": 1800, "step": 30, "unit_of_measurement": "s"}}),
+            # --- v3.0.0 (Beta): Vorlauftemperatur nach Bedarf ---
+            vol.Optional(
+                CONF_FLOW_CONTROL_ENABLED,
+                default=bool(cfg.get(CONF_FLOW_CONTROL_ENABLED, DEFAULT_FLOW_CONTROL_ENABLED))
+            ): selector.selector({"boolean": {}}),
+            _opt_entity(CONF_FLOW_CONTROL_ENTITY, cfg.get(CONF_FLOW_CONTROL_ENTITY, "")): selector.selector(
+                {"entity": {"domain": ["number", "input_number", "script"]}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_MODE,
+                default=cfg.get(CONF_FLOW_CONTROL_MODE, DEFAULT_FLOW_CONTROL_MODE)
+            ): selector.selector({"select": {"options": ["setpoint", "offset"], "mode": "dropdown"}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_MIN,
+                default=float(cfg.get(CONF_FLOW_CONTROL_MIN, DEFAULT_FLOW_CONTROL_MIN))
+            ): selector.selector({"number": {"min": 15, "max": 60, "step": 1, "unit_of_measurement": "°C"}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_MAX,
+                default=float(cfg.get(CONF_FLOW_CONTROL_MAX, DEFAULT_FLOW_CONTROL_MAX))
+            ): selector.selector({"number": {"min": 0, "max": 90, "step": 1, "unit_of_measurement": "°C"}}),
             vol.Optional(
                 CONF_MOLD_BOOST_EXCEEDS_PRESET_MAX,
                 default=bool(cfg.get(CONF_MOLD_BOOST_EXCEEDS_PRESET_MAX, DEFAULT_MOLD_BOOST_EXCEEDS_PRESET_MAX))

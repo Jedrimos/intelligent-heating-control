@@ -2539,6 +2539,54 @@ update_global_settings:
       selector:
         entity:
           domain: switch
+    flow_control_enabled:
+      name: Vorlauftemperatur nach Bedarf (Beta)
+      description: >-
+        Das Zimmer, das das wärmste Wasser braucht, bestimmt den Vorlauf (gelerntes Zimmer-Modell,
+        sonst Kesselkurve; Korrektur über die Ventilstellungen). Standard aus.
+      required: false
+      selector:
+        boolean:
+    flow_control_entity:
+      name: Vorlauf – Ziel-Entität
+      description: >-
+        number/input_number des Wärmeerzeugers (OpenTherm Gateway, EMS-ESP, ebusd, Wärmepumpe)
+        oder ein script, das die Variablen flow_temperature, value und mode bekommt.
+      required: false
+      selector:
+        entity:
+          domain:
+            - number
+            - input_number
+            - script
+    flow_control_mode:
+      name: Vorlauf – Art des Werts
+      description: "setpoint = Vorlauf-Sollwert in °C, offset = Verschiebung der Heizkurve des Wärmeerzeugers in K."
+      required: false
+      selector:
+        select:
+          options:
+            - setpoint
+            - offset
+    flow_control_min:
+      name: Vorlauf – Untergrenze
+      required: false
+      selector:
+        number:
+          min: 15
+          max: 60
+          step: 1
+          unit_of_measurement: "°C"
+    flow_control_max:
+      name: Vorlauf – Obergrenze
+      description: "0 = Auslegungs-Vorlauf der Heizung (Einstellungen → Meine Heizung)."
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 90
+          step: 1
+          unit_of_measurement: "°C"
     boiler_min_on_seconds:
       name: Kessel-Relais – Mindest-Einschaltzeit (s)
       description: Schützt die Hardware vor Kurztakten.
