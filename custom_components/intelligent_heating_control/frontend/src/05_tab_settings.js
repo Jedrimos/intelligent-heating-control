@@ -95,6 +95,10 @@
         <details class="ihc-card set-card" id="card-heating" open>
           <summary><div class="set-sum"><span class="ihc-card-title">🔥 Meine Heizung</span><span class="ihc-card-sub">Heizungsart und Zähler – damit Verbrauch und Kosten stimmen.</span></div></summary>
           <div class="ihc-card-body">
+            <div class="wiz-entry">
+              <span>Neu hier oder unsicher? Der Assistent fragt Schritt für Schritt nach Heizungsart, Fußbodenheizung, Vorlauf, Kessel-Relais und Vorlauf-Regelung.</span>
+              <button class="btn btn-secondary" id="open-setup-wizard" type="button">🧰 Anlage einrichten</button>
+            </div>
             <div class="settings-grid">
               <div class="settings-item">
                 <label>Heizungsart</label>
@@ -2020,6 +2024,7 @@
     });
 
     on("#upgrade-assistant-btn", () => this._showUpgradeAssistant());
+    on("#open-setup-wizard", () => this._showSetupWizard());
 
     // ── Backup (v3.0.0: the backend builds and restores it - complete and atomic) ──
     on("#export-config-btn", async () => {

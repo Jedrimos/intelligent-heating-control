@@ -4,7 +4,7 @@
  * Contains: _showAddRoomModal (Schnellstart), _showDiscoverRoomsModal, _showConfirmModal,
  *           _showModal, _closeModal, _cleanupEntityPickers,
  *           _bindEntityListAdders, _makeHaSchedRow, _bindHaSchedAdder, _collectHaScheduleRows,
- *           _maybeShowUpgradeAssistant, _showUpgradeAssistant (v3.0.0)
+ *           _maybeShowUpgradeAssistant, _showUpgradeAssistant, _showSetupWizard (v3.0.0)
  */
 
   // ── Zimmer hinzufügen – Schnellstart (v2.6) ────────────────────────────────
@@ -305,6 +305,277 @@
     draw();
     if (first && first.topic) ask({ topic: first.topic, ...(first.room ? { id: first.room } : {}) }, first.label);
     else setTimeout(() => { if (input.isConnected) input.focus(); }, 60);
+  }
+
+  // ── Anlage einrichten (v3.0.0) ──────────────────────────────────────────
+  // A guided walk through the settings that describe the heating system: heat generator,
+  // radiators or floor heating per room, design flow temperature, boiler relay and flow
+  // temperature control. Only existing settings – one update_global_settings call plus
+  // update_room for rooms whose heating type or first floor actuator changed.
+  _showSetupWizard() {
+    const dem = this._stSuffix("sensor", "ihc_gesamtanforderung") || { attributes: {} };
+    const a = dem.attributes || {};
+    const rooms = Object.values(this._getRoomData())
+      .sort((x, y) => String(x.name).localeCompare(String(y.name)));
+    const defaults = a.design_flow_defaults || {};
+    const gateways = Array.isArray(a.flow_control_gateways) ? a.flow_control_gateways : [];
+    const SYSTEMS = [["gas", "🔥", "Gas"], ["oil", "🛢️", "Öl"], ["pellets", "🪵", "Pellets"],
+                     ["heatpump", "♨️", "Wärmepumpe"], ["district", "🏙️", "Fernwärme"],
+                     ["electric", "⚡", "Strom direkt"]];
+    const FLOWS = [["35", "Fußbodenheizung"], ["45", "Große Heizkörper oder Wärmepumpe"],
+                   ["55", "Neuere Heizkörper"], ["70", "Ältere Heizkörper, Altbau"]];
+    const STEPS = ["🔥 Womit wird geheizt?", "♨️ Heizkörper oder Fußbodenheizung?",
+                   "🌡️ Wie warm muss das Heizungswasser werden?", "🔌 Was darf IHC ansteuern?",
+                   "✅ Zusammenfassung"];
+    const design0 = Number(a.design_flow_temp) || 0;
+    const w = {
+      step: 0,
+      system: a.heating_system || "gas",
+      flow: design0 === 0 ? "0" : (FLOWS.some(([v]) => Number(v) === design0) ? String(design0) : "custom"),
+      custom: design0 || "",
+      flowSensor: a.flow_temp_sensor || "",
+      rooms: Object.fromEntries(rooms.map(r => [r.room_id,
+        { floor: r.heating_type === "floor", act: (r.floor_actuators || [])[0] || "" }])),
+      boilerOn: !!a.boiler_switch_entity,
+      boiler: a.boiler_switch_entity || "",
+      fc: a.flow_control_enabled ? (a.flow_control_target === "opentherm_gw" ? "opentherm_gw" : "entity") : "off",
+      fcEntity: a.flow_control_entity || "",
+      fcMode: a.flow_control_mode === "offset" ? "offset" : "setpoint",
+      fcGateway: a.flow_control_gateway || "",
+    };
+    const exists = eid => !eid || !!this._hass?.states?.[eid];
+    const sysLabel = v => (SYSTEMS.find(x => x[0] === v) || SYSTEMS[0])[2];
+    const autoFlow = () => defaults[w.system] != null ? Number(defaults[w.system]) : null;
+    const designValue = () => w.flow === "0" ? 0 : (w.flow === "custom" ? parseFloat(w.custom) : Number(w.flow));
+    const floorRooms = () => rooms.filter(r => w.rooms[r.room_id]?.floor);
+    const recommended = () => {
+      if (rooms.length && floorRooms().length === rooms.length) return "35";
+      return w.system === "heatpump" ? "45" : null;
+    };
+    const sw = (attr, value, active, label) =>
+      `<button type="button" class="upg-when ${active ? "active" : ""}" data-${attr}="${ihcEsc(value)}">${ihcEsc(label)}</button>`;
+
+    const stepHtml = () => {
+      if (w.step === 0) {
+        return `<p class="wiz-lead">Damit rechnet IHC Verbrauch und Kosten und weiß, wie warm das Heizungswasser höchstens wird.</p>
+          <div class="wiz-choices">${SYSTEMS.map(([v, ic, l]) => `
+            <button type="button" class="wiz-choice ${w.system === v ? "active" : ""}" data-sys="${ihcEsc(v)}">
+              <span class="wiz-ic">${ihcEsc(ic)}</span><span>${ihcEsc(l)}</span></button>`).join("")}</div>`;
+      }
+      if (w.step === 1) {
+        if (!rooms.length) {
+          return `<div class="upg-box">Noch keine Zimmer angelegt – das geht später im Zimmer unter ⚙️ Einstellungen.</div>`;
+        }
+        return `<p class="wiz-lead">Für jedes Zimmer: Heizkörper oder Fußbodenheizung? Eine Fußbodenheizung regelt IHC langsamer und senkt sie nachts höchstens 2 K ab.</p>
+          ${rooms.map(r => {
+            const st = w.rooms[r.room_id];
+            const more = Math.max(0, (r.floor_actuators || []).length - 1);
+            return `<div class="wiz-room" data-rid="${ihcEsc(r.room_id)}">
+              <div class="wiz-room-head"><span class="wiz-room-name" data-no-tr>${ihcEsc(r.name)}</span>
+                <div class="upg-switch">${sw("type", "radiator", !st.floor, "Heizkörper")}${sw("type", "floor", st.floor, "Fußbodenheizung")}</div></div>
+              <div class="wiz-act" ${st.floor ? "" : "hidden"}>
+                <input type="text" class="form-input wiz-act-in" value="${ihcEsc(st.act)}" placeholder="switch.fbh_bad"
+                  data-ep-domains="switch,valve,input_boolean" autocomplete="off" aria-label="Stellantrieb">
+                <span class="form-hint">Stellantrieb (optional) – leer lassen, wenn ein Thermostat die Fußbodenheizung regelt.</span>
+                ${more ? `<span class="form-hint"><span>Weitere Stellantriebe im Zimmer:</span> <span>${ihcEsc(more)}</span></span>` : ""}
+              </div></div>`;
+          }).join("")}`;
+      }
+      if (w.step === 2) {
+        const rec = recommended();
+        const auto = autoFlow();
+        const opt = (v, label, val) => `
+          <button type="button" class="wiz-choice ${w.flow === v ? "active" : ""}" data-flow="${ihcEsc(v)}">
+            <span>${ihcEsc(label)}</span>${rec === v ? ` <span class="wiz-rec">Empfohlen</span>` : ""}
+            ${val != null ? `<span class="wiz-val">${ihcEsc(val)} °C</span>` : ""}</button>`;
+        return `<p class="wiz-lead">Die Vorlauftemperatur an einem sehr kalten Tag (−12 °C). IHC braucht sie für Verbrauch, Heizkörper-Check und Vorlauf-Regelung. Sie steht oft in der Heizkurve des Wärmeerzeugers.</p>
+          <div class="wiz-choices col">
+            ${opt("0", "Weiß ich nicht – automatisch", auto)}
+            ${FLOWS.map(([v, l]) => opt(v, l, v)).join("")}
+            ${opt("custom", "Eigener Wert", null)}
+          </div>
+          <div class="settings-item wiz-box" ${w.flow === "custom" ? "" : "hidden"} style="margin-top:8px">
+            <label>Vorlauf bei −12 °C (°C)</label>
+            <input type="number" class="form-input" id="wiz-design" min="25" max="90" step="1" value="${ihcEsc(w.custom)}">
+          </div>
+          <div class="settings-item" style="margin-top:12px">
+            <label>Vorlauf-Sensor (optional)</label>
+            <input type="text" class="form-input" id="wiz-flow-sensor" value="${ihcEsc(w.flowSensor)}" placeholder="sensor.vorlauf" data-ep-domains="sensor" autocomplete="off">
+          </div>`;
+      }
+      if (w.step === 3) {
+        const gwHint = gateways.length
+          ? `<span class="form-hint"><span>Gefunden:</span> ${gateways.map(gw => `<code>${ihcEsc(gw.id)}</code> (${ihcEsc(gw.name)})`).join(", ")}</span>`
+          : `<span class="form-hint">Kein OpenTherm Gateway in Home Assistant gefunden.</span>`;
+        return `<div class="wiz-q">Braucht dein Kessel oder deine Heizungspumpe ein Ein/Aus-Signal von IHC?</div>
+          <div class="upg-switch">${sw("boiler", "0", !w.boilerOn, "Nein")}${sw("boiler", "1", w.boilerOn, "Ja")}</div>
+          <span class="form-hint">Die meisten brauchen das nicht – die Thermostate regeln jedes Zimmer selbst.</span>
+          <div class="settings-item wiz-box" id="wiz-boiler-box" ${w.boilerOn ? "" : "hidden"} style="margin-top:8px">
+            <label>Kessel-/Pumpen-Schalter</label>
+            <input type="text" class="form-input" id="wiz-boiler" value="${ihcEsc(w.boiler)}" placeholder="switch.heizungspumpe" data-ep-domains="switch" autocomplete="off">
+            <span class="form-hint">IHC schaltet ihn ein, sobald ein Zimmer Wärme will – mit Mindestlaufzeit gegen Kurztakten.</span>
+          </div>
+          <div class="wiz-q">Soll IHC die Vorlauftemperatur nach Bedarf einstellen? (Beta)</div>
+          <div class="upg-switch">${sw("fc", "off", w.fc === "off", "Nein")}${sw("fc", "entity", w.fc === "entity", "Entität oder Skript")}${sw("fc", "opentherm_gw", w.fc === "opentherm_gw", "OpenTherm Gateway (direkt)")}</div>
+          ${w.fc === "off" && gateways.length ? `<span class="form-hint">💡 OpenTherm Gateway gefunden – IHC kann den Vorlauf direkt einstellen.</span>` : ""}
+          <div class="wiz-box" ${w.fc === "entity" ? "" : "hidden"}>
+            <div class="settings-item" style="margin-top:8px">
+              <label>Ziel-Entität</label>
+              <input type="text" class="form-input" id="wiz-fc-entity" value="${ihcEsc(w.fcEntity)}" placeholder="number.boiler_vorlauf_soll" data-ep-domains="number,input_number,script" autocomplete="off">
+            </div>
+            <div class="settings-item" style="margin-top:8px">
+              <label>Art des Werts</label>
+              <select class="form-select" id="wiz-fc-mode">
+                <option value="setpoint" ${w.fcMode === "setpoint" ? "selected" : ""}>Vorlauf-Sollwert (°C)</option>
+                <option value="offset" ${w.fcMode === "offset" ? "selected" : ""}>Verschiebung der Heizkurve (K)</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-item wiz-box" ${w.fc === "opentherm_gw" ? "" : "hidden"} style="margin-top:8px">
+            <label>Gateway-ID</label>
+            <input type="text" class="form-input" id="wiz-fc-gateway" value="${ihcEsc(w.fcGateway)}" placeholder="${ihcEsc(gateways[0]?.id || "")}" autocomplete="off">
+            ${gwHint}
+          </div>`;
+      }
+      const auto = autoFlow();
+      const design = designValue();
+      const floors = floorRooms();
+      const row = (label, value) => `<tr><td>${ihcEsc(label)}</td><td>${value}</td></tr>`;
+      return `<p class="wiz-lead">So richtet IHC deine Anlage ein. Alles lässt sich später in den Einstellungen ändern.</p>
+        <table class="wiz-sum">
+          ${row("Wärmeerzeuger", `<span>${ihcEsc(sysLabel(w.system))}</span>`)}
+          ${row("Fußbodenheizung", floors.length ? `<span data-no-tr>${ihcEsc(floors.map(r => r.name).join(", "))}</span>` : `<span>keine</span>`)}
+          ${row("Vorlauf bei −12 °C", design === 0
+            ? `<span>automatisch</span>${auto != null ? ` <span>(${ihcEsc(auto)} °C)</span>` : ""}`
+            : `<span>${ihcEsc(design)} °C</span>`)}
+          ${row("Kessel-/Pumpen-Relais", w.boilerOn ? `<code>${ihcEsc(w.boiler)}</code>` : `<span>aus</span>`)}
+          ${row("Vorlauf nach Bedarf", w.fc === "off" ? `<span>aus</span>`
+            : w.fc === "opentherm_gw" ? `<span>OpenTherm Gateway</span>${w.fcGateway ? ` <code>${ihcEsc(w.fcGateway)}</code>` : ""}`
+            : `<code>${ihcEsc(w.fcEntity)}</code>`)}
+        </table>`;
+    };
+
+    // Reads the inputs of the current step into w; returns an error text or "".
+    const collect = root => {
+      const val = sel => (root.querySelector(sel)?.value || "").trim();
+      if (w.step === 1) {
+        for (const el of root.querySelectorAll(".wiz-room")) {
+          const st = w.rooms[el.dataset.rid];
+          if (st) st.act = (el.querySelector(".wiz-act-in")?.value || "").trim();
+        }
+        const bad = Object.values(w.rooms).find(st => st.floor && !exists(st.act));
+        if (bad) return ["Diese Entität gibt es in Home Assistant nicht:", bad.act];
+      } else if (w.step === 2) {
+        w.custom = val("#wiz-design");
+        w.flowSensor = val("#wiz-flow-sensor");
+        const d = parseFloat(w.custom);
+        if (w.flow === "custom" && (isNaN(d) || d < 25 || d > 90)) return ["Bitte einen Wert zwischen 25 und 90 °C eingeben.", ""];
+        if (!exists(w.flowSensor)) return ["Diese Entität gibt es in Home Assistant nicht:", w.flowSensor];
+      } else if (w.step === 3) {
+        w.boiler = val("#wiz-boiler");
+        w.fcEntity = val("#wiz-fc-entity");
+        w.fcMode = val("#wiz-fc-mode") || w.fcMode;
+        w.fcGateway = val("#wiz-fc-gateway");
+        if (w.boilerOn && !w.boiler) return ["Bitte den Schalter für Kessel oder Pumpe auswählen.", ""];
+        if (w.boilerOn && !exists(w.boiler)) return ["Diese Entität gibt es in Home Assistant nicht:", w.boiler];
+        if (w.fc === "entity" && !w.fcEntity) return ["Bitte die Vorlauf-Entität auswählen.", ""];
+        if (w.fc === "entity" && !exists(w.fcEntity)) return ["Diese Entität gibt es in Home Assistant nicht:", w.fcEntity];
+      }
+      return null;
+    };
+
+    const save = async btn => {
+      btn.disabled = true;
+      let ok = await this._callService("update_global_settings", {
+        heating_system: w.system,
+        design_flow_temp: designValue(),
+        flow_temp_sensor: w.flowSensor,
+        boiler_switch_entity: w.boilerOn ? w.boiler : "",
+        flow_control_enabled: w.fc !== "off",
+        ...(w.fc === "off" ? {} : {
+          flow_control_target: w.fc,
+          flow_control_entity: w.fcEntity,
+          flow_control_mode: w.fcMode,
+          flow_control_gateway: w.fcGateway,
+        }),
+      });
+      for (const r of rooms) {
+        const st = w.rooms[r.room_id];
+        const wasFloor = r.heating_type === "floor";
+        const acts = r.floor_actuators || [];
+        if (st.floor === wasFloor && (!st.floor || st.act === (acts[0] || ""))) continue;
+        const data = { id: r.room_id, heating_type: st.floor ? "floor" : "radiator" };
+        if (st.floor) data.floor_actuators = [st.act, ...acts.slice(1)].filter(Boolean);
+        ok = (await this._callService("update_room", data)) && ok;
+      }
+      btn.disabled = false;
+      if (!ok) return;
+      this._closeModal();
+      this._toast("✓ Anlage gespeichert");
+      if (this._activeTab === "settings" && !this._settingsHaveUnsaved?.()) this._renderTabContent();
+    };
+
+    this._showModal(`
+      <div class="modal-title">🧰 Anlage einrichten</div>
+      <div class="wiz-dots" id="wiz-dots"></div>
+      <div class="wiz-title" id="wiz-title"></div>
+      <div id="wiz-body"></div>
+      <div class="wiz-err" id="wiz-err"></div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="wiz-back"><span>Zurück</span></button>
+        <button class="btn btn-primary" id="wiz-next"></button>
+      </div>`);
+    const root = this.shadowRoot.querySelector("#modal-root");
+    const body = root.querySelector("#wiz-body");
+    const err = root.querySelector("#wiz-err");
+    const draw = () => {
+      body.querySelectorAll("input[data-ep-domains]").forEach(inp => inp._epCleanup?.());
+      root.querySelector("#wiz-dots").innerHTML = STEPS.map((_, i) =>
+        `<span class="wiz-dot ${i < w.step ? "done" : i === w.step ? "active" : ""}"></span>`).join("");
+      root.querySelector("#wiz-title").textContent = this._tr(STEPS[w.step]);
+      body.innerHTML = stepHtml();
+      err.textContent = "";
+      // .btn sets display, so the hidden attribute alone would not hide it
+      root.querySelector("#wiz-back").style.display = w.step === 0 ? "none" : "";
+      root.querySelector("#wiz-next").innerHTML = w.step === STEPS.length - 1
+        ? `<span>💾 Speichern</span>` : `<span>Weiter</span>`;
+      this._attachEntityPickers(body);
+      body.querySelectorAll("[data-sys]").forEach(b => b.addEventListener("click", () => {
+        w.system = b.dataset.sys; draw();
+      }));
+      body.querySelectorAll(".wiz-room [data-type]").forEach(b => b.addEventListener("click", () => {
+        collect(body);
+        const st = w.rooms[b.closest(".wiz-room").dataset.rid];
+        if (st) st.floor = b.dataset.type === "floor";
+        draw();
+      }));
+      body.querySelectorAll("[data-flow]").forEach(b => b.addEventListener("click", () => {
+        collect(body);
+        w.flow = b.dataset.flow; draw();
+      }));
+      body.querySelectorAll("[data-boiler]").forEach(b => b.addEventListener("click", () => {
+        collect(body);
+        w.boilerOn = b.dataset.boiler === "1"; draw();
+      }));
+      body.querySelectorAll("[data-fc]").forEach(b => b.addEventListener("click", () => {
+        collect(body);
+        w.fc = b.dataset.fc; draw();
+      }));
+    };
+    root.querySelector("#wiz-back").addEventListener("click", () => {
+      collect(body);
+      w.step = Math.max(0, w.step - 1); draw();
+    });
+    root.querySelector("#wiz-next").addEventListener("click", e => {
+      const problem = collect(body);
+      if (problem) {
+        err.innerHTML = `<span>${ihcEsc(problem[0])}</span>${problem[1] ? ` <code>${ihcEsc(problem[1])}</code>` : ""}`;
+        return;
+      }
+      if (w.step === STEPS.length - 1) { save(e.currentTarget); return; }
+      w.step += 1; draw();
+    });
+    draw();
   }
 
   // ── Update-Assistent (v3.0.0) ───────────────────────────────────────────

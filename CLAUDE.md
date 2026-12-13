@@ -646,6 +646,14 @@ Beide Stellen sind immer gemeinsam zu ändern:
   pro Seitenaufruf für Admins. `build_backup` lässt den Hinweis weg, `async_import_backup` behält
   den eigenen. Eine weitere Verhaltensänderung, die Nutzer nach dem Update sehen sollen, gehört in
   diesen Bericht (neues Feld + Zeile im Dialog), nicht in einen zweiten Dialog.
+- **Anlage einrichten (seit 3.0.0):** `_showSetupWizard()` (08_modals.js, Knopf `#open-setup-wizard`
+  in der Karte „Meine Heizung“) fragt nur VORHANDENE Einstellungen ab: `heating_system`,
+  `design_flow_temp` (0 = automatisch, Vorschlag aus dem Sensor-Attribut `design_flow_defaults` =
+  `heat_output.HEATING_SYSTEMS[…]["flow"]`), `flow_temp_sensor`, `boiler_switch_entity`,
+  `flow_control_*` und pro Zimmer `heating_type`/erster `floor_actuators`-Eintrag (weitere
+  Stellantriebe bleiben). Gespeichert wird mit EINEM `update_global_settings` + `update_room` nur für
+  geänderte Zimmer. Neue Anlagen-Einstellung, die Einsteiger brauchen = Schritt/Feld hier ergänzen
+  (Payload-Szenario in `tests_ha/test_setup_wizard.py`), keinen zweiten Assistenten bauen.
 - **Wochenplan-Anzeige (seit 3.0.0):** `_roomPlanGrid(room, sim)` (04_tab_rooms.js) ist die
   einzige Stelle im Panel, die Stufe 16–18 der Prioritätenkette nachbildet (HA-Zeitpläne ersetzen
   den IHC-Plan, Plan-Varianten, Nacht-Zeiträume, „Außerhalb der Heizzeiten“, Tag ohne Plan =

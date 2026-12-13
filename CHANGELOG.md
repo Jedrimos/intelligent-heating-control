@@ -174,6 +174,13 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   mit Sollwert 0 die Kontrolle an den Thermostat zurück. Unter-/Obergrenze, höchstens alle
   10 Minuten und erst ab 1 K Änderung; ohne Außentemperatur oder beim Ausschalten bekommt der
   Wärmeerzeuger seine eigene Kurve zurück. Standard aus (Einstellungen → Technik).
+- **Anlage einrichten (Assistent):** Einstellungen → Grundlagen → „🧰 Anlage einrichten“ fragt in
+  fünf Schritten nach dem Wärmeerzeuger, Heizkörper oder Fußbodenheizung pro Zimmer (mit
+  Stellantrieb), der Vorlauftemperatur bei −12 °C (Auswahl nach Heizkörper-Art, „weiß ich nicht“
+  zeigt den Standardwert des Wärmeerzeugers), einem Kessel-/Pumpen-Relais und der Vorlauf-Regelung
+  (Entität oder OpenTherm Gateway, ein gefundenes Gateway wird vorgeschlagen) und zeigt am Ende eine
+  Zusammenfassung. Nur vorhandene Einstellungen, alles bleibt einzeln änderbar; nicht vorhandene
+  Entitäten und Werte außerhalb 25–90 °C weist der Assistent vor dem Speichern ab.
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &

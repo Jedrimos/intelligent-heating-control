@@ -90,6 +90,10 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 6. ✅ **„Frag deine Heizung“** (umgesetzt in Teil 1: `ask.py`, Dienst `ask`, Panel, Sprach-Blueprint) –
    erklärt Entscheidungen, Aufheizzeit, Verbrauch, Ersparnis und Probleme in Alltagssprache,
    ohne KI. Antworten in allen zehn Panel-Sprachen (Texte in `ask_texts.py`).
+7. ✅ **Einrichtungsassistent für die Anlage** (umgesetzt in Teil 1: „🧰 Anlage einrichten“ in
+   Einstellungen → Grundlagen): Wärmeerzeuger, Heizkörper/Fußbodenheizung pro Zimmer mit
+   Stellantrieb, Auslegungs-Vorlauf, Kessel-/Pumpen-Relais, Vorlauf nach Bedarf (Entität oder
+   OpenTherm Gateway) – nur vorhandene Einstellungen, ein Speichervorgang.
 
 ---
 
@@ -216,6 +220,8 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 
 - [x] Willkommensbildschirm und **automatische Zimmer-Erkennung** aus den HA-Bereichen
       (Thermostate, Temperatur-, Feuchte- und Fenstersensoren, seit 2.6.0)
+- [x] **Anlage einrichten** (3.0.0): Wärmeerzeuger, Heizkörper/Fußbodenheizung pro Zimmer,
+      Auslegungs-Vorlauf, Kessel-Relais, Vorlauf nach Bedarf – Schritt für Schritt
 - [ ] Gebäudetyp-Auswahl (Altbau / Neubau / Passivhaus) → vorbelegte Raumtemperatur-Kurve
 - [ ] Test-Modus: „Alles korrekt verbunden?" mit visueller Prüfung
 

@@ -59,7 +59,7 @@ Komforttemperatur, jeweils mit einstellbarer Obergrenze. Zusätzlich lernt IHC p
 | 🌡️ **Vorlauf nach Bedarf** (Beta) | Kessel oder Wärmepumpe mit einstellbarem Vorlauf (OpenTherm Gateway direkt, EMS-ESP, ebusd …): das Zimmer, das das wärmste Wasser braucht, bestimmt den Vorlauf – so warm wie nötig, so kühl wie möglich |
 | 📱 **Hinweise aufs Handy** | Push über die HA-App mit Knöpfen (in 30 min erinnern, 1 h heizen, zurück auf Auto), Ruhezeit |
 | ⚠️ **Sicherheitsmodus** | Eingefrorene oder ausgefallene Raumthermometer werden erkannt, das Thermostat übernimmt |
-| 🧩 **Für Einsteiger & Bastler** | Zimmer werden automatisch aus HA-Bereichen erkannt; einfache Ansicht mit dem Nötigsten, Expertenansicht mit allem. Ohne Außensensor → Wettervorhersage, ohne Fensterkontakt → Temperatursturz-Erkennung |
+| 🧩 **Für Einsteiger & Bastler** | Zimmer werden automatisch aus HA-Bereichen erkannt, der Assistent „Anlage einrichten“ fragt Heizungsart, Fußbodenheizung, Vorlauf und Kessel-Relais Schritt für Schritt ab; einfache Ansicht mit dem Nötigsten, Expertenansicht mit allem. Ohne Außensensor → Wettervorhersage, ohne Fensterkontakt → Temperatursturz-Erkennung |
 | 🩺 **Diagnose-Download** | Konfiguration + Live-Entscheidung pro Zimmer als JSON für Bug-Reports (Geräte & Dienste → IHC → ⋮) |
 | 🧠 **Optimum Start** | IHC lernt die Aufheizzeit je Außentemperatur und startet exakt so früh wie nötig |
 | ⏹ **Optimum Stop** | Schaltet ein Zimmer vor Zeitplan-Ende bereits ab, wenn die Zieltemperatur bis dahin trotzdem gehalten wird |

@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from . import heat_output
 from . import push as push_mod
 from .const import (
     CURVE_REFERENCE_OUTDOOR,
@@ -495,6 +496,8 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "heating_system":                  cfg.get("heating_system", "gas"),
             "heating_efficiency":              cfg.get("heating_efficiency", 0),
             "design_flow_temp":                cfg.get("design_flow_temp", 0),
+            # v3.0.0 – what "0 = automatisch" means per heating type (setup wizard)
+            "design_flow_defaults":            {k: v["flow"] for k, v in heat_output.HEATING_SYSTEMS.items()},
             "flow_temp_sensor":                cfg.get("flow_temp_sensor", ""),
             "energy_meter_entity":             cfg.get("energy_meter_entity", ""),
             "flow_temp_now":                   (self.coordinator.data or {}).get("flow_temp_now"),
