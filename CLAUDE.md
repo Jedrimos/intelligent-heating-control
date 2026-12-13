@@ -1489,13 +1489,17 @@ Nicht im Heizkörper-Check (`heat_check = {"status": "floor"}`), Absenkung immer
 (Stufe 26d), Warmup-Stall erst nach `STALL_MIN_MINUTES`.
 **Frag deine Heizung (3.0.0):** `ask.py` (HA-frei, unit-getestet): `classify()` (Stichwörter in
 10 Sprachen, Reihenfolge consumption → savings → when → problems → why → status → help),
-`find_room()`, `answer()` → `{answer, lines, topic, room_id, room}` auf Deutsch (UI/HA-Sprache de)
-oder Englisch. `coordinator.build_ask_answer()` baut die Zimmer-/Haus-Momentaufnahme aus
+`find_room()`, `answer()` → `{answer, lines, topic, room_id, room, language}` in den zehn
+Panel-Sprachen (`_lang()`: unbekannt → Englisch). Alle Sätze stehen in `ask_texts.py` (`T`,
+`SOURCE`, `ADJ`, `CATEGORY`, `MODE` – je ein Tupel in `LANGS`-Reihenfolge, gleiche Platzhalter;
+Polnisch/Tschechisch schreiben Zeitangaben nach „ab/bis“ als „Beginn: …“, weil `_at()` keine
+Fälle kennt). Die Beispielfragen der Hilfe (`HELP_QUESTIONS`) muss `classify()` in jeder Sprache
+richtig zuordnen – neue Stichwörter also auch dort testen (`tests/test_ask.py`). `coordinator.build_ask_answer()` baut die Zimmer-/Haus-Momentaufnahme aus
 `self.data` (+ `heating`, `eta_minutes` aus dem RC-Modell, `preheat_minutes`). Dienst `ask`
 (nur Antwort). Panel: `_showAskModal()`/`_bindAskButtons()` (08_modals.js) – ein Modal, weil das
 Dashboard alle 5 s neu zeichnet; Antworten in `[data-no-tr]` (der DOM-Übersetzer lässt sie in
-Ruhe). **Neue `source`-Regel = auch Satz in `ask._SOURCE`** (Test prüft alle Labels aus
-`decision_reason`), neue Hinweis-Art in `ask.room_hints()`.
+Ruhe). **Neue `source`-Regel = auch Satz in `ask_texts.SOURCE`** (alle zehn Sprachen; Test prüft
+alle Labels aus `decision_reason`), neue Hinweis-Art in `ask.room_hints()` + Text in `ask_texts.T`.
 **Anlegefühler am Heizkörper (3.0.0):** `radiator_sensors.py` (HA-frei, unit-getestet). Zimmerfelder
 `radiator_flow_sensor`/`radiator_return_sensor`; `coordinator._room_radiator_temps()` liefert
 `(flow, ret)` nur bei beiden Fühlern und `plausible()` (5–95 °C, Rücklauf nicht deutlich wärmer),

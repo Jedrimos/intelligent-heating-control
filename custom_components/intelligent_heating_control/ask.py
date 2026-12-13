@@ -8,8 +8,8 @@ heating state, learned warm-up time, consumption, savings, hints).
 Kept free of any `homeassistant.*` import so it can be unit-tested directly. The
 coordinator (`build_ask_answer`) builds the room/house snapshots this module reads.
 
-Answers are German for a German UI and English otherwise – the same rule as the backend
-notifications (`coordinator._t`).
+Answers come in the ten panel languages (de, en, fr, nl, es, it, pl, cs, da, sv); the texts
+live in `ask_texts.py`. Any other language gets English.
 """
 from __future__ import annotations
 
@@ -17,6 +17,11 @@ import re
 import unicodedata
 from datetime import datetime
 from typing import Optional
+
+from .ask_texts import (
+    ADJ, CATEGORY, DECIMAL_COMMA, HELP_QUESTIONS, HELP_ROOM, HOUR, LANGS, MODE, OR, QUOTES, SOURCE, T,
+    TODAY, TOMORROW, WEEKDAY_ON,
+)
 
 TOPICS = ("why", "when", "consumption", "savings", "status", "problems", "help")
 
@@ -29,12 +34,12 @@ _KEYWORDS: dict[str, tuple[str, ...]] = {
         "used", "use", "cost", "costs", "energy", "consommation", "consomme", "cout", "coute",
         "verbruik", "verbruikt", "consumo", "gasto", "cuesta", "costa", "zuzycie", "koszt",
         "kosztuje", "spotreba", "stoji", "forbrug", "brugt", "koster", "forbrukning", "kostar",
-        "wie viel geheizt", "how much"),
+        "consum", "gastado", "zuzy", "spotreb", "forbruk", "wie viel geheizt", "how much"),
     "savings": (
         "gespart", "spart", "sparen", "einsparung", "ersparnis", "saved", "saving", "savings",
         "save", "economie", "economise", "econom", "bespaard", "besparing", "bespaar", "ahorro",
         "ahorrado", "ahorr", "risparmio", "risparmiato", "risparm", "oszczedn", "uspor", "usetril",
-        "sparet", "besparelse", "sparat", "besparing"),
+        "sparet", "besparelse", "sparat", "besparing", "zaoszcz", "oszczedz"),
     "when": (
         "wann", "wie lange", "bis wann", "when", "how long", "quand", "combien de temps", "wanneer",
         "hoe lang", "cuando", "cuanto tiempo", "quando", "quanto tempo", "kiedy", "jak dlugo", "kdy",
@@ -43,7 +48,8 @@ _KEYWORDS: dict[str, tuple[str, ...]] = {
         "problem", "probleme", "fehler", "storung", "kaputt", "defekt", "ordnung", "batterie",
         "warnung", "wrong", "issue", "issues", "broken", "battery", "okay", "alright", "fine",
         "panne", "probleem", "storing", "problema", "averia", "guasto", "awaria", "porucha",
-        "fejl", "fel"),
+        "fejl", "fel", "tout va bien", "in orde", "todo bien", "tutto a posto", "tutto ok",
+        "w porzadku", "v poradku", "i orden", "ordning"),
     "why": (
         "warum", "wieso", "weshalb", "kalt", "kuhl", "kuehl", "heiss", "zu warm", "why", "cold",
         "chilly", "hot", "too warm", "pourquoi", "froid", "chaud", "waarom", "koud", "por que",
@@ -63,7 +69,9 @@ _KEYWORDS: dict[str, tuple[str, ...]] = {
 _ORDER = ("consumption", "savings", "when", "problems", "why", "status", "help")
 
 _FILLERS = {"im", "in", "ins", "der", "dem", "den", "die", "das", "am", "beim", "vom", "the",
-            "a", "an", "of", "zimmer", "room"}
+            "a", "an", "of", "zimmer", "room", "le", "la", "les", "l", "du", "des", "de", "dans",
+            "het", "el", "los", "las", "del", "en", "il", "lo", "nel", "nella", "w", "we", "v", "ve",
+            "i", "pa"}
 
 _FOLD = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "ø": "o", "æ": "ae",
                        "ł": "l", "đ": "d", "œ": "oe"})
@@ -143,23 +151,39 @@ def find_room(question, rooms: list) -> Optional[str]:
 
 # ── Text building blocks ─────────────────────────────────────────────────────
 
-def _de(lang: Optional[str]) -> bool:
-    return str(lang or "de").lower().startswith("de")
+def _lang(lang) -> str:
+    """Language code of the answer: one of `LANGS`, else English. True/False = de/en."""
+    if lang is True:
+        return "de"
+    if lang is False:
+        return "en"
+    code = str(lang or "de").lower().replace("_", "-").split("-")[0]
+    return code if code in LANGS else "en"
 
 
-def _num(v, de: bool, digits: int = 1) -> str:
+def _pick(lg, row) -> str:
+    """The entry of a language tuple (English if empty)."""
+    return row[LANGS.index(_lang(lg))] or row[1]
+
+
+def _t(lg, key: str, **kw) -> str:
+    text = _pick(lg, T[key])
+    return text.format(**kw) if kw else text
+
+
+def _num(v, lg, digits: int = 1) -> str:
     try:
         s = f"{float(v):.{digits}f}"
     except (TypeError, ValueError):
         return "?"
-    return s.replace(".", ",") if de else s
+    return s.replace(".", ",") if _lang(lg) in DECIMAL_COMMA else s
 
 
-def _temp(v, de: bool) -> str:
-    return f"{_num(v, de)} °C"
+def _temp(v, lg) -> str:
+    return f"{_num(v, lg)} °C"
 
 
-def _minutes(m, de: bool) -> str:
+def _minutes(m, lg) -> str:
     try:
         m = int(round(float(m)))
     except (TypeError, ValueError):
@@ -167,119 +191,38 @@ def _minutes(m, de: bool) -> str:
     if m < 60:
         return f"{m} min"
     h, rest = divmod(m, 60)
-    if de:
-        return f"{h} Std. {rest} min" if rest else f"{h} Std."
-    return f"{h} h {rest} min" if rest else f"{h} h"
+    unit = HOUR.get(_lang(lg), "h")
+    return f"{h} {unit} {rest} min" if rest else f"{h} {unit}"
 
 
-_MODE = {
-    "comfort": ("Komfort", "comfort"), "eco": ("Eco", "eco"), "sleep": ("Schlafen", "sleep"),
-    "away": ("Abwesend", "away"), "off": ("Aus", "off"), "auto": ("Automatisch", "automatic"),
-    "manual": ("Manuell", "manual"), "heat": ("Heizen", "heat"), "vacation": ("Urlaub", "vacation"),
-    "guest": ("Gäste", "guests"),
-}
+def _mode(m, lg) -> str:
+    row = MODE.get(str(m or ""))
+    return _pick(lg, row) if row else str(m or "")
 
 
-def _mode(m, de: bool) -> str:
-    pair = _MODE.get(str(m or ""))
-    return (pair[0] if de else pair[1]) if pair else str(m or "")
+# Kept as names for the tests and for anyone adding a rule: every `source` of
+# decision_reason needs a sentence here (ask_texts.SOURCE).
+_SOURCE = SOURCE
+_ADJ = ADJ
+_CATEGORY = CATEGORY
 
 
-_WEEKDAYS = (("Montag", "Monday"), ("Dienstag", "Tuesday"), ("Mittwoch", "Wednesday"),
-             ("Donnerstag", "Thursday"), ("Freitag", "Friday"), ("Samstag", "Saturday"),
-             ("Sonntag", "Sunday"))
-
-# Rule that decided the target temperature (room_logic._calculate_target_temp) → sentence.
-_SOURCE = {
-    "frost_protection": ("Die Heizung ist aus und hält nur den Frostschutz.",
-                         "Heating is off and only keeps frost protection."),
-    "system_off": ("Die Heizung ist für das ganze Haus ausgeschaltet.",
-                   "Heating is switched off for the whole house."),
-    "system_away": ("Das Haus steht auf Abwesend – deshalb die Abwesend-Temperatur.",
-                    "The house is set to away – so it uses the away temperature."),
-    "system_vacation": ("Urlaub – das Haus wird nur leicht temperiert.",
-                        "Vacation – the house is only kept mildly warm."),
-    "guest_mode": ("Gäste-Modus – das Zimmer hält die Wohlfühltemperatur.",
-                   "Guest mode – the room keeps its comfort temperature."),
-    "system_heat": ("Das Haus steht auf Heizen – alle Zimmer bekommen die Wohlfühltemperatur.",
-                    "The house is set to heat – every room gets its comfort temperature."),
-    "temp_threshold_override": ("Das Zimmer war unter seiner Mindestschwelle – IHC heizt zur Sicherheit.",
-                                "The room fell below its minimum threshold – IHC heats for safety."),
-    "holiday_comfort": ("Heute ist Feiertag oder Ferien – das Zimmer bekommt die Wohlfühltemperatur.",
-                        "Today is a holiday – the room gets its comfort temperature."),
-    "room_presence_away": ("Im Zimmer ist gerade niemand – deshalb abgesenkt.",
-                           "Nobody is in the room – so it is turned down."),
-    "pir_absence": ("Der Bewegungsmelder hat länger niemanden gesehen – deshalb abgesenkt.",
-                    "The motion sensor has not seen anyone for a while – so it is turned down."),
-    "room_off": ("Das Zimmer ist ausgeschaltet.", "The room is switched off."),
-    "room_away": ("Das Zimmer steht auf Abwesend.", "The room is set to away."),
-    "boost": ("Boost läuft – das Zimmer heizt kurz kräftiger.", "Boost is on – the room heats harder for a while."),
-    "comfort": ("Das Zimmer steht fest auf Komfort.", "The room is fixed to comfort."),
-    "eco": ("Das Zimmer steht fest auf Eco (abgesenkt).", "The room is fixed to eco (turned down)."),
-    "sleep": ("Das Zimmer steht fest auf Schlafen.", "The room is fixed to sleep."),
-    "manual": ("Die Temperatur wurde von Hand eingestellt.", "The temperature was set by hand."),
-    "comfort_extended": ("Die Wohlfühlzeit wurde verlängert, weil noch jemand da ist.",
-                         "Comfort time was extended because someone is still there."),
-    "ha_schedule": ("Ein Zeitplan aus Home Assistant ist gerade aktiv.",
-                    "A Home Assistant schedule is active right now."),
-    "ha_schedule_eco": ("Gerade ist keine Heizzeit im Zeitplan – deshalb Eco.",
-                        "No heating time in the schedule right now – so eco."),
-    "ha_schedule_sleep": ("Gerade ist keine Heizzeit im Zeitplan – deshalb Schlafen.",
-                          "No heating time in the schedule right now – so sleep."),
-    "ha_schedule_away": ("Gerade ist keine Heizzeit im Zeitplan – deshalb Abwesend.",
-                         "No heating time in the schedule right now – so away."),
-    "schedule_eco": ("Gerade ist keine Heizzeit im Zeitplan – deshalb Eco.",
-                     "No heating time in the schedule right now – so eco."),
-    "schedule_sleep": ("Gerade ist keine Heizzeit im Zeitplan – deshalb Schlafen.",
-                       "No heating time in the schedule right now – so sleep."),
-    "schedule_away": ("Gerade ist keine Heizzeit im Zeitplan – deshalb Abwesend.",
-                      "No heating time in the schedule right now – so away."),
-    "preheat": ("IHC heizt schon vor, damit es zur nächsten Heizzeit warm ist.",
-                "IHC is pre-heating so the room is warm for the next heating time."),
-    "wakeup": ("Warm aufwachen: IHC heizt vor dem Wecker vor.", "Warm wake-up: IHC pre-heats before the alarm."),
-    "schedule": ("Laut Zeitplan ist gerade Heizzeit.", "The schedule says it is heating time."),
-    "heating_curve": ("Kein Zeitplan aktiv – das Zimmer hält seine Wohlfühltemperatur, an das Wetter angepasst.",
-                      "No schedule active – the room keeps its comfort temperature, adjusted to the weather."),
-}
-
-_ADJ = {
-    "solar": ("Sonnenstrom", "solar"), "price": ("Strompreis", "energy price"),
-    "mold": ("Schimmelschutz", "mould protection"), "cold": ("Kälteprognose", "cold forecast"),
-    "co2": ("CO₂-Vorheizen", "CO₂ pre-heat"), "felt": ("gefühlt", "felt"),
-    "preset_max": ("Maximum", "maximum"), "saving": ("Spar-Regler", "saving dial"),
-    "feel": ("Wärmeempfinden", "comfort feedback"), "window_restore": ("Fenster-Wiederherstellung", "window restore"),
-    "cascade": ("Fenster-Kaskade", "window cascade"), "tilt": ("Fenster gekippt", "window tilted"),
-    "dewpoint": ("Taupunkt-Wächter", "dew-point guard"), "drying": ("Trocknen", "drying"),
-    "solar_forecast": ("Sonnenprognose", "sun forecast"), "load_shed": ("Lastabwurf", "load shedding"),
-    "setback_limit": ("Absenkung begrenzt", "setback limited"),
-    "price_preheat": ("Vorheizen vor teurem Strom", "pre-heating before expensive power"),
-    "grid_dimming": ("§14a-Dimmung", "§14a dimming"),
-}
-
-_CATEGORY = {
-    "window": ("Fenster", "windows"), "away": ("Abwesenheit", "away"), "vacation": ("Urlaub", "vacation"),
-    "schedule": ("Zeitplan", "schedule"), "saving": ("Spar-Regler", "saving dial"),
-    "afterheat": ("Restwärme", "residual heat"),
-}
-
-
-def _source_sentence(source, de: bool) -> str:
+def _source_sentence(source, lg) -> str:
     src = str(source or "")
     restored = src.endswith("+window_restore")
     if restored:
         src = src[: -len("+window_restore")]
-    pair = _SOURCE.get(src)
-    if pair:
-        text = pair[0] if de else pair[1]
+    row = _SOURCE.get(src)
+    if row:
+        text = _pick(lg, row)
     else:
-        text = (f"Regel: {src}." if de else f"Rule: {src}.") if src else ""
+        text = _t(lg, "rule", src=src) if src else ""
     if restored:
-        text += (" Nach dem Lüften wurde der Wert von vorher wiederhergestellt." if de
-                 else " After airing, the previous value was restored.")
+        text += " " + _t(lg, "restored")
     return text.strip()
 
 
-def _adjustments(room: dict, de: bool) -> Optional[str]:
+def _adjustments(room: dict, lg) -> Optional[str]:
     adj = room.get("target_adjustments") or []
     parts = []
     for a in adj:
@@ -289,28 +232,27 @@ def _adjustments(room: dict, de: bool) -> Optional[str]:
             continue
         if abs(d) < 0.05:
             continue
-        pair = _ADJ.get(a.get("key"))
-        label = (pair[0] if de else pair[1]) if pair else str(a.get("key"))
-        parts.append(f"{'+' if d > 0 else '−'}{_num(abs(d), de)} K {label}")
+        row = _ADJ.get(a.get("key"))
+        label = _pick(lg, row) if row else str(a.get("key"))
+        parts.append(f"{'+' if d > 0 else '−'}{_num(abs(d), lg)} K {label}")
     if not parts:
         return None
-    return ("Dazu kommt: " if de else "Adjusted by: ") + ", ".join(parts) + "."
+    return _t(lg, "adjusted", list=", ".join(parts))
 
 
-def _day_word(days_ahead, now: datetime, de: bool) -> str:
+def _day_word(days_ahead, now: datetime, lg) -> str:
     try:
         d = int(days_ahead or 0)
     except (TypeError, ValueError):
         d = 0
     if d <= 0:
-        return "heute" if de else "today"
+        return _pick(lg, TODAY)
     if d == 1:
-        return "morgen" if de else "tomorrow"
-    pair = _WEEKDAYS[(now.weekday() + d) % 7]
-    return ("am " + pair[0]) if de else ("on " + pair[1])
+        return _pick(lg, TOMORROW)
+    return _pick(lg, WEEKDAY_ON[(now.weekday() + d) % 7])
 
 
-def _at(iso, now: datetime, de: bool) -> Optional[str]:
+def _at(iso, now: datetime, lg) -> Optional[str]:
     """'17:00' / 'morgen 01:00' / 'tomorrow 01:00' from an ISO time."""
     try:
         t = datetime.fromisoformat(str(iso))
@@ -318,61 +260,44 @@ def _at(iso, now: datetime, de: bool) -> Optional[str]:
         return None
     days = (t.date() - now.date()).days
     clock = t.strftime("%H:%M")
-    return clock if days <= 0 else f"{_day_word(days, now, de)} {clock}"
+    return clock if days <= 0 else f"{_day_word(days, now, lg)} {clock}"
 
 
-def _price_lines(rooms: list, house: dict, now: datetime, de: bool) -> list:
+def _price_lines(rooms: list, house: dict, now: datetime, lg) -> list:
     """§14a dimming, fixed tariff windows and the price planner (v3.0.0)."""
     lines = []
     if house.get("grid_dimming_active"):
-        lines.append("Der Netzbetreiber dimmt gerade (§14a) – IHC nimmt die Zimmer etwas zurück." if de
-                     else "The grid operator is dimming right now (§14a) – IHC turns the rooms down a little.")
+        lines.append(_t(lg, "grid_dimming"))
     plan = house.get("price_plan")
     level = house.get("tariff_level")
     if not isinstance(plan, dict):
         if level == "high":
-            lines.append("Gerade gilt der Hochtarif – IHC heizt weniger." if de
-                         else "The high tariff applies right now – IHC heats less.")
+            lines.append(_t(lg, "tariff_high_now"))
         elif level == "low":
-            lines.append("Gerade gilt der Niedertarif – IHC speichert etwas Wärme." if de
-                         else "The low tariff applies right now – IHC stores a little heat.")
+            lines.append(_t(lg, "tariff_low_now"))
         return lines
     tariff = plan.get("source") == "tariff"
     if plan.get("now"):
-        end = _at(plan.get("end"), now, de)
-        if tariff:
-            lines.append(f"Gerade gilt der Hochtarif (bis {end}) – IHC heizt weniger." if de
-                         else f"The high tariff applies right now (until {end}) – IHC heats less.")
-        else:
-            lines.append(f"Strom ist gerade teuer (bis {end}) – IHC heizt weniger." if de
-                         else f"Power is expensive right now (until {end}) – IHC heats less.")
+        end = _at(plan.get("end"), now, lg)
+        lines.append(_t(lg, "tariff_high_until" if tariff else "price_high_until", end=end))
         return lines
-    start = _at(plan.get("start"), now, de)
-    if tariff:
-        head = f"Ab {start} gilt der Hochtarif" if de else f"The high tariff starts at {start}"
-    else:
-        head = f"Ab {start} wird Strom teuer" if de else f"Power gets expensive from {start}"
+    head = _t(lg, "tariff_high_from" if tariff else "price_high_from", start=_at(plan.get("start"), now, lg))
     names = {r.get("id"): r.get("name") for r in rooms}
     pre = [str(names.get(rid, rid)) for rid in plan.get("preheating") or []]
     if pre:
-        lines.append(head + (" – IHC heizt vorher etwas vor: " if de else " – IHC pre-heats a little beforehand: ")
-                     + ", ".join(pre) + ".")
+        lines.append(head + _t(lg, "preheat_rooms", rooms=", ".join(pre)))
     elif plan.get("waiting"):
-        lines.append(head + (" – IHC heizt rechtzeitig vorher etwas vor." if de
-                             else " – IHC will pre-heat a little in time."))
+        lines.append(head + _t(lg, "preheat_waiting"))
     return lines
 
 
-def _next_period(room: dict, now: datetime, de: bool) -> Optional[str]:
+def _next_period(room: dict, now: datetime, lg) -> Optional[str]:
     p = room.get("next_period")
     if not isinstance(p, dict) or not p.get("start"):
         return None
     mode = p.get("mode")
-    what = _temp(p.get("temperature"), de) if mode in (None, "", "manual") else _mode(mode, de)
-    day = _day_word(p.get("days_ahead"), now, de)
-    if de:
-        return f"Nächste Heizzeit: {day} ab {p['start']} Uhr ({what})."
-    return f"Next heating time: {day} from {p['start']} ({what})."
+    what = _temp(p.get("temperature"), lg) if mode in (None, "", "manual") else _mode(mode, lg)
+    return _t(lg, "next_period", day=_day_word(p.get("days_ahead"), now, lg), start=p["start"], what=what)
 
 
 def _deadband(room: dict) -> float:
@@ -382,285 +307,235 @@ def _deadband(room: dict) -> float:
         return 0.5
 
 
-def _gate(house: dict, room: dict, de: bool) -> Optional[str]:
+def _gate(house: dict, room: dict, lg) -> Optional[str]:
     """A house-wide reason why nothing heats (start-up, summer, heating period)."""
     if house.get("startup_grace_active"):
-        return ("IHC ist gerade erst gestartet und wartet kurz auf alle Sensoren." if de
-                else "IHC has just started and waits a moment for all sensors.")
+        return _t(lg, "startup")
     if house.get("summer_mode"):
-        return ("Sommerautomatik – draußen ist es warm genug, die Heizung bleibt aus." if de
-                else "Summer mode – it is warm enough outside, heating stays off.")
+        return _t(lg, "summer")
     if house.get("heating_period_active") is False and not room.get("ignore_heating_period"):
-        return ("Die Heizperiode ist gerade aus – deshalb heizt IHC nicht." if de
-                else "The heating season is off right now – so IHC does not heat.")
+        return _t(lg, "season_off")
     return None
 
 
-def _heating_state(room: dict, house: dict, de: bool) -> Optional[str]:
+def _heating_state(room: dict, house: dict, lg) -> Optional[str]:
     cur, tgt = room.get("current_temp"), room.get("target_temp")
     if room.get("child_lock"):
-        return ("Die Kindersicherung ist an – IHC verstellt in diesem Zimmer nichts." if de
-                else "Child lock is on – IHC does not change anything in this room.")
+        return _t(lg, "child_lock")
     if room.get("floor_protect_active"):
-        return ("Der Estrich-Schutz hat die Fußbodenheizung abgeschaltet – der Boden ist zu warm." if de
-                else "Screed protection switched the floor heating off – the floor is too warm.")
+        return _t(lg, "floor_protect")
     if room.get("window_open"):
         mins = room.get("window_open_minutes")
-        since = (f" (seit {_minutes(mins, de)})" if de else f" (for {_minutes(mins, de)})") if mins else ""
-        return (f"Das Fenster ist offen{since} – so lange bleibt die Heizung aus." if de
-                else f"The window is open{since} – heating stays off until it is closed.")
+        since = _t(lg, "window_since", dur=_minutes(mins, lg)) if mins else ""
+        return _t(lg, "window_open", since=since)
     if room.get("source") in ("room_off", "system_off"):
         return None
     if room.get("heating"):
         eta = room.get("eta_minutes")
         if eta and cur is not None and tgt is not None and cur < tgt:
-            return (f"Die Heizung läuft – das Ziel ist in etwa {_minutes(eta, de)} erreicht." if de
-                    else f"Heating is on – the target should be reached in about {_minutes(eta, de)}.")
-        return "Die Heizung läuft gerade." if de else "Heating is on right now."
+            return _t(lg, "heating_eta", dur=_minutes(eta, lg))
+        return _t(lg, "heating_on")
     if cur is None or tgt is None:
         return None
     if cur >= tgt:
-        if cur >= tgt + 1.0:
-            return ("Es ist wärmer als nötig – die Heizung ist aus. Wahrscheinlich Sonne, Kochen oder Wärme aus Nachbarräumen." if de
-                    else "It is warmer than needed – heating is off. Probably sun, cooking or heat from next door.")
-        return "Das Ziel ist erreicht – die Heizung ruht." if de else "The target is reached – heating is resting."
-    gate = _gate(house, room, de)
+        return _t(lg, "too_warm" if cur >= tgt + 1.0 else "reached")
+    gate = _gate(house, room, lg)
     if gate:
         return gate
     if room.get("afterheat_coasting"):
-        return ("Der Heizkörper ist noch warm – IHC nutzt die Restwärme und lässt das Ventil schon zu." if de
-                else "The radiator is still warm – IHC uses the residual heat and keeps the valve closed.")
+        return _t(lg, "coasting")
     if room.get("optimum_stop_active"):
-        return ("Die Wärme reicht voraussichtlich bis zum Ende der Heizzeit – IHC heizt nicht mehr nach." if de
-                else "The heat should last until the end of the heating time – IHC does not top up.")
+        return _t(lg, "optimum_stop")
     if room.get("warmup_stall_active"):
-        return ("Das Thermostat will heizen, aber das Zimmer wird nicht wärmer – Ventil oder Heizkörper prüfen." if de
-                else "The thermostat wants heat but the room is not warming up – check the valve or radiator.")
+        return _t(lg, "stall")
     if room.get("trv_stuck_valves"):
-        return "Ein Ventil sitzt vermutlich fest." if de else "A valve is probably stuck."
+        return _t(lg, "stuck")
     if tgt - cur <= _deadband(room):
-        return (f"Die Temperatur liegt im Toleranzbereich ({_num(_deadband(room), de)} K) – IHC heizt erst etwas später." if de
-                else f"The temperature is within the tolerance ({_num(_deadband(room), de)} K) – IHC heats a little later.")
-    return "Gleich wird nachgeheizt." if de else "Heating will start shortly."
+        return _t(lg, "deadband", k=_num(_deadband(room), lg))
+    return _t(lg, "soon")
 
 
-def room_hints(room: dict, de: bool) -> list:
+def room_hints(room: dict, lg) -> list:
     """Problems IHC knows about in one room (plain sentences)."""
     out = []
     if room.get("sensor_failed"):
-        out.append("Das Raumthermometer meldet sich nicht – IHC nutzt die Temperatur des Thermostats." if de
-                   else "The room thermometer is not reporting – IHC uses the thermostat temperature.")
+        out.append(_t(lg, "sensor_failed"))
     if room.get("trv_low_battery"):
         bat = room.get("trv_min_battery")
-        val = f" ({_num(bat, de, 0)} %)" if bat is not None else ""
-        out.append(f"Batterie im Thermostat schwach{val}." if de else f"Thermostat battery low{val}.")
+        out.append(_t(lg, "battery", val=f" ({_num(bat, lg, 0)} %)" if bat is not None else ""))
     if room.get("warmup_stall_active"):
-        out.append("Heizt, wird aber nicht wärmer – Ventil oder Heizkörper prüfen." if de
-                   else "Heating but not warming up – check the valve or radiator.")
+        out.append(_t(lg, "stall_hint"))
     if room.get("trv_stuck_valves"):
-        out.append("Ein Ventil sitzt vermutlich fest." if de else "A valve is probably stuck.")
+        out.append(_t(lg, "stuck"))
     mold = room.get("mold") or {}
     if isinstance(mold, dict) and mold.get("risk"):
         hum = mold.get("humidity")
-        val = f" (Luftfeuchte {_num(hum, de, 0)} %)" if de and hum is not None else (
-            f" (humidity {_num(hum, de, 0)} %)" if hum is not None else "")
-        out.append(f"Schimmelgefahr{val} – bitte lüften." if de else f"Mould risk{val} – please air the room.")
+        val = _t(lg, "humidity", pct=_num(hum, lg, 0)) if hum is not None else ""
+        out.append(_t(lg, "mold", val=val))
     hc = room.get("heat_check") or {}
     if isinstance(hc, dict) and hc.get("status") == "too_small":
-        out.append("Der Heizkörper reicht an sehr kalten Tagen vermutlich nicht." if de
-                   else "The radiator is probably too small for very cold days.")
+        out.append(_t(lg, "radiator_small"))
     if room.get("hydraulic_hint") == "too_little":
-        out.append("Bekommt im Vergleich zu wenig Wärme – hydraulischer Abgleich empfohlen." if de
-                   else "Gets too little heat compared to the others – hydraulic balancing recommended.")
+        out.append(_t(lg, "hydraulic"))
     spread = room.get("spread_info") or {}
     if isinstance(spread, dict) and spread.get("return_hot"):
-        out.append(f"Rücklauf am Heizkörper {_temp(spread.get('ret'), de)} – zu heiß, der Kessel nutzt kaum Brennwert." if de
-                   else f"Radiator return {_temp(spread.get('ret'), de)} – too hot, the boiler hardly condenses.")
+        out.append(_t(lg, "return_hot", t=_temp(spread.get("ret"), lg)))
     if isinstance(spread, dict) and spread.get("hp_spread"):
-        out.append(f"Spreizung am Heizkörper {_num(spread.get('spread'), de, 1)} K – zu groß für die Wärmepumpe." if de
-                   else f"Radiator spread {_num(spread.get('spread'), de, 1)} K – too large for the heat pump.")
+        out.append(_t(lg, "hp_spread", k=_num(spread.get("spread"), lg, 1)))
     if room.get("window_open") and (room.get("window_open_minutes") or 0) >= 30:
-        out.append(f"Fenster seit {_minutes(room.get('window_open_minutes'), de)} offen." if de
-                   else f"Window open for {_minutes(room.get('window_open_minutes'), de)}.")
+        out.append(_t(lg, "window_long", dur=_minutes(room.get("window_open_minutes"), lg)))
     if room.get("floor_protect_active"):
-        out.append("Estrich-Schutz aktiv – der Boden ist zu warm." if de
-                   else "Screed protection active – the floor is too warm.")
+        out.append(_t(lg, "floor_hint"))
     return out
 
 
 # ── Answers per topic ────────────────────────────────────────────────────────
 
-def _why(room: dict, house: dict, now: datetime, de: bool) -> list:
+def _why(room: dict, house: dict, now: datetime, lg) -> list:
     name, cur, tgt = room.get("name", ""), room.get("current_temp"), room.get("target_temp")
     if cur is not None and tgt is not None:
-        lines = [f"{name}: gerade {_temp(cur, de)}, Ziel {_temp(tgt, de)}." if de
-                 else f"{name}: {_temp(cur, de)} now, target {_temp(tgt, de)}."]
+        lines = [_t(lg, "why_now", name=name, cur=_temp(cur, lg), tgt=_temp(tgt, lg))]
     elif tgt is not None:
-        lines = [f"{name}: Ziel {_temp(tgt, de)}, aber keine Raumtemperatur." if de
-                 else f"{name}: target {_temp(tgt, de)}, but no room temperature."]
+        lines = [_t(lg, "why_no_temp", name=name, tgt=_temp(tgt, lg))]
     else:
-        lines = [f"{name}: noch keine Daten." if de else f"{name}: no data yet."]
-    src = _source_sentence(room.get("source"), de)
+        lines = [_t(lg, "why_no_data", name=name)]
+    src = _source_sentence(room.get("source"), lg)
     if src:
         if room.get("source") == "boost" and room.get("boost_remaining"):
-            src += (f" Noch {_minutes(room['boost_remaining'], de)}." if de
-                    else f" {_minutes(room['boost_remaining'], de)} left.")
+            src += " " + _t(lg, "boost_left", dur=_minutes(room["boost_remaining"], lg))
         lines.append(src)
-    adj = _adjustments(room, de)
+    adj = _adjustments(room, lg)
     if adj:
         lines.append(adj)
     pp = room.get("price_preheat")
     if isinstance(pp, dict) and pp.get("phase") == "preheat":
-        start = _at(pp.get("start"), now, de)
-        lines.append(f"Ab {start} wird Strom teuer – das Zimmer wird vorher etwas wärmer und kommt dann ohne Heizen durch." if de
-                     else f"Power gets expensive from {start} – the room gets a little warmer beforehand and then lasts without heating.")
-    state = _heating_state(room, house, de)
+        lines.append(_t(lg, "price_preheat_room", start=_at(pp.get("start"), now, lg)))
+    state = _heating_state(room, house, lg)
     if state:
         lines.append(state)
-    nxt = _next_period(room, now, de)
+    nxt = _next_period(room, now, lg)
     if nxt and room.get("source") not in ("schedule", "ha_schedule", "boost", "comfort"):
         lines.append(nxt)
-    lines += room_hints(room, de)
+    lines += room_hints(room, lg)
     return lines
 
 
-def _when(room: dict, house: dict, now: datetime, de: bool) -> list:
+def _when(room: dict, house: dict, now: datetime, lg) -> list:
     name, cur, tgt = room.get("name", ""), room.get("current_temp"), room.get("target_temp")
     comfort = room.get("comfort_temp")
     lines = []
     if room.get("heating") and cur is not None and tgt is not None and cur < tgt:
         eta = room.get("eta_minutes")
         if eta:
-            lines.append(f"{name} heizt gerade auf {_temp(tgt, de)} – fertig in etwa {_minutes(eta, de)}." if de
-                         else f"{name} is heating to {_temp(tgt, de)} – done in about {_minutes(eta, de)}.")
+            lines.append(_t(lg, "when_eta", name=name, tgt=_temp(tgt, lg), dur=_minutes(eta, lg)))
         elif room.get("preheat_minutes"):
-            pre = room["preheat_minutes"]
-            lines.append(f"{name} heizt gerade auf {_temp(tgt, de)} – zum Aufheizen braucht es meist etwa {_minutes(pre, de)}." if de
-                         else f"{name} is heating to {_temp(tgt, de)} – warming up usually takes about {_minutes(pre, de)}.")
+            lines.append(_t(lg, "when_learned", name=name, tgt=_temp(tgt, lg),
+                            dur=_minutes(room["preheat_minutes"], lg)))
         else:
-            lines.append(f"{name} heizt gerade auf {_temp(tgt, de)}; wie lange das dauert, lernt IHC noch." if de
-                         else f"{name} is heating to {_temp(tgt, de)}; IHC is still learning how long that takes.")
+            lines.append(_t(lg, "when_learning", name=name, tgt=_temp(tgt, lg)))
         return lines
     warm = comfort if comfort is not None else tgt
     if cur is not None and warm is not None and cur >= warm - _deadband(room):
-        lines.append(f"Im Zimmer {name} ist es schon warm ({_temp(cur, de)})." if de
-                     else f"{name} is already warm ({_temp(cur, de)}).")
+        lines.append(_t(lg, "already_warm", name=name, cur=_temp(cur, lg)))
         return lines
-    state = _heating_state(room, house, de)
-    if room.get("window_open") or room.get("child_lock") or _gate(house, room, de):
+    state = _heating_state(room, house, lg)
+    if room.get("window_open") or room.get("child_lock") or _gate(house, room, lg):
         if state:
             lines.append(state)
         return lines
     p = room.get("next_period")
     if isinstance(p, dict) and p.get("start"):
-        day = _day_word(p.get("days_ahead"), now, de)
+        day = _day_word(p.get("days_ahead"), now, lg)
         pre = room.get("preheat_minutes")
-        lines.append(f"{name}: die nächste Heizzeit beginnt {day} um {p['start']} Uhr." if de
-                     else f"{name}: the next heating time starts {day} at {p['start']}.")
+        lines.append(_t(lg, "next_starts", name=name, day=day, start=p["start"]))
         if pre:
-            lines.append(f"IHC fängt etwa {_minutes(pre, de)} vorher an, damit es pünktlich warm ist." if de
-                         else f"IHC starts about {_minutes(pre, de)} earlier so it is warm on time.")
+            lines.append(_t(lg, "preheat_before", dur=_minutes(pre, lg)))
     elif room.get("source") in ("room_off", "system_off", "frost_protection"):
-        lines.append(_source_sentence(room.get("source"), de))
+        lines.append(_source_sentence(room.get("source"), lg))
     else:
-        lines.append(f"{name} hat keinen weiteren Zeitraum im Plan – gerade gilt: {_source_sentence(room.get('source'), de)}" if de
-                     else f"{name} has no further period in its schedule – right now: {_source_sentence(room.get('source'), de)}")
-    lines.append("Sofort warm? Starte einen Boost für das Zimmer." if de
-                 else "Want it warm right away? Start a boost for the room.")
+        lines.append(_t(lg, "no_more_period", name=name, rule=_source_sentence(room.get("source"), lg)))
+    lines.append(_t(lg, "boost_tip"))
     return lines
 
 
-def _when_house(rooms: list, house: dict, de: bool) -> list:
+def _when_house(rooms: list, house: dict, lg) -> list:
     heating = [r for r in rooms if r.get("heating")]
     if not heating:
-        gate = _gate(house, {}, de)
-        return [gate or ("Gerade heizt kein Zimmer – alle sind warm genug oder in einer Pause." if de
-                         else "No room is heating right now – all are warm enough or in a break.")]
-    lines = ["Gerade heizen:" if de else "Heating right now:"]
+        return [_gate(house, {}, lg) or _t(lg, "none_heating_break")]
+    lines = [_t(lg, "heating_now_head")]
     for r in heating:
         eta = r.get("eta_minutes")
-        tail = (f" (noch etwa {_minutes(eta, de)})" if de else f" (about {_minutes(eta, de)} left)") if eta else ""
-        lines.append(f"{r.get('name')} → {_temp(r.get('target_temp'), de)}{tail}.")
+        tail = _t(lg, "left_tail", dur=_minutes(eta, lg)) if eta else ""
+        lines.append(f"{r.get('name')} → {_temp(r.get('target_temp'), lg)}{tail}.")
     return lines
 
 
-def _consumption(room: Optional[dict], rooms: list, house: dict, de: bool) -> list:
+def _consumption(room: Optional[dict], rooms: list, house: dict, lg) -> list:
     price = house.get("price")
 
     def cost(kwh):
         if not price or kwh is None:
             return ""
         try:
-            return f" (≈ {_num(float(kwh) * float(price), de, 2)} €)"
+            return f" (≈ {_num(float(kwh) * float(price), lg, 2)} €)"
         except (TypeError, ValueError):
             return ""
     if room is not None:
         today, yday = room.get("energy_today_kwh"), room.get("energy_yesterday_kwh")
         rt = room.get("runtime_today_minutes")
-        lines = [f"{room.get('name')}: heute etwa {_num(today or 0, de)} kWh{cost(today)}." if de
-                 else f"{room.get('name')}: about {_num(today or 0, de)} kWh today{cost(today)}."]
+        lines = [_t(lg, "room_today", name=room.get("name"), kwh=_num(today or 0, lg), cost=cost(today))]
         if yday is not None:
-            lines.append(f"Gestern: {_num(yday, de)} kWh." if de else f"Yesterday: {_num(yday, de)} kWh.")
+            lines.append(_t(lg, "yesterday", kwh=_num(yday, lg)))
         if rt:
-            lines.append(f"Heute {_minutes(rt, de)} geheizt." if de else f"Heated for {_minutes(rt, de)} today.")
-        lines.append("Geschätzt aus Heizzeit und Heizkörperleistung." if de
-                     else "Estimated from heating time and radiator output.")
+            lines.append(_t(lg, "heated_today", dur=_minutes(rt, lg)))
+        lines.append(_t(lg, "estimated_note"))
         return lines
     today, yday = house.get("energy_today_kwh"), house.get("energy_yesterday_kwh")
     meter = house.get("meter_today_kwh")
-    lines = []
     if meter is not None:
-        lines.append(f"Heute laut Zähler {_num(meter, de)} kWh{cost(meter)}." if de
-                     else f"Today {_num(meter, de)} kWh by the meter{cost(meter)}.")
+        lines = [_t(lg, "meter_today", kwh=_num(meter, lg), cost=cost(meter))]
     else:
-        lines.append(f"Heute etwa {_num(today or 0, de)} kWh{cost(today)} (geschätzt)." if de
-                     else f"About {_num(today or 0, de)} kWh today{cost(today)} (estimated).")
+        lines = [_t(lg, "house_today", kwh=_num(today or 0, lg), cost=cost(today))]
     if yday is not None:
-        lines.append(f"Gestern: {_num(yday, de)} kWh." if de else f"Yesterday: {_num(yday, de)} kWh.")
+        lines.append(_t(lg, "yesterday", kwh=_num(yday, lg)))
     top = sorted((r for r in rooms if (r.get("energy_today_kwh") or 0) > 0.05),
                  key=lambda r: -(r.get("energy_today_kwh") or 0))[:3]
     if top:
-        lst = ", ".join(f"{r.get('name')} {_num(r.get('energy_today_kwh'), de)} kWh" for r in top)
-        lines.append(("Am meisten: " if de else "Most: ") + lst + ".")
+        lines.append(_t(lg, "most", list=", ".join(
+            f"{r.get('name')} {_num(r.get('energy_today_kwh'), lg)} kWh" for r in top)))
     rt = house.get("heating_runtime_today")
     if rt:
-        lines.append(f"Irgendein Zimmer hat heute {_minutes(rt, de)} geheizt." if de
-                     else f"Some room was heating for {_minutes(rt, de)} today.")
+        lines.append(_t(lg, "house_runtime", dur=_minutes(rt, lg)))
     return lines
 
 
-def _savings(house: dict, de: bool) -> list:
+def _savings(house: dict, lg) -> list:
     s = house.get("savings") or {}
     total = s.get("total_kwh") or 0
     if total < 0.05:
-        lines = ["Diesen Monat hat IHC noch nichts Messbares gespart – gezählt wird nur in der Heizsaison." if de
-                 else "No measurable savings this month yet – IHC only counts during the heating season."]
+        lines = [_t(lg, "no_savings")]
     else:
         eur = s.get("total_eur")
-        money = f" (≈ {_num(eur, de, 2)} €)" if eur else ""
-        lines = [f"Diesen Monat hat IHC etwa {_num(total, de)} kWh gespart{money}." if de
-                 else f"IHC saved about {_num(total, de)} kWh this month{money}."]
+        money = f" (≈ {_num(eur, lg, 2)} €)" if eur else ""
+        lines = [_t(lg, "saved_month", kwh=_num(total, lg), money=money)]
         cons = s.get("consumption_kwh")
         if cons:
-            share = round(100 * total / (total + cons))
-            lines.append(f"Das sind etwa {share} % von dem, was ohne IHC nötig gewesen wäre." if de
-                         else f"That is about {share} % of what would have been needed without IHC.")
+            lines.append(_t(lg, "share", pct=round(100 * total / (total + cons))))
         cats = sorted(((k, v) for k, v in (s.get("by_category") or {}).items() if (v or 0) >= 0.05),
                       key=lambda x: -x[1])
         if cats:
             parts = []
             for k, v in cats:
-                pair = _CATEGORY.get(k)
-                parts.append(f"{(pair[0] if de else pair[1]) if pair else k} {_num(v, de)} kWh")
-            lines.append(("Davon: " if de else "From: ") + ", ".join(parts) + ".")
+                row = _CATEGORY.get(k)
+                parts.append(f"{_pick(lg, row) if row else k} {_num(v, lg)} kWh")
+            lines.append(_t(lg, "from_cats", list=", ".join(parts)))
     prev = s.get("prev_total_kwh")
     if prev:
-        lines.append(f"Letzter Monat: {_num(prev, de)} kWh gespart." if de
-                     else f"Last month: {_num(prev, de)} kWh saved.")
+        lines.append(_t(lg, "last_month", kwh=_num(prev, lg)))
     return lines
 
 
-def _flow_line(rooms: list, house: dict, de: bool) -> Optional[str]:
+def _flow_line(rooms: list, house: dict, lg) -> Optional[str]:
     """v3.0.0 (Beta) – demand-driven flow temperature, if IHC sets it."""
     fc = house.get("flow_control") or {}
     if not fc.get("enabled"):
@@ -668,93 +543,85 @@ def _flow_line(rooms: list, house: dict, de: bool) -> Optional[str]:
     flow = fc.get("flow") if fc.get("flow") is not None else fc.get("target")
     if fc.get("status") == "active" and flow is not None:
         who = fc.get("leader_name") or ""
-        if de:
-            return f"Vorlauf {flow:.0f} °C – {who} braucht das wärmste Wasser." if who else f"Vorlauf {flow:.0f} °C."
-        return f"Flow temperature {flow:.0f} °C – {who} needs the warmest water." if who else f"Flow temperature {flow:.0f} °C."
+        if who:
+            return _t(lg, "flow_leader", flow=f"{flow:.0f}", who=who)
+        return _t(lg, "flow_plain", flow=f"{flow:.0f}")
     otgw = fc.get("kind") == "opentherm_gw"
     if fc.get("status") == "idle":
         if otgw:
-            if fc.get("ch") is False:
-                return ("Kein Zimmer braucht Wärme – IHC hat den Heizbetrieb am OpenTherm Gateway ausgeschaltet."
-                        if de else "No room needs heat – IHC switched central heating off at the OpenTherm Gateway.")
-            return ("Kein Zimmer braucht Wärme – der Thermostat behält die Kontrolle am OpenTherm Gateway."
-                    if de else "No room needs heat – the thermostat keeps control of the OpenTherm Gateway.")
-        return ("Vorlauf auf der Untergrenze – kein Zimmer braucht Wärme." if de
-                else "Flow temperature at its minimum – no room needs heat.")
+            return _t(lg, "otgw_ch_off" if fc.get("ch") is False else "otgw_idle")
+        return _t(lg, "flow_min")
     if fc.get("status") == "unavailable":
-        if otgw:
-            return ("Das OpenTherm Gateway ist nicht erreichbar." if de
-                    else "The OpenTherm Gateway is unavailable.")
-        return ("Die Vorlauf-Entität ist nicht erreichbar." if de
-                else "The flow temperature entity is unavailable.")
+        return _t(lg, "otgw_unavailable" if otgw else "flow_unavailable")
     return None
 
 
-def _status(rooms: list, house: dict, de: bool, now: Optional[datetime] = None) -> list:
+def _quoted_question(lg, index: int, room: Optional[str] = None) -> str:
+    """One help example question in the language's quotes."""
+    i = LANGS.index(_lang(lg))
+    q = HELP_QUESTIONS[i][index].format(r=room or HELP_ROOM[i])
+    return f"{QUOTES[i][0]}{q}{QUOTES[i][1]}"
+
+
+def _status(rooms: list, house: dict, lg, now: Optional[datetime] = None) -> list:
     lines = []
     out = house.get("outdoor_temp")
     mode = house.get("system_mode")
     head = []
     if out is not None:
-        head.append(f"Draußen {_temp(out, de)}" if de else f"Outside {_temp(out, de)}")
+        head.append(_t(lg, "outside", t=_temp(out, lg)))
     if mode:
-        head.append(f"Modus {_mode(mode, de)}" if de else f"mode {_mode(mode, de)}")
+        head.append(_t(lg, "mode", mode=_mode(mode, lg)))
     if head:
         lines.append(", ".join(head) + ".")
-    gate = _gate(house, {}, de)
+    gate = _gate(house, {}, lg)
     if gate:
         lines.append(gate)
     if house.get("guest_mode_active"):
-        lines.append("Gäste-Modus ist an." if de else "Guest mode is on.")
-    lines += _price_lines(rooms, house, now or datetime.now(), de)
-    flow = _flow_line(rooms, house, de)
+        lines.append(_t(lg, "guest_on"))
+    lines += _price_lines(rooms, house, now or datetime.now(), lg)
+    flow = _flow_line(rooms, house, lg)
     if flow:
         lines.append(flow)
     heating = [r.get("name") for r in rooms if r.get("heating")]
     if heating:
-        lines.append(("Es heizen: " if de else "Heating: ") + ", ".join(heating) + ".")
+        lines.append(_t(lg, "heating_list", list=", ".join(heating)))
     elif not gate:
-        lines.append("Gerade heizt kein Zimmer." if de else "No room is heating right now.")
+        lines.append(_t(lg, "none_heating"))
     windows = [r.get("name") for r in rooms if r.get("window_open")]
     if windows:
-        lines.append(("Fenster offen: " if de else "Window open: ") + ", ".join(windows) + ".")
+        lines.append(_t(lg, "windows_open", list=", ".join(windows)))
     boosts = [r for r in rooms if r.get("source") == "boost" or (r.get("boost_remaining") or 0) > 0]
     if boosts:
-        lines.append(("Boost: " if de else "Boost: ") + ", ".join(
-            f"{r.get('name')} ({_minutes(r.get('boost_remaining'), de)})" if r.get("boost_remaining")
-            else str(r.get("name")) for r in boosts) + ".")
+        lines.append(_t(lg, "boosts", list=", ".join(
+            f"{r.get('name')} ({_minutes(r.get('boost_remaining'), lg)})" if r.get("boost_remaining")
+            else str(r.get("name")) for r in boosts)))
     manual = [r.get("name") for r in rooms if r.get("room_mode") == "manual"]
     if manual:
-        lines.append(("Von Hand eingestellt: " if de else "Set by hand: ") + ", ".join(manual) + ".")
-    n = sum(len(room_hints(r, de)) for r in rooms)
+        lines.append(_t(lg, "manual_list", list=", ".join(manual)))
+    n = sum(len(room_hints(r, lg)) for r in rooms)
     if n:
-        lines.append(f"Es gibt {n} Hinweis(e) – frag „Ist alles in Ordnung?“." if de
-                     else f"There are {n} hint(s) – ask “Is everything okay?”.")
+        lines.append(_t(lg, "hints_count", n=n, q=_quoted_question(lg, 4)))
     return lines
 
 
-def _problems(target: list, de: bool, one_room: bool) -> list:
+def _problems(target: list, lg, one_room: bool) -> list:
     lines = []
     for r in target:
-        hints = room_hints(r, de)
+        hints = room_hints(r, lg)
         if hints:
-            lines += [f"{r.get('name')}: {h}" for h in hints]
+            lines += [_t(lg, "room_line", name=r.get("name"), text=h) for h in hints]
     if not lines:
         if one_room and target:
-            return [f"{target[0].get('name')}: alles in Ordnung." if de else f"{target[0].get('name')}: all good."]
-        return ["Alles in Ordnung – IHC hat keine Probleme gefunden." if de else "All good – IHC found no problems."]
+            return [_t(lg, "room_all_good", name=target[0].get("name"))]
+        return [_t(lg, "all_good")]
     return lines
 
 
-def _help(de: bool, room_name: Optional[str] = None) -> list:
-    r = room_name or ("Bad" if de else "the bathroom")
-    if de:
-        return ["Du kannst zum Beispiel fragen:",
-                f"„Warum ist es im {r} kalt?“, „Wann ist das {r} warm?“, „Wie viel habe ich heute verbraucht?“, "
-                "„Was hat IHC gespart?“, „Ist alles in Ordnung?“ oder „Was macht die Heizung gerade?“"]
-    return ["You can ask, for example:",
-            f"“Why is {r} cold?”, “When will {r} be warm?”, “How much did I use today?”, "
-            "“What did IHC save?”, “Is everything okay?” or “What is the heating doing?”"]
+def _help(lg, room_name: Optional[str] = None) -> list:
+    i = LANGS.index(_lang(lg))
+    qs = [_quoted_question(lg, n, room_name) for n in range(len(HELP_QUESTIONS[i]))]
+    return [_t(lg, "help_intro"), ", ".join(qs[:-1]) + f" {OR[i]} " + qs[-1]]
 
 
 def answer(question: Optional[str], rooms: list, house: dict, lang: Optional[str] = "de",
@@ -764,9 +631,9 @@ def answer(question: Optional[str], rooms: list, house: dict, lang: Optional[str
 
     rooms: room snapshots (see coordinator.build_ask_answer), house: house snapshot.
     `topic`/`room_id` override what is read from the question (panel buttons).
-    Returns {answer, lines, topic, room_id, room}.
+    Returns {answer, lines, topic, room_id, room, language}.
     """
-    de = _de(lang)
+    lg = _lang(lang)
     now = now or datetime.now()
     q = question or ""
     if topic not in TOPICS:
@@ -796,21 +663,21 @@ def answer(question: Optional[str], rooms: list, house: dict, lang: Optional[str
             topic = "status"
 
     if topic == "why":
-        lines = _why(room, house, now, de)
+        lines = _why(room, house, now, lg)
     elif topic == "when":
-        lines = _when(room, house, now, de) if room is not None else _when_house(rooms, house, de)
+        lines = _when(room, house, now, lg) if room is not None else _when_house(rooms, house, lg)
     elif topic == "consumption":
-        lines = _consumption(room, rooms, house, de)
+        lines = _consumption(room, rooms, house, lg)
     elif topic == "savings":
-        lines = _savings(house, de)
+        lines = _savings(house, lg)
     elif topic == "problems":
-        lines = _problems([room] if room is not None else rooms, de, room is not None)
+        lines = _problems([room] if room is not None else rooms, lg, room is not None)
     elif topic == "status":
-        lines = _why(room, house, now, de) if room is not None else _status(rooms, house, de, now)
+        lines = _why(room, house, now, lg) if room is not None else _status(rooms, house, lg, now)
     else:
-        lines = _help(de, room.get("name") if room else None)
+        lines = _help(lg, room.get("name") if room else None)
         if not understood:
-            lines.insert(0, "Das habe ich nicht verstanden." if de else "Sorry, I did not understand that.")
+            lines.insert(0, _t(lg, "not_understood"))
     lines = [ln for ln in lines if ln]
     return {
         "answer": " ".join(lines),
@@ -818,4 +685,5 @@ def answer(question: Optional[str], rooms: list, house: dict, lang: Optional[str
         "topic": topic,
         "room_id": room_id,
         "room": room.get("name") if room else None,
+        "language": lg,
     }

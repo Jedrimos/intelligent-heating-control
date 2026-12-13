@@ -89,7 +89,7 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
    Rückmeldungen aus echten Anlagen.
 6. ✅ **„Frag deine Heizung“** (umgesetzt in Teil 1: `ask.py`, Dienst `ask`, Panel, Sprach-Blueprint) –
    erklärt Entscheidungen, Aufheizzeit, Verbrauch, Ersparnis und Probleme in Alltagssprache,
-   ohne KI. Offen: Antworten auch auf Französisch & Co. (bisher Deutsch/Englisch).
+   ohne KI. Antworten in allen zehn Panel-Sprachen (Texte in `ask_texts.py`).
 
 ---
 

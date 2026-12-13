@@ -131,8 +131,10 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   „Ist alles in Ordnung?“ (Batterie, Thermometer, Ventil, Schimmel, Heizkörper, Fenster). Im
   Dashboard über „💬 Frag deine Heizung …“, den 💬-Knopf jeder Zimmerkarte und die Fragen im
   Zimmer; Dienst `ask` (Antwort mit `answer` und `lines`) für Automationen. Der Sprach-Blueprint
-  beantwortet die Fragen jetzt auch über Assist. Versteht Deutsch, Englisch und die anderen
-  Panel-Sprachen; geantwortet wird auf Deutsch oder Englisch.
+  beantwortet die Fragen jetzt auch über Assist. Versteht und antwortet in allen zehn
+  Panel-Sprachen (Deutsch, Englisch, Französisch, Niederländisch, Spanisch, Italienisch,
+  Polnisch, Tschechisch, Dänisch, Schwedisch) – in der Sprache der Oberfläche bzw. von Home
+  Assistant, andere Sprachen bekommen Englisch.
 - **Vor- und Rücklauffühler am Heizkörper (Anlegefühler):** Pro Zimmer lassen sich zwei
   Temperaturfühler zuordnen (Zimmer → ⚡ Heizkörper & Verbrauch, Expertenansicht). Dann misst IHC
   die Spreizung, statt sie zu schätzen: die abgegebene Wärme (Verbrauch, Zimmer-Modell,

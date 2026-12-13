@@ -2730,7 +2730,7 @@ ask:
           options: ["why", "when", "consumption", "savings", "status", "problems", "help"]
     language:
       name: Sprache
-      description: "Optional: Sprache der Antwort (de = Deutsch, sonst Englisch); Standard ist die Sprache von Home Assistant"
+      description: "Optional: Sprache der Antwort (de, en, fr, nl, es, it, pl, cs, da, sv – andere bekommen Englisch); Standard ist die Sprache von Home Assistant"
       required: false
       selector:
         text:

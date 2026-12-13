@@ -296,3 +296,89 @@ def test_tariff_sentences():
     assert ask._price_lines(rooms, house, now, False) == ["The high tariff applies right now (until 20:00) – IHC heats less."]
     assert ask._price_lines([], {"tariff_level": "low"}, now, True) == ["Gerade gilt der Niedertarif – IHC speichert etwas Wärme."]
     assert ask._price_lines([], {"tariff_level": "normal"}, now, True) == []
+
+
+# ── v3.0.0: answers in the ten panel languages ──────────────────────────────
+
+from string import Formatter  # noqa: E402
+
+from custom_components.intelligent_heating_control import ask_texts  # noqa: E402
+
+
+def _fields(text):
+    return sorted(f for _, f, _, _ in Formatter().parse(text) if f)
+
+
+def test_every_text_has_all_languages_and_same_placeholders():
+    tables = {"T": ask_texts.T, "SOURCE": ask_texts.SOURCE, "ADJ": ask_texts.ADJ,
+              "CATEGORY": ask_texts.CATEGORY, "MODE": ask_texts.MODE}
+    n = len(ask_texts.LANGS)
+    for tname, table in tables.items():
+        for key, row in table.items():
+            assert len(row) == n, (tname, key)
+            assert all(isinstance(x, str) and x.strip() for x in row), (tname, key)
+            assert all(_fields(x) == _fields(row[0]) for x in row), (tname, key, row)
+    for rows in (ask_texts.WEEKDAY_ON, ask_texts.HELP_QUESTIONS):
+        assert all(len(r) == (n if rows is ask_texts.WEEKDAY_ON else 6) for r in rows)
+    assert len(ask_texts.HELP_QUESTIONS) == n
+    for row in (ask_texts.TODAY, ask_texts.TOMORROW, ask_texts.HELP_ROOM, ask_texts.OR, ask_texts.QUOTES):
+        assert len(row) == n
+
+
+def test_help_examples_are_understood_in_every_language():
+    """The example questions IHC suggests must lead to the topic they stand for."""
+    expected = ["why", "when", "consumption", "savings", "problems", "status"]
+    for lg, qs in zip(ask_texts.LANGS, ask_texts.HELP_QUESTIONS):
+        filled = [q.format(r="Bad") for q in qs]
+        assert [ask.classify(q) for q in filled] == expected, lg
+        assert ask.find_room(filled[0], rooms()) == "r1", lg
+        assert ask.find_room(filled[1], rooms()) == "r1", lg
+
+
+def test_language_codes_and_fallback():
+    assert ask._lang("fr-FR") == "fr" and ask._lang("pt_BR") == "en" and ask._lang("ja") == "en"
+    assert ask._lang(None) == "de" and ask._lang(True) == "de" and ask._lang(False) == "en"
+    assert ask.answer("", rooms(), HOUSE, "nb", NOW)["language"] == "en"
+
+
+def test_answers_in_other_languages():
+    res = ask.answer("Bad : pourquoi fait-il froid ?", rooms(), HOUSE, "fr", NOW)
+    assert res["topic"] == "why" and res["room_id"] == "r1" and res["language"] == "fr"
+    assert "Bad : actuellement 19,2 °C, consigne 22,0 °C." in res["answer"]
+    assert "+0,5 K solaire" in res["answer"]
+    rs = rooms()
+    rs[1]["current_temp"] = 17.5
+    res = ask.answer("När blir det varmt i Wohnzimmer?", rs, HOUSE, "sv", NOW)
+    assert "nästa värmetid börjar i dag kl. 17:00" in res["answer"]
+    assert "IHC börjar ungefär 40 min tidigare" in res["answer"]
+    rs[1]["next_period"]["days_ahead"] = 2
+    res = ask.answer("Wohnzimmer: kiedy będzie ciepło?", rs, HOUSE, "pl", NOW)
+    assert "w środę o 17:00" in res["answer"]
+    res = ask.answer("Wohnzimmer: kdy bude teplo?", rs, HOUSE, "cs", NOW)
+    assert "ve středu v 17:00" in res["answer"]
+    assert "1 godz. 35 min" in ask.answer("", rooms(), HOUSE, "pl", NOW, topic="consumption", room_id="r1")["answer"]
+    res = ask.answer("Er alt i orden?", rooms(), HOUSE, "da", NOW)
+    assert res["topic"] == "problems" and "Küche: Lavt batteri i termostaten (12 %)." in res["lines"]
+    res = ask.answer("Est-ce que tout va bien ?", rooms(), HOUSE, "fr", NOW)
+    assert "Küche : Fenêtre ouverte depuis 45 min." in res["lines"]
+    res = ask.answer("Wat doet de verwarming?", rooms(), HOUSE, "nl", NOW)
+    assert res["lines"][0] == "Buiten 3,5 °C, modus automatisch."
+    assert "Er zijn 2 melding(en) – vraag “Is alles in orde?”." in res["lines"]
+    res = ask.answer("patata", rooms(), HOUSE, "es", NOW)
+    assert res["lines"][0] == "Lo siento, no lo he entendido."
+    assert res["lines"][1] == "Puedes preguntar, por ejemplo:"
+    assert "«Baño: ¿por qué hace frío?»" in res["lines"][2] and " o «¿Qué hace la calefacción?»" in res["lines"][2]
+    res = ask.answer("Quanto ha risparmiato IHC?", rooms(), HOUSE, "it", NOW)
+    assert res["topic"] == "savings" and "IHC ha risparmiato circa 12,5 kWh" in res["answer"]
+    assert "Corrisponde a circa 11 %" in res["answer"]
+
+
+def test_price_and_flow_lines_in_other_languages():
+    now = datetime(2026, 11, 24, 16, 0)
+    plan = {"start": "2026-11-25T01:00:00", "end": "2026-11-25T04:00:00", "now": False,
+            "preheating": ["r2"], "source": "tariff"}
+    lines = ask._price_lines(rooms(), {"price_plan": plan}, now, "cs")
+    assert lines == ["Začátek vysokého tarifu: zítra 01:00 – IHC předem trochu předtápí: Wohnzimmer."]
+    fc = {"enabled": True, "status": "unavailable", "kind": "opentherm_gw"}
+    assert ask._flow_line([], {"flow_control": fc}, "de") == "Das OpenTherm Gateway ist nicht erreichbar."
+    assert ask._flow_line([], {"flow_control": fc}, "it") == "L'OpenTherm Gateway non è raggiungibile."

@@ -53,6 +53,25 @@ async def test_default_language_follows_home_assistant(hass, setup_ihc):
     assert resp["answer"].startswith("All good")
 
 
+async def test_answers_in_the_other_panel_languages(hass, setup_ihc):
+    """v3.0.0 – French, Polish, Swedish … from the panel's language; unknown → English."""
+    await _two_rooms(hass, setup_ihc)
+    resp = await _ask(hass, question="Bad : pourquoi fait-il froid ?", language="fr")
+    assert resp["topic"] == "why" and resp["room_id"] == "bad" and resp["language"] == "fr"
+    assert resp["lines"][0].startswith("Bad : actuellement 18,0 °C, consigne ")
+    assert "La pièce est réglée en permanence sur confort." in resp["answer"]
+    assert "Le chauffage fonctionne" in resp["answer"]
+    resp = await _ask(hass, question="Co robi ogrzewanie?", language="pl")
+    assert resp["topic"] == "status" and "Grzeją: Bad." in resp["lines"]
+    resp = await _ask(hass, question="Är allt i sin ordning?", language="sv")
+    assert resp["answer"] == "Allt i sin ordning – IHC hittade inga problem."
+    hass.config.language = "cs"
+    resp = await _ask(hass, question="Je všechno v pořádku?")
+    assert resp["answer"] == "Všechno v pořádku – IHC nenašel žádné problémy."
+    resp = await _ask(hass, topic="status", language="ja")
+    assert resp["language"] == "en" and "Heating: Bad." in resp["lines"]
+
+
 async def test_status_lists_the_heating_room(hass, setup_ihc):
     await _two_rooms(hass, setup_ihc)
     resp = await _ask(hass, question="Was macht die Heizung gerade?", language="de")
