@@ -37,6 +37,8 @@ auf dem Tisch liegen.
   „passt eine Wärmepumpe?“, Heizlast, Bericht für den Heizungsbauer (Punkt 1 aus Teil 2).
 - Fußbodenheizung (Beta): Stellantriebe im Takt (Vorsteuerung aus RC-Modell + PI-Regler,
   Pulsweiten mit Mindestzeiten), Estrich-Schutz, flache Absenkung (Punkt 5 aus Teil 2).
+- „Frag deine Heizung“: Fragen in Alltagssprache aus IHCs eigenen Daten beantworten – Panel,
+  Dienst `ask`, Sprach-Blueprint (Punkt 6 aus Teil 2).
 
 Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
 Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
@@ -70,7 +72,9 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
    Estrich-Schutz über Boden-/Vorlauffühler, Absenkung höchstens 2 K. Auch gemischt (Bad FBH,
    Rest Heizkörper). Offen: Vorlauftemperatur je Heizkreis (Mischer), Pumpe pro Verteiler,
    Rückmeldungen aus echten Anlagen.
-6. **„Frag deine Heizung“** – Assistent, der Entscheidungen und Verbrauch in Alltagssprache erklärt.
+6. ✅ **„Frag deine Heizung“** (umgesetzt in Teil 1: `ask.py`, Dienst `ask`, Panel, Sprach-Blueprint) –
+   erklärt Entscheidungen, Aufheizzeit, Verbrauch, Ersparnis und Probleme in Alltagssprache,
+   ohne KI. Offen: Antworten auch auf Französisch & Co. (bisher Deutsch/Englisch).
 
 ---
 

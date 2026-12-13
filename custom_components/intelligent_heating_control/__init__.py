@@ -24,6 +24,7 @@ from .const import (
     SERVICE_DISMISS_UPGRADE_NOTICE,
     SERVICE_PUSH_TEST,
     SERVICE_HEAT_CHECK_REPORT,
+    SERVICE_ASK,
     CONF_PUSH_TARGETS,
     CONF_PUSH_KINDS,
     CONF_PUSH_QUIET_START,
@@ -356,7 +357,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         SERVICE_RESET_ALL_ROOMS, SERVICE_FEEL, SERVICE_RESET_COMFORT_LEARNING,
         SERVICE_COPY_SCHEDULE, SERVICE_APPLY_SCHEDULE_SUGGESTION,
         SERVICE_UPGRADE_REPORT, SERVICE_DISMISS_UPGRADE_NOTICE, SERVICE_PUSH_TEST,
-        SERVICE_HEAT_CHECK_REPORT,
+        SERVICE_HEAT_CHECK_REPORT, SERVICE_ASK,
         # v1.7 – Heizgruppen (must be unregistered here too)
         SERVICE_ADD_GROUP, SERVICE_REMOVE_GROUP, SERVICE_UPDATE_GROUP, SERVICE_SET_GROUP_MODE,
     ]:
@@ -1011,6 +1012,18 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         """v3.0.0 – heat-load and radiator check: data + Markdown report for the installer."""
         return coordinator.build_heat_check_report()
 
+    async def handle_ask(call: ServiceCall):
+        """v3.0.0 – „Frag deine Heizung“: {answer, lines, topic, room_id, room}."""
+        def _txt(key):
+            v = call.data.get(key)
+            return str(v).strip() if v not in (None, "") else None
+        question, topic = _txt("question"), _txt("topic")
+        room = _txt(CONF_ROOM_ID) or _txt("name")
+        if not question and not topic and not room:
+            raise HomeAssistantError("Ask a question (question) or pick a topic")
+        return coordinator.build_ask_answer(question=question, topic=topic, room=room,
+                                            language=_txt("language"))
+
     async def handle_push_test(call: ServiceCall):
         """v3.0.0 – test push to the given phones (the settings card, before saving) or the
         saved ones. Answers {sent, missing}."""
@@ -1062,6 +1075,10 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
     )
     hass.services.async_register(
         DOMAIN, SERVICE_HEAT_CHECK_REPORT, handle_heat_check_report,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_ASK, handle_ask,
         supports_response=SupportsResponse.ONLY,
     )
     hass.services.async_register(DOMAIN, SERVICE_ACTIVATE_GUEST_MODE, handle_activate_guest_mode)

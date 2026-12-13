@@ -2551,6 +2551,47 @@ heat_check_report:
     die Heizkörperleistung eingetragen ist – die Heizlast. Dazu ein Bericht für den
     Heizungsbauer als Markdown-Text (markdown). Nur Hinweise, IHC verstellt nichts.
 
+ask:
+  name: Frag deine Heizung
+  description: >-
+    Beantwortet eine Frage in Alltagssprache aus IHCs eigenen Daten, z. B. "Warum ist es im Bad
+    kalt?", "Wann ist das Wohnzimmer warm?", "Wie viel habe ich heute verbraucht?", "Was hat IHC
+    gespart?" oder "Ist alles in Ordnung?". Antwortet mit answer (Text), lines (einzelne Sätze),
+    topic, room_id und room. Ohne KI und ohne Cloud – praktisch für Sprachassistenten.
+  fields:
+    question:
+      name: Frage
+      description: Die Frage in Alltagssprache (Deutsch, Englisch und die anderen Panel-Sprachen)
+      required: false
+      example: "Warum ist es im Bad kalt?"
+      selector:
+        text:
+    name:
+      name: Zimmername
+      description: "Optional: das Zimmer, um das es geht (sonst aus der Frage gelesen)"
+      required: false
+      selector:
+        text:
+    id:
+      name: Zimmer-ID
+      description: "Optional: statt des Namens die Zimmer-ID"
+      required: false
+      selector:
+        text:
+    topic:
+      name: Thema
+      description: "Optional: Thema statt Frage – why, when, consumption, savings, status, problems, help"
+      required: false
+      selector:
+        select:
+          options: ["why", "when", "consumption", "savings", "status", "problems", "help"]
+    language:
+      name: Sprache
+      description: "Optional: Sprache der Antwort (de = Deutsch, sonst Englisch); Standard ist die Sprache von Home Assistant"
+      required: false
+      selector:
+        text:
+
 push_test:
   name: Test-Push senden
   description: >-

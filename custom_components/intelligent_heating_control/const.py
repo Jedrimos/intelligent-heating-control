@@ -776,6 +776,9 @@ SERVICE_PUSH_TEST: Final = "push_test"
 # v3.0.0 – heat-load and radiator check (heat_load.py): answer-only service with the data
 # and a Markdown report for the heating installer
 SERVICE_HEAT_CHECK_REPORT: Final = "heat_check_report"
+# v3.0.0 – „Frag deine Heizung“ (ask.py): answer-only service, an everyday question in →
+# a plain-language answer from IHC's own data out (panel card, voice blueprint)
+SERVICE_ASK: Final = "ask"
 # v3.0.0 – Fußbodenheizung (Beta, floor_heating.py): heating type per room. "floor" rooms
 # switch actuators (switch./valve./input_boolean.) with time-proportional control, keep
 # setbacks shallow, and can be shut by a floor/flow sensor (Estrich-Schutz). Floor

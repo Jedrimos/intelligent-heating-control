@@ -221,6 +221,92 @@
     this._modalOpen = false;
   }
 
+  // ── Frag deine Heizung (v3.0.0) ─────────────────────────────────────────
+  // Questions in everyday language → service "ask" (ask.py answers from IHC's own data).
+  // A modal on purpose: the dashboard re-renders every 5 s, an open modal pauses that,
+  // so a half-typed question and the conversation survive. The log lives in this._askLog
+  // for the page session. Buttons anywhere: data-ask-open, or data-ask-topic (+ data-ask-room,
+  // data-ask-room-name, data-ask-label) – wired by _bindAskButtons().
+  _bindAskButtons(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-ask-open], [data-ask-topic]").forEach(el => {
+      el.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!el.dataset.askTopic) { this._showAskModal(null); return; }
+        let label = el.dataset.askLabel ? this._tr(el.dataset.askLabel)
+          : (el.textContent || "").replace(/^[^\p{L}\d]+/u, "").trim();
+        const name = el.dataset.askRoomName;
+        if (name && !label.includes(name)) label = `${name} – ${label}`;
+        this._showAskModal({ topic: el.dataset.askTopic, room: el.dataset.askRoom || null, label });
+      });
+    });
+  }
+
+  _showAskModal(first) {
+    if (!Array.isArray(this._askLog)) this._askLog = [];
+    const chips = [
+      ["status", "📋 Was macht die Heizung gerade?"],
+      ["problems", "✅ Ist alles in Ordnung?"],
+      ["consumption", "⚡ Wie viel habe ich heute verbraucht?"],
+      ["savings", "💶 Was hat IHC gespart?"],
+      ["help", "❓ Was kann ich fragen?"],
+    ];
+    this._showModal(`
+      <div class="modal-title">💬 Frag deine Heizung</div>
+      <div class="ask-intro">Frag in Alltagssprache – nach einem Zimmer, dem Verbrauch oder ob alles in Ordnung ist.</div>
+      <div class="ask-log" id="ask-log" data-no-tr></div>
+      <form class="ask-form" id="ask-form">
+        <input class="form-input" id="ask-q" type="text" autocomplete="off" enterkeyhint="send"
+               placeholder="z. B. Warum ist es im Bad kalt?">
+        <button class="btn btn-primary" type="submit">Fragen</button>
+      </form>
+      <div class="ask-chips">${chips.map(([t, l]) =>
+        `<button class="set-chip" type="button" data-ask-chip="${ihcEsc(t)}">${ihcEsc(l)}</button>`).join("")}</div>
+      <div class="ask-note">IHC antwortet aus seinen eigenen Daten – ohne Internet und ohne KI.</div>`);
+    const root = this.shadowRoot.querySelector("#modal-root");
+    const log = root.querySelector("#ask-log");
+    const input = root.querySelector("#ask-q");
+    const draw = () => {
+      if (!log.isConnected) return;
+      log.innerHTML = this._askLog.map(e => `
+        <div class="ask-q">${ihcEsc(e.q)}</div>
+        <div class="ask-a">${e.error ? `<span class="ask-err">${ihcEsc(e.error)}</span>`
+          : Array.isArray(e.lines) ? e.lines.map(l => `<p>${ihcEsc(l)}</p>`).join("") : "…"}</div>`).join("");
+      log.scrollTop = log.scrollHeight;
+    };
+    const ask = async (payload, label) => {
+      const entry = { q: label || "…" };
+      this._askLog.push(entry);
+      if (this._askLog.length > 20) this._askLog.shift();
+      draw();
+      try {
+        const res = await this._hass.callWS({
+          type: "call_service", domain: DOMAIN, service: "ask",
+          service_data: { ...payload, language: this._uiLang() }, return_response: true,
+        });
+        const resp = (res && res.response) || {};
+        entry.lines = Array.isArray(resp.lines) && resp.lines.length ? resp.lines.map(String)
+          : [String(resp.answer || "—")];
+      } catch (e) {
+        entry.error = `${this._tr("Keine Antwort")}: ${e && e.message ? e.message : e}`;
+      }
+      draw();
+    };
+    root.querySelector("#ask-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      ask({ question: q }, q);
+    });
+    root.querySelectorAll("[data-ask-chip]").forEach(b => b.addEventListener("click", () =>
+      ask({ topic: b.dataset.askChip }, (b.textContent || "").replace(/^[^\p{L}\d]+/u, "").trim())));
+    draw();
+    if (first && first.topic) ask({ topic: first.topic, ...(first.room ? { id: first.room } : {}) }, first.label);
+    else setTimeout(() => { if (input.isConnected) input.focus(); }, 60);
+  }
+
   // ── Update-Assistent (v3.0.0) ───────────────────────────────────────────
   // After an update from 2.x: per room what it heated to before and what it heats to now
   // (the curve no longer replaces the Wohlfühltemperatur). Opens once by itself for an

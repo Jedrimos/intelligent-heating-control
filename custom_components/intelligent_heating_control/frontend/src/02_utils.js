@@ -138,6 +138,8 @@
     while ((n = tw.nextNode())) {
       if (n.parentNode && skip.has(n.parentNode.nodeName)) continue;
       if (n._ihcTr === n.nodeValue) continue;
+      // v3.0.0 – answers from the backend are already in the UI language ("Frag deine Heizung")
+      if (n.parentElement && n.parentElement.closest("[data-no-tr]")) { n._ihcTr = n.nodeValue; continue; }
       if (isName(n.nodeValue)) { n._ihcTr = n.nodeValue; continue; }
       const t = this._tr(n.nodeValue);
       if (t !== n.nodeValue) n.nodeValue = t;

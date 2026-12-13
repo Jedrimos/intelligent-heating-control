@@ -957,6 +957,26 @@ EXACT.update({
     'Fußbodenheizung, nicht Teil des Checks:': 'Underfloor heating, not part of the check:',
 })
 
+EXACT.update({
+    'Frag deine Heizung …': 'Ask your heating …',
+    'Frag deine Heizung': 'Ask your heating',
+    'Was macht die Heizung gerade?': 'What is the heating doing?',
+    'Ist alles in Ordnung?': 'Is everything okay?',
+    'Alles in Ordnung?': 'Everything okay?',
+    'Warum so kalt?': 'Why so cold?',
+    'Warum diese Temperatur?': 'Why this temperature?',
+    'Wann wird es warm?': 'When will it be warm?',
+    'Wie viel verbraucht?': 'How much used?',
+    'Wie viel habe ich heute verbraucht?': 'How much did I use today?',
+    'Was hat IHC gespart?': 'What did IHC save?',
+    'Was kann ich fragen?': 'What can I ask?',
+    'Fragen': 'Ask',
+    'z. B. Warum ist es im Bad kalt?': 'e.g. Why is the bathroom cold?',
+    'Frag in Alltagssprache – nach einem Zimmer, dem Verbrauch oder ob alles in Ordnung ist.': 'Ask in plain words – about a room, the consumption or whether everything is okay.',
+    'IHC antwortet aus seinen eigenen Daten – ohne Internet und ohne KI.': 'IHC answers from its own data – no internet, no AI.',
+    'Keine Antwort': 'No answer',
+})
+
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
     ('^(.+) – IHC öffnet die Stellantriebe im Takt, so lange das Zimmer Wärme braucht\\.$', '$1 – IHC opens the actuators in cycles as long as the room needs heat.'),

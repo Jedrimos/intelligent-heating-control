@@ -865,4 +865,28 @@ const STYLES = `
               border-radius: 16px; padding: 5px 8px; font-size: 12px; cursor: pointer; }
   .feel-btn:hover { background: var(--secondary-background-color, rgba(127,127,127,.1)); }
   .feel-badge { font-size: 11px; color: var(--secondary-text-color); margin-top: 4px; }
+  /* ── v3.0.0: Frag deine Heizung ───────────────────────────────────────── */
+  .ask-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 14px; }
+  .ask-open { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer;
+              border: 1.5px solid var(--divider-color, #e0e0e0); border-radius: 20px; padding: 7px 14px;
+              font-size: 13px; background: var(--card-background-color, #fff); color: var(--secondary-text-color); }
+  .ask-open:hover { border-color: var(--primary-color); color: var(--primary-color); }
+  .ask-row { display: flex; gap: 6px; flex-wrap: wrap; margin: -6px 0 14px; }
+  .ask-bar .set-chip, .ask-row .set-chip, .ask-chips .set-chip { white-space: normal; text-align: left; }
+  .ask-intro { font-size: 13px; color: var(--secondary-text-color); margin: -8px 0 12px; }
+  .ask-log { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; margin-bottom: 12px; }
+  .ask-log:empty { display: none; }
+  .ask-q { align-self: flex-end; max-width: 85%; background: var(--primary-color, #03a9f4); color: #fff;
+           border-radius: 14px 14px 4px 14px; padding: 7px 12px; font-size: 13px; }
+  .ask-a { align-self: flex-start; max-width: 92%; background: var(--secondary-background-color, rgba(127,127,127,.1));
+           color: var(--primary-text-color); border-radius: 14px 14px 14px 4px; padding: 8px 12px;
+           font-size: 13px; line-height: 1.45; }
+  .ask-a p { margin: 0 0 4px; }
+  .ask-a p:last-child { margin-bottom: 0; }
+  .ask-err { color: #ef5350; }
+  .ask-form { display: flex; gap: 8px; margin-bottom: 10px; }
+  .ask-form .form-input { flex: 1; min-width: 0; }
+  .ask-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ask-note { font-size: 11px; color: var(--secondary-text-color); margin-top: 10px; }
+  .feel-btn.ask-why { flex: 0 0 auto; padding: 5px 10px; }
 `;

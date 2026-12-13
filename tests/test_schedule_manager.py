@@ -112,6 +112,7 @@ def test_next_period_skips_already_passed_periods_today():
     nxt = mgr.get_next_period(now)
     assert nxt is not None
     assert nxt["start"] == "17:00"
+    assert nxt["days_ahead"] == 0
 
 
 def test_next_period_looks_ahead_to_the_following_day():
@@ -123,6 +124,7 @@ def test_next_period_looks_ahead_to_the_following_day():
     # next calendar occurrence - it comes before Monday's morning block.
     assert nxt["start"] == "08:00"
     assert nxt["temperature"] == 21.5
+    assert nxt["days_ahead"] == 1
 
 
 def test_next_period_wraps_to_following_week_when_nothing_left():
@@ -136,6 +138,7 @@ def test_next_period_wraps_to_following_week_when_nothing_left():
     nxt = mgr.get_next_period(now)
     assert nxt is not None
     assert nxt["start"] == "06:30"
+    assert nxt["days_ahead"] == 7
 
 
 def test_active_period_end_minutes_same_day():

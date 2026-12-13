@@ -270,6 +270,11 @@
         ${room.presence_sensor ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:${room.pir_presence === false ? "color-mix(in srgb,#ef5350 15%,transparent)" : room.pir_presence === true ? "color-mix(in srgb,#66bb6a 15%,transparent)" : "color-mix(in srgb,#78909c 15%,transparent)"};color:var(--primary-text-color)" title="PIR: ${ihcEsc(room.presence_sensor)}">${room.pir_presence === false ? "🚶 Niemand da" : room.pir_presence === true ? "🏃 Bewegung" : "👁 PIR konfiguriert"}</span>` : ""}
         ${room.source === "pir_absence" ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#ef5350 25%,transparent);color:var(--primary-text-color)" title="Abwesend-Temperatur wegen PIR-Abwesenheit aktiv">🚶 PIR abwesend</span>` : ""}
       </div>
+      <div class="ask-row">
+        ${[["why", "💬 Warum diese Temperatur?"], ["when", "⏱ Wann wird es warm?"],
+           ["consumption", "⚡ Wie viel verbraucht?"], ["problems", "✅ Alles in Ordnung?"]].map(([t, l]) =>
+          `<button class="set-chip" data-ask-topic="${ihcEsc(t)}" data-ask-room="${ihcEsc(room.room_id)}" data-ask-room-name="${ihcEsc(room.name)}">${ihcEsc(l)}</button>`).join("")}
+      </div>
       <div class="tabs" style="margin-bottom:16px">
         <div class="tab ${tab === "schedule" ? "active" : ""}" data-subtab="schedule">📅 Zeitplan</div>
         <div class="tab ${tab === "calendar" ? "active" : ""}" data-subtab="calendar">🗓️ Wochenansicht</div>
@@ -278,6 +283,7 @@
       </div>
       <div id="room-detail-content"></div>`;
 
+    this._bindAskButtons(content.querySelector(".ask-row"));
     content.querySelector("#back-to-rooms").addEventListener("click", () => {
       if (!this._confirmLeaveRoom()) return;
       this._selectedRoom = null;

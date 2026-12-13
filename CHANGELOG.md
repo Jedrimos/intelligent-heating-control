@@ -23,8 +23,8 @@ Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hi
 Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 `tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests_ha/test_backup.py`,
 `tests_ha/test_curve.py`, `tests_ha/test_push.py`, `tests_ha/test_heat_check.py`,
-`tests_ha/test_floor_heating.py`, `tests/test_schedule_variants.py`, `tests/test_heat_load.py`,
-`tests/test_floor_heating.py`).
+`tests_ha/test_floor_heating.py`, `tests_ha/test_ask.py`, `tests/test_schedule_variants.py`,
+`tests/test_heat_load.py`, `tests/test_floor_heating.py`, `tests/test_ask.py`).
 
 ### ⚠️ Bitte nach dem Update prüfen
 - **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
@@ -122,6 +122,16 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   Heizperiode schließen die Antriebe wie bei Thermostaten, Boost öffnet sie ganz. Gemischte
   Häuser (Bad Fußboden, Rest Heizkörper) gehen. Fußbodenheizungs-Zimmer sind nicht Teil des
   Heizkörper-Checks; der Hinweis „heizt, wird aber nicht wärmer“ wartet dort mindestens 4 Stunden.
+- **Frag deine Heizung:** Fragen in Alltagssprache, ohne KI und ohne Internet – IHC antwortet
+  aus seinen eigenen Daten. „Warum ist es im Bad kalt?“ erklärt Ziel, Regel (Zeitplan, Modus,
+  Fenster, Boost …), Zu- und Abschläge, ob gerade geheizt wird und warum nicht; „Wann ist das
+  Wohnzimmer warm?“ nennt die Aufheizzeit aus dem gelernten Zimmer-Modell oder die nächste
+  Heizzeit; dazu Verbrauch (heute/gestern, Kosten, größte Verbraucher), Ersparnis, Überblick und
+  „Ist alles in Ordnung?“ (Batterie, Thermometer, Ventil, Schimmel, Heizkörper, Fenster). Im
+  Dashboard über „💬 Frag deine Heizung …“, den 💬-Knopf jeder Zimmerkarte und die Fragen im
+  Zimmer; Dienst `ask` (Antwort mit `answer` und `lines`) für Automationen. Der Sprach-Blueprint
+  beantwortet die Fragen jetzt auch über Assist. Versteht Deutsch, Englisch und die anderen
+  Panel-Sprachen; geantwortet wird auf Deutsch oder Englisch.
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &

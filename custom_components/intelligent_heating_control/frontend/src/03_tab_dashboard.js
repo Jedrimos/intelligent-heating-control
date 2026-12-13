@@ -273,6 +273,7 @@
             <div class="feel-row">
               <button class="feel-btn" data-room-id="${ihcEsc(room.room_id)}" data-feel="cold" title="+1 °C für 2 Stunden – IHC lernt mit">🥶 Mir ist kalt</button>
               <button class="feel-btn" data-room-id="${ihcEsc(room.room_id)}" data-feel="warm" title="−1 °C für 2 Stunden – IHC lernt mit">🥵 Mir ist warm</button>
+              <button class="feel-btn ask-why" data-ask-topic="why" data-ask-room="${ihcEsc(room.room_id)}" data-ask-room-name="${ihcEsc(room.name)}" data-ask-label="Warum diese Temperatur?" title="Warum diese Temperatur?">💬</button>
             </div>
             ${(room.feel_temp_offset || room.feel_learned_offset || room.person_offset || room.wakeup_active) ? `<div class="feel-badge">${[
               room.feel_temp_offset ? `${room.feel_temp_offset > 0 ? "+" : ""}${ihcEsc(room.feel_temp_offset)} °C auf Wunsch${room.feel_temp_until ? ` bis ${new Date(room.feel_temp_until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}` : "",
@@ -427,6 +428,20 @@
         </div>` : ""}
       </div>`;
 
+    // v3.0.0 – „Frag deine Heizung“: opens the ask modal (08_modals.js); a chip for the
+    // room furthest below its target when one is clearly too cold
+    const coldest = Object.values(rooms)
+      .filter(r => r.current_temp != null && r.target_temp != null && !r.window_open
+                   && r.target_temp - r.current_temp >= 1)
+      .sort((a, b) => (b.target_temp - b.current_temp) - (a.target_temp - a.current_temp))[0];
+    const askBar = `
+      <div class="ask-bar">
+        <button class="ask-open" data-ask-open>💬 <span>Frag deine Heizung …</span></button>
+        <button class="set-chip" data-ask-topic="status">Was macht die Heizung gerade?</button>
+        <button class="set-chip" data-ask-topic="problems">Ist alles in Ordnung?</button>
+        ${coldest ? `<button class="set-chip" data-ask-topic="why" data-ask-room="${ihcEsc(coldest.room_id)}" data-ask-room-name="${ihcEsc(coldest.name)}">🥶 <span>${this._esc(coldest.name)}</span> – <span>Warum so kalt?</span></button>` : ""}
+      </div>`;
+
     // v2.6 – first-run welcome: one click to a working setup
     if (Object.keys(rooms).length === 0) {
       const found = this._discoverRooms().filter(r => !r.exists);
@@ -453,6 +468,7 @@
       ${banners}
       ${heroSection}
       ${statsGrid}
+      ${askBar}
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--secondary-text-color);margin-bottom:10px">${ihcEsc(sortedRooms.length)} Zimmer</div>
       <div class="rooms-grid">${roomCards}</div>
     `;
@@ -495,6 +511,8 @@
         this._toast(`✓ Modus: ${MODE_LABELS[m] || m}`);
       });
     });
+
+    this._bindAskButtons(content);
 
     // v2.6 – "Mir ist kalt / warm"
     content.querySelectorAll(".feel-btn[data-room-id]").forEach(btn => {

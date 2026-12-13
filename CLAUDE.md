@@ -1487,6 +1487,15 @@ Rolle `floor_temp` in `trv_capabilities`) wird automatisch gefunden. Im RC-Model
 FBH-Zimmern der Öffnungsanteil der Antriebe im Intervall (`floor_cum_on`, 9. Element der Probe).
 Nicht im Heizkörper-Check (`heat_check = {"status": "floor"}`), Absenkung immer max. 2 K
 (Stufe 26d), Warmup-Stall erst nach `STALL_MIN_MINUTES`.
+**Frag deine Heizung (3.0.0):** `ask.py` (HA-frei, unit-getestet): `classify()` (Stichwörter in
+10 Sprachen, Reihenfolge consumption → savings → when → problems → why → status → help),
+`find_room()`, `answer()` → `{answer, lines, topic, room_id, room}` auf Deutsch (UI/HA-Sprache de)
+oder Englisch. `coordinator.build_ask_answer()` baut die Zimmer-/Haus-Momentaufnahme aus
+`self.data` (+ `heating`, `eta_minutes` aus dem RC-Modell, `preheat_minutes`). Dienst `ask`
+(nur Antwort). Panel: `_showAskModal()`/`_bindAskButtons()` (08_modals.js) – ein Modal, weil das
+Dashboard alle 5 s neu zeichnet; Antworten in `[data-no-tr]` (der DOM-Übersetzer lässt sie in
+Ruhe). **Neue `source`-Regel = auch Satz in `ask._SOURCE`** (Test prüft alle Labels aus
+`decision_reason`), neue Hinweis-Art in `ask.room_hints()`.
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
 mit `context=self._ihc_context()` (trv_controller) – **neue climate-Aufrufe immer mit diesem
 Context**, sonst hält IHC das Echo für eine Bedienung von Hand. `_setup_trv_listeners()` zählt

@@ -259,13 +259,14 @@ class ScheduleManager:
             return None
 
         candidates.sort(key=lambda x: (x[0], x[1]))
-        _, _, period = candidates[0]
+        days_ahead, _, period = candidates[0]
         return {
             "temperature": float(period.get("temperature", 21.0)),
             "offset": float(period.get("offset", 0.0)),
             "start": period["start"],
             "end": period["end"],
             "mode": period.get("mode", "manual"),
+            "days_ahead": days_ahead,     # v3.0.0 – "today / tomorrow / on Monday" in answers
         }
 
     def get_active_period_end_minutes(self, now: Optional[datetime] = None) -> Optional[float]:

@@ -36,6 +36,7 @@ from .const import BACKUP_FORMAT
 from . import load_shedding as load_shed_mod, occupancy as occupancy_mod, solar_forecast as solar_forecast_mod
 from . import valve_control as valve_control_mod
 from . import push as push_mod
+from . import ask as ask_mod
 from .weekly_report import text as weekly_report_text
 from .dewpoint_guard import (
     DRYING_MINUTES, DRYING_RAISE_K, SHOWER_WINDOW_MIN, detect_shower,
@@ -3707,6 +3708,49 @@ class IHCCoordinator(
             checks[rid] = self._heat_check_room(room)
             room_data[rid]["heat_check"] = checks[rid]
         self._heat_check_summary = heat_load_mod.summarize(checks, self._heating_params()["design_flow"])
+
+    def build_ask_answer(self, question: Optional[str] = None, topic: Optional[str] = None,
+                         room: Optional[str] = None, language: Optional[str] = None) -> dict:
+        """v3.0.0 – „Frag deine Heizung“: answer an everyday question from IHC's own data
+        (ask.py). `room` may be an id, a name or a climate entity; `topic` skips the
+        keyword detection (panel buttons)."""
+        data = self.data if isinstance(self.data, dict) else {}
+        rooms_data = data.get("rooms", {}) or {}
+        outdoor = data.get("outdoor_temp")
+        snaps = []
+        for r in self.get_rooms():
+            rid = r.get(CONF_ROOM_ID, "")
+            rd = dict(rooms_data.get(rid) or {})
+            cur, tgt = rd.get("current_temp"), rd.get("target_temp")
+            eta = None
+            if cur is not None and tgt is not None and outdoor is not None and cur < tgt:
+                try:
+                    eta = thermal_model_mod.warmup_minutes(self._thermal_models.get(rid), float(cur),
+                                                           float(tgt), float(outdoor))
+                except (TypeError, ValueError):
+                    eta = None
+            rd.update({
+                "id": rid, "name": r.get(CONF_ROOM_NAME, rid),
+                "heating": bool(rd) and self._trv_room_is_heating(rd),
+                "eta_minutes": eta or None,
+                "preheat_minutes": rd.get("learned_preheat_minutes") or rd.get("avg_warmup_minutes"),
+                "comfort_temp": rd.get("comfort_temp_eff"),
+                "deadband": float(r.get(CONF_DEADBAND, DEFAULT_DEADBAND)),
+            })
+            snaps.append(rd)
+        house = {k: data.get(k) for k in (
+            "outdoor_temp", "system_mode", "summer_mode", "heating_period_active", "startup_grace_active",
+            "guest_mode_active", "energy_today_kwh", "energy_yesterday_kwh", "heating_runtime_today",
+            "meter_today_kwh", "savings")}
+        house["price"] = self._savings_price()
+        room_id = None
+        if room:
+            room_id = self.resolve_room_id(room)
+            if room_id is None:
+                room_id = ask_mod.find_room(str(room), snaps)
+        lang = language or self.hass.config.language or "de"
+        return ask_mod.answer(question, snaps, house, lang=lang, now=dt_util.now().replace(tzinfo=None),
+                              topic=topic, room_id=room_id)
 
     def build_heat_check_report(self) -> dict:
         """Dienst heat_check_report: the check as data + a Markdown report for the installer."""

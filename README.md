@@ -53,6 +53,7 @@ Komforttemperatur, jeweils mit einstellbarer Obergrenze. Zusätzlich lernt IHC p
 | 🔧 **Hydraulik-Check** | Erkennt schlecht versorgte Zimmer und eine zu hohe Vorlauftemperatur |
 | 🔥 **Heizkörper-Check** | Reicht jeder Heizkörper bei −12 °C? Nötige Vorlauftemperatur, „passt eine Wärmepumpe?“, Heizlast – gemessen statt geschätzt, mit Bericht für den Heizungsbauer |
 | ♨️ **Fußbodenheizung (Beta)** | Stellantriebe im Takt statt an/aus, Estrich-Schutz über Boden- oder Vorlauffühler, flache Absenkung – auch gemischt mit Heizkörpern |
+| 💬 **Frag deine Heizung** | „Warum ist es im Bad kalt?“, „Wann ist das Wohnzimmer warm?“, „Wie viel habe ich heute verbraucht?“ – IHC antwortet aus seinen eigenen Daten, ohne KI und ohne Internet; auch per Sprachassistent |
 | 📱 **Hinweise aufs Handy** | Push über die HA-App mit Knöpfen (in 30 min erinnern, 1 h heizen, zurück auf Auto), Ruhezeit |
 | ⚠️ **Sicherheitsmodus** | Eingefrorene oder ausgefallene Raumthermometer werden erkannt, das Thermostat übernimmt |
 | 🧩 **Für Einsteiger & Bastler** | Zimmer werden automatisch aus HA-Bereichen erkannt; einfache Ansicht mit dem Nötigsten, Expertenansicht mit allem. Ohne Außensensor → Wettervorhersage, ohne Fensterkontakt → Temperatursturz-Erkennung |
