@@ -67,9 +67,10 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 2. ✅ **Bedarfsgeführte Vorlauftemperatur** über OpenTherm Gateway, EMS-ESP, ebusd oder
    Wärmepumpen-Integrationen: das am meisten fordernde Zimmer bestimmt den Vorlauf, mit festen
    Ober-/Untergrenzen und Rückfall auf die Kesselkurve (umgesetzt in Teil 1 als Beta:
-   `flow_control.py`, Ziel `number`/`input_number`/`script`, Sollwert oder Kurvenverschiebung,
-   Ventil-Korrektur). Offen: Rückmeldungen echter Anlagen, OpenTherm-Dienste direkt
-   (`opentherm_gw.set_control_setpoint`), Vorlauf je Heizkreis (Mischer).
+   `flow_control.py`, Ziel `number`/`input_number`/`script` oder das OpenTherm Gateway direkt
+   (`opentherm_gw.set_control_setpoint`, Heizbetrieb aus ohne Wärmebedarf, 0 = zurück an den
+   Thermostat), Sollwert oder Kurvenverschiebung, Ventil-Korrektur). Offen: Rückmeldungen echter
+   Anlagen, Vorlauf je Heizkreis (Mischer).
 3. ✅ **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells
    (umgesetzt in Teil 1: `price_planner.py`): Vorheizen vor teuren Phasen, so weit wie das Zimmer
    laut Modell durchhält, Preise von heute und morgen; §14a-Dimmsignal senkt ab und sperrt

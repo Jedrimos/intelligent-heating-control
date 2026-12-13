@@ -59,6 +59,9 @@ from .const import (
     DEFAULT_FLOW_CONTROL_MIN,
     CONF_FLOW_CONTROL_MAX,
     DEFAULT_FLOW_CONTROL_MAX,
+    CONF_FLOW_CONTROL_TARGET,
+    DEFAULT_FLOW_CONTROL_TARGET,
+    CONF_FLOW_CONTROL_GATEWAY,
     CONF_WEEKLY_REPORT_ENABLED,
     DEFAULT_WEEKLY_REPORT_ENABLED,
     CONF_WINDOW_TILT_MODE,
@@ -1093,8 +1096,16 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_FLOW_CONTROL_ENABLED,
                 default=bool(cfg.get(CONF_FLOW_CONTROL_ENABLED, DEFAULT_FLOW_CONTROL_ENABLED))
             ): selector.selector({"boolean": {}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_TARGET,
+                default=cfg.get(CONF_FLOW_CONTROL_TARGET, DEFAULT_FLOW_CONTROL_TARGET)
+            ): selector.selector({"select": {"options": ["entity", "opentherm_gw"], "mode": "dropdown"}}),
             _opt_entity(CONF_FLOW_CONTROL_ENTITY, cfg.get(CONF_FLOW_CONTROL_ENTITY, "")): selector.selector(
                 {"entity": {"domain": ["number", "input_number", "script"]}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_GATEWAY,
+                default=str(cfg.get(CONF_FLOW_CONTROL_GATEWAY, "") or "")
+            ): selector.selector({"text": {}}),
             vol.Optional(
                 CONF_FLOW_CONTROL_MODE,
                 default=cfg.get(CONF_FLOW_CONTROL_MODE, DEFAULT_FLOW_CONTROL_MODE)

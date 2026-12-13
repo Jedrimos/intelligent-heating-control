@@ -189,3 +189,100 @@ async def test_unavailable_entity_and_valve_trim(hass, setup_ihc, freezer):
         await cycle(hass, coord)
     fc = info(hass)
     assert fc["trim"] == 2.0 and sent(hw)[-1] >= base_flow + 1
+
+
+@pytest.fixture
+def opentherm_gateway(hass):
+    """A set-up OpenTherm Gateway plus recorders for its two services. The entry is marked
+    not loaded again afterwards, so the test teardown does not try to unload the real integration."""
+    from homeassistant.config_entries import ConfigEntryState
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    entries = []
+
+    def make(gid="otgw", loaded=True):
+        entry = MockConfigEntry(domain="opentherm_gw", title="Heizung",
+                                data={"id": gid, "name": "Heizung", "device": "socket://otgw:6638"},
+                                state=ConfigEntryState.LOADED if loaded else ConfigEntryState.NOT_LOADED)
+        entry.add_to_hass(hass)
+        entries.append(entry)
+        calls = []
+        for svc in ("set_control_setpoint", "set_central_heating_ovrd"):
+            hass.services.async_register("opentherm_gw", svc, lambda call, s=svc: calls.append((s, dict(call.data))))
+        return calls
+
+    yield make
+    for entry in entries:
+        entry.mock_state(hass, ConfigEntryState.NOT_LOADED)
+
+
+def gw_sent(calls, svc):
+    key = "temperature" if svc == "set_control_setpoint" else "ch_override"
+    return [d[key] for s, d in calls if s == svc]
+
+
+async def test_opentherm_gateway_direct(hass, setup_ihc, freezer, opentherm_gateway):
+    calls = opentherm_gateway()
+    heating_room(hass, "wz", 21.3)
+    idle_room(hass, "bad", 23.5)
+    coord, hw = await setup(hass, setup_ihc, freezer, flow_control_target="opentherm_gw", flow_control_entity="",
+                            flow_control_mode="offset")
+    learned(coord, "wz")
+    await settle(hass, coord, freezer)
+    await hass.async_block_till_done()
+    fc = info(hass)
+    attrs = next(s for s in hass.states.async_all("sensor") if "flow_control" in s.attributes).attributes
+    assert attrs["flow_control_gateways"] == [{"id": "otgw", "name": "Heizung"}]
+    assert fc["kind"] == "opentherm_gw" and fc["gateway"] == "otgw" and fc["status"] == "active"
+    assert fc["mode"] == "setpoint"                                 # the gateway takes absolute °C
+    cs = gw_sent(calls, "set_control_setpoint")
+    assert all(d["gateway_id"] == "otgw" for _, d in calls)
+    assert cs[-1] == fc["flow"] and 30 < cs[-1] < 60
+    assert gw_sent(calls, "set_central_heating_ovrd") == [True]
+    assert hw.of("number", "set_value") == []
+
+    # nobody needs heat: IHC switches central heating off (once), the set point stays
+    idle_room(hass, "wz", 21.5)
+    freezer.tick(timedelta(minutes=11))
+    await cycle(hass, coord)
+    await hass.async_block_till_done()
+    assert info(hass)["status"] == "idle" and info(hass)["ch"] is False
+    assert gw_sent(calls, "set_central_heating_ovrd") == [True, False]
+    n = len(calls)
+    await cycle(hass, coord)
+    await hass.async_block_till_done()
+    assert len(calls) == n
+    resp = await hass.services.async_call(DOMAIN, "ask", {"topic": "status", "language": "de"},
+                                          blocking=True, return_response=True)
+    assert any("OpenTherm Gateway ausgeschaltet" in ln for ln in resp["lines"])
+
+    # a room heats again: central heating on at once
+    heating_room(hass, "wz", 21.3, valve=80)
+    freezer.tick(timedelta(minutes=1))
+    await cycle(hass, coord)
+    await hass.async_block_till_done()
+    assert gw_sent(calls, "set_central_heating_ovrd")[-1] is True
+    assert coord._runtime_state_data()["flow_control"]["gateway"] == "otgw"
+
+    # switched off: set point 0 hands the boiler back to the thermostat – once
+    await hass.services.async_call(DOMAIN, "update_global_settings", {"flow_control_enabled": False}, blocking=True)
+    await hass.async_block_till_done()
+    await cycle(hass, coord)
+    await hass.async_block_till_done()
+    assert gw_sent(calls, "set_control_setpoint")[-1] == 0 and info(hass) is None
+    n = len(calls)
+    await cycle(hass, coord)
+    await hass.async_block_till_done()
+    assert len(calls) == n
+
+
+async def test_opentherm_gateway_missing(hass, setup_ihc, freezer, opentherm_gateway):
+    calls = opentherm_gateway(loaded=False)
+    heating_room(hass, "wz", 21.3)
+    idle_room(hass, "bad", 23.5)
+    coord, hw = await setup(hass, setup_ihc, freezer, flow_control_target="opentherm_gw", flow_control_entity="")
+    await cycle(hass, coord)
+    await hass.async_block_till_done()
+    assert info(hass)["status"] == "unavailable" and calls == []
+    resp = await hass.services.async_call(DOMAIN, "ask", {"topic": "status", "language": "en"},
+                                          blocking=True, return_response=True)
+    assert "The OpenTherm Gateway is unavailable." in resp["lines"]

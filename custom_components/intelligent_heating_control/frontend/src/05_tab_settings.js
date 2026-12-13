@@ -1269,7 +1269,7 @@
 
         <details class="ihc-card set-card expert-only" id="card-flowctl" ${a.flow_control_enabled ? "open" : ""}>
           <summary><div class="set-sum"><span class="ihc-card-title">🌡️ Vorlauftemperatur nach Bedarf (Beta)
-              ${a.flow_control_enabled && a.flow_control_entity ? activeBadge("Aktiv") : ""}
+              ${a.flow_control_enabled && (a.flow_control_entity || a.flow_control_target === "opentherm_gw") ? activeBadge("Aktiv") : ""}
             </span><span class="ihc-card-sub">Das Zimmer, das am meisten Wärme braucht, bestimmt den Vorlauf – so warm wie nötig, so kühl wie möglich.</span></div></summary>
           <div class="ihc-card-body">
             <div class="info-box">
@@ -1284,8 +1284,9 @@
               const fc = g.flow_control;
               if (!a.flow_control_enabled || !fc) return "";
               const unit = fc.mode === "offset" ? "K" : "°C";
+              const otgw = fc.kind === "opentherm_gw";
               const num = v => Number.isInteger(Number(v)) ? String(Number(v)) : Number(v).toFixed(1);
-              const sent = fc.sent == null ? "–" : `${fc.mode === "offset" && fc.sent > 0 ? "+" : ""}${num(fc.sent)} ${unit}`;
+              const sent = fc.sent == null || (otgw && !fc.sent) ? "–" : `${fc.mode === "offset" && fc.sent > 0 ? "+" : ""}${num(fc.sent)} ${unit}`;
               const names = Object.fromEntries(Object.values(this._getRoomData()).map(r => [r.room_id, r.name]));
               const basis = { model: "gelernt", curve: "nach Heizkurve", floor: "Fußbodenheizung" }[fc.basis] || "";
               const perRoom = Object.entries(fc.rooms || {}).sort((x, y) => y[1] - x[1])
@@ -1293,12 +1294,14 @@
               let line;
               if (fc.status === "active") {
                 line = `<div style="font-size:13px"><span>Jetzt:</span> <strong>${ihcEsc(Number(fc.flow ?? fc.target).toFixed(0))} °C</strong> · <strong>${ihcEsc(fc.leader_name || "")}</strong> <span>bestimmt den Vorlauf</span>${basis ? ` <span class="form-hint">(<span>${ihcEsc(basis)}</span>)</span>` : ""}</div>`;
+              } else if (fc.status === "idle" && otgw) {
+                line = `<div style="font-size:13px"><span>${fc.ch === false ? "Kein Zimmer heizt – IHC hat den Heizbetrieb am Gateway ausgeschaltet." : "Kein Zimmer heizt – der Thermostat behält die Kontrolle."}</span></div>`;
               } else if (fc.status === "idle") {
                 line = `<div style="font-size:13px"><span>Kein Zimmer heizt – Vorlauf auf der Untergrenze.</span></div>`;
               } else if (fc.status === "fallback") {
-                line = `<div style="font-size:13px"><span>Keine Außentemperatur – der Wärmeerzeuger nutzt seine eigene Kurve.</span></div>`;
+                line = `<div style="font-size:13px"><span>${otgw ? "Keine Außentemperatur – der Thermostat hat wieder die Kontrolle." : "Keine Außentemperatur – der Wärmeerzeuger nutzt seine eigene Kurve."}</span></div>`;
               } else if (fc.status === "unavailable") {
-                line = `<div style="font-size:13px;color:var(--warning-color,#e67e22)"><span>⚠️ Ziel-Entität nicht erreichbar.</span></div>`;
+                line = `<div style="font-size:13px;color:var(--warning-color,#e67e22)"><span>${otgw ? "⚠️ OpenTherm Gateway nicht gefunden." : "⚠️ Ziel-Entität nicht erreichbar."}</span></div>`;
               } else {
                 line = `<div style="font-size:13px"><span>Startet nach der Gnadenfrist.</span></div>`;
               }
@@ -1317,12 +1320,28 @@
                 </label>
               </div>
               <div class="settings-item" style="grid-column:1/-1">
+                <label>Wohin schreibt IHC?</label>
+                <select class="form-select" id="flow-control-target">
+                  <option value="entity" ${a.flow_control_target !== "opentherm_gw" ? "selected" : ""}>Entität oder Skript</option>
+                  <option value="opentherm_gw" ${a.flow_control_target === "opentherm_gw" ? "selected" : ""}>OpenTherm Gateway (direkt)</option>
+                </select>
+              </div>
+              <div class="settings-item fc-otgw-only" style="grid-column:1/-1${a.flow_control_target === "opentherm_gw" ? "" : ";display:none"}">
+                <label>Gateway-ID</label>
+                <input type="text" class="form-input" id="flow-control-gateway" value="${ihcEsc(a.flow_control_gateway || "")}"
+                  placeholder="${ihcEsc((a.flow_control_gateways || [])[0]?.id || "")}" autocomplete="off">
+                <span class="form-hint">${(a.flow_control_gateways || []).length
+                  ? `<span>Leer = automatisch. Gefunden:</span> ${(a.flow_control_gateways || []).map(gw => `<code>${ihcEsc(gw.id)}</code> (${ihcEsc(gw.name)})`).join(", ")}`
+                  : `<span>Kein OpenTherm Gateway in Home Assistant gefunden.</span>`}</span>
+                <span class="form-hint">IHC übernimmt dann die Rolle des Thermostats: Heizbetrieb an, solange ein Zimmer heizt, sonst aus. Ausschalten gibt die Kontrolle an den Thermostat zurück.</span>
+              </div>
+              <div class="settings-item fc-entity-only" style="grid-column:1/-1${a.flow_control_target === "opentherm_gw" ? ";display:none" : ""}">
                 <label>Ziel-Entität</label>
                 <input type="text" class="form-input" id="flow-control-entity" value="${ihcEsc(a.flow_control_entity || "")}"
                   placeholder="number.boiler_vorlauf_soll" data-ep-domains="number,input_number,script" autocomplete="off">
                 <span class="form-hint">Ein Skript bekommt die Variablen flow_temperature (°C), value und mode.</span>
               </div>
-              <div class="settings-item">
+              <div class="settings-item fc-entity-only"${a.flow_control_target === "opentherm_gw" ? ' style="display:none"' : ""}>
                 <label>Art des Werts</label>
                 <select class="form-select" id="flow-control-mode">
                   <option value="setpoint" ${a.flow_control_mode !== "offset" ? "selected" : ""}>Vorlauf-Sollwert (°C)</option>
@@ -1910,6 +1929,8 @@
       }
       const ok = await this._callService("update_global_settings", {
         flow_control_enabled: chk("#flow-control-enabled"),
+        flow_control_target: q("#flow-control-target")?.value || "entity",
+        flow_control_gateway: txt("#flow-control-gateway"),
         flow_control_entity: txt("#flow-control-entity"),
         flow_control_mode: q("#flow-control-mode")?.value || "setpoint",
         flow_control_min: lo,
@@ -1937,6 +1958,11 @@
     });
 
     // Runtime / costs visibility toggles – stored in localStorage (frontend-only, instant)
+    q("#flow-control-target")?.addEventListener("change", e => {
+      const gw = e.currentTarget.value === "opentherm_gw";
+      content.querySelectorAll(".fc-otgw-only").forEach(el => { el.style.display = gw ? "" : "none"; });
+      content.querySelectorAll(".fc-entity-only").forEach(el => { el.style.display = gw ? "none" : ""; });
+    });
     q("#show-runtime-stats")?.addEventListener("change", e => {
       this._lsSet("ihc_show_runtime", e.target.value);
       this._toast(e.target.value === "true" ? "✓ Laufzeit-Anzeige aktiviert" : "✓ Laufzeit-Anzeige deaktiviert");

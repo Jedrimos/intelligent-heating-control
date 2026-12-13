@@ -275,3 +275,12 @@ def test_flow_control_sentence():
     house["flow_control"].update(status="active")
     text = ask.answer("Wie ist der Stand?", [], house, "de")["answer"]
     assert "Vorlauf 46 °C" in text
+
+
+def test_flow_control_sentence_opentherm():
+    fc = {"enabled": True, "kind": "opentherm_gw", "status": "idle", "ch": False}
+    assert "ausgeschaltet" in ask._flow_line([], {"flow_control": fc}, True)
+    fc["ch"] = None
+    assert "Thermostat" in ask._flow_line([], {"flow_control": fc}, True)
+    fc["status"] = "unavailable"
+    assert ask._flow_line([], {"flow_control": fc}, False) == "The OpenTherm Gateway is unavailable."

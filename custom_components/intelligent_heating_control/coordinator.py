@@ -881,8 +881,10 @@ class IHCCoordinator(
                 val = flow_control_mod.finite(fc_saved.get(key))
                 if val is not None:
                     self._flow_ctrl[key] = val
-            self._flow_ctrl["mode"] = fc_saved.get("mode")
-            self._flow_ctrl["entity"] = fc_saved.get("entity")
+            for key in ("mode", "entity", "target", "gateway"):
+                self._flow_ctrl[key] = fc_saved.get(key)
+            if isinstance(fc_saved.get("ch"), bool):
+                self._flow_ctrl["ch"] = fc_saved["ch"]
         self._summer_mode_auto_active = (
             self.get_summer_mode_rolling_avg() is not None
             and bool(data.get("summer_mode_auto_active", False))
@@ -991,7 +993,8 @@ class IHCCoordinator(
             "cumulative_degree_days": self._cumulative_degree_days,
             "boiler_state": self._boiler_state,
             "boiler_last_change": self._boiler_last_change.isoformat() if self._boiler_last_change else None,
-            "flow_control": {k: self._flow_ctrl.get(k) for k in ("sent", "flow", "trim", "mode", "entity")},
+            "flow_control": {k: self._flow_ctrl.get(k) for k in ("sent", "flow", "trim", "mode", "entity",
+                                                                  "target", "gateway", "ch")},
             "summer_mode_auto_active": self._summer_mode_auto_active,
         }
 

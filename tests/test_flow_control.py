@@ -98,3 +98,32 @@ def test_finite_and_domain_helpers():
     assert fc.finite("1.5") == 1.5 and fc.finite("nan") is None and fc.finite(None) is None
     assert fc.is_number_domain("number.boiler") and fc.is_number_domain("input_number.x")
     assert not fc.is_number_domain("script.set_flow")
+
+
+def test_pick_gateway():
+    gws = [{"id": "otgw_keller", "loaded": False}, {"id": "otgw", "loaded": True}]
+    assert fc.pick_gateway(gws) == "otgw"                     # first loaded one
+    assert fc.pick_gateway(gws, "otgw") == "otgw"
+    assert fc.pick_gateway(gws, "otgw_keller") is None        # configured but not loaded
+    assert fc.pick_gateway(gws, "unbekannt") is None
+    assert fc.pick_gateway([]) is None
+
+
+def test_otgw_commands():
+    # a room starts to heat: set point + central heating on
+    assert fc.otgw_commands(46.2, True, None, None, None, True) == {"cs": 46.0, "ch": True}
+    # small change, rate limited: nothing
+    assert fc.otgw_commands(46.6, True, 46.0, True, 60, False) == {"cs": None, "ch": None}
+    assert fc.otgw_commands(49.0, True, 46.0, True, fc.MIN_INTERVAL_S, False) == {"cs": 49.0, "ch": None}
+    # nobody heats: central heating off once, set point stays
+    assert fc.otgw_commands(25.0, False, 49.0, True, 60, False) == {"cs": None, "ch": False}
+    assert fc.otgw_commands(25.0, False, 49.0, False, 60, False) == {"cs": None, "ch": None}
+    # heat again after idle: set point (room started) and central heating back on
+    assert fc.otgw_commands(44.0, True, 49.0, False, 60, True) == {"cs": 44.0, "ch": True}
+    # before IHC took over, idle leaves the thermostat in control
+    assert fc.otgw_commands(25.0, False, None, None, None, False) == {"cs": None, "ch": None}
+    # no outdoor temperature: hand back once (0), then nothing
+    assert fc.otgw_commands(None, True, 44.0, True, 60, False) == {"cs": 0.0, "ch": None}
+    assert fc.otgw_commands(None, True, 0.0, None, 60, False) == {"cs": None, "ch": None}
+    # limits of the gateway
+    assert fc.otgw_commands(95.0, True, None, None, None, True)["cs"] == fc.OTGW_MAX

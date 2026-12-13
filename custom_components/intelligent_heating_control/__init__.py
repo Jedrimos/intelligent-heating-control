@@ -776,6 +776,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         "price_preheat_enabled", "price_preheat_max_k", "grid_dimming_entity", "grid_dimming_offset",
         # v3.0.0 (Beta) – Vorlauftemperatur nach Bedarf
         "flow_control_enabled", "flow_control_entity", "flow_control_mode", "flow_control_min", "flow_control_max",
+        "flow_control_target", "flow_control_gateway",
         "outdoor_running_mean_enabled", "setback_limit_enabled", "min_flow_room",
         "window_auto_detect_minutes", "window_auto_detect_hold_minutes",
         # v2.6 – Sparen / virtuelle Anwesenheit

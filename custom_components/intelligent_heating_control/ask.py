@@ -655,10 +655,20 @@ def _flow_line(rooms: list, house: dict, de: bool) -> Optional[str]:
         if de:
             return f"Vorlauf {flow:.0f} °C – {who} braucht das wärmste Wasser." if who else f"Vorlauf {flow:.0f} °C."
         return f"Flow temperature {flow:.0f} °C – {who} needs the warmest water." if who else f"Flow temperature {flow:.0f} °C."
+    otgw = fc.get("kind") == "opentherm_gw"
     if fc.get("status") == "idle":
+        if otgw:
+            if fc.get("ch") is False:
+                return ("Kein Zimmer braucht Wärme – IHC hat den Heizbetrieb am OpenTherm Gateway ausgeschaltet."
+                        if de else "No room needs heat – IHC switched central heating off at the OpenTherm Gateway.")
+            return ("Kein Zimmer braucht Wärme – der Thermostat behält die Kontrolle am OpenTherm Gateway."
+                    if de else "No room needs heat – the thermostat keeps control of the OpenTherm Gateway.")
         return ("Vorlauf auf der Untergrenze – kein Zimmer braucht Wärme." if de
                 else "Flow temperature at its minimum – no room needs heat.")
     if fc.get("status") == "unavailable":
+        if otgw:
+            return ("Das OpenTherm Gateway ist nicht erreichbar." if de
+                    else "The OpenTherm Gateway is unavailable.")
         return ("Die Vorlauf-Entität ist nicht erreichbar." if de
                 else "The flow temperature entity is unavailable.")
     return None

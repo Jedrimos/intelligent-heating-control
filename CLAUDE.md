@@ -1526,9 +1526,13 @@ pro heizendem Zimmer `room_flow()` (RC-Modell: nötiger Leistungsfaktor
 `curve_flow()` = Kesselkurve aus `design_flow` + (Soll − 20); FBH mind. 35 °C), Maximum +
 `trim_step()` (Ventil-Korrektur ±1 K je 10 min, klingt ab), Grenzen, `to_command()` (Sollwert oder
 Abstand zur Kurve, Schritt/Grenzen der Entität), `should_send()` (≥ 1 K, ≥ 10 min, außer ein Zimmer
-fängt an). Zustand `_flow_ctrl` (persistiert: sent/flow/trim/mode/entity), Anzeige
-`_flow_ctrl_info` → Sensor-Attribut `flow_control`. Aus/keine Außentemperatur:
-`fallback_command()` (Offset 0 bzw. Kurvenwert). Solange aktiv, nimmt `_current_flow_return()` den
+fängt an). Zustand `_flow_ctrl` (persistiert: sent/flow/trim/mode/entity/target/gateway/ch),
+Anzeige `_flow_ctrl_info` → Sensor-Attribut `flow_control` (`kind` = Ziel-Art – `target` ist dort
+der berechnete Vorlauf). Aus/keine Außentemperatur: `fallback_command()` (Offset 0 bzw.
+Kurvenwert). Ziel-Art `opentherm_gw` (`CONF_FLOW_CONTROL_TARGET`): Gateway aus
+`opentherm_gateways()` (Config-Entries, `pick_gateway()`), immer Sollwert, `otgw_commands()` –
+Sollwert per `set_control_setpoint`, Heizbetrieb per `set_central_heating_ovrd` an/aus (aus nur,
+wenn IHC schon übernommen hat), 0 = zurück an den Thermostat (keine Außentemperatur, Ausschalten). Solange aktiv, nimmt `_current_flow_return()` den
 gesendeten Vorlauf statt der Kurve (RC-Modell/Verbrauch). Panel: Karte „Vorlauftemperatur nach
 Bedarf“ (Technik), Hinweis im Abgleich (Analyse), `ask._flow_line()`.
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft

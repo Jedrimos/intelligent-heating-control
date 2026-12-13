@@ -1053,6 +1053,20 @@ EXACT.update({
     '⚠️ Die Obergrenze muss über der Untergrenze liegen': '⚠️ The maximum must be above the minimum',
 })
 
+EXACT.update({
+    'Wohin schreibt IHC?': 'Where does IHC write to?',
+    'Entität oder Skript': 'Entity or script',
+    'OpenTherm Gateway (direkt)': 'OpenTherm Gateway (direct)',
+    'Gateway-ID': 'Gateway ID',
+    'Leer = automatisch. Gefunden:': 'Empty = automatic. Found:',
+    'Kein OpenTherm Gateway in Home Assistant gefunden.': 'No OpenTherm Gateway found in Home Assistant.',
+    'IHC übernimmt dann die Rolle des Thermostats: Heizbetrieb an, solange ein Zimmer heizt, sonst aus. Ausschalten gibt die Kontrolle an den Thermostat zurück.': "IHC then takes over the thermostat's role: central heating on while a room heats, off otherwise. Switching it off hands control back to the thermostat.",
+    'Kein Zimmer heizt – IHC hat den Heizbetrieb am Gateway ausgeschaltet.': 'No room is heating – IHC switched central heating off at the gateway.',
+    'Kein Zimmer heizt – der Thermostat behält die Kontrolle.': 'No room is heating – the thermostat keeps control.',
+    'Keine Außentemperatur – der Thermostat hat wieder die Kontrolle.': 'No outdoor temperature – the thermostat is back in control.',
+    'OpenTherm Gateway nicht gefunden.': 'OpenTherm Gateway not found.',
+})
+
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
     ('^(.+) – IHC öffnet die Stellantriebe im Takt, so lange das Zimmer Wärme braucht\\.$', '$1 – IHC opens the actuators in cycles as long as the room needs heat.'),

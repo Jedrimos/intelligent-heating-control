@@ -25,6 +25,12 @@ The result is clamped to the configured limits and only sent when it moved at le
 MIN_STEP_K and MIN_INTERVAL_S passed (or a room just started to heat). Without an outdoor
 temperature or while IHC is disabled the heat source falls back to its own curve
 (offset 0, or the curve value as set point).
+
+OpenTherm Gateway (target "opentherm_gw"): IHC overrides the control set point the boiler
+gets (opentherm_gw.set_control_setpoint). That makes IHC the software thermostat – the
+gateway switches central heating on with the override – so IHC also switches it off while no
+room heats (set_central_heating_ovrd) and hands everything back to the thermostat with
+set point 0 (no outdoor temperature, switched off). See otgw_commands().
 """
 from __future__ import annotations
 
@@ -53,6 +59,10 @@ MIN_STEP_K = 1.0
 MIN_INTERVAL_S = 600
 
 MODES = ("setpoint", "offset")
+TARGETS = ("entity", "opentherm_gw")
+
+# OpenTherm Gateway (opentherm_gw.set_control_setpoint): 0 hands control back to the thermostat
+OTGW_MIN, OTGW_MAX, OTGW_STEP = 10.0, 90.0, 0.5
 
 
 def _solve_flow(f_req: float, room: float, spread: float) -> Optional[float]:
@@ -184,6 +194,36 @@ def should_send(value: float, last: Optional[float], since_s: Optional[float], s
     if started:
         return True
     return since_s is None or since_s >= MIN_INTERVAL_S
+
+
+def pick_gateway(gateways: List[dict], wanted: str = "") -> Optional[str]:
+    """The OpenTherm Gateway to use: the configured id if it is loaded, else (no id given)
+    the first loaded one. gateways: [{"id", "name", "loaded"}]."""
+    loaded = [str(g["id"]) for g in gateways if g.get("id") and g.get("loaded")]
+    wanted = (wanted or "").strip()
+    if wanted:
+        return wanted if wanted in loaded else None
+    return loaded[0] if loaded else None
+
+
+def otgw_commands(flow: Optional[float], heating: bool, sent: Optional[float], ch: Optional[bool],
+                  since_s: Optional[float], started: bool) -> dict:
+    """What to send to an OpenTherm Gateway this cycle.
+
+    flow: the house flow temperature (None = no outdoor temperature), heating: a room heats,
+    sent: last control set point IHC wrote (0/None = the thermostat is in control),
+    ch: last central-heating override IHC wrote. Returns {"cs": °C | 0 | None,
+    "ch": True | False | None} – None = leave as it is."""
+    taken_over = sent not in (None, 0, 0.0)
+    if flow is None:
+        # no outdoor temperature: give the boiler back to the thermostat (once)
+        return {"cs": 0.0 if taken_over else None, "ch": None}
+    if not heating:
+        # nobody needs heat: switch central heating off – but only once IHC is in control
+        return {"cs": None, "ch": False if taken_over and ch is not False else None}
+    value = to_command(flow, "setpoint", flow, OTGW_MIN, OTGW_MAX, OTGW_STEP)
+    cs = value if should_send(value, sent if taken_over else None, since_s, started) else None
+    return {"cs": cs, "ch": True if ch is not True else None}
 
 
 def design_reference(design_flow: float) -> float:

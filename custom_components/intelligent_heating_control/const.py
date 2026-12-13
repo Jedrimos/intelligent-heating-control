@@ -746,6 +746,11 @@ CONF_FLOW_CONTROL_MIN: Final = "flow_control_min"           # °C
 DEFAULT_FLOW_CONTROL_MIN: Final = 25.0
 CONF_FLOW_CONTROL_MAX: Final = "flow_control_max"           # °C, 0 = Auslegungs-Vorlauf
 DEFAULT_FLOW_CONTROL_MAX: Final = 0.0
+# Ziel-Art: entity (number/input_number/script) oder opentherm_gw (Dienst
+# opentherm_gw.set_control_setpoint, Gateway-ID leer = erstes geladenes Gateway)
+CONF_FLOW_CONTROL_TARGET: Final = "flow_control_target"     # entity | opentherm_gw
+DEFAULT_FLOW_CONTROL_TARGET: Final = "entity"
+CONF_FLOW_CONTROL_GATEWAY: Final = "flow_control_gateway"
 CONF_WEEKLY_REPORT_ENABLED: Final = "weekly_report_enabled"
 DEFAULT_WEEKLY_REPORT_ENABLED: Final = False
 EVENT_WEEKLY_REPORT: Final = "intelligent_heating_control_weekly_report"

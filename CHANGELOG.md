@@ -160,7 +160,10 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   genau so warm, dass der Heizkörper das Zimmer hält (und bis 1 K/h aufheizt), sonst nach der
   Heizkurve des Wärmeerzeugers. Dazu eine Korrektur über die Ventile (ganz offen und zu kalt →
   wärmer, alle kaum offen → kühler). Ziel ist ein `number`/`input_number` (Vorlauf-Sollwert in °C
-  oder Verschiebung der Heizkurve in K) oder ein `script`. Unter-/Obergrenze, höchstens alle
+  oder Verschiebung der Heizkurve in K) oder ein `script` – oder direkt ein **OpenTherm Gateway**
+  (`opentherm_gw.set_control_setpoint`, Gateway wird automatisch gefunden): IHC übernimmt dann die
+  Rolle des Thermostats, schaltet den Heizbetrieb aus, solange kein Zimmer Wärme braucht, und gibt
+  mit Sollwert 0 die Kontrolle an den Thermostat zurück. Unter-/Obergrenze, höchstens alle
   10 Minuten und erst ab 1 K Änderung; ohne Außentemperatur oder beim Ausschalten bekommt der
   Wärmeerzeuger seine eigene Kurve zurück. Standard aus (Einstellungen → Technik).
 

@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 from typing import Optional
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.util import dt as dt_util
 
@@ -38,6 +39,9 @@ from .const import (
     DEFAULT_FLOW_CONTROL_MIN,
     CONF_FLOW_CONTROL_MAX,
     DEFAULT_FLOW_CONTROL_MAX,
+    CONF_FLOW_CONTROL_TARGET,
+    DEFAULT_FLOW_CONTROL_TARGET,
+    CONF_FLOW_CONTROL_GATEWAY,
 )
 from . import heat_output
 from . import flow_control
@@ -293,15 +297,34 @@ class EnergyManagerMixin:
             self.hass.async_create_task(self.hass.services.async_call(
                 domain, "set_value", {"entity_id": entity, "value": value}))
 
+    def opentherm_gateways(self) -> list:
+        """OpenTherm Gateways set up in Home Assistant: [{"id", "name", "loaded"}]."""
+        out = []
+        for entry in self.hass.config_entries.async_entries("opentherm_gw"):
+            gid = (entry.data or {}).get("id")
+            if gid:
+                out.append({"id": str(gid), "name": entry.title or str(gid),
+                            "loaded": entry.state is ConfigEntryState.LOADED})
+        return out
+
+    def _otgw_call(self, service: str, data: dict) -> None:
+        self.hass.async_create_task(self.hass.services.async_call("opentherm_gw", service, data))
+
     def _update_flow_control(self, room_data: dict, outdoor_temp: Optional[float],
                              any_room_heating: bool, startup_grace: bool) -> None:
         """Write the flow temperature the most demanding room needs (beta, opt-in)."""
         cfg = self.get_config()
         st = self._flow_ctrl
         entity = str(cfg.get(CONF_FLOW_CONTROL_ENTITY) or "").strip()
+        target = cfg.get(CONF_FLOW_CONTROL_TARGET, DEFAULT_FLOW_CONTROL_TARGET)
+        target = target if target in flow_control.TARGETS else DEFAULT_FLOW_CONTROL_TARGET
+        otgw = target == "opentherm_gw"
         mode = cfg.get(CONF_FLOW_CONTROL_MODE, DEFAULT_FLOW_CONTROL_MODE)
         mode = mode if mode in flow_control.MODES else DEFAULT_FLOW_CONTROL_MODE
-        enabled = bool(cfg.get(CONF_FLOW_CONTROL_ENABLED, DEFAULT_FLOW_CONTROL_ENABLED)) and bool(entity)
+        if otgw:
+            mode = "setpoint"          # the gateway takes an absolute control set point
+        enabled = (bool(cfg.get(CONF_FLOW_CONTROL_ENABLED, DEFAULT_FLOW_CONTROL_ENABLED))
+                   and (otgw or bool(entity)))
         p = self._heating_params()
         design = p["design_flow"]
         curve = round(flow_control.curve_flow(design, outdoor_temp), 1)
@@ -315,7 +338,13 @@ class EnergyManagerMixin:
         if not enabled:
             # switched off (or entity removed): hand the heat source back to its own curve once
             old = st.get("entity")
-            if st.get("sent") is not None and old:
+            if st.get("target") == "opentherm_gw":
+                gw_old = st.get("gateway")
+                if (st.get("sent") not in (None, 0, 0.0) and gw_old
+                        and self.hass.services.has_service("opentherm_gw", "set_control_setpoint")):
+                    self._otgw_call("set_control_setpoint", {"gateway_id": gw_old, "temperature": 0})
+                    _LOGGER.info("IHC: flow control off – OpenTherm Gateway %s back to the thermostat", gw_old)
+            elif st.get("sent") is not None and old:
                 ent_state = self.hass.states.get(old)
                 if ent_state is not None and ent_state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
                     old_mode = st.get("mode") if st.get("mode") in flow_control.MODES else mode
@@ -323,28 +352,45 @@ class EnergyManagerMixin:
                     self._flow_ctrl_write(old, old_mode, value, curve)
                     _LOGGER.info("IHC: flow control off – %s back to the heat source's curve (%s)", old, value)
             if st.get("sent") is not None or st.get("trim"):
-                st.update(sent=None, flow=None, sent_at=None, trim=0.0, trim_at=None, heating=False)
+                st.update(sent=None, flow=None, sent_at=None, trim=0.0, trim_at=None, heating=False,
+                          ch=None)
                 self._schedule_save()
             self._flow_ctrl_info = None
             return
 
         lo = float(cfg.get(CONF_FLOW_CONTROL_MIN, DEFAULT_FLOW_CONTROL_MIN) or DEFAULT_FLOW_CONTROL_MIN)
         hi = float(cfg.get(CONF_FLOW_CONTROL_MAX, DEFAULT_FLOW_CONTROL_MAX) or 0) or design
-        if st.get("entity") not in (None, entity) or st.get("mode") not in (None, mode):
-            st.update(sent=None, sent_at=None)     # new target: start fresh
-        st["entity"], st["mode"] = entity, mode
-        info = {"enabled": True, "entity": entity, "mode": mode, "min": lo, "max": max(lo, hi),
+        gw = (flow_control.pick_gateway(self.opentherm_gateways(), str(cfg.get(CONF_FLOW_CONTROL_GATEWAY) or ""))
+              if otgw else None)
+        if ((st.get("target") or "entity") != target or st.get("mode") not in (None, mode)
+                or (not otgw and st.get("entity") not in (None, entity))
+                or (otgw and gw and st.get("gateway") not in (None, gw))):
+            st.update(sent=None, sent_at=None, ch=None)     # new target: start fresh
+        st["target"], st["mode"] = target, mode
+        if otgw:
+            if gw:
+                st["gateway"] = gw
+        else:
+            st["entity"] = entity
+        info = {"enabled": True, "kind": target, "entity": None if otgw else entity, "gateway": gw,
+                "mode": mode, "min": lo, "max": max(lo, hi),
                 "curve": curve, "trim": round(float(st.get("trim") or 0.0), 1), "sent": st.get("sent"),
                 "flow": st.get("flow"), "status": "grace", "leader": None, "leader_name": None,
-                "basis": None, "rooms": {}}
+                "basis": None, "rooms": {}, "ch": st.get("ch")}
         self._flow_ctrl_info = info
         if startup_grace:
             return
-        ent_state = self.hass.states.get(entity)
-        if ent_state is None or ent_state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
-            info["status"] = "unavailable"
-            return
-        ent_min, ent_max, step = _limits(ent_state)
+        if otgw:
+            if gw is None or not self.hass.services.has_service("opentherm_gw", "set_control_setpoint"):
+                info["status"] = "unavailable"
+                return
+            ent_min = ent_max = step = None
+        else:
+            ent_state = self.hass.states.get(entity)
+            if ent_state is None or ent_state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+                info["status"] = "unavailable"
+                return
+            ent_min, ent_max, step = _limits(ent_state)
 
         rooms = {}
         for rid, rd in room_data.items():
@@ -378,6 +424,23 @@ class EnergyManagerMixin:
                     rooms=res.get("rooms") or {}, trim=round(trim, 1))
         started = res["heating"] and not st.get("heating")
         st["heating"] = res["heating"]
+        if otgw:
+            since = None if st.get("sent_at") is None else now - st["sent_at"]
+            cmd = flow_control.otgw_commands(res["flow"], res["heating"], st.get("sent"), st.get("ch"),
+                                             since, started)
+            if cmd["cs"] is not None:
+                self._otgw_call("set_control_setpoint", {"gateway_id": gw, "temperature": cmd["cs"]})
+                st.update(sent=cmd["cs"], flow=cmd["cs"] or None, sent_at=now)
+                if not cmd["cs"]:
+                    st["ch"] = None             # back with the thermostat
+                self._schedule_save()
+                _LOGGER.debug("IHC: OpenTherm Gateway %s control set point → %s", gw, cmd["cs"])
+            if cmd["ch"] is not None:
+                self._otgw_call("set_central_heating_ovrd", {"gateway_id": gw, "ch_override": cmd["ch"]})
+                st["ch"] = cmd["ch"]
+                self._schedule_save()
+            info.update(sent=st.get("sent"), flow=st.get("flow"), target=res["flow"], ch=st.get("ch"))
+            return
         if res["flow"] is None:
             # no outdoor temperature: offset mode falls back to the heat source's curve
             if mode == "offset" and st.get("sent") != 0:

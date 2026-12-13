@@ -2547,6 +2547,24 @@ update_global_settings:
       required: false
       selector:
         boolean:
+    flow_control_target:
+      name: Vorlauf – Wohin schreibt IHC?
+      description: >-
+        entity = Ziel-Entität (number/input_number/script), opentherm_gw = OpenTherm Gateway direkt
+        (Dienst opentherm_gw.set_control_setpoint; schaltet den Heizbetrieb aus, solange kein Zimmer
+        heizt, Sollwert 0 = zurück an den Thermostat).
+      required: false
+      selector:
+        select:
+          options:
+            - entity
+            - opentherm_gw
+    flow_control_gateway:
+      name: Vorlauf – OpenTherm-Gateway-ID
+      description: "Leer = das erste geladene OpenTherm Gateway."
+      required: false
+      selector:
+        text:
     flow_control_entity:
       name: Vorlauf – Ziel-Entität
       description: >-
