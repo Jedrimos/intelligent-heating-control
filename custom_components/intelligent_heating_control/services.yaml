@@ -245,6 +245,59 @@ add_room:
       required: false
       selector:
         boolean:
+    heating_type:
+      name: Heizkörper oder Fußbodenheizung
+      description: "radiator = Heizkörper (Standard), floor = Fußbodenheizung (Beta): Stellantriebe im Takt, flache Absenkung, Estrich-Schutz."
+      required: false
+      selector:
+        select:
+          options:
+            - radiator
+            - floor
+    floor_actuators:
+      name: Stellantriebe (Fußbodenheizung)
+      description: "Schalter oder Ventile der Fußbodenheizung (switch.*, valve.*, input_boolean.*). Nur bei heating_type floor."
+      required: false
+      selector:
+        entity:
+          multiple: true
+          domain:
+            - switch
+            - valve
+            - input_boolean
+    floor_actuator_inverted:
+      name: Stellantriebe stromlos offen
+      description: "Einschalten schließt den Stellantrieb (NO-Antriebe). Standard: stromlos geschlossen (NC)."
+      required: false
+      selector:
+        boolean:
+    floor_temp_sensor:
+      name: Bodenfühler
+      description: "Boden- oder FBH-Vorlauffühler für den Estrich-Schutz. Leer: Bodenfühler des FBH-Thermostats, falls vorhanden."
+      required: false
+      selector:
+        entity:
+          domain: sensor
+    floor_max_temp:
+      name: Grenze Bodenfühler
+      description: "Darüber schließt IHC die Heizung des Zimmers, bis es 1 K kühler ist (Boden 29 °C, Bad 33 °C, Vorlauf-Anlegefühler 45 °C). 0 = aus."
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 60
+          step: 0.5
+          unit_of_measurement: "°C"
+    floor_cycle_minutes:
+      name: Takt der Stellantriebe
+      description: "Länge eines Schaltzyklus in Minuten. Der Stellantrieb ist darin so lange offen, wie das Zimmer Wärme braucht."
+      required: false
+      selector:
+        number:
+          min: 10
+          max: 60
+          step: 5
+          unit_of_measurement: min
     window_tilt_mode:
       name: Fenster gekippt
       description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."
@@ -945,6 +998,59 @@ update_room:
       required: false
       selector:
         boolean:
+    heating_type:
+      name: Heizkörper oder Fußbodenheizung
+      description: "radiator = Heizkörper (Standard), floor = Fußbodenheizung (Beta): Stellantriebe im Takt, flache Absenkung, Estrich-Schutz."
+      required: false
+      selector:
+        select:
+          options:
+            - radiator
+            - floor
+    floor_actuators:
+      name: Stellantriebe (Fußbodenheizung)
+      description: "Schalter oder Ventile der Fußbodenheizung (switch.*, valve.*, input_boolean.*). Nur bei heating_type floor."
+      required: false
+      selector:
+        entity:
+          multiple: true
+          domain:
+            - switch
+            - valve
+            - input_boolean
+    floor_actuator_inverted:
+      name: Stellantriebe stromlos offen
+      description: "Einschalten schließt den Stellantrieb (NO-Antriebe). Standard: stromlos geschlossen (NC)."
+      required: false
+      selector:
+        boolean:
+    floor_temp_sensor:
+      name: Bodenfühler
+      description: "Boden- oder FBH-Vorlauffühler für den Estrich-Schutz. Leer: Bodenfühler des FBH-Thermostats, falls vorhanden."
+      required: false
+      selector:
+        entity:
+          domain: sensor
+    floor_max_temp:
+      name: Grenze Bodenfühler
+      description: "Darüber schließt IHC die Heizung des Zimmers, bis es 1 K kühler ist (Boden 29 °C, Bad 33 °C, Vorlauf-Anlegefühler 45 °C). 0 = aus."
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 60
+          step: 0.5
+          unit_of_measurement: "°C"
+    floor_cycle_minutes:
+      name: Takt der Stellantriebe
+      description: "Länge eines Schaltzyklus in Minuten. Der Stellantrieb ist darin so lange offen, wie das Zimmer Wärme braucht."
+      required: false
+      selector:
+        number:
+          min: 10
+          max: 60
+          step: 5
+          unit_of_measurement: min
     window_tilt_mode:
       name: Fenster gekippt
       description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."

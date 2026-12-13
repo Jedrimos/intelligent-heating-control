@@ -776,3 +776,18 @@ SERVICE_PUSH_TEST: Final = "push_test"
 # v3.0.0 – heat-load and radiator check (heat_load.py): answer-only service with the data
 # and a Markdown report for the heating installer
 SERVICE_HEAT_CHECK_REPORT: Final = "heat_check_report"
+# v3.0.0 – Fußbodenheizung (Beta, floor_heating.py): heating type per room. "floor" rooms
+# switch actuators (switch./valve./input_boolean.) with time-proportional control, keep
+# setbacks shallow, and can be shut by a floor/flow sensor (Estrich-Schutz). Floor
+# thermostats (climate.*) keep receiving setpoints like TRVs.
+CONF_HEATING_TYPE: Final = "heating_type"            # radiator | floor
+DEFAULT_HEATING_TYPE: Final = "radiator"
+HEATING_TYPES: Final = ["radiator", "floor"]
+CONF_FLOOR_ACTUATORS: Final = "floor_actuators"
+CONF_FLOOR_ACTUATOR_INVERTED: Final = "floor_actuator_inverted"  # normally open (stromlos offen)
+DEFAULT_FLOOR_ACTUATOR_INVERTED: Final = False
+CONF_FLOOR_TEMP_SENSOR: Final = "floor_temp_sensor"  # floor surface or floor-circuit flow sensor
+CONF_FLOOR_MAX_TEMP: Final = "floor_max_temp"
+DEFAULT_FLOOR_MAX_TEMP: Final = 29.0                 # EN 1264 living areas (bathroom 33)
+CONF_FLOOR_CYCLE_MINUTES: Final = "floor_cycle_minutes"
+DEFAULT_FLOOR_CYCLE_MINUTES: Final = 20

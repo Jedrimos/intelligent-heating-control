@@ -31,6 +31,17 @@ from .const import (
     SERVICE_COPY_SCHEDULE,
     SERVICE_APPLY_SCHEDULE_SUGGESTION,
     CONF_DIRECT_VALVE_CONTROL,
+    CONF_HEATING_TYPE,
+    DEFAULT_HEATING_TYPE,
+    HEATING_TYPES,
+    CONF_FLOOR_ACTUATORS,
+    CONF_FLOOR_ACTUATOR_INVERTED,
+    DEFAULT_FLOOR_ACTUATOR_INVERTED,
+    CONF_FLOOR_TEMP_SENSOR,
+    CONF_FLOOR_MAX_TEMP,
+    DEFAULT_FLOOR_MAX_TEMP,
+    CONF_FLOOR_CYCLE_MINUTES,
+    DEFAULT_FLOOR_CYCLE_MINUTES,
     DEFAULT_DIRECT_VALVE_CONTROL,
     CONF_WINDOW_TILT_MODE,
     DEFAULT_WINDOW_TILT_MODE,
@@ -218,6 +229,15 @@ def _coerce_bool(value: Any) -> bool:
     if isinstance(value, str):
         return value.strip().lower() in ("1", "true", "yes", "on")
     return bool(value)
+
+
+def _entity_list(value: Any) -> list:
+    """Entity ids from a list or a comma-separated text (YAML scripts, older backups)."""
+    if isinstance(value, str):
+        value = value.split(",")
+    if not isinstance(value, (list, tuple)):
+        return []
+    return [str(e).strip() for e in value if isinstance(e, str) and e.strip()]
 
 
 def async_register_admin_service(hass: HomeAssistant, domain: str, service: str, handler,
@@ -505,6 +525,14 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             CONF_DEWPOINT_GUARD_VENTILATE_FIRST: _coerce_bool(data.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)),
             CONF_SHOWER_DETECTION_ENABLED: _coerce_bool(data.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED)),
             CONF_DIRECT_VALVE_CONTROL: _coerce_bool(data.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL)),
+            # v3.0.0 – Fußbodenheizung (Beta)
+            CONF_HEATING_TYPE: (data.get(CONF_HEATING_TYPE) if data.get(CONF_HEATING_TYPE) in HEATING_TYPES
+                                else DEFAULT_HEATING_TYPE),
+            CONF_FLOOR_ACTUATORS: _entity_list(data.get(CONF_FLOOR_ACTUATORS)),
+            CONF_FLOOR_ACTUATOR_INVERTED: _coerce_bool(data.get(CONF_FLOOR_ACTUATOR_INVERTED, DEFAULT_FLOOR_ACTUATOR_INVERTED)),
+            CONF_FLOOR_TEMP_SENSOR: str(data.get(CONF_FLOOR_TEMP_SENSOR) or ""),
+            CONF_FLOOR_MAX_TEMP: float(data.get(CONF_FLOOR_MAX_TEMP, DEFAULT_FLOOR_MAX_TEMP)),
+            CONF_FLOOR_CYCLE_MINUTES: int(float(data.get(CONF_FLOOR_CYCLE_MINUTES, DEFAULT_FLOOR_CYCLE_MINUTES))),
             CONF_PRESENCE_SENSOR: data.get(CONF_PRESENCE_SENSOR, ""),
             CONF_PRESENCE_SENSOR_ON_DELAY: int(data.get(CONF_PRESENCE_SENSOR_ON_DELAY, DEFAULT_PRESENCE_SENSOR_ON_DELAY)),
             CONF_PRESENCE_SENSOR_OFF_DELAY: int(data.get(CONF_PRESENCE_SENSOR_OFF_DELAY, DEFAULT_PRESENCE_SENSOR_OFF_DELAY)),
@@ -565,6 +593,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             CONF_TRV_TEMP_WEIGHT, CONF_TRV_TEMP_OFFSET, CONF_ROOM_TEMP_THRESHOLD,
             CONF_WINDOW_OPEN_TEMP, CONF_AGGRESSIVE_MODE_RANGE, CONF_AGGRESSIVE_MODE_OFFSET,
             CONF_TEMP_CALIBRATION, CONF_WINDOW_CASCADE_OFFSET, CONF_BOOST_TEMP,
+            CONF_FLOOR_MAX_TEMP,
         }
         _INT_FIELDS = {
             CONF_WINDOW_TILT_OPEN_AFTER_MINUTES,
@@ -572,7 +601,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             CONF_ROOM_PREHEAT_MINUTES, CONF_CO2_THRESHOLD_GOOD, CONF_CO2_THRESHOLD_BAD,
             CONF_BOOST_DEFAULT_DURATION, CONF_TRV_MIN_SEND_INTERVAL,
             CONF_PRESENCE_SENSOR_ON_DELAY, CONF_PRESENCE_SENSOR_OFF_DELAY,
-            CONF_WINDOW_CASCADE_DELAY_MINUTES,
+            CONF_WINDOW_CASCADE_DELAY_MINUTES, CONF_FLOOR_CYCLE_MINUTES,
         }
         _BOOL_FIELDS = {
             CONF_DEWPOINT_GUARD_ENABLED, CONF_DEWPOINT_GUARD_SKIP_SLEEP,
@@ -580,7 +609,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             CONF_MOLD_PROTECTION_ENABLED, CONF_AGGRESSIVE_MODE_ENABLED, CONF_ROOM_IGNORE_HEATING_PERIOD,
             CONF_SOLAR_PASSIVE_HEAT, CONF_SOLAR_PASSIVE_COOL,
             CONF_SOLAR_EVENING_PRIVACY_ENABLED, CONF_SOLAR_GLARE_PROTECTION_ENABLED,
-            CONF_TRV_EXTERNAL_SENSOR_SYNC, CONF_WAKEUP_ENABLED,
+            CONF_TRV_EXTERNAL_SENSOR_SYNC, CONF_WAKEUP_ENABLED, CONF_FLOOR_ACTUATOR_INVERTED,
         }
         # Remaining valid fields that pass through unchanged (str/list) - explicitly
         # listed so arbitrary/unknown keys from the service call can't be injected
@@ -595,6 +624,7 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
             CONF_WINDOW_ORIENTATION, CONF_COMFORT_TEMP_ENTITY, CONF_ECO_TEMP_ENTITY,
             CONF_COMFORT_EXTEND_ENTRIES, CONF_COMFORT_EXTEND_ENTITY, CONF_COMFORT_EXTEND_STATE,
             CONF_PRESENCE_SENSOR, CONF_LUX_SENSOR, CONF_WINDOW_TILT_MODE, CONF_WINDOW_GLAZING,
+            CONF_HEATING_TYPE, CONF_FLOOR_ACTUATORS, CONF_FLOOR_TEMP_SENSOR,
         }
         _ALLOWED_FIELDS = _FLOAT_FIELDS | _INT_FIELDS | _BOOL_FIELDS | _STR_OR_LIST_FIELDS
         updates: dict = {}
@@ -609,6 +639,12 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
                     updates[k] = int(float(v))
                 elif k in _BOOL_FIELDS:
                     updates[k] = _coerce_bool(v)
+                elif k == CONF_HEATING_TYPE:
+                    if v not in HEATING_TYPES:
+                        raise ValueError(v)
+                    updates[k] = v
+                elif k == CONF_FLOOR_ACTUATORS:
+                    updates[k] = _entity_list(v)
                 else:
                     updates[k] = v
             except (TypeError, ValueError):

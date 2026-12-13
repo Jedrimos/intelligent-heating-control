@@ -18,6 +18,17 @@ from .const import (
     CONF_SETBACK_LIMIT_ENABLED,
     DEFAULT_SETBACK_LIMIT_ENABLED,
     CONF_DIRECT_VALVE_CONTROL,
+    CONF_HEATING_TYPE,
+    DEFAULT_HEATING_TYPE,
+    HEATING_TYPES,
+    CONF_FLOOR_ACTUATORS,
+    CONF_FLOOR_ACTUATOR_INVERTED,
+    DEFAULT_FLOOR_ACTUATOR_INVERTED,
+    CONF_FLOOR_TEMP_SENSOR,
+    CONF_FLOOR_MAX_TEMP,
+    DEFAULT_FLOOR_MAX_TEMP,
+    CONF_FLOOR_CYCLE_MINUTES,
+    DEFAULT_FLOOR_CYCLE_MINUTES,
     DEFAULT_DIRECT_VALVE_CONTROL,
     CONF_SOLAR_GAIN_FORECAST_ENABLED,
     DEFAULT_SOLAR_GAIN_FORECAST_ENABLED,
@@ -382,7 +393,7 @@ _LOGGER = logging.getLogger(__name__)
 
 _ENTITY_KEYS_GLOBAL = (CONF_SUMMER_MODE_ENTITY, CONF_HEATING_PERIOD_ENTITY, CONF_BATTERY_SOC_ENTITY,
                        CONF_BOILER_SWITCH_ENTITY, CONF_LOAD_SHED_POWER_ENTITY)
-_ENTITY_KEYS_ROOM = (CONF_LUX_SENSOR, CONF_PRESENCE_SENSOR)
+_ENTITY_KEYS_ROOM = (CONF_LUX_SENSOR, CONF_PRESENCE_SENSOR, CONF_FLOOR_TEMP_SENSOR)
 
 
 def _opt_entity(key: str, current):
@@ -1201,6 +1212,12 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_DEWPOINT_GUARD_VENTILATE_FIRST: bool(user_input.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)),
                 CONF_SHOWER_DETECTION_ENABLED: bool(user_input.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED)),
                 CONF_DIRECT_VALVE_CONTROL: bool(user_input.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL)),
+                CONF_HEATING_TYPE: user_input.get(CONF_HEATING_TYPE, DEFAULT_HEATING_TYPE),
+                CONF_FLOOR_ACTUATORS: list(user_input.get(CONF_FLOOR_ACTUATORS, [])),
+                CONF_FLOOR_ACTUATOR_INVERTED: bool(user_input.get(CONF_FLOOR_ACTUATOR_INVERTED, DEFAULT_FLOOR_ACTUATOR_INVERTED)),
+                CONF_FLOOR_TEMP_SENSOR: user_input.get(CONF_FLOOR_TEMP_SENSOR, ""),
+                CONF_FLOOR_MAX_TEMP: float(user_input.get(CONF_FLOOR_MAX_TEMP, DEFAULT_FLOOR_MAX_TEMP)),
+                CONF_FLOOR_CYCLE_MINUTES: int(user_input.get(CONF_FLOOR_CYCLE_MINUTES, DEFAULT_FLOOR_CYCLE_MINUTES)),
                 CONF_PRESENCE_SENSOR: user_input.get(CONF_PRESENCE_SENSOR, ""),
                 CONF_PRESENCE_SENSOR_ON_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_ON_DELAY, DEFAULT_PRESENCE_SENSOR_ON_DELAY)),
                 CONF_PRESENCE_SENSOR_OFF_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_OFF_DELAY, DEFAULT_PRESENCE_SENSOR_OFF_DELAY)),
@@ -1316,6 +1333,20 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, default=bool(DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)): selector.selector({"boolean": {}}),
             vol.Optional(CONF_SHOWER_DETECTION_ENABLED, default=bool(DEFAULT_SHOWER_DETECTION_ENABLED)): selector.selector({"boolean": {}}),
             vol.Optional(CONF_DIRECT_VALVE_CONTROL, default=bool(DEFAULT_DIRECT_VALVE_CONTROL)): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_HEATING_TYPE, default=DEFAULT_HEATING_TYPE): selector.selector({
+                "select": {"options": list(HEATING_TYPES), "translation_key": "heating_type"}
+            }),
+            vol.Optional(CONF_FLOOR_ACTUATORS, default=[]): selector.selector({
+                "entity": {"domain": ["switch", "valve", "input_boolean"], "multiple": True}
+            }),
+            vol.Optional(CONF_FLOOR_ACTUATOR_INVERTED, default=bool(DEFAULT_FLOOR_ACTUATOR_INVERTED)): selector.selector({"boolean": {}}),
+            _opt_entity(CONF_FLOOR_TEMP_SENSOR, ""): selector.selector({"entity": {"domain": "sensor"}}),
+            vol.Optional(CONF_FLOOR_MAX_TEMP, default=float(DEFAULT_FLOOR_MAX_TEMP)): selector.selector({
+                "number": {"min": 0, "max": 60, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}
+            }),
+            vol.Optional(CONF_FLOOR_CYCLE_MINUTES, default=DEFAULT_FLOOR_CYCLE_MINUTES): selector.selector({
+                "number": {"min": 10, "max": 60, "step": 5, "unit_of_measurement": "min", "mode": "box"}
+            }),
             vol.Optional(CONF_WINDOW_CASCADE_DELAY_MINUTES, default=DEFAULT_WINDOW_CASCADE_DELAY_MINUTES): selector.selector({
                 "number": {"min": 5, "max": 120, "step": 5, "unit_of_measurement": "min", "mode": "box"}
             }),
@@ -1546,6 +1577,20 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, default=bool(room.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST))): selector.selector({"boolean": {}}),
             vol.Optional(CONF_SHOWER_DETECTION_ENABLED, default=bool(room.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED))): selector.selector({"boolean": {}}),
             vol.Optional(CONF_DIRECT_VALVE_CONTROL, default=bool(room.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL))): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_HEATING_TYPE, default=room.get(CONF_HEATING_TYPE) if room.get(CONF_HEATING_TYPE) in HEATING_TYPES else DEFAULT_HEATING_TYPE): selector.selector({
+                "select": {"options": list(HEATING_TYPES), "translation_key": "heating_type"}
+            }),
+            vol.Optional(CONF_FLOOR_ACTUATORS, default=list(room.get(CONF_FLOOR_ACTUATORS) or [])): selector.selector({
+                "entity": {"domain": ["switch", "valve", "input_boolean"], "multiple": True}
+            }),
+            vol.Optional(CONF_FLOOR_ACTUATOR_INVERTED, default=bool(room.get(CONF_FLOOR_ACTUATOR_INVERTED, DEFAULT_FLOOR_ACTUATOR_INVERTED))): selector.selector({"boolean": {}}),
+            _opt_entity(CONF_FLOOR_TEMP_SENSOR, room.get(CONF_FLOOR_TEMP_SENSOR, "")): selector.selector({"entity": {"domain": "sensor"}}),
+            vol.Optional(CONF_FLOOR_MAX_TEMP, default=float(room.get(CONF_FLOOR_MAX_TEMP, DEFAULT_FLOOR_MAX_TEMP))): selector.selector({
+                "number": {"min": 0, "max": 60, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}
+            }),
+            vol.Optional(CONF_FLOOR_CYCLE_MINUTES, default=int(room.get(CONF_FLOOR_CYCLE_MINUTES, DEFAULT_FLOOR_CYCLE_MINUTES))): selector.selector({
+                "number": {"min": 10, "max": 60, "step": 5, "unit_of_measurement": "min", "mode": "box"}
+            }),
             vol.Optional(CONF_WINDOW_CASCADE_DELAY_MINUTES, default=int(room.get(CONF_WINDOW_CASCADE_DELAY_MINUTES, DEFAULT_WINDOW_CASCADE_DELAY_MINUTES))): selector.selector({
                 "number": {"min": 5, "max": 120, "step": 5, "unit_of_measurement": "min", "mode": "box"}
             }),

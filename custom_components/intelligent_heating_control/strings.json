@@ -162,7 +162,13 @@
           "window_glazing": "Window glazing",
           "dewpoint_guard_skip_sleep": "No extra heat while sleeping",
           "dewpoint_guard_ventilate_first": "Remind to air before heating",
-          "shower_detection_enabled": "Shower detection (dry after showering)"
+          "shower_detection_enabled": "Shower detection (dry after showering)",
+          "heating_type": "Radiators or underfloor heating",
+          "floor_actuators": "Underfloor heating actuators (switch/valve)",
+          "floor_actuator_inverted": "Actuators normally open (power on closes)",
+          "floor_temp_sensor": "Floor or floor-circuit flow sensor",
+          "floor_max_temp": "Screed protection: limit of that sensor (°C, 0 = off)",
+          "floor_cycle_minutes": "Actuator cycle (min)"
         },
         "data_description": {
           "name": "A unique name for this room, e.g. 'Living Room' or 'Bedroom'.",
@@ -207,7 +213,13 @@
           "window_glazing": "Window glazing",
           "dewpoint_guard_skip_sleep": "No extra heat while sleeping",
           "dewpoint_guard_ventilate_first": "Remind to air before heating",
-          "shower_detection_enabled": "Shower detection (dry after showering)"
+          "shower_detection_enabled": "Shower detection (dry after showering)",
+          "heating_type": "Radiators or underfloor heating",
+          "floor_actuators": "Underfloor heating actuators (switch/valve)",
+          "floor_actuator_inverted": "Actuators normally open (power on closes)",
+          "floor_temp_sensor": "Floor or floor-circuit flow sensor",
+          "floor_max_temp": "Screed protection: limit of that sensor (°C, 0 = off)",
+          "floor_cycle_minutes": "Actuator cycle (min)"
         },
         "data_description": {
           "name": "A unique name for this room, e.g. 'Living Room' or 'Bedroom'.",
@@ -281,6 +293,12 @@
         "double": "Double glazing (since ~1995)",
         "old_double": "Old double glazing",
         "single": "Single glazing"
+      }
+    },
+    "heating_type": {
+      "options": {
+        "radiator": "Radiators",
+        "floor": "Underfloor heating (beta)"
       }
     }
   }

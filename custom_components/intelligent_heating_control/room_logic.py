@@ -230,6 +230,7 @@ class RoomLogicMixin:
 
     def get_warmup_stall_info(
         self, room_id: str, current_temp: Optional[float], outdoor_temp: Optional[float],
+        min_minutes: float = 0,
     ) -> dict:
         """Return whether this room's current heating-demand run has stalled: calling for
         heat far longer than its learned warmup time (or a conservative fallback while
@@ -243,6 +244,7 @@ class RoomLogicMixin:
 
         expected = self.get_learned_preheat_minutes(room_id, outdoor_temp) if outdoor_temp is not None else None
         threshold = max(expected * WARMUP_STALL_MULTIPLIER, WARMUP_STALL_MIN_MINUTES) if expected else WARMUP_STALL_FALLBACK_MINUTES
+        threshold = max(threshold, min_minutes)   # v3.0.0 – a screed floor needs hours
         risen = current_temp - start_temp
 
         return {

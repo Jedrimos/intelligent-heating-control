@@ -29,6 +29,7 @@ from .manual_cause import LOG_MAXLEN
 from .comfort_physics import comfort_boost, felt as comfort_felt, running_mean as en16798_running_mean
 from .comfort_physics import CORNER_FRSI, mould_level, mould_step, surface_rh
 from . import setback as setback_mod, thermal_model as thermal_model_mod
+from . import floor_heating as floor_mod
 from . import heat_load as heat_load_mod, heat_output as heat_output_mod
 from .const import CURVE_REFERENCE_OUTDOOR  # °C: where the heating curve is "neutral"
 from .const import BACKUP_FORMAT
@@ -89,6 +90,8 @@ from .const import (
     DEFAULT_WEEKLY_REPORT_ENABLED,
     EVENT_WEEKLY_REPORT,
     CONF_DIRECT_VALVE_CONTROL,
+    CONF_FLOOR_MAX_TEMP,
+    DEFAULT_FLOOR_MAX_TEMP,
     DEFAULT_DIRECT_VALVE_CONTROL,
     CONF_WINDOW_TILT_OFFSET,
     DEFAULT_WINDOW_TILT_OFFSET,
@@ -375,6 +378,13 @@ class IHCCoordinator(
         self._load_shed_below_since: Optional[float] = None
         self._occupancy: Dict[str, dict] = {}
         self._valve_limit_last: Dict[str, int] = {}
+        # v3.0.0 – Fußbodenheizung (floor_heating.py): PI controller, PWM and actuator
+        # command state per room/entity, open time summed for the RC model, screed protection
+        self._floor_ctrl: Dict[str, dict] = {}
+        self._floor_pwm: Dict[str, dict] = {}
+        self._floor_sent: Dict[str, tuple] = {}
+        self._floor_on_acc: Dict[str, dict] = {}
+        self._floor_protect: Dict[str, bool] = {}
         self._week: dict = {}
         # v2.8 – science: mould index, RC model, setback advice
         self._mould_index: Dict[str, float] = {}
@@ -2606,6 +2616,9 @@ class IHCCoordinator(
         current_temp, demand_temp, trv_raw_temp = self._blend_trv_temp(
             room, calibrated_temp, trv_data
         )
+        # v3.0.0 – Fußbodenheizung: actuator state, floor probe, open time for the RC model
+        floor_state = self._read_floor_state(room, room_id)
+        trv_data = {**trv_data, "floor_cum_on": floor_state["cum_on"]}
 
         window_open = self._is_window_open(room, current_temp)
         # v2.6 – sensorless window detection (temperature drop) for rooms without any
@@ -2928,12 +2941,20 @@ class IHCCoordinator(
                                              trv_data, window_open)
         # v2.8 – setback limiter (opt-in): eco/sleep no deeper than the room can usefully cool
         _adv = _science.get("setback_advice")
-        if (_adv and cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED) and not _manual_target
-                and comfort_eff is not None and (meta.get("source") in ("eco", "sleep", "ha_schedule_eco", "ha_schedule_sleep")
+        # v3.0.0 – a floor-heating room always: a deep setback only lengthens the screed's reheat
+        _is_floor = floor_state["type"] == "floor"
+        _depth = None
+        if _is_floor:
+            _depth = min(_adv["recommended_k"], floor_mod.FLOOR_SETBACK_K) if _adv else floor_mod.FLOOR_SETBACK_K
+        elif _adv and cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED):
+            _depth = _adv["recommended_k"]
+        if (_depth is not None and not _manual_target
+                and comfort_eff is not None and (meta.get("source") in ("eco", "sleep", "ha_schedule_eco", "ha_schedule_sleep",
+                                                                        "schedule_eco", "schedule_sleep")
                                                  or meta.get("schedule_mode") in ("eco", "sleep")
                                                  or meta.get("ha_schedule_mode") in ("eco", "sleep")
                                                  or meta.get("off_mode") in ("eco", "sleep"))):
-            _floor = comfort_eff - _adv["recommended_k"]
+            _floor = comfort_eff - _depth
             if target_temp < _floor:
                 _t0 = target_temp
                 target_temp = _floor
@@ -3078,7 +3099,9 @@ class IHCCoordinator(
             current_temp=current_temp,
             window_open=window_open,
         )
-        warmup_stall = self.get_warmup_stall_info(room_id, current_temp, outdoor_temp)
+        warmup_stall = self.get_warmup_stall_info(
+            room_id, current_temp, outdoor_temp,
+            min_minutes=floor_mod.STALL_MIN_MINUTES if floor_state["type"] == "floor" else 0)
 
         # TRV offset calibration assistant: sample room-vs-TRV difference while idle
         self._update_trv_offset_calibration(room_id, calibrated_temp, trv_raw_temp, demand, window_open)
@@ -3162,6 +3185,15 @@ class IHCCoordinator(
             "trv_min_battery": trv_data.get("trv_min_battery"),
             "trv_low_battery": trv_data.get("trv_low_battery", False),
             "trv_stuck_valves": stuck_valves,
+            # v3.0.0 – Fußbodenheizung (Beta): duty/open/protection are set in Phase D
+            "heating_type": floor_state["type"],
+            "floor_on": floor_state["on"],
+            "floor_only": floor_state["only"],
+            "floor_temp": floor_state["temp"],
+            "floor_temp_entity": floor_state["temp_entity"],
+            "floor_duty": None,
+            "floor_open": None,
+            "floor_protect_active": False,
             "trv_suggested_offset": self.get_suggested_trv_offset(room_id),
             # Heating-automation backlog: "calling for heat but room isn't warming up"
             # watchdog - complements trv_stuck_valves (mechanical) with a thermal check
@@ -3599,18 +3631,26 @@ class IHCCoordinator(
             s_proxy = self._solar_proxy(room)
             flow, ret = self._current_flow_return(outdoor)
             factor = heat_output_mod.output_factor(flow, ret, temp)
-            sample = (now, temp, outdoor, u, s_proxy, window_open, factor, valve is not None)
+            # v3.0.0 – floor actuators switch on/off in cycles: their heat input over the
+            # interval is the share of time they were open, not the state at the sample
+            cum_on = trv_data.get("floor_cum_on")
+            sample = (now, temp, outdoor, u, s_proxy, window_open, factor, valve is not None, cum_on)
             prev = self._thermal_last.get(room_id)
-            if prev is None:
+            if prev is None or len(prev) < 9:
                 self._thermal_last[room_id] = sample
             elif now - prev[0] >= thermal_model_mod.SAMPLE_MINUTES * 60:
+                u_prev = prev[3]
+                if cum_on is not None and prev[8] is not None:
+                    share = max(0.0, min(1.0, (cum_on - prev[8]) / max(1.0, now - prev[0])))
+                    u_prev = max(share, u_prev if valve is not None else 0.0)
                 if not window_open and not prev[5]:
                     self._thermal_models[room_id] = thermal_model_mod.update(
-                        self._thermal_models.get(room_id), prev[1], temp, prev[2], prev[3], prev[4],
+                        self._thermal_models.get(room_id), prev[1], temp, prev[2], u_prev, prev[4],
                         (now - prev[0]) / 3600)
-                    self._heat_conditions[room_id] = heat_load_mod.update_conditions(
-                        self._heat_conditions.get(room_id), prev[6], prev[3], prev[7]
-                    ) or self._heat_conditions.get(room_id)
+                    if cum_on is None:   # radiator check only: EN 442 does not fit a floor
+                        self._heat_conditions[room_id] = heat_load_mod.update_conditions(
+                            self._heat_conditions.get(room_id), prev[6], u_prev, prev[7]
+                        ) or self._heat_conditions.get(room_id)
                 self._thermal_last[room_id] = sample
             model = self._thermal_models.get(room_id)
             p = thermal_model_mod.params(model)
@@ -3660,6 +3700,10 @@ class IHCCoordinator(
             rid = room.get(CONF_ROOM_ID, "")
             if rid not in room_data:
                 continue
+            if self._is_floor_room(room):
+                # EN 442 radiator physics do not apply to a floor; not part of the check
+                room_data[rid]["heat_check"] = {"status": "floor"}
+                continue
             checks[rid] = self._heat_check_room(room)
             room_data[rid]["heat_check"] = checks[rid]
         self._heat_check_summary = heat_load_mod.summarize(checks, self._heating_params()["design_flow"])
@@ -3674,9 +3718,12 @@ class IHCCoordinator(
             "electric": ("Strom", "electric"),
         }
         rooms_data = (self.data or {}).get("rooms", {}) if isinstance(self.data, dict) else {}
-        rows, checks = [], {}
+        rows, checks, floor_rooms = [], {}, []
         for room in self.get_rooms():
             rid = room.get(CONF_ROOM_ID, "")
+            if self._is_floor_room(room):
+                floor_rooms.append(room.get(CONF_ROOM_NAME, rid))
+                continue
             check = self._heat_check_room(room)
             checks[rid] = check
             rated = float(room.get(CONF_RADIATOR_KW, DEFAULT_RADIATOR_KW) or 0.0)
@@ -3696,6 +3743,7 @@ class IHCCoordinator(
             "system": system_names.get(p["system"], (p["system"], p["system"]))[1 if en else 0],
             "design_flow": p["design_flow"], "spread": p["spread"],
             "flow_basis": "sensor" if self.get_config().get(CONF_FLOW_TEMP_SENSOR) else "estimate",
+            "floor_rooms": floor_rooms,
         }
         return {"summary": summary, "rooms": rows, "meta": meta,
                 "markdown": heat_load_mod.report_markdown(rows, summary, meta, en=en)}
@@ -3925,13 +3973,30 @@ class IHCCoordinator(
             should_be_off = (room_mode == ROOM_MODE_OFF and not system_override_active) or (system_is_off and not off_use_frost)
             if is_flow_room and not window_open:
                 should_be_off = False          # the minimum-flow room is never switched off
-            # v2.7 – Restwärme nutzen (learn always, coast only in the normal branch below)
+            # v3.0.0 – Fußbodenheizung: actuators run their own time-proportional control;
+            # Estrich-Schutz shuts the room while the floor/flow probe is above its limit
+            floor_acts = bool(self._room_floor_actuators(room))
+            outdoor = ctx.get("outdoor_temp")
+            floor_limit = (float(room.get(CONF_FLOOR_MAX_TEMP, DEFAULT_FLOOR_MAX_TEMP) or 0.0)
+                           if rdata.get("heating_type") == "floor" else 0.0)
+            floor_protect = floor_mod.protect_step(
+                self._floor_protect.get(room_id, False), rdata.get("floor_temp"), floor_limit)
+            if floor_protect:
+                if not self._floor_protect.get(room_id):
+                    _LOGGER.warning("IHC: %s – Estrich-Schutz: %.1f °C am Bodenfühler (Grenze %.1f °C), Heizung zu",
+                                    room.get(CONF_ROOM_NAME, room_id), rdata.get("floor_temp"), floor_limit)
+                self._floor_protect[room_id] = True
+            else:
+                self._floor_protect.pop(room_id, None)
+            rdata["floor_protect_active"] = floor_protect
+            # v2.7 – Restwärme nutzen (learn always, coast only in the normal branch below);
+            # not with floor actuators: their cycling is no "valve closed" event to learn from
             coast_target = self._update_afterheat(
                 room_id, rdata, frost_temp,
-                disturbed=window_open or should_be_off or heating_gated
+                disturbed=window_open or should_be_off or heating_gated or floor_acts or floor_protect
                 or self.get_boost_remaining_minutes(room_id) > 0
                 or rdata.get("source") == "temp_threshold_override",
-                enabled=bool(cfg.get(CONF_AFTERHEAT_ENABLED, DEFAULT_AFTERHEAT_ENABLED)),
+                enabled=bool(cfg.get(CONF_AFTERHEAT_ENABLED, DEFAULT_AFTERHEAT_ENABLED)) and not floor_acts,
             )
             # v2.7 – hydraulic balancing statistics (normal heating only)
             if not (window_open or should_be_off or heating_gated):
@@ -3943,18 +4008,24 @@ class IHCCoordinator(
                 ) or self._hydraulic_stats.get(room_id)
                 if self._hydraulic_stats.get(room_id) is None:
                     self._hydraulic_stats.pop(room_id, None)
-            if window_open and window_open_temp > 0 and not should_be_off and not heating_gated:
+            if floor_protect:
+                # Estrich-Schutz (Kapitel 15, Phase D 34b): thermostats and actuators shut
+                self._turn_off_valve_entities(room)
+                self._apply_floor_heating(room, rdata, "off")
+            elif window_open and window_open_temp > 0 and not should_be_off and not heating_gated:
                 # Window open but configured min-temp: hold at that temp (e.g. 15°C) instead of frost.
                 # Only when the room would otherwise heat - this branch used to run first and
                 # sent 15 °C to rooms that were switched off, in summer mode, or with system OFF.
                 actual = max(window_open_temp, frost_temp)
                 rdata["target_temp"] = actual
                 self._set_valve_entities(room, actual)
+                self._apply_floor_heating(room, rdata, "heat", actual, outdoor)
             elif window_open or should_be_off:
                 # Turn TRV off (or frost-protect if off mode not supported by the device)
                 if window_open:
                     rdata["target_temp"] = float(room.get(CONF_MIN_TEMP, DEFAULT_MIN_TEMP))
                 self._turn_off_valve_entities(room)
+                self._apply_floor_heating(room, rdata, "off")
             elif self.get_boost_remaining_minutes(room_id) > 0:
                 # Boost active: an explicit, time-limited user request overrides
                 # Sommerautomatik and an inactive Heizperiode (e.g. a quick warm-up
@@ -3966,12 +4037,14 @@ class IHCCoordinator(
                 if not self._boost_valve_entities(room):
                     max_temp = float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP))
                     self._set_valve_entities(room, max_temp)
+                self._apply_floor_heating(room, rdata, "open")
             elif rdata.get("source") == "temp_threshold_override":
                 # Safety floor (CONF_ROOM_TEMP_THRESHOLD): the room fell below its
                 # configured minimum - same reasoning as boost above, this must not
                 # be blocked by Sommerautomatik or an inactive Heizperiode either.
                 trv_target = self._apply_aggressive_mode(room, rdata["target_temp"], rdata.get("current_temp"))
                 self._set_valve_entities(room, trv_target)
+                self._apply_floor_heating(room, rdata, "heat", rdata["target_temp"], outdoor)
             elif summer_mode or (not heating_period_active and not rdata.get("ignore_heating_period")):
                 # Sommerautomatik or heating period disabled: turn TRVs off completely.
                 # Setting frost temp keeps them in HEAT mode which misleads users.
@@ -3979,9 +4052,11 @@ class IHCCoordinator(
                 # should stay heatable year-round) skip the Heizperiode part of this gate -
                 # Sommerautomatik still applies, there's no point heating when it's genuinely hot.
                 self._turn_off_valve_entities(room)
+                self._apply_floor_heating(room, rdata, "off")
             else:
                 # Always send the desired target – TRV decides whether to heat
                 trv_target = self._apply_aggressive_mode(room, rdata["target_temp"], rdata.get("current_temp"))
+                floor_target, floor_mode = rdata["target_temp"], "heat"
                 if ctx.get("peak_shaving_active") and room_id in ctx.get("peak_shaving_held_room_ids", set()):
                     # Real load staggering: hold the valve mostly closed during the
                     # staggered-start window instead of sending the full setpoint, so
@@ -3992,6 +4067,7 @@ class IHCCoordinator(
                     current_temp = rdata.get("current_temp")
                     if current_temp is not None:
                         trv_target = min(trv_target, current_temp + PEAK_SHAVING_HOLD_MARGIN_C)
+                        floor_target = min(floor_target, current_temp + PEAK_SHAVING_HOLD_MARGIN_C)
                 if coast_target is not None and not is_flow_room:
                     # Restwärme nutzen: close the valve now, the radiator's residual heat
                     # brings the room to its target (Kapitel 15, Phase D 40a)
@@ -4000,6 +4076,8 @@ class IHCCoordinator(
                     # keep this valve a little open so water keeps flowing
                     trv_target = max(trv_target, round((rdata["current_temp"] + 1.0) * 2) / 2)
                     rdata["min_flow_active"] = True
+                    floor_mode = "open"
+                self._apply_floor_heating(room, rdata, floor_mode, floor_target, outdoor)
                 # v2.8 – staggered closing: several valves closing in the same minute make the
                 # boiler/heat pump short-cycle; at most MAX_CLOSES_PER_CYCLE close per cycle
                 _last = self._stagger_last_target.get(room_id)

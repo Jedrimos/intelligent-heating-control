@@ -23,7 +23,8 @@ Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hi
 Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 `tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests_ha/test_backup.py`,
 `tests_ha/test_curve.py`, `tests_ha/test_push.py`, `tests_ha/test_heat_check.py`,
-`tests/test_schedule_variants.py`, `tests/test_heat_load.py`).
+`tests_ha/test_floor_heating.py`, `tests/test_schedule_variants.py`, `tests/test_heat_load.py`,
+`tests/test_floor_heating.py`).
 
 ### ⚠️ Bitte nach dem Update prüfen
 - **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
@@ -107,6 +108,20 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   Bericht für den Heizungsbauer herunter (Markdown, Dienst `heat_check_report`). Ein zu kleiner
   Heizkörper erscheint auch im Zimmer unter „Was IHC in diesem Zimmer nutzt“. Nur Hinweise – IHC
   verstellt nichts.
+- **Fußbodenheizung (Beta):** Pro Zimmer „Heizkörper oder Fußbodenheizung“ wählbar (Zimmer →
+  ⚙️ Einstellungen). Für eine Fußbodenheizung schaltet IHC die Stellantriebe (`switch.*`,
+  `valve.*`, `input_boolean.*`, auch stromlos offene) im Takt: Ein Regler rechnet aus
+  Außentemperatur und gelerntem Zimmer-Modell, welcher Wärmeanteil gebraucht wird, und öffnet die
+  Antriebe entsprechend lange in einem 20-Minuten-Takt (einstellbar). Mindestens 4 Minuten an und
+  aus, kürzere Pulse werden für den nächsten Takt gesammelt; mehrere Zimmer schalten versetzt.
+  Eco und Schlafen senken höchstens 2 K ab, weil ein Estrich Stunden zum Aufheizen braucht.
+  **Estrich-Schutz:** Liegt der Boden- oder Vorlauffühler (eigener Sensor oder der Bodenfühler
+  des Fußbodenheizungs-Thermostats, wird automatisch gefunden) über der Grenze (Standard 29 °C),
+  schließt IHC das Zimmer, bis der Fühler 1 K kühler ist – Hinweis im Dashboard. Ersetzt nicht
+  den Sicherheits-Temperaturbegrenzer der Anlage. Fenster offen, Zimmer aus, Sommer und
+  Heizperiode schließen die Antriebe wie bei Thermostaten, Boost öffnet sie ganz. Gemischte
+  Häuser (Bad Fußboden, Rest Heizkörper) gehen. Fußbodenheizungs-Zimmer sind nicht Teil des
+  Heizkörper-Checks; der Hinweis „heizt, wird aber nicht wärmer“ wartet dort mindestens 4 Stunden.
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &

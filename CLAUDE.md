@@ -1474,6 +1474,19 @@ Der Mittelwert des Leistungsfaktors beim Heizen steckt in `_heat_conditions` (pe
 Sensor-Attribut `heat_check`, Dienst `heat_check_report` (Markdown aus `report_markdown`).
 `coordinator.resolve_room_id()` macht Services namensfähig (Sprachbefehle, Blueprint unter
 `blueprints/automation/intelligent_heating_control/ihc_voice.yaml`).
+**Fußbodenheizung (3.0.0, Beta):** `floor_heating.py` (HA-frei, unit-getestet). Zimmerfeld
+`heating_type` (`radiator`/`floor`) + `floor_actuators` (switch/valve/input_boolean),
+`floor_actuator_inverted`, `floor_temp_sensor`, `floor_max_temp`, `floor_cycle_minutes`.
+`feedforward()` (RC-Modell `a·(Soll−außen)/b`, sonst Fallback) + `controller_step()` (PI um die
+Vorsteuerung, Anti-Windup) → Wärmeanteil 0–100 %, `pwm_step()` macht daraus Ein/Aus im Takt
+(Mindestzeiten 4 min, Rest-Übertrag, Raster mit `phase_offset()` pro Zimmer). In Phase D ruft
+jeder Zweig `_apply_floor_heating(room, rdata, "heat"|"open"|"off")` (trv_controller) –
+**neuer Zweig in Phase D = auch dort die Antriebe behandeln**. Ein FBH-Thermostat bleibt in
+`valve_entities`; sein Bodenfühler (Attribut `floor_temperature` o. ä. oder Geschwister-Sensor,
+Rolle `floor_temp` in `trv_capabilities`) wird automatisch gefunden. Im RC-Modell ist `u` bei
+FBH-Zimmern der Öffnungsanteil der Antriebe im Intervall (`floor_cum_on`, 9. Element der Probe).
+Nicht im Heizkörper-Check (`heat_check = {"status": "floor"}`), Absenkung immer max. 2 K
+(Stufe 26d), Warmup-Stall erst nach `STALL_MIN_MINUTES`.
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
 mit `context=self._ihc_context()` (trv_controller) – **neue climate-Aufrufe immer mit diesem
 Context**, sonst hält IHC das Echo für eine Bedienung von Hand. `_setup_trv_listeners()` zählt
@@ -1582,6 +1595,8 @@ erst ausgewertet:
     subtraktiv, nicht bei Manuell/Frost/Aus/Boost/Schwelle/Abwesend/Urlaub; liegen vor 26b
 26d. **Absenkung begrenzen** (seit 2.8.0, opt-in, `setback.py`) – hebt Eco/Schlafen auf
     `comfort − recommended_k` an (Zeitkonstante aus RC-Modell, sonst Abkühlrate; Wärmepumpe max 2 K)
+    Seit 3.0.0 gilt das für Fußbodenheizungs-Zimmer immer (auch ohne Opt-in), Tiefe höchstens
+    `floor_heating.FLOOR_SETBACK_K` (2 K); Quellen auch `schedule_eco`/`schedule_sleep`
 27. (seit 2.7.1 nach 24a verschoben: Gefühlte-Temperatur-Anpassung – seit 2.8.0 operative
     Temperatur aus `comfort_physics.py`, abzüglich dessen, was die Heizkurve ggü. 10 °C draußen
     schon anhebt `CURVE_REFERENCE_OUTDOOR` → keine Doppelkompensation)
@@ -1608,6 +1623,10 @@ gesendet wird, unabhängig von A-C, kann deren Ergebnis komplett verwerfen)
 
 34. **Start-Gnadenfrist** (`startup_grace_active`) – IHC sendet seit 2.7.3 **nichts** (Thermostate
     behalten ihren Wert; vorher Frostschutz an alle = zwei Ventilfahrten je Neustart)
+34b. **Estrich-Schutz** (seit 3.0.0, nur `heating_type == "floor"`, `floor_heating.protect_step`):
+    Boden-/Vorlauffühler ≥ `floor_max_temp` → Thermostate aus und Stellantriebe zu, bis der Fühler
+    1 K darunter liegt (`rdata["floor_protect_active"]`, Dashboard-Hinweis). Steht vor Fenster
+    offen, damit auch Boost/Schwelle/Durchfluss-Zimmer den Estrich nicht überhitzen
 35. **Fenster offen** (Sensor ODER seit 2.6.0 sensorlose Temperatursturz-Erkennung,
     `window_auto_detect.py`) – TRV aus. `CONF_WINDOW_OPEN_TEMP` wird nur gesendet, wenn das Zimmer
     sonst heizen würde (nicht bei 36/39 – vor 2.6.0 bekam ein ausgeschaltetes Zimmer 15 °C)

@@ -26,6 +26,8 @@ _EXTERNAL_KEYS = ("external_temperature_input", "external_measured_room_sensor",
 _CALIBRATION_KEYS = ("local_temperature_calibration", "temperature_calibration", "temperature_offset",
                      "local_temperature_offset", "calibration")
 _SENSOR_SELECT_KEYS = ("temperature_sensor_select", "sensor_select", "sensor")
+_FLOOR_KEYS = ("floor", "boden")
+_FLOOR_EXCLUDE = ("max", "min", "limit", "setpoint", "target", "protection", "schutz", "calibrat")
 
 
 def _text(*parts: Optional[str]) -> str:
@@ -42,7 +44,8 @@ def classify_sibling(
     """Role of an entity that belongs to the same device as a TRV, or None.
 
     Roles: "valve" (live valve opening %), "external_temp" (writable external room
-    temperature), "sensor_select" (internal/external sensor switch), "calibration".
+    temperature), "sensor_select" (internal/external sensor switch), "calibration",
+    "valve_limit" (max. opening), "floor_temp" (floor probe of a floor-heating thermostat).
     """
     domain, _, object_id = entity_id.partition(".")
     text = _text(object_id, translation_key, original_name)
@@ -62,6 +65,10 @@ def classify_sibling(
             return "valve"
         return None
     if domain == "sensor":
+        # v3.0.0 – floor-heating thermostats (Moes/Tuya/Danfoss Icon …) report the floor probe
+        if any(k in text for k in _FLOOR_KEYS) and ("temp" in text or unit in ("°C", "°F")) \
+                and not any(x in text for x in _FLOOR_EXCLUDE):
+            return "floor_temp"
         if any(x in text for x in _VALVE_EXCLUDE):
             return None
         if any(k in text for k in _VALVE_KEYS):

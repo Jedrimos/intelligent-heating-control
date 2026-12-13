@@ -48,6 +48,7 @@ class Hw:
             ("climate", "set_temperature"), ("climate", "set_hvac_mode"),
             ("climate", "set_preset_mode"), ("cover", "set_cover_position"),
             ("switch", "turn_on"), ("switch", "turn_off"),
+            ("valve", "open_valve"), ("valve", "close_valve"),
             ("persistent_notification", "create"), ("persistent_notification", "dismiss"),
             ("notify", "notify"), ("number", "set_value"), ("select", "select_option"),
         ]:
@@ -84,6 +85,12 @@ class Hw:
                 st = self.hass.states.get(eid)
                 if st is not None:
                     self.hass.states.async_set(eid, str(call.data.get("value", call.data.get("option"))), st.attributes)
+            if isinstance(eid, str) and domain in ("switch", "valve"):
+                st = self.hass.states.get(eid)
+                if st is not None:
+                    new = {"turn_on": "on", "turn_off": "off",
+                           "open_valve": "open", "close_valve": "closed"}[service]
+                    self.hass.states.async_set(eid, new, st.attributes, context=call.context)
             if isinstance(eid, str) and domain == "cover":
                 st = self.hass.states.get(eid)
                 if st is not None:

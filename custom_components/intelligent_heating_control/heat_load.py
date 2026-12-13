@@ -173,7 +173,7 @@ def _fmt(v, unit="", digits=1, en=False):
 
 def report_markdown(rows: list, summary: dict, meta: dict, en: bool = False) -> str:
     """Report for the heating engineer. rows: [{"name", "radiator_kw", "radiator_set", "area",
-    "hint", "check"}], meta: {"date", "system", "design_flow", "spread", "flow_basis"}."""
+    "hint", "check"}], meta: {"date", "system", "design_flow", "spread", "flow_basis", "floor_rooms"}."""
     t = (lambda de, e: e) if en else (lambda de, e: de)
     status_text = {
         "ok": t("reicht", "enough"), "tight": t("knapp", "tight"), "too_small": t("zu klein", "too small"),
@@ -262,6 +262,9 @@ def report_markdown(rows: list, summary: dict, meta: dict, en: bool = False) -> 
             _fmt(c.get("w_per_m2"), "", 0, en),
             "; ".join(notes) or "",
         ]) + " |")
+    if meta.get("floor_rooms"):
+        lines += ["", t("Fußbodenheizung, nicht Teil des Checks: ", "Underfloor heating, not part of the check: ")
+                  + ", ".join(str(n).replace("|", "/") for n in meta["floor_rooms"])]
     lines += [
         "",
         t("## So rechnet IHC", "## How IHC calculates"),

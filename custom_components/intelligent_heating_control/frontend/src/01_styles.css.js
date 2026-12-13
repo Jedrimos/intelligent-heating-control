@@ -826,6 +826,10 @@ const STYLES = `
   .disc-name { font-weight: 700; margin-bottom: 4px; }
   .disc-line { font-size: 12px; color: var(--primary-text-color); overflow-wrap: anywhere; }
   .disc-hint { font-size: 11px; color: var(--secondary-text-color); margin-top: 2px; }
+  .floor-status { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; font-size: 13px;
+    padding: 8px 10px; margin-bottom: 10px; border-radius: 8px; background: var(--secondary-background-color); }
+  .floor-status .floor-sep { color: var(--secondary-text-color); margin: 0 2px; }
+  .floor-status.floor-protect { background: rgba(244, 67, 54, 0.12); color: var(--error-color, #c62828); font-weight: 500; }
   .cap-card .cap-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--divider-color); }
   .cap-card .cap-row:first-of-type { border-top: none; }
   .cap-icon { font-size: 18px; line-height: 1.2; width: 24px; text-align: center; }

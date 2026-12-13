@@ -35,6 +35,8 @@ auf dem Tisch liegen.
 - Hinweise aufs Handy mit Knöpfen (erinnern, 1 h heizen, zurück auf Auto), Ruhezeit, nur zu Hause.
 - Heizkörper-Check für kalte Tage: reicht jeder Heizkörper bei −12 °C, nötige Vorlauftemperatur,
   „passt eine Wärmepumpe?“, Heizlast, Bericht für den Heizungsbauer (Punkt 1 aus Teil 2).
+- Fußbodenheizung (Beta): Stellantriebe im Takt (Vorsteuerung aus RC-Modell + PI-Regler,
+  Pulsweiten mit Mindestzeiten), Estrich-Schutz, flache Absenkung (Punkt 5 aus Teil 2).
 
 Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
 Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
@@ -62,11 +64,12 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 3. **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells.
 4. **Vor-/Rücklauffühler am Heizkörper** (Anlegefühler): gemessene Spreizung → echter
    hydraulischer Abgleich statt Schätzung aus der Ventilstellung.
-5. **Fußbodenheizung** (wieder aufgenommen): eigener Regeltyp pro Zimmer für Stellantriebe
-   (`switch.*`/`valve.*`) und FBH-Thermostate – träge Regelung (lange Mindestlaufzeiten,
-   Vorausschau über das RC-Modell statt Zweipunkt), Estrich-Schutz (Vorlauf-/Bodentemperatur-
-   Grenze), Taupunkt bleibt unberührt (keine Kühlung). Einsatz auch gemischt: Bad FBH,
-   Rest Heizkörper.
+5. ✅ **Fußbodenheizung** (Beta, umgesetzt in Teil 1: `floor_heating.py`): eigener Regeltyp pro
+   Zimmer für Stellantriebe (`switch.*`/`valve.*`/`input_boolean.*`) und FBH-Thermostate –
+   Vorsteuerung aus dem RC-Modell + PI-Regler, Pulsweiten im 20-min-Takt mit Mindestzeiten,
+   Estrich-Schutz über Boden-/Vorlauffühler, Absenkung höchstens 2 K. Auch gemischt (Bad FBH,
+   Rest Heizkörper). Offen: Vorlauftemperatur je Heizkreis (Mischer), Pumpe pro Verteiler,
+   Rückmeldungen aus echten Anlagen.
 6. **„Frag deine Heizung“** – Assistent, der Entscheidungen und Verbrauch in Alltagssprache erklärt.
 
 ---

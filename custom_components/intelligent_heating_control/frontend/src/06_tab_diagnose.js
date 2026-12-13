@@ -560,7 +560,8 @@
         unclear: ["unklar", "var(--secondary-text-color)"],
       };
       const DONE = ["ok", "tight", "too_small", "unsure"];
-      const checked = roomList.filter(r => r.heat_check);
+      const checked = roomList.filter(r => r.heat_check && r.heat_check.status !== "floor");
+      const floorRooms = roomList.filter(r => r.heat_check?.status === "floor");
       const verdict = {
         good: ["✅ Wärmepumpe: gut geeignet", "Alle gemessenen Zimmer werden auch mit höchstens 45 °C Vorlauf warm."],
         ok: ["🟡 Wärmepumpe: geeignet", "Bis 55 °C Vorlauf schaffen moderne Wärmepumpen gut. Mit größeren Heizkörpern in diesen Zimmern reichen 45 °C:"],
@@ -607,6 +608,7 @@
             }).join("")}
           </table>
           <div class="hc-line hc-dim">„Bei −12 °C“ = Raumtemperatur mit voll aufgedrehtem Heizkörper. Ziel ist die Wohlfühltemperatur des Zimmers mit Wetter-Zuschlag.</div>
+          ${floorRooms.length ? `<div class="hc-line hc-dim">♨️ <span>Fußbodenheizung, nicht Teil des Checks:</span> ${floorRooms.map(r => this._esc(r.name)).join(", ")}</div>` : ""}
           ${noLoad ? `<div class="hc-line hc-dim">💡 Mit eingetragener Heizkörperleistung (Zimmer → Einstellungen) rechnet IHC auch die Heizlast in Watt.</div>` : ""}`}
         <div class="btn-row" style="margin-top:10px">
           <button class="btn btn-secondary" id="heat-check-report">📄 Bericht für den Heizungsbauer</button>

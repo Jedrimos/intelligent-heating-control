@@ -158,11 +158,18 @@ class EnergyManagerMixin:
         """Decide if a TRV room is actively heating – same logic as climate.hvac_action.
 
         Priority:
+          0. Floor actuator open (v3.0.0); a room with only actuators is idle when shut
           1. Valve position > 8 %  (most reliable, direct hardware signal)
           2. TRV reports hvac_action == "heating"
           3. IHC calculated demand > 0 (post-safety-gate)
           4. Fallback: no TRV state available → room below its setpoint
         """
+        # v3.0.0 – floor actuators are a hardware signal of their own: open = heating
+        floor_on = rdata.get("floor_on")
+        if floor_on:
+            return True
+        if floor_on is not None and rdata.get("floor_only"):
+            return False
         avg_valve = rdata.get("trv_avg_valve")
         if avg_valve is not None:
             return avg_valve > 8

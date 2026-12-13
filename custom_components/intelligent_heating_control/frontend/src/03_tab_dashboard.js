@@ -148,6 +148,7 @@
         else if (dg && dg.action === "drying") alerts.push(`<div class="room-alert alert-info">🚿 Trocknet nach dem Duschen</div>`);
         else if (dg && dg.action === "sleep_wait") alerts.push(`<div class="room-alert alert-info">💧 Feucht – morgens lüften (nachts kein Nachheizen)</div>`);
       }
+      if (room.floor_protect_active)       alerts.push(`<div class="room-alert alert-danger" title="Der Boden- oder Vorlauffühler liegt über seiner Grenze – IHC öffnet erst wieder, wenn er 1 K kühler ist">🧱 Estrich-Schutz – Fußbodenheizung zu</div>`);
       if (room.min_flow_active)            alerts.push(`<div class="room-alert alert-info" title="Kein anderes Zimmer heizt – dieses Ventil bleibt für den Mindestdurchfluss leicht offen">🔧 Durchfluss-Zimmer – Ventil leicht offen</div>`);
       if (room.window_auto_detected)       alerts.push(`<div class="room-alert alert-info" title="Kein Fenstersensor - erkannt an einem plötzlichen Temperatursturz">🪟 Fenster offen erkannt (Temperatursturz) – Heizung pausiert</div>`);
       // Fenster-Kaskade: zeigt welches Zimmer diese Absenkung verursacht

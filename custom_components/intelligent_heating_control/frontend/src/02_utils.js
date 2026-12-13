@@ -265,6 +265,8 @@
   _renderRoomCapabilities(room) {
     const g = this._getGlobal();
     const hasTrv = (room.valve_entities || []).length > 0;
+    const isFloor = room.heating_type === "floor";
+    const floorActs = isFloor ? (room.floor_actuators || []) : [];
     const hasTemp = !!room.temp_sensor || (room.temp_sensors || []).length > 0;
     const hasWindow = (room.window_sensors || []).length > 0;
     const autoWindow = g.window_auto_detect_enabled !== false;
@@ -279,9 +281,17 @@
     return `
       <div class="card cap-card">
         <div class="card-title">🧭 Was IHC in diesem Zimmer nutzt</div>
-        ${row(hasTrv, "🔥", hasTrv ? "Thermostat verbunden" : "Kein Thermostat",
+        ${floorActs.length ? row(true, "♨️", "Fußbodenheizung (Beta)",
+          `${floorActs.map(e => this._esc(this._friendly(e))).join(", ")} – IHC öffnet die Stellantriebe im Takt, so lange das Zimmer Wärme braucht.`) : ""}
+        ${hasTrv || !floorActs.length ? row(hasTrv, "🔥", hasTrv ? "Thermostat verbunden" : "Kein Thermostat",
           hasTrv ? `${(room.valve_entities || []).map(e => this._esc(this._friendly(e))).join(", ")} – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst.`
-                 : "Ohne Thermostat kann IHC hier nichts steuern. Unter „Thermostate / TRVs“ hinzufügen.")}
+                 : (isFloor ? "Ohne Thermostat oder Stellantrieb kann IHC hier nichts steuern. Unter „Heizkörper oder Fußbodenheizung“ die Stellantriebe hinzufügen."
+                            : "Ohne Thermostat kann IHC hier nichts steuern. Unter „Thermostate / TRVs“ hinzufügen.")) : ""}
+        ${isFloor ? row(room.floor_temp_entity ? true : false, "🧱",
+          room.floor_temp_entity ? "Estrich-Schutz" : "Kein Bodenfühler",
+          room.floor_temp_entity
+            ? `<span>Über </span><span>${this._esc(String(room.floor_max_temp))} °C</span><span> am Fühler schließt IHC die Heizung des Zimmers.</span>`
+            : "💡 Ein Bodenfühler (oder der des Fußbodenheizungs-Thermostats) schützt den Estrich vor zu heißem Wasser.") : ""}
         ${row(hasTemp ? true : "auto", "🌡️", hasTemp ? "Eigener Temperatursensor" : "Temperatur vom Thermostat",
           hasTemp ? "Misst die echte Raumtemperatur – am genauesten."
                   : "💡 Tipp: Ein Raumthermometer (ab ~10 €) misst genauer als das Thermostat direkt am Heizkörper.")}
@@ -535,6 +545,20 @@
         model_warmup_minutes: state.attributes.model_warmup_minutes ?? null,
         setback_advice:       state.attributes.setback_advice || null,
         min_flow_active:      state.attributes.min_flow_active === true,
+        // v3.0.0 – Fußbodenheizung (Beta)
+        heating_type:         state.attributes.heating_type || "radiator",
+        floor_actuators:      state.attributes.floor_actuators || [],
+        floor_actuator_inverted: state.attributes.floor_actuator_inverted === true,
+        floor_temp_sensor:    state.attributes.floor_temp_sensor || "",
+        floor_max_temp:       state.attributes.floor_max_temp ?? 29,
+        floor_cycle_minutes:  state.attributes.floor_cycle_minutes ?? 20,
+        floor_on:             state.attributes.floor_on ?? null,
+        floor_open:           state.attributes.floor_open ?? null,
+        floor_duty:           state.attributes.floor_duty ?? null,
+        floor_feedforward:    state.attributes.floor_feedforward ?? null,
+        floor_temp:           state.attributes.floor_temp ?? null,
+        floor_temp_entity:    state.attributes.floor_temp_entity || "",
+        floor_protect_active: state.attributes.floor_protect_active === true,
         // Temperature threshold & dynamic entities
         room_temp_threshold:  state.attributes.room_temp_threshold ?? 0,
         comfort_temp_entity:  state.attributes.comfort_temp_entity || "",

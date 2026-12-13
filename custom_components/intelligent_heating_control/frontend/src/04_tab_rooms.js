@@ -299,6 +299,73 @@
     else this._renderRoomCalendarInline(room, detailContent);
   }
 
+  // v3.0.0 – Fußbodenheizung (Beta): heating type, actuators, floor probe, live status
+  _renderFloorHeatingSettings(room) {
+    const isFloor = room.heating_type === "floor";
+    const acts = (room.floor_actuators || []).length ? room.floor_actuators : [""];
+    const DOMAINS = "switch,valve,input_boolean";
+    const rows = acts.map((e, i) => `
+      <div class="entity-row">
+        <input type="text" class="form-input" value="${ihcEsc(e)}" placeholder="switch.fbh_bad (optional)"
+          data-ep-domains="${ihcEsc(DOMAINS)}" autocomplete="off">
+        ${i === 0
+          ? `<button class="btn btn-secondary btn-icon add-entity" data-list="rs-floor-list" data-ep-domains="${ihcEsc(DOMAINS)}">+</button>`
+          : `<button class="btn btn-danger btn-icon remove-entity">✕</button>`}
+      </div>`).join("");
+    const live = isFloor && (room.floor_actuators || []).length;
+    const duty = room.floor_duty;
+    const status = live ? `
+      <div class="floor-status ${room.floor_protect_active ? "floor-protect" : ""}">
+        ${room.floor_protect_active
+          ? `<span>🧱 Estrich-Schutz: Heizung zu, bis der Fühler 1 K unter der Grenze ist</span>`
+          : `<span>${room.floor_on ? "♨️ Stellantrieb offen" : "⏸ Stellantrieb zu"}</span>`}
+        ${duty != null && !room.floor_protect_active ? `<span class="floor-sep">·</span><span>Wärmeanteil </span><span>${ihcEsc(Math.round(duty))} %</span>` : ""}
+        ${room.floor_temp != null ? `<span class="floor-sep">·</span><span>Fühler </span><span>${ihcEsc(Number(room.floor_temp).toFixed(1))} °C</span>` : ""}
+      </div>` : "";
+    const autoProbe = room.floor_temp_entity && !room.floor_temp_sensor
+      ? `<span class="form-hint"><span>Gefunden: </span><span>${this._esc(this._friendly(room.floor_temp_entity))}</span></span>` : "";
+    return `
+      <details class="modal-collapsible" ${isFloor ? "open" : ""}>
+        <summary class="modal-section-title">♨️ Heizkörper oder Fußbodenheizung</summary>
+        <div class="form-group">
+          <label class="form-label">Wie wird das Zimmer beheizt?</label>
+          <select class="form-select" id="rs-heating-type">
+            <option value="radiator" ${isFloor ? "" : "selected"}>Heizkörper</option>
+            <option value="floor" ${isFloor ? "selected" : ""}>Fußbodenheizung (Beta)</option>
+          </select>
+        </div>
+        <div id="rs-floor-block" ${isFloor ? "" : "hidden"}>
+          <div class="form-hint" style="margin-bottom:8px">Ein Estrich braucht Stunden zum Aufheizen. IHC öffnet die Stellantriebe deshalb im Takt – so lange, wie das Zimmer Wärme braucht – und senkt höchstens 2 K ab. Thermostate der Fußbodenheizung trägst du oben unter „Thermostate / TRVs“ ein.</div>
+          ${status}
+          <label class="form-label">Stellantriebe (Schalter oder Ventile)</label>
+          <div class="entity-list" id="rs-floor-list">${rows}</div>
+          <div class="settings-grid" style="margin-top:8px">
+            <div class="settings-item">
+              <label>Bodenfühler (optional)</label>
+              <input type="text" class="form-input" id="rs-floor-sensor" value="${ihcEsc(room.floor_temp_sensor || "")}"
+                placeholder="sensor.bad_boden" data-ep-domains="sensor" autocomplete="off">
+              <span class="form-hint">Boden- oder Vorlauffühler der Fußbodenheizung. Leer: der Bodenfühler des Thermostats, falls vorhanden.</span>
+              ${autoProbe}
+            </div>
+            <div class="settings-item">
+              <label>Estrich-Schutz: Grenze (°C)</label>
+              <input type="number" class="form-input" id="rs-floor-max" value="${ihcEsc(room.floor_max_temp ?? 29)}" min="0" max="60" step="0.5">
+              <span class="form-hint">Boden 29 °C, Bad 33 °C, Anlegefühler am Vorlauf 45 °C. 0 = aus. Ersetzt nicht den Sicherheits-Temperaturbegrenzer der Anlage.</span>
+            </div>
+            <div class="settings-item expert-only ${(room.floor_cycle_minutes ?? 20) !== 20 ? "in-use" : ""}">
+              <label>Takt (min)</label>
+              <input type="number" class="form-input" id="rs-floor-cycle" value="${ihcEsc(room.floor_cycle_minutes ?? 20)}" min="10" max="60" step="5">
+              <span class="form-hint">So lang ist ein Schaltzyklus. Kürzere Pulse als 4 min sammelt IHC für den nächsten Takt.</span>
+            </div>
+            <div class="settings-item expert-only ${room.floor_actuator_inverted ? "in-use" : ""}">
+              <label class="toggle-label"><input type="checkbox" id="rs-floor-inverted" ${room.floor_actuator_inverted ? "checked" : ""}> Stellantriebe stromlos offen</label>
+              <span class="form-hint">Nur für NO-Antriebe: Einschalten schließt sie. Die meisten Antriebe sind stromlos geschlossen.</span>
+            </div>
+          </div>
+        </div>
+      </details>`;
+  }
+
   _renderRoomDetailSettings(room, container, fullContent) {
     const valveRows = room.valve_entities && room.valve_entities.length > 0
       ? room.valve_entities.map((e, i) => `
@@ -365,6 +432,8 @@
           <div class="entity-list" id="rs-valve-list">${valveRows}</div>
           ${this._renderTrvCapabilities(room)}
         </details>
+
+        ${this._renderFloorHeatingSettings(room)}
 
         <details class="modal-collapsible">
           <summary class="modal-section-title">🪟 Fenstersensoren</summary>
@@ -1083,6 +1152,11 @@
     const markSettings = e => { if (e.target.id !== "rs-delete-confirm-name") this._markRoomDirty("settings", room); };
     container.addEventListener("input", markSettings);
     container.addEventListener("change", markSettings);
+    const heatingType = container.querySelector("#rs-heating-type");
+    heatingType?.addEventListener("change", () => {
+      const block = container.querySelector("#rs-floor-block");
+      if (block) block.hidden = heatingType.value !== "floor";
+    });
     container.addEventListener("click", e => {
       const b = e.target.closest("button");
       if (b && container.contains(b) && !["rs-save-btn", "rs-delete-btn"].includes(b.id)) this._markRoomDirty("settings", room);
@@ -1094,6 +1168,9 @@
       const valves  = [...container.querySelectorAll("#rs-valve-list input")].map(i => i.value.trim()).filter(Boolean);
       const windows = [...container.querySelectorAll("#rs-window-list input")].map(i => i.value.trim()).filter(Boolean);
       const covers  = [...container.querySelectorAll("#rs-cover-list input")].map(i => i.value.trim()).filter(Boolean);
+      const floorActs = [...container.querySelectorAll("#rs-floor-list input")].map(i => i.value.trim()).filter(Boolean);
+      const floorMax = parseFloat(container.querySelector("#rs-floor-max")?.value);
+      const floorCycle = parseInt(container.querySelector("#rs-floor-cycle")?.value, 10);
       if (!(await this._callService("set_room_mode", { id: room.room_id, mode }))) return;
       const saved = await this._callService("update_room", {
         id: room.room_id,
@@ -1182,6 +1259,12 @@
         window_cascade_rooms:     [...container.querySelectorAll(".cascade-room-check:checked")].map(cb => cb.value),
         window_cascade_delay_minutes: parseInt(container.querySelector("#rs-cascade-delay")?.value, 10) || 30,
         window_cascade_offset:    parseFloat(container.querySelector("#rs-cascade-offset")?.value) || 3.0,
+        heating_type:             container.querySelector("#rs-heating-type")?.value || "radiator",
+        floor_actuators:          floorActs,
+        floor_temp_sensor:        container.querySelector("#rs-floor-sensor")?.value.trim() || "",
+        floor_max_temp:           isNaN(floorMax) ? (room.floor_max_temp ?? 29) : Math.max(0, Math.min(60, floorMax)),
+        floor_cycle_minutes:      isNaN(floorCycle) ? (room.floor_cycle_minutes ?? 20) : Math.max(10, Math.min(60, floorCycle)),
+        floor_actuator_inverted:  container.querySelector("#rs-floor-inverted")?.checked === true,
       });
       if (!saved) return;
       this._clearRoomDirty("settings");

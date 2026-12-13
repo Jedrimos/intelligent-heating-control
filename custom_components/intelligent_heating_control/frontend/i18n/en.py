@@ -925,8 +925,41 @@ EXACT.update({
     'Bei −12 °C draußen wird es hier voraussichtlich nicht warm genug. Details und ein Bericht für den Heizungsbauer: Tab „Analyse“ → Heizkörper-Check.': 'At −12 °C outside this room will probably not get warm enough. Details and a report for the heating installer: “Analysis” tab → radiator check.',
 })
 
+EXACT.update({
+    'Heizkörper oder Fußbodenheizung': 'Radiators or underfloor heating',
+    'Wie wird das Zimmer beheizt?': 'How is the room heated?',
+    'Heizkörper': 'Radiators',
+    'Fußbodenheizung (Beta)': 'Underfloor heating (beta)',
+    'Ein Estrich braucht Stunden zum Aufheizen. IHC öffnet die Stellantriebe deshalb im Takt – so lange, wie das Zimmer Wärme braucht – und senkt höchstens 2 K ab. Thermostate der Fußbodenheizung trägst du oben unter „Thermostate / TRVs“ ein.': 'A screed floor takes hours to heat up. That is why IHC opens the actuators in cycles – as long as the room needs heat – and lowers by 2 K at most. Underfloor heating thermostats go above under “Thermostats / TRVs”.',
+    'Estrich-Schutz: Heizung zu, bis der Fühler 1 K unter der Grenze ist': 'Screed protection: heating shut until the sensor is 1 K below the limit',
+    'Stellantrieb offen': 'Actuator open',
+    'Stellantrieb zu': 'Actuator closed',
+    'Wärmeanteil': 'Heat share',
+    'Fühler': 'Sensor',
+    'Gefunden:': 'Found:',
+    'Stellantriebe (Schalter oder Ventile)': 'Actuators (switches or valves)',
+    'Bodenfühler (optional)': 'Floor sensor (optional)',
+    'Boden- oder Vorlauffühler der Fußbodenheizung. Leer: der Bodenfühler des Thermostats, falls vorhanden.': "Floor or flow sensor of the underfloor heating. Empty: the thermostat's floor sensor, if it has one.",
+    'Estrich-Schutz: Grenze (°C)': 'Screed protection: limit (°C)',
+    'Boden 29 °C, Bad 33 °C, Anlegefühler am Vorlauf 45 °C. 0 = aus. Ersetzt nicht den Sicherheits-Temperaturbegrenzer der Anlage.': "Floor 29 °C, bathroom 33 °C, clamp-on sensor on the flow 45 °C. 0 = off. Does not replace the system's safety temperature limiter.",
+    'Takt (min)': 'Cycle (min)',
+    'So lang ist ein Schaltzyklus. Kürzere Pulse als 4 min sammelt IHC für den nächsten Takt.': 'Length of one switching cycle. IHC saves pulses shorter than 4 min for the next cycle.',
+    'Stellantriebe stromlos offen': 'Actuators normally open',
+    'Nur für NO-Antriebe: Einschalten schließt sie. Die meisten Antriebe sind stromlos geschlossen.': 'Only for NO actuators: switching on closes them. Most actuators are normally closed.',
+    'Ohne Thermostat oder Stellantrieb kann IHC hier nichts steuern. Unter „Heizkörper oder Fußbodenheizung“ die Stellantriebe hinzufügen.': 'Without a thermostat or actuator IHC cannot control anything here. Add the actuators under “Radiators or underfloor heating”.',
+    'Estrich-Schutz': 'Screed protection',
+    'Kein Bodenfühler': 'No floor sensor',
+    'Über': 'Above',
+    'am Fühler schließt IHC die Heizung des Zimmers.': "at the sensor IHC shuts the room's heating.",
+    'Ein Bodenfühler (oder der des Fußbodenheizungs-Thermostats) schützt den Estrich vor zu heißem Wasser.': "A floor sensor (or the underfloor heating thermostat's own) protects the screed from water that is too hot.",
+    'Estrich-Schutz – Fußbodenheizung zu': 'Screed protection – underfloor heating shut',
+    'Der Boden- oder Vorlauffühler liegt über seiner Grenze – IHC öffnet erst wieder, wenn er 1 K kühler ist': 'The floor or flow sensor is above its limit – IHC opens again once it is 1 K cooler',
+    'Fußbodenheizung, nicht Teil des Checks:': 'Underfloor heating, not part of the check:',
+})
+
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
+    ('^(.+) – IHC öffnet die Stellantriebe im Takt, so lange das Zimmer Wärme braucht\\.$', '$1 – IHC opens the actuators in cycles as long as the room needs heat.'),
     (r'^Bericht fehlgeschlagen: (.*)$', 'Report failed: $1'),
     (r'^Test fehlgeschlagen: (.*)$', 'Test failed: $1'),
     (r'^Nicht gespeichert: (.+)\. Trotzdem verlassen\?$', 'Not saved: $1. Leave anyway?'),
