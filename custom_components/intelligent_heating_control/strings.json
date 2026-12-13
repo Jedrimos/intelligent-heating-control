@@ -168,7 +168,9 @@
           "floor_actuator_inverted": "Actuators normally open (power on closes)",
           "floor_temp_sensor": "Floor or floor-circuit flow sensor",
           "floor_max_temp": "Screed protection: limit of that sensor (°C, 0 = off)",
-          "floor_cycle_minutes": "Actuator cycle (min)"
+          "floor_cycle_minutes": "Actuator cycle (min)",
+          "radiator_flow_sensor": "Radiator flow sensor (clamp-on, optional)",
+          "radiator_return_sensor": "Radiator return sensor (clamp-on, optional)"
         },
         "data_description": {
           "name": "A unique name for this room, e.g. 'Living Room' or 'Bedroom'.",
@@ -219,7 +221,9 @@
           "floor_actuator_inverted": "Actuators normally open (power on closes)",
           "floor_temp_sensor": "Floor or floor-circuit flow sensor",
           "floor_max_temp": "Screed protection: limit of that sensor (°C, 0 = off)",
-          "floor_cycle_minutes": "Actuator cycle (min)"
+          "floor_cycle_minutes": "Actuator cycle (min)",
+          "radiator_flow_sensor": "Radiator flow sensor (clamp-on, optional)",
+          "radiator_return_sensor": "Radiator return sensor (clamp-on, optional)"
         },
         "data_description": {
           "name": "A unique name for this room, e.g. 'Living Room' or 'Bedroom'.",

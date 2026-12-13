@@ -318,8 +318,13 @@
         ${room.external_sensor_sync ? row(true, "🌡️", "Raumfühler im Thermostat", "Das Thermostat regelt mit der echten Raumtemperatur.") : ""}
         ${room.wakeup_enabled ? row(true, "⏰", "Warm aufwachen", "Warm, wenn der Handy-Wecker klingelt.") : ""}
         ${room.heat_check?.status === "too_small" ? row(false, "🔥", "Heizkörper zu klein für kalte Tage", "💡 Bei −12 °C draußen wird es hier voraussichtlich nicht warm genug. Details und ein Bericht für den Heizungsbauer: Tab „Analyse“ → Heizkörper-Check.") : ""}
-        ${room.hydraulic_hint === "too_little" ? row(false, "🔧", "Bekommt zu wenig Heizwasser", "💡 Ventil oft ganz offen und trotzdem zu kalt – Voreinstellung am Ventilunterteil höher stellen (hydraulischer Abgleich).") : ""}
-        ${room.hydraulic_hint === "too_much" ? row(false, "🔧", "Bekommt mehr Heizwasser als nötig", "💡 Ventil öffnet kaum – Voreinstellung am Ventilunterteil kleiner stellen, dann bleibt mehr für die anderen Zimmer.") : ""}
+        ${room.radiator_flow_sensor && room.radiator_return_sensor ? row(true, "🌡️", "Vor- und Rücklauf gemessen", "Anlegefühler am Heizkörper: IHC misst die Spreizung und die abgegebene Wärme, statt sie aus der Ventilöffnung zu schätzen.") : ""}
+        ${room.hydraulic_hint === "too_little" && room.hydraulic_basis === "measured" ? row(false, "🔧", "Bekommt zu wenig Heizwasser", "💡 Laut Vor- und Rücklauf kühlt das Wasser hier viel stärker ab als in den anderen Zimmern – Voreinstellung am Ventilunterteil höher stellen (hydraulischer Abgleich).") : ""}
+        ${room.hydraulic_hint === "too_much" && room.hydraulic_basis === "measured" ? row(false, "🔧", "Bekommt mehr Heizwasser als nötig", "💡 Laut Vor- und Rücklauf läuft das Wasser hier fast ungekühlt durch – Voreinstellung am Ventilunterteil kleiner stellen, dann bleibt mehr für die anderen Zimmer.") : ""}
+        ${room.hydraulic_hint === "too_little" && room.hydraulic_basis !== "measured" ? row(false, "🔧", "Bekommt zu wenig Heizwasser", "💡 Ventil oft ganz offen und trotzdem zu kalt – Voreinstellung am Ventilunterteil höher stellen (hydraulischer Abgleich).") : ""}
+        ${room.hydraulic_hint === "too_much" && room.hydraulic_basis !== "measured" ? row(false, "🔧", "Bekommt mehr Heizwasser als nötig", "💡 Ventil öffnet kaum – Voreinstellung am Ventilunterteil kleiner stellen, dann bleibt mehr für die anderen Zimmer.") : ""}
+        ${room.spread_info?.return_hot ? row(false, "🔥", "Rücklauf zu heiß für Brennwert", "💡 Das Wasser kommt hier über 55 °C zurück – der Kessel kann dann kaum Brennwert nutzen. Vorlauftemperatur senken oder Voreinstellung kleiner stellen.") : ""}
+        ${room.spread_info?.hp_spread ? row(false, "♨️", "Spreizung zu groß für die Wärmepumpe", "💡 Wärmepumpen arbeiten am besten mit kleiner Spreizung (unter 8 K). Mehr Durchfluss (Voreinstellung höher, Pumpe) senkt die nötige Vorlauftemperatur.") : ""}
         ${room.afterheat_overshoot ? row(true, "♨️", `Restwärme: +${room.afterheat_overshoot} °C`, "Der Heizkörper heizt so viel nach – IHC schließt das Ventil entsprechend früher.") : ""}
         ${room.feel_learned_offset ? row(true, "🧠", `Gelernt: ${room.feel_learned_offset > 0 ? "+" : ""}${room.feel_learned_offset} °C um diese Zeit`, "Aus deinen „Mir ist kalt/warm“-Rückmeldungen gelernt.") : ""}
         ${row(hasPresence ? true : false, "👤", hasPresence ? "Anwesenheit im Zimmer" : "Keine Zimmer-Anwesenheit",
@@ -584,6 +589,13 @@
         hydraulic_hint:          state.attributes.hydraulic_hint || null,
         hydraulic_valve_avg:     state.attributes.hydraulic_valve_avg ?? null,
         hydraulic_hours:         state.attributes.hydraulic_hours ?? 0,
+        radiator_flow_sensor:    state.attributes.radiator_flow_sensor || "",
+        radiator_return_sensor:  state.attributes.radiator_return_sensor || "",
+        radiator_flow_temp:      state.attributes.radiator_flow_temp ?? null,
+        radiator_return_temp:    state.attributes.radiator_return_temp ?? null,
+        radiator_spread:         state.attributes.radiator_spread ?? null,
+        spread_info:             state.attributes.spread_info || null,
+        hydraulic_basis:         state.attributes.hydraulic_basis || null,
         optimum_stop_minutes:    state.attributes.optimum_stop_minutes ?? null,
         optimum_stop_predicted:  state.attributes.optimum_stop_predicted ?? null,
         ha_schedule_entity:      state.attributes.ha_schedule_entity || "",

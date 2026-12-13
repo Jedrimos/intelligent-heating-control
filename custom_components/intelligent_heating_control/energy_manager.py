@@ -78,11 +78,18 @@ class EnergyManagerMixin:
             room = rooms.get(room_id)
             if room is None:
                 continue
-            power = heat_output.room_heat_power_kw(
-                self._get_room_radiator_kw(room), rdata.get("trv_avg_valve"),
-                self._trv_room_is_heating(rdata), float(rdata.get("demand", 0) or 0),
-                flow, ret, rdata.get("current_temp"),
-            )
+            rf, rr = rdata.get("radiator_flow_temp"), rdata.get("radiator_return_temp")
+            if rf is not None and rr is not None and rdata.get("current_temp") is not None:
+                # v3.0.0 – clamp-on sensors: the radiator's measured output (valve included)
+                hot = rf - rdata["current_temp"] >= 5.0
+                power = (self._get_room_radiator_kw(room)
+                         * heat_output.output_factor(rf, rr, rdata["current_temp"])) if hot else 0.0
+            else:
+                power = heat_output.room_heat_power_kw(
+                    self._get_room_radiator_kw(room), rdata.get("trv_avg_valve"),
+                    self._trv_room_is_heating(rdata), float(rdata.get("demand", 0) or 0),
+                    flow, ret, rdata.get("current_temp"),
+                )
             rdata["instant_power_w"] = round(power * 1000.0, 1)
             if dt_h > 0:
                 self._room_heat_kwh_today[room_id] = self._room_heat_kwh_today.get(room_id, 0.0) + power * dt_h

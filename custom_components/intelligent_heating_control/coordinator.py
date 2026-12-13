@@ -37,6 +37,7 @@ from . import load_shedding as load_shed_mod, occupancy as occupancy_mod, solar_
 from . import valve_control as valve_control_mod
 from . import push as push_mod
 from . import ask as ask_mod
+from . import radiator_sensors as radiator_sensors_mod
 from .weekly_report import text as weekly_report_text
 from .dewpoint_guard import (
     DRYING_MINUTES, DRYING_RAISE_K, SHOWER_WINDOW_MIN, detect_shower,
@@ -117,6 +118,8 @@ from .const import (
     CONF_TEMP_SENSORS,
     CONF_COVER_ENTITIES,
     CONF_VALVE_ENTITY,
+    CONF_RADIATOR_FLOW_SENSOR,
+    CONF_RADIATOR_RETURN_SENSOR,
     CONF_DEADBAND,
     CONF_WINDOW_SENSOR,
     CONF_WINDOW_SENSORS,
@@ -489,6 +492,9 @@ class IHCCoordinator(
         # v2.7 – hydraulic balancing: per-room valve statistics while heating
         self._hydraulic_stats: Dict[str, dict] = {}
         self._flow_recommendation: Optional[dict] = None
+        # v3.0.0 – clamp-on flow/return sensors: running spread statistics per room
+        self._spread_stats: Dict[str, dict] = {}
+        self._spread_info: Dict[str, dict] = {}
         # v2.7 – Spar-Bilanz + Monatsbericht: {"month": "YYYY-MM", "heat": {cat: kWh}, "consumption": kWh}
         self._savings_month: dict = {}
         self._savings_prev: dict = {}
@@ -782,6 +788,7 @@ class IHCCoordinator(
         self._trv_offset_samples = {k: list(v) for k, v in data.get("trv_offset_samples", {}).items()}
         self._afterheat_samples = {k: [list(s) for s in v] for k, v in data.get("afterheat_samples", {}).items()}
         self._hydraulic_stats = {k: dict(v) for k, v in data.get("hydraulic_stats", {}).items() if isinstance(v, dict)}
+        self._spread_stats = {k: dict(v) for k, v in (data.get("spread_stats") or {}).items() if isinstance(v, dict)}
         self._savings_month = dict(data.get("savings_month") or {})
         self._occupancy = {k: dict(v) for k, v in (data.get("occupancy") or {}).items() if isinstance(v, dict)}
         self._week = dict(data.get("week") or {})
@@ -929,6 +936,7 @@ class IHCCoordinator(
             "trv_offset_samples": self._trv_offset_samples,
             "afterheat_samples": self._afterheat_samples,
             "hydraulic_stats": self._hydraulic_stats,
+            "spread_stats": self._spread_stats,
             "savings_month": self._savings_month,
             "occupancy": {k: {"grid": v.get("grid"), "counts": v.get("counts")} for k, v in self._occupancy.items()},
             "week": self._week,
@@ -2280,6 +2288,17 @@ class IHCCoordinator(
                 return cached_value
         return None
 
+    def _room_radiator_temps(self, room: dict) -> tuple:
+        """v3.0.0 – (flow, return) °C from the clamp-on sensors at the room's radiator, or
+        (None, None) without both sensors or with implausible readings (e.g. swapped)."""
+        fs, rs_ = room.get(CONF_RADIATOR_FLOW_SENSOR), room.get(CONF_RADIATOR_RETURN_SENSOR)
+        if not fs or not rs_:
+            return None, None
+        flow, ret = self._get_sensor_temp(fs), self._get_sensor_temp(rs_)
+        if not radiator_sensors_mod.plausible(flow, ret):
+            return None, None
+        return flow, ret
+
     def _get_room_temp_sensors_reading(self, room: dict) -> Optional[float]:
         """Combine a room's temperature sensor(s) into a single reading.
 
@@ -2938,6 +2957,7 @@ class IHCCoordinator(
             _note("load_shed", _t0, target_temp)
         self._update_occupancy(room, room_id, room_presence_active)
 
+        rad_flow, rad_ret = self._room_radiator_temps(room)
         _science = self._update_room_science(room, room_id, current_temp, room_humidity, outdoor_temp,
                                              trv_data, window_open)
         # v2.8 – setback limiter (opt-in): eco/sleep no deeper than the room can usefully cool
@@ -3186,6 +3206,10 @@ class IHCCoordinator(
             "trv_min_battery": trv_data.get("trv_min_battery"),
             "trv_low_battery": trv_data.get("trv_low_battery", False),
             "trv_stuck_valves": stuck_valves,
+            # v3.0.0 – Vor-/Rücklauffühler am Heizkörper (measured, None without sensors)
+            "radiator_flow_temp": rad_flow,
+            "radiator_return_temp": rad_ret,
+            "radiator_spread": round(rad_flow - rad_ret, 1) if rad_flow is not None else None,
             # v3.0.0 – Fußbodenheizung (Beta): duty/open/protection are set in Phase D
             "heating_type": floor_state["type"],
             "floor_on": floor_state["on"],
@@ -3632,10 +3656,19 @@ class IHCCoordinator(
             s_proxy = self._solar_proxy(room)
             flow, ret = self._current_flow_return(outdoor)
             factor = heat_output_mod.output_factor(flow, ret, temp)
+            # v3.0.0 – clamp-on sensors at the radiator: its real output instead of the
+            # estimate (u = measured share of the fully open output at this flow)
+            rf, rr = self._room_radiator_temps(room)
+            hp = self._heating_params()
+            measured = (radiator_sensors_mod.measured_output(rf, rr, temp, hp["design_flow"], hp["spread"])
+                        if rf is not None else None)
+            if measured is not None:
+                u, factor = measured["u"], measured["factor"]
             # v3.0.0 – floor actuators switch on/off in cycles: their heat input over the
             # interval is the share of time they were open, not the state at the sample
             cum_on = trv_data.get("floor_cum_on")
-            sample = (now, temp, outdoor, u, s_proxy, window_open, factor, valve is not None, cum_on)
+            sample = (now, temp, outdoor, u, s_proxy, window_open, factor,
+                      valve is not None or measured is not None, cum_on)
             prev = self._thermal_last.get(room_id)
             if prev is None or len(prev) < 9:
                 self._thermal_last[room_id] = sample
@@ -4052,6 +4085,14 @@ class IHCCoordinator(
                 ) or self._hydraulic_stats.get(room_id)
                 if self._hydraulic_stats.get(room_id) is None:
                     self._hydraulic_stats.pop(room_id, None)
+                # v3.0.0 – measured spread at the radiator (clamp-on sensors)
+                if rdata.get("radiator_flow_temp") is not None:
+                    spread_st = radiator_sensors_mod.update_stats(
+                        self._spread_stats.get(room_id), rdata["radiator_flow_temp"],
+                        rdata["radiator_return_temp"], rdata.get("current_temp"),
+                    )
+                    if spread_st is not None:
+                        self._spread_stats[room_id] = spread_st
             if floor_protect:
                 # Estrich-Schutz (Kapitel 15, Phase D 34b): thermostats and actuators shut
                 self._turn_off_valve_entities(room)
@@ -4146,6 +4187,23 @@ class IHCCoordinator(
             rdata_h["hydraulic_valve_avg"] = round(st["avg"]) if st else None
             rdata_h["hydraulic_hours"] = round(st["n"] / 60, 1) if st else 0
         self._flow_recommendation = flow_recommendation(hyd_input)
+        # v3.0.0 – rooms with clamp-on sensors: the measured spread decides (replaces the
+        # estimate from the valve position for that room)
+        sensor_rooms = {r.get(CONF_ROOM_ID, "") for r in self.get_rooms()
+                        if r.get(CONF_RADIATOR_FLOW_SENSOR) and r.get(CONF_RADIATOR_RETURN_SENSOR)}
+        for rid in list(self._spread_stats):
+            if rid not in sensor_rooms:
+                self._spread_stats.pop(rid, None)    # sensors removed: forget their numbers
+        hp = self._heating_params()
+        self._spread_info = radiator_sensors_mod.hints(
+            {rid: st for rid, st in self._spread_stats.items() if rid in room_data}, hp["spread"], hp["system"])
+        for rid, rdata_h in room_data.items():
+            info = self._spread_info.get(rid)
+            rdata_h["spread_info"] = info
+            rdata_h["hydraulic_basis"] = "measured" if info else (
+                "valve" if rdata_h.get("hydraulic_valve_avg") is not None else None)
+            if info:
+                rdata_h["hydraulic_hint"] = info["hint"]
         self._update_heat_check(room_data)
 
         # v2.7 – Spar-Bilanz (only while heating would be needed at all)

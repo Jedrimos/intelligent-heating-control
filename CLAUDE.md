@@ -1496,6 +1496,17 @@ oder Englisch. `coordinator.build_ask_answer()` baut die Zimmer-/Haus-Momentaufn
 Dashboard alle 5 s neu zeichnet; Antworten in `[data-no-tr]` (der DOM-Übersetzer lässt sie in
 Ruhe). **Neue `source`-Regel = auch Satz in `ask._SOURCE`** (Test prüft alle Labels aus
 `decision_reason`), neue Hinweis-Art in `ask.room_hints()`.
+**Anlegefühler am Heizkörper (3.0.0):** `radiator_sensors.py` (HA-frei, unit-getestet). Zimmerfelder
+`radiator_flow_sensor`/`radiator_return_sensor`; `coordinator._room_radiator_temps()` liefert
+`(flow, ret)` nur bei beiden Fühlern und `plausible()` (5–95 °C, Rücklauf nicht deutlich wärmer),
+sonst `(None, None)` → überall Rückfall auf die Schätzung. Mit Messung: Leistung =
+`radiator_kw × output_factor(vl, rl, raum)` (`energy_manager._update_room_heat_energy`), RC-Modell
+bekommt `u`/`factor` aus `measured_output()` (Bezug = voll offener Heizkörper bei diesem Vorlauf,
+dieselbe Einheit wie bei geschätzten Zimmern), `_spread_stats` (EMA, persistiert) nur im
+Normalbetrieb (wie die Ventilstatistik). `hints()` ab `MIN_SAMPLES` Heizminuten: Bezug = Median
+der gemessenen Zimmer (≥ 2), sonst Auslegungsspreizung des Erzeugers; das Ergebnis ersetzt
+`hydraulic_hint` dieses Zimmers (`hydraulic_basis = "measured"`), dazu `return_hot`
+(Gas/Öl, ≥ 55 °C) und `hp_spread` (Wärmepumpe, > 8 K).
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
 mit `context=self._ihc_context()` (trv_controller) – **neue climate-Aufrufe immer mit diesem
 Context**, sonst hält IHC das Echo für eine Bedienung von Hand. `_setup_trv_listeners()` zählt

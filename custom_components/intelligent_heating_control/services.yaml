@@ -298,6 +298,20 @@ add_room:
           max: 60
           step: 5
           unit_of_measurement: min
+    radiator_flow_sensor:
+      name: Vorlauf-Anlegefühler
+      description: "Temperatursensor am Vorlaufrohr des Heizkörpers (optional). Mit Rücklauffühler misst IHC die Spreizung und die echte Heizleistung."
+      required: false
+      selector:
+        entity:
+          domain: sensor
+    radiator_return_sensor:
+      name: Rücklauf-Anlegefühler
+      description: "Temperatursensor am Rücklaufrohr des Heizkörpers (optional, nur zusammen mit dem Vorlauffühler)."
+      required: false
+      selector:
+        entity:
+          domain: sensor
     window_tilt_mode:
       name: Fenster gekippt
       description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."
@@ -1051,6 +1065,20 @@ update_room:
           max: 60
           step: 5
           unit_of_measurement: min
+    radiator_flow_sensor:
+      name: Vorlauf-Anlegefühler
+      description: "Temperatursensor am Vorlaufrohr des Heizkörpers (optional). Mit Rücklauffühler misst IHC die Spreizung und die echte Heizleistung."
+      required: false
+      selector:
+        entity:
+          domain: sensor
+    radiator_return_sensor:
+      name: Rücklauf-Anlegefühler
+      description: "Temperatursensor am Rücklaufrohr des Heizkörpers (optional, nur zusammen mit dem Vorlauffühler)."
+      required: false
+      selector:
+        entity:
+          domain: sensor
     window_tilt_mode:
       name: Fenster gekippt
       description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."

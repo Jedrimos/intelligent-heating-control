@@ -39,6 +39,8 @@ auf dem Tisch liegen.
   Pulsweiten mit Mindestzeiten), Estrich-Schutz, flache Absenkung (Punkt 5 aus Teil 2).
 - „Frag deine Heizung“: Fragen in Alltagssprache aus IHCs eigenen Daten beantworten – Panel,
   Dienst `ask`, Sprach-Blueprint (Punkt 6 aus Teil 2).
+- Vor-/Rücklauffühler am Heizkörper: gemessene Spreizung für Abgleich, Wärmeabgabe und
+  Heizkörper-Check, Hinweise zu Rücklauf (Brennwert) und Spreizung (Wärmepumpe) (Punkt 4 aus Teil 2).
 
 Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
 Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
@@ -58,14 +60,17 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 „🧪 Beta-Rückmeldung“** entscheiden, wann etwas aus der Beta kommt. Reihenfolge = Priorität:
 
 1. ✅ **Heizlast- und Heizkörper-Check** (nur Hinweise, umgesetzt in Teil 1: `heat_load.py`,
-   Tab „Analyse“, Dienst `heat_check_report` mit Markdown-Bericht). Offen: PDF statt Markdown,
-   Vorlauf-/Rücklauffühler (Punkt 4) würden die Schätzung der Wassertemperaturen ersetzen.
+   Tab „Analyse“, Dienst `heat_check_report` mit Markdown-Bericht). Mit Anlegefühlern (Punkt 4)
+   rechnet er mit den gemessenen Wassertemperaturen. Offen: PDF statt Markdown.
 2. **Bedarfsgeführte Vorlauftemperatur** über OpenTherm Gateway, EMS-ESP, ebusd oder
    Wärmepumpen-Integrationen: das am meisten fordernde Zimmer bestimmt den Vorlauf, mit festen
    Ober-/Untergrenzen und Rückfall auf die Kesselkurve.
 3. **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells.
-4. **Vor-/Rücklauffühler am Heizkörper** (Anlegefühler): gemessene Spreizung → echter
-   hydraulischer Abgleich statt Schätzung aus der Ventilstellung.
+4. ✅ **Vor-/Rücklauffühler am Heizkörper** (Anlegefühler, umgesetzt in Teil 1:
+   `radiator_sensors.py`): gemessene Spreizung → hydraulischer Abgleich aus der Spreizung statt
+   aus der Ventilstellung, gemessene Wärmeabgabe für Verbrauch, RC-Modell und Heizkörper-Check,
+   Hinweise zu heißem Rücklauf (Brennwert) und großer Spreizung (Wärmepumpe). Offen: zentraler
+   Rücklauffühler am Erzeuger, Durchflussmessung (echte Wärmemenge statt Leistungsfaktor).
 5. ✅ **Fußbodenheizung** (Beta, umgesetzt in Teil 1: `floor_heating.py`): eigener Regeltyp pro
    Zimmer für Stellantriebe (`switch.*`/`valve.*`/`input_boolean.*`) und FBH-Thermostate –
    Vorsteuerung aus dem RC-Modell + PI-Regler, Pulsweiten im 20-min-Takt mit Mindestzeiten,

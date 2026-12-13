@@ -520,6 +520,8 @@
       const g = this._getGlobal();
       const learned = roomList.filter(r => (r.hydraulic_hours || 0) >= 6);
       const hintRooms = roomList.filter(r => r.hydraulic_hint);
+      const measured = roomList.filter(r => r.spread_info);
+      const waitSensors = roomList.filter(r => r.radiator_flow_sensor && r.radiator_return_sensor && !r.spread_info);
       const fr = g.flow_recommendation;
       const sysName = { heatpump: "Wärmepumpe" }[g.heating_system] || "Kessel";
       const hyCard = document.createElement("div");
@@ -530,20 +532,30 @@
         <div style="font-size:13px;color:var(--secondary-text-color);margin-bottom:8px">
           IHC vergleicht, wie weit die Ventile der Zimmer beim Heizen öffnen und wie schnell die Zimmer warm werden. Nur Hinweise – IHC verstellt hier nichts.
         </div>
-        ${learned.length < 2 ? `<div style="font-size:13px">Wird gelernt: braucht mindestens 2 Zimmer mit Ventilstellung und je 6 Stunden Heizbetrieb (bisher ${ihcEsc(learned.length)}).</div>` : `
+        ${measured.length ? `
+          <div style="font-size:13px;margin-bottom:6px">🌡️ <strong>Gemessen am Heizkörper</strong> <span>(Anlegefühler an Vor- und Rücklauf)</span></div>
+          <div style="font-size:12px;color:var(--secondary-text-color);margin-bottom:4px"><span>${measured.length >= 2 ? "Vergleichswert (Mittel der gemessenen Zimmer):" : "Vergleichswert (Auslegung der Heizung):"}</span> <strong>${ihcEsc(measured[0].spread_info.reference)} K</strong></div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">
+            <tr style="color:var(--secondary-text-color)"><td>Zimmer</td><td style="text-align:right">Ø Vorlauf</td><td style="text-align:right">Ø Rücklauf</td><td style="text-align:right">Ø Spreizung</td></tr>
+            ${measured.map(m => `<tr><td>${this._esc(m.name)}${m.spread_info.return_hot ? " 🔥" : ""}${m.spread_info.hp_spread ? " ♨️" : ""}</td><td style="text-align:right">${ihcEsc(m.spread_info.flow)} °C</td><td style="text-align:right">${ihcEsc(m.spread_info.ret)} °C</td><td style="text-align:right">${ihcEsc(m.spread_info.spread)} K</td></tr>`).join("")}
+          </table>
+          ${measured.some(m => m.spread_info.return_hot) ? `<div style="font-size:13px;margin:4px 0">🔥 Rücklauf über 55 °C – der Kessel kann dann kaum Brennwert nutzen. Vorlauftemperatur senken oder Voreinstellung kleiner stellen.</div>` : ""}
+          ${measured.some(m => m.spread_info.hp_spread) ? `<div style="font-size:13px;margin:4px 0">♨️ Spreizung über 8 K – für die Wärmepumpe zu groß. Mehr Durchfluss senkt die nötige Vorlauftemperatur.</div>` : ""}` : ""}
+        ${waitSensors.length ? `<div style="font-size:13px;margin-bottom:6px">⏳ <span>Anlegefühler werden eingelernt (etwa 2 Stunden Heizbetrieb):</span> ${waitSensors.map(w => `<strong>${this._esc(w.name)}</strong>`).join(", ")}</div>` : ""}
+        ${learned.length < 2 && !measured.length ? `<div style="font-size:13px">Wird gelernt: braucht mindestens 2 Zimmer mit Ventilstellung und je 6 Stunden Heizbetrieb (bisher ${ihcEsc(learned.length)}).</div>` : `
           ${hintRooms.length ? hintRooms.map(r => `<div style="font-size:13px;margin:4px 0">${r.hydraulic_hint === "too_little"
-              ? `🔺 <strong>${this._esc(r.name)}</strong>: bekommt zu wenig Heizwasser – Voreinstellung am Ventilunterteil höher stellen.`
-              : `🔻 <strong>${this._esc(r.name)}</strong>: bekommt mehr als nötig – Voreinstellung am Ventilunterteil kleiner stellen.`}</div>`).join("")
+              ? `🔺 <strong>${this._esc(r.name)}</strong>: bekommt zu wenig Heizwasser – Voreinstellung am Ventilunterteil höher stellen.${r.hydraulic_basis === "measured" ? " <span>(gemessen)</span>" : ""}`
+              : `🔻 <strong>${this._esc(r.name)}</strong>: bekommt mehr als nötig – Voreinstellung am Ventilunterteil kleiner stellen.${r.hydraulic_basis === "measured" ? " <span>(gemessen)</span>" : ""}`}</div>`).join("")
             : `<div style="font-size:13px">✓ Die Zimmer werden gleichmäßig versorgt.</div>`}
           <div style="font-size:13px;margin-top:8px">${fr
             ? (fr.direction === "down"
               ? `🌡️ <strong>Vorlauftemperatur senken:</strong> Alle Zimmer werden mit halb offenen Ventilen warm – die Heizkurve am ${ihcEsc(sysName)} kann etwa <strong>${ihcEsc(fr.kelvin)} K</strong> tiefer. Spart Energie${g.heating_system === "heatpump" ? " (bei Wärmepumpen besonders viel)" : ""}.`
               : `🌡️ <strong>Vorlauftemperatur zu niedrig:</strong> Mehrere Zimmer bleiben trotz voll offener Ventile kalt – die Heizkurve am ${ihcEsc(sysName)} etwa <strong>${ihcEsc(fr.kelvin)} K</strong> anheben.`)
             : "🌡️ Vorlauftemperatur passt."}</div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:8px">
+          ${learned.length ? `<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:8px">
             <tr style="color:var(--secondary-text-color)"><td>Zimmer</td><td style="text-align:right">Ø Ventil beim Heizen</td><td style="text-align:right">Ø Aufheizzeit</td></tr>
             ${learned.map(r => `<tr><td>${this._esc(r.name)}</td><td style="text-align:right">${ihcEsc(r.hydraulic_valve_avg)} %</td><td style="text-align:right">${r.avg_warmup_minutes != null ? Math.round(r.avg_warmup_minutes) + " min" : "–"}</td></tr>`).join("")}
-          </table>`}`;
+          </table>` : ""}`}`;
       content.appendChild(hyCard);
     }
 

@@ -168,7 +168,9 @@
           "floor_actuator_inverted": "Stellantriebe stromlos offen (Einschalten schließt)",
           "floor_temp_sensor": "Boden- oder FBH-Vorlauffühler",
           "floor_max_temp": "Estrich-Schutz: Grenze dieses Fühlers (°C, 0 = aus)",
-          "floor_cycle_minutes": "Takt der Stellantriebe (min)"
+          "floor_cycle_minutes": "Takt der Stellantriebe (min)",
+          "radiator_flow_sensor": "Vorlauf-Anlegefühler am Heizkörper (optional)",
+          "radiator_return_sensor": "Rücklauf-Anlegefühler am Heizkörper (optional)"
         },
         "data_description": {
           "name": "Ein eindeutiger Name für diesen Raum, z.B. 'Wohnzimmer' oder 'Schlafzimmer'.",
@@ -219,7 +221,9 @@
           "floor_actuator_inverted": "Stellantriebe stromlos offen (Einschalten schließt)",
           "floor_temp_sensor": "Boden- oder FBH-Vorlauffühler",
           "floor_max_temp": "Estrich-Schutz: Grenze dieses Fühlers (°C, 0 = aus)",
-          "floor_cycle_minutes": "Takt der Stellantriebe (min)"
+          "floor_cycle_minutes": "Takt der Stellantriebe (min)",
+          "radiator_flow_sensor": "Vorlauf-Anlegefühler am Heizkörper (optional)",
+          "radiator_return_sensor": "Rücklauf-Anlegefühler am Heizkörper (optional)"
         },
         "data_description": {
           "name": "Ein eindeutiger Name für diesen Raum, z.B. 'Wohnzimmer' oder 'Schlafzimmer'.",

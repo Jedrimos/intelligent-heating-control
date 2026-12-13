@@ -25,6 +25,8 @@ from .const import (
     CONF_FLOOR_ACTUATOR_INVERTED,
     DEFAULT_FLOOR_ACTUATOR_INVERTED,
     CONF_FLOOR_TEMP_SENSOR,
+    CONF_RADIATOR_FLOW_SENSOR,
+    CONF_RADIATOR_RETURN_SENSOR,
     CONF_FLOOR_MAX_TEMP,
     DEFAULT_FLOOR_MAX_TEMP,
     CONF_FLOOR_CYCLE_MINUTES,
@@ -393,7 +395,8 @@ _LOGGER = logging.getLogger(__name__)
 
 _ENTITY_KEYS_GLOBAL = (CONF_SUMMER_MODE_ENTITY, CONF_HEATING_PERIOD_ENTITY, CONF_BATTERY_SOC_ENTITY,
                        CONF_BOILER_SWITCH_ENTITY, CONF_LOAD_SHED_POWER_ENTITY)
-_ENTITY_KEYS_ROOM = (CONF_LUX_SENSOR, CONF_PRESENCE_SENSOR, CONF_FLOOR_TEMP_SENSOR)
+_ENTITY_KEYS_ROOM = (CONF_LUX_SENSOR, CONF_PRESENCE_SENSOR, CONF_FLOOR_TEMP_SENSOR,
+                     CONF_RADIATOR_FLOW_SENSOR, CONF_RADIATOR_RETURN_SENSOR)
 
 
 def _opt_entity(key: str, current):
@@ -1218,6 +1221,8 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_FLOOR_TEMP_SENSOR: user_input.get(CONF_FLOOR_TEMP_SENSOR, ""),
                 CONF_FLOOR_MAX_TEMP: float(user_input.get(CONF_FLOOR_MAX_TEMP, DEFAULT_FLOOR_MAX_TEMP)),
                 CONF_FLOOR_CYCLE_MINUTES: int(user_input.get(CONF_FLOOR_CYCLE_MINUTES, DEFAULT_FLOOR_CYCLE_MINUTES)),
+                CONF_RADIATOR_FLOW_SENSOR: user_input.get(CONF_RADIATOR_FLOW_SENSOR, ""),
+                CONF_RADIATOR_RETURN_SENSOR: user_input.get(CONF_RADIATOR_RETURN_SENSOR, ""),
                 CONF_PRESENCE_SENSOR: user_input.get(CONF_PRESENCE_SENSOR, ""),
                 CONF_PRESENCE_SENSOR_ON_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_ON_DELAY, DEFAULT_PRESENCE_SENSOR_ON_DELAY)),
                 CONF_PRESENCE_SENSOR_OFF_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_OFF_DELAY, DEFAULT_PRESENCE_SENSOR_OFF_DELAY)),
@@ -1393,6 +1398,8 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_RADIATOR_KW, default=DEFAULT_RADIATOR_KW): selector.selector({
                 "number": {"min": 0.1, "max": 10, "step": 0.1, "unit_of_measurement": "kW", "mode": "box"}
             }),
+            _opt_entity(CONF_RADIATOR_FLOW_SENSOR, ""): selector.selector({"entity": {"domain": "sensor"}}),
+            _opt_entity(CONF_RADIATOR_RETURN_SENSOR, ""): selector.selector({"entity": {"domain": "sensor"}}),
             vol.Optional(CONF_HKV_SENSOR, default=""): selector.selector({"text": {}}),
             vol.Optional(CONF_HKV_FACTOR, default=DEFAULT_HKV_FACTOR): selector.selector({
                 "number": {"min": 0.01, "max": 1.0, "step": 0.001, "unit_of_measurement": "kWh/Einheit", "mode": "box"}
@@ -1637,6 +1644,8 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_RADIATOR_KW, default=float(room.get(CONF_RADIATOR_KW, DEFAULT_RADIATOR_KW))): selector.selector({
                 "number": {"min": 0.1, "max": 10, "step": 0.1, "unit_of_measurement": "kW", "mode": "box"}
             }),
+            _opt_entity(CONF_RADIATOR_FLOW_SENSOR, room.get(CONF_RADIATOR_FLOW_SENSOR, "")): selector.selector({"entity": {"domain": "sensor"}}),
+            _opt_entity(CONF_RADIATOR_RETURN_SENSOR, room.get(CONF_RADIATOR_RETURN_SENSOR, "")): selector.selector({"entity": {"domain": "sensor"}}),
             vol.Optional(CONF_HKV_SENSOR, default=room.get(CONF_HKV_SENSOR, "")): selector.selector({"text": {}}),
             vol.Optional(CONF_HKV_FACTOR, default=float(room.get(CONF_HKV_FACTOR, DEFAULT_HKV_FACTOR))): selector.selector({
                 "number": {"min": 0.01, "max": 1.0, "step": 0.001, "unit_of_measurement": "kWh/Einheit", "mode": "box"}

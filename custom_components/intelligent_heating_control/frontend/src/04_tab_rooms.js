@@ -261,6 +261,7 @@
         ${room.trv_raw_temp != null ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#fb8c00 15%,transparent);color:var(--primary-text-color)" title="TRV-Eigentemperatur (am Heizkörper gemessen, vor Korrektur)">🌡️ TRV ${ihcEsc(room.trv_raw_temp)} °C</span>` : ""}
         ${room.trv_avg_valve != null ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#42a5f5 15%,transparent);color:var(--primary-text-color)" title="Durchschnittliche TRV-Ventilöffnung">🔧 Ventil ${ihcEsc(room.trv_avg_valve)} %</span>` : ""}
         ${room.trv_any_heating ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#ef5350 15%,transparent);color:var(--primary-text-color)" title="Mindestens ein TRV meldet aktives Heizen">🔥 TRV heizt</span>` : ""}
+        ${room.radiator_flow_temp != null && room.radiator_return_temp != null ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#ef5350 12%,transparent);color:var(--primary-text-color)" title="Anlegefühler am Heizkörper: Vorlauf → Rücklauf (Spreizung)">♨️ ${ihcEsc(Number(room.radiator_flow_temp).toFixed(1))} → ${ihcEsc(Number(room.radiator_return_temp).toFixed(1))} °C · Δ ${ihcEsc(room.radiator_spread != null ? Number(room.radiator_spread).toFixed(1) : "–")} K</span>` : ""}
         ${room.trv_min_battery != null ? (() => { const lw = room.trv_min_battery < 20; const med = room.trv_min_battery < 40; const bg = lw ? "color-mix(in srgb,#ef5350 15%,transparent)" : med ? "color-mix(in srgb,#fb8c00 15%,transparent)" : "color-mix(in srgb,#66bb6a 15%,transparent)"; const ico = lw ? "🪫" : "🔋"; return `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:${ihcEsc(bg)};color:var(--primary-text-color)" title="TRV-Batterie (niedrigster Wert aller TRVs)">${ihcEsc(ico)} ${ihcEsc(room.trv_min_battery)}%</span>`; })() : ""}
         ${room.room_mode === "manual" && room.next_period ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#9c27b0 15%,transparent);color:var(--primary-text-color)" title="Automatischer Reset beim nächsten Zeitplan-Eintrag">↩ Reset ${ihcEsc(room.next_period.start)} Uhr</span>` : ""}
         ${(room.room_temp_threshold > 0) ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#29b6f6 15%,transparent);color:var(--primary-text-color)" title="Mindesttemperatur-Schwelle aktiv: heizt immer wenn Raumtemp darunter fällt">🌡 Min ${ihcEsc(room.room_temp_threshold)}°C</span>` : ""}
@@ -715,7 +716,7 @@
           </div>
         </details>
 
-        <details class="modal-collapsible" ${room.hkv_sensor || (room.radiator_kw && room.radiator_kw !== 1.0) ? "open" : ""}>
+        <details class="modal-collapsible" ${room.hkv_sensor || room.radiator_flow_sensor || room.radiator_return_sensor || (room.radiator_kw && room.radiator_kw !== 1.0) ? "open" : ""}>
           <summary class="modal-section-title">⚡ Heizkörper &amp; Verbrauch</summary>
           <div class="settings-grid">
             <div class="settings-item">
@@ -746,6 +747,20 @@
               <label>HKV-Faktor (kWh/Einheit)</label>
               <input type="number" class="form-input" id="rs-hkv-factor"
                 value="${ihcEsc(room.hkv_factor ?? 0.083)}" step="0.001" min="0.001" max="1.0">
+            </div>
+            <div class="settings-item expert-only">
+              <label>Vorlauf-Anlegefühler am Heizkörper</label>
+              <input type="text" class="form-input" id="rs-rad-flow-sensor"
+                value="${ihcEsc(room.radiator_flow_sensor || '')}" placeholder="sensor.heizkoerper_vorlauf"
+                data-ep-domains="sensor" autocomplete="off">
+              <span class="form-hint">Am Zulauf oben, direkt am Ventil. Mit Rücklauf misst IHC Spreizung und Wärmeabgabe.</span>
+            </div>
+            <div class="settings-item expert-only">
+              <label>Rücklauf-Anlegefühler am Heizkörper</label>
+              <input type="text" class="form-input" id="rs-rad-return-sensor"
+                value="${ihcEsc(room.radiator_return_sensor || '')}" placeholder="sensor.heizkoerper_ruecklauf"
+                data-ep-domains="sensor" autocomplete="off">
+              <span class="form-hint">Am Ablauf unten (Rücklaufverschraubung). Sind Vor- und Rücklauf vertauscht, ignoriert IHC die Werte.</span>
             </div>
           </div>
         </details>
@@ -1218,6 +1233,8 @@
         co2_threshold_bad:        parseInt(container.querySelector("#rs-co2-threshold-bad")?.value, 10) || 1200,
         radiator_kw:              parseFloat(container.querySelector("#rs-radiator-kw")?.value) || 1.0,
         hkv_sensor:               container.querySelector("#rs-hkv-sensor")?.value.trim() || "",
+        radiator_flow_sensor:     container.querySelector("#rs-rad-flow-sensor")?.value.trim() || "",
+        radiator_return_sensor:   container.querySelector("#rs-rad-return-sensor")?.value.trim() || "",
         hkv_factor:               parseFloat(container.querySelector("#rs-hkv-factor")?.value) || 0.083,
         room_presence_entities:   (container.querySelector("#rs-presence-entities")?.value || "")
                                     .split(",").map(s => s.trim()).filter(Boolean),

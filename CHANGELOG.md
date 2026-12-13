@@ -23,8 +23,8 @@ Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hi
 Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 `tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests_ha/test_backup.py`,
 `tests_ha/test_curve.py`, `tests_ha/test_push.py`, `tests_ha/test_heat_check.py`,
-`tests_ha/test_floor_heating.py`, `tests_ha/test_ask.py`, `tests/test_schedule_variants.py`,
-`tests/test_heat_load.py`, `tests/test_floor_heating.py`, `tests/test_ask.py`).
+`tests_ha/test_floor_heating.py`, `tests_ha/test_ask.py`, `tests_ha/test_radiator_sensors.py`, `tests/test_schedule_variants.py`,
+`tests/test_heat_load.py`, `tests/test_floor_heating.py`, `tests/test_ask.py`, `tests/test_radiator_sensors.py`).
 
 ### ⚠️ Bitte nach dem Update prüfen
 - **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
@@ -132,6 +132,15 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   Zimmer; Dienst `ask` (Antwort mit `answer` und `lines`) für Automationen. Der Sprach-Blueprint
   beantwortet die Fragen jetzt auch über Assist. Versteht Deutsch, Englisch und die anderen
   Panel-Sprachen; geantwortet wird auf Deutsch oder Englisch.
+- **Vor- und Rücklauffühler am Heizkörper (Anlegefühler):** Pro Zimmer lassen sich zwei
+  Temperaturfühler zuordnen (Zimmer → ⚡ Heizkörper & Verbrauch, Expertenansicht). Dann misst IHC
+  die Spreizung, statt sie zu schätzen: die abgegebene Wärme (Verbrauch, Zimmer-Modell,
+  Heizkörper-Check) kommt aus den gemessenen Wassertemperaturen, und der hydraulische Abgleich
+  vergleicht die gemessene Spreizung der Zimmer (zu große Spreizung = zu wenig Heizwasser, sehr
+  kleine = zu viel) – genauer als aus der Ventilstellung. Dazu zwei Hinweise: Rücklauf über
+  55 °C (Brennwertkessel kondensiert kaum) und Spreizung über 8 K bei Wärmepumpen. Live-Anzeige
+  im Zimmer (♨️ Vorlauf → Rücklauf · Δ), Tabelle im Tab „Analyse“, auch in „Ist alles in
+  Ordnung?“. Vertauschte oder unplausible Fühler ignoriert IHC und schätzt wie bisher.
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &

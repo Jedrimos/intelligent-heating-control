@@ -417,6 +417,13 @@ def room_hints(room: dict, de: bool) -> list:
     if room.get("hydraulic_hint") == "too_little":
         out.append("Bekommt im Vergleich zu wenig Wärme – hydraulischer Abgleich empfohlen." if de
                    else "Gets too little heat compared to the others – hydraulic balancing recommended.")
+    spread = room.get("spread_info") or {}
+    if isinstance(spread, dict) and spread.get("return_hot"):
+        out.append(f"Rücklauf am Heizkörper {_temp(spread.get('ret'), de)} – zu heiß, der Kessel nutzt kaum Brennwert." if de
+                   else f"Radiator return {_temp(spread.get('ret'), de)} – too hot, the boiler hardly condenses.")
+    if isinstance(spread, dict) and spread.get("hp_spread"):
+        out.append(f"Spreizung am Heizkörper {_num(spread.get('spread'), de, 1)} K – zu groß für die Wärmepumpe." if de
+                   else f"Radiator spread {_num(spread.get('spread'), de, 1)} K – too large for the heat pump.")
     if room.get("window_open") and (room.get("window_open_minutes") or 0) >= 30:
         out.append(f"Fenster seit {_minutes(room.get('window_open_minutes'), de)} offen." if de
                    else f"Window open for {_minutes(room.get('window_open_minutes'), de)}.")

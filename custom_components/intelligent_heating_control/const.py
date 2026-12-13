@@ -794,3 +794,7 @@ CONF_FLOOR_MAX_TEMP: Final = "floor_max_temp"
 DEFAULT_FLOOR_MAX_TEMP: Final = 29.0                 # EN 1264 living areas (bathroom 33)
 CONF_FLOOR_CYCLE_MINUTES: Final = "floor_cycle_minutes"
 DEFAULT_FLOOR_CYCLE_MINUTES: Final = 20
+# v3.0.0 – Vor-/Rücklauffühler am Heizkörper (radiator_sensors.py): clamp-on sensors on a
+# room's radiator pipes → measured spread (hydraulic balance) and real radiator output
+CONF_RADIATOR_FLOW_SENSOR: Final = "radiator_flow_sensor"
+CONF_RADIATOR_RETURN_SENSOR: Final = "radiator_return_sensor"

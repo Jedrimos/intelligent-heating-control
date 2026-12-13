@@ -977,6 +977,33 @@ EXACT.update({
     'Keine Antwort': 'No answer',
 })
 
+EXACT.update({
+    'Vor- und Rücklauf gemessen': 'Flow and return measured',
+    'Anlegefühler am Heizkörper: IHC misst die Spreizung und die abgegebene Wärme, statt sie aus der Ventilöffnung zu schätzen.': 'Clamp-on sensors at the radiator: IHC measures the temperature difference and the heat given off instead of estimating them from the valve opening.',
+    'Laut Vor- und Rücklauf kühlt das Wasser hier viel stärker ab als in den anderen Zimmern – Voreinstellung am Ventilunterteil höher stellen (hydraulischer Abgleich).': 'According to flow and return, the water cools down much more here than in the other rooms – set the presetting on the valve body higher (hydraulic balancing).',
+    'Laut Vor- und Rücklauf läuft das Wasser hier fast ungekühlt durch – Voreinstellung am Ventilunterteil kleiner stellen, dann bleibt mehr für die anderen Zimmer.': 'According to flow and return, the water runs through here almost without cooling – set the presetting on the valve body lower, then more is left for the other rooms.',
+    'Rücklauf zu heiß für Brennwert': 'Return too hot for condensing',
+    'Das Wasser kommt hier über 55 °C zurück – der Kessel kann dann kaum Brennwert nutzen. Vorlauftemperatur senken oder Voreinstellung kleiner stellen.': 'The water comes back here above 55 °C – the boiler can then hardly condense. Lower the flow temperature or set the presetting lower.',
+    'Spreizung zu groß für die Wärmepumpe': 'Temperature difference too large for the heat pump',
+    'Wärmepumpen arbeiten am besten mit kleiner Spreizung (unter 8 K). Mehr Durchfluss (Voreinstellung höher, Pumpe) senkt die nötige Vorlauftemperatur.': 'Heat pumps work best with a small temperature difference (below 8 K). More flow (higher presetting, pump) lowers the flow temperature needed.',
+    'Vorlauf-Anlegefühler am Heizkörper': 'Clamp-on flow sensor at the radiator',
+    'Am Zulauf oben, direkt am Ventil. Mit Rücklauf misst IHC Spreizung und Wärmeabgabe.': 'On the inlet at the top, right at the valve. Together with the return, IHC measures the temperature difference and the heat output.',
+    'Rücklauf-Anlegefühler am Heizkörper': 'Clamp-on return sensor at the radiator',
+    'Am Ablauf unten (Rücklaufverschraubung). Sind Vor- und Rücklauf vertauscht, ignoriert IHC die Werte.': 'On the outlet at the bottom (return fitting). If flow and return are swapped, IHC ignores the readings.',
+    'Gemessen am Heizkörper': 'Measured at the radiator',
+    '(Anlegefühler an Vor- und Rücklauf)': '(clamp-on sensors on flow and return)',
+    'Vergleichswert (Mittel der gemessenen Zimmer):': 'Reference (average of the measured rooms):',
+    'Vergleichswert (Auslegung der Heizung):': 'Reference (heating system design):',
+    'Ø Vorlauf': 'Avg. flow',
+    'Ø Rücklauf': 'Avg. return',
+    'Ø Spreizung': 'Avg. difference',
+    'Rücklauf über 55 °C – der Kessel kann dann kaum Brennwert nutzen. Vorlauftemperatur senken oder Voreinstellung kleiner stellen.': 'Return above 55 °C – the boiler can then hardly condense. Lower the flow temperature or set the presetting lower.',
+    'Spreizung über 8 K – für die Wärmepumpe zu groß. Mehr Durchfluss senkt die nötige Vorlauftemperatur.': 'Temperature difference above 8 K – too large for the heat pump. More flow lowers the flow temperature needed.',
+    'Anlegefühler werden eingelernt (etwa 2 Stunden Heizbetrieb):': 'Clamp-on sensors are learning (about 2 hours of heating):',
+    'Anlegefühler am Heizkörper: Vorlauf → Rücklauf (Spreizung)': 'Clamp-on sensors at the radiator: flow → return (difference)',
+    '(gemessen)': '(measured)',
+})
+
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
     ('^(.+) – IHC öffnet die Stellantriebe im Takt, so lange das Zimmer Wärme braucht\\.$', '$1 – IHC opens the actuators in cycles as long as the room needs heat.'),
