@@ -68,7 +68,7 @@ async def async_setup_entry(
 
 class IHCVentilationAdviceSensor(CoordinatorEntity, BinarySensorEntity):
     """Binary sensor: True when ventilation is recommended (CO2 or humidity)."""
-    _unrecorded_attributes = frozenset({MATCH_ALL})  # state only in the recorder (v2.9)
+    _unrecorded_attributes = frozenset({MATCH_ALL})  # state only in the recorder (v3.0)
 
     _attr_has_entity_name = False
 
@@ -121,7 +121,7 @@ class IHCVentilationAdviceSensor(CoordinatorEntity, BinarySensorEntity):
 
 class IHCCO2WarningSensor(CoordinatorEntity, BinarySensorEntity):
     """Binary sensor: True when CO2 level exceeds the bad threshold."""
-    _unrecorded_attributes = frozenset({MATCH_ALL})  # state only in the recorder (v2.9)
+    _unrecorded_attributes = frozenset({MATCH_ALL})  # state only in the recorder (v3.0)
 
     _attr_device_class = BinarySensorDeviceClass.GAS
     _attr_has_entity_name = False
@@ -183,7 +183,7 @@ class IHCCO2WarningSensor(CoordinatorEntity, BinarySensorEntity):
 
 class IHCStuckValveSensor(CoordinatorEntity, BinarySensorEntity):
     """Binary sensor: True when at least one TRV valve appears stuck (calcified/jammed)."""
-    _unrecorded_attributes = frozenset({MATCH_ALL})  # state only in the recorder (v2.9)
+    _unrecorded_attributes = frozenset({MATCH_ALL})  # state only in the recorder (v3.0)
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_has_entity_name = False

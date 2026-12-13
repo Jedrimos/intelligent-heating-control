@@ -18,7 +18,7 @@ import math
 import time
 import uuid
 from collections import deque
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from homeassistant.core import HomeAssistant, callback, Event
@@ -29,20 +29,37 @@ from .manual_cause import LOG_MAXLEN
 from .comfort_physics import comfort_boost, felt as comfort_felt, running_mean as en16798_running_mean
 from .comfort_physics import CORNER_FRSI, mould_level, mould_step, surface_rh
 from . import setback as setback_mod, thermal_model as thermal_model_mod
-CURVE_REFERENCE_OUTDOOR = 10.0   # °C: where the heating curve is "neutral" (no wall compensation)
+from . import floor_heating as floor_mod
+from . import heat_load as heat_load_mod, heat_output as heat_output_mod
+from .const import CURVE_REFERENCE_OUTDOOR  # °C: where the heating curve is "neutral"
+from .const import BACKUP_FORMAT
 from . import load_shedding as load_shed_mod, occupancy as occupancy_mod, solar_forecast as solar_forecast_mod
 from . import valve_control as valve_control_mod
+from . import push as push_mod
+from . import ask as ask_mod
+from . import radiator_sensors as radiator_sensors_mod
+from . import price_planner as price_planner_mod
+from . import flow_control as flow_control_mod
+
+# v3.0.0 – rooms that never pre-heat for an expensive stretch: fixed targets, set-back
+# rooms (storing heat there defeats the set-back) and hand-set values
+_PRICE_PREHEAT_SKIP = (
+    "frost_protection", "system_off", "system_away", "system_vacation", "room_off", "room_away",
+    "boost", "temp_threshold_override", "eco", "sleep", "ha_schedule_eco", "ha_schedule_sleep",
+    "ha_schedule_away", "schedule_eco", "schedule_sleep", "schedule_away", "room_presence_away",
+    "pir_absence",
+)
 from .weekly_report import text as weekly_report_text
 from .dewpoint_guard import (
     DRYING_MINUTES, DRYING_RAISE_K, SHOWER_WINDOW_MIN, detect_shower,
     evaluate as dewpoint_evaluate, guard_target as dewpoint_guard_target, step as dewpoint_step,
 )
 from .afterheat import add_sample as afterheat_add_sample, coast_setpoint, coast_step, learned as afterheat_learned, update_tracker as afterheat_update_tracker
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.event import async_track_state_change_event
-from homeassistant.const import STATE_ON, STATE_OFF, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.util import dt as dt_util
 from homeassistant.helpers import issue_registry as ir
 
@@ -60,6 +77,9 @@ from .solar_cover_manager import SolarCoverManagerMixin
 
 from .const import (
     DISPLAY_TARGET_HOLD_FACTOR,
+    CONF_ROOM_OFFSET,
+    CONF_ROOM_QM,
+    CONF_FLOW_TEMP_SENSOR,
     CONF_MIN_FLOW_ROOM,
     MAX_CLOSES_PER_CYCLE,
     CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
@@ -79,10 +99,19 @@ from .const import (
     DEFAULT_LOAD_SHED_LIMIT_W,
     CONF_LOAD_SHED_OFFSET,
     DEFAULT_LOAD_SHED_OFFSET,
+    CONF_PRICE_PREHEAT_ENABLED,
+    DEFAULT_PRICE_PREHEAT_ENABLED,
+    CONF_PRICE_PREHEAT_MAX_K,
+    DEFAULT_PRICE_PREHEAT_MAX_K,
+    CONF_GRID_DIMMING_ENTITY,
+    CONF_GRID_DIMMING_OFFSET,
+    DEFAULT_GRID_DIMMING_OFFSET,
     CONF_WEEKLY_REPORT_ENABLED,
     DEFAULT_WEEKLY_REPORT_ENABLED,
     EVENT_WEEKLY_REPORT,
     CONF_DIRECT_VALVE_CONTROL,
+    CONF_FLOOR_MAX_TEMP,
+    DEFAULT_FLOOR_MAX_TEMP,
     DEFAULT_DIRECT_VALVE_CONTROL,
     CONF_WINDOW_TILT_OFFSET,
     DEFAULT_WINDOW_TILT_OFFSET,
@@ -107,24 +136,19 @@ from .const import (
     CONF_TEMP_SENSORS,
     CONF_COVER_ENTITIES,
     CONF_VALVE_ENTITY,
-    CONF_ROOM_OFFSET,
+    CONF_RADIATOR_FLOW_SENSOR,
+    CONF_RADIATOR_RETURN_SENSOR,
     CONF_DEADBAND,
-    CONF_COMFORT_TEMP,
-    CONF_AWAY_TEMP_ROOM,
     CONF_WINDOW_SENSOR,
     CONF_WINDOW_SENSORS,
-    CONF_WINDOW_REACTION_TIME,
     CONF_VALVE_ENTITIES,
     CONF_SCHEDULES,
     CONF_MIN_TEMP,
     CONF_MAX_TEMP,
     STORAGE_KEY,
-    CONF_AWAY_TEMP,
-    CONF_VACATION_TEMP,
     CONF_CURVE_POINTS,
     CONF_SUMMER_MODE_ENABLED,
     CONF_SUMMER_THRESHOLD,
-    CONF_PRESENCE_ENTITIES,
     CONF_HEATING_PERIOD_ENTITY,
     CONF_HEATING_PERIOD_AUTO_ENABLED,
     DEFAULT_HEATING_PERIOD_AUTO_ENABLED,
@@ -144,8 +168,6 @@ from .const import (
     DEFAULT_DEGREE_DAY_THRESHOLD_TEMP,
     CONF_PRESENCE_AWAY_DELAY_MINUTES,
     DEFAULT_PRESENCE_AWAY_DELAY_MINUTES,
-    CONF_PRESENCE_ARRIVE_DELAY_MINUTES,
-    DEFAULT_PRESENCE_ARRIVE_DELAY_MINUTES,
     CONF_PRESENCE_SENSOR,
     CONF_PRESENCE_SENSOR_ON_DELAY,
     CONF_PRESENCE_SENSOR_OFF_DELAY,
@@ -160,25 +182,17 @@ from .const import (
     CONF_WINDOW_CASCADE_OFFSET,
     DEFAULT_WINDOW_CASCADE_DELAY_MINUTES,
     DEFAULT_WINDOW_CASCADE_OFFSET,
-    CONF_FROST_PROTECTION_TEMP,
     CONF_OFF_USE_FROST_PROTECTION,
-    CONF_NIGHT_SETBACK_ENABLED,
-    CONF_NIGHT_SETBACK_OFFSET,
     CONF_SUN_ENTITY,
-    CONF_PREHEAT_MINUTES,
     CONF_FELT_TEMP_ADJUSTMENT_ENABLED,
     DEFAULT_FELT_TEMP_ADJUSTMENT_ENABLED,
     CONF_FELT_TEMP_ADJUSTMENT_MAX,
     DEFAULT_FELT_TEMP_ADJUSTMENT_MAX,
     # Roadmap 1.3 – Energy
-    CONF_SOLAR_ENTITY,
-    CONF_SOLAR_SURPLUS_THRESHOLD,
-    CONF_SOLAR_BOOST_TEMP,
     CONF_ENERGY_PRICE_ENTITY,
-    CONF_ENERGY_PRICE_THRESHOLD,
     CONF_ENERGY_PRICE_ECO_OFFSET,
+    DEFAULT_ENERGY_PRICE_ECO_OFFSET,
     # Roadmap 1.4
-    CONF_TEMP_CALIBRATION,
     CONF_ROOM_PRESENCE_ENTITIES,
     # Roadmap 1.1
     CONF_TEMP_HISTORY_SIZE,
@@ -202,28 +216,15 @@ from .const import (
     DEFAULT_FORECAST_ADVANCE_HOURS,
     CONF_FORECAST_LOOKAHEAD_DAYS,
     DEFAULT_FORECAST_LOOKAHEAD_DAYS,
-    DEFAULT_FROST_PROTECTION_TEMP,
     DEFAULT_OFF_USE_FROST_PROTECTION,
-    DEFAULT_NIGHT_SETBACK_OFFSET,
-    DEFAULT_PREHEAT_MINUTES,
-    DEFAULT_SOLAR_SURPLUS_THRESHOLD,
-    DEFAULT_SOLAR_BOOST_TEMP,
-    DEFAULT_ENERGY_PRICE_THRESHOLD,
-    DEFAULT_ENERGY_PRICE_ECO_OFFSET,
     DEFAULT_DEADBAND,
-    DEFAULT_COMFORT_TEMP,
-    DEFAULT_AWAY_TEMP_ROOM,
-    DEFAULT_AWAY_TEMP,
-    DEFAULT_VACATION_TEMP,
     DEFAULT_MIN_TEMP,
     DEFAULT_MAX_TEMP,
-    DEFAULT_HEATING_CURVE,
-    DEFAULT_WINDOW_REACTION_TIME,
+    DEFAULT_HEATING_CURVE_FLAT,
+    CONF_UPGRADE_NOTICE,
     ROOM_MODE_AUTO,
     ROOM_MODE_COMFORT,
-    ROOM_MODE_ECO,
     ROOM_MODE_SLEEP,
-    ROOM_MODE_AWAY,
     ROOM_MODE_OFF,
     ROOM_MODE_MANUAL,
     SYSTEM_MODES,
@@ -233,68 +234,31 @@ from .const import (
     SYSTEM_MODE_VACATION,
     SYSTEM_MODE_HEAT,
     # Roadmap 1.2 – Vacation assistant
-    CONF_VACATION_START,
-    CONF_VACATION_END,
     SYSTEM_MODE_GUEST,
     CONF_GUEST_DURATION_HOURS,
     DEFAULT_GUEST_DURATION_HOURS,
-    CONF_VACATION_RETURN_PREHEAT_DAYS,
-    DEFAULT_VACATION_RETURN_PREHEAT_DAYS,
     CONF_WEATHER_ENTITY,
-    CONF_WEATHER_COLD_THRESHOLD,
-    DEFAULT_WEATHER_COLD_THRESHOLD,
-    CONF_WEATHER_COLD_BOOST,
-    DEFAULT_WEATHER_COLD_BOOST,
 
     CONF_HA_SCHEDULES,
-    CONF_ECO_OFFSET,
-    CONF_SLEEP_OFFSET,
-    CONF_AWAY_OFFSET,
     CONF_ECO_MAX_TEMP,
     CONF_SLEEP_MAX_TEMP,
     CONF_SLEEP_TEMP_PROFILE,
     CONF_MOLD_BOOST_EXCEEDS_PRESET_MAX,
     DEFAULT_MOLD_BOOST_EXCEEDS_PRESET_MAX,
     CONF_AWAY_MAX_TEMP,
-    CONF_HA_SCHEDULE_OFF_MODE,
-    DEFAULT_ECO_OFFSET,
-    DEFAULT_SLEEP_OFFSET,
-    DEFAULT_AWAY_OFFSET,
     DEFAULT_ECO_MAX_TEMP,
     DEFAULT_SLEEP_MAX_TEMP,
     DEFAULT_AWAY_MAX_TEMP,
-    DEFAULT_HA_SCHEDULE_OFF_MODE,
     CONF_HUMIDITY_SENSOR,
-    CONF_MOLD_PROTECTION_ENABLED,
-    CONF_MOLD_HUMIDITY_THRESHOLD,
-    DEFAULT_MOLD_HUMIDITY_THRESHOLD,
-    DEFAULT_MOLD_PROTECTION_ENABLED,
     # Ventilation advice
-    CONF_OUTDOOR_HUMIDITY_SENSOR,
     CONF_CO2_SENSOR,
-    CONF_CO2_THRESHOLD_GOOD,
-    CONF_CO2_THRESHOLD_BAD,
-    DEFAULT_CO2_THRESHOLD_GOOD,
-    DEFAULT_CO2_THRESHOLD_BAD,
-    CONF_VENTILATION_ADVICE_ENABLED,
-    DEFAULT_VENTILATION_ADVICE_ENABLED,
     # Per-room energy / HKV
     CONF_RADIATOR_KW,
-    CONF_HKV_SENSOR,
-    CONF_HKV_FACTOR,
     DEFAULT_RADIATOR_KW,
-    DEFAULT_HKV_FACTOR,
     # v1.3 – Predictive pre-heat
-    CONF_ADAPTIVE_PREHEAT_ENABLED,
     CONF_OPTIMUM_START_ENABLED,
     DEFAULT_OPTIMUM_START_ENABLED,
-    DEFAULT_ADAPTIVE_PREHEAT_ENABLED,
     # v1.4 – ETA pre-heat, vacation calendar
-    CONF_ETA_PREHEAT_ENABLED,
-    DEFAULT_ETA_PREHEAT_ENABLED,
-    CONF_VACATION_CALENDAR,
-    CONF_VACATION_CALENDAR_KEYWORD,
-    DEFAULT_VACATION_CALENDAR_KEYWORD,
     # v1.8 – Holiday calendar
     CONF_HOLIDAY_CALENDAR,
     CONF_HOLIDAY_SCHEDULE_MODE,
@@ -318,6 +282,14 @@ from .const import (
     EVENT_MONTHLY_REPORT,
     CONF_STATIC_ENERGY_PRICE,
     CONF_WINDOW_REMINDER_MINUTES,
+    CONF_PUSH_TARGETS,
+    CONF_PUSH_KINDS,
+    CONF_PUSH_QUIET_START,
+    DEFAULT_PUSH_QUIET_START,
+    CONF_PUSH_QUIET_END,
+    DEFAULT_PUSH_QUIET_END,
+    CONF_PUSH_ONLY_HOME,
+    DEFAULT_PUSH_ONLY_HOME,
     DEFAULT_WINDOW_REMINDER_MINUTES,
     EVENT_WINDOW_OPEN_TOO_LONG,
     CONF_SAVING_OFFSET,
@@ -348,22 +320,7 @@ from .const import (
     CONF_PRICE_FORECAST_ATTRIBUTE,
     DEFAULT_PRICE_FORECAST_ATTRIBUTE,
     # v2.x – per-room advanced settings
-    CONF_ABSOLUTE_MIN_TEMP,
-    CONF_ROOM_PREHEAT_MINUTES,
-    CONF_WINDOW_CLOSE_DELAY,
-    DEFAULT_ABSOLUTE_MIN_TEMP,
-    DEFAULT_ROOM_PREHEAT_MINUTES,
-    DEFAULT_WINDOW_CLOSE_DELAY,
-    DEFAULT_WINDOW_REACTION_TIME,
     # TRV sensor data integration
-    CONF_TRV_TEMP_WEIGHT,
-    DEFAULT_TRV_TEMP_WEIGHT,
-    CONF_TRV_TEMP_OFFSET,
-    DEFAULT_TRV_TEMP_OFFSET,
-    CONF_TRV_MIN_SEND_INTERVAL,
-    DEFAULT_TRV_MIN_SEND_INTERVAL,
-    CONF_BOOST_DEFAULT_DURATION,
-    DEFAULT_BOOST_DEFAULT_DURATION,
     CONF_AGGRESSIVE_MODE_ENABLED,
     DEFAULT_AGGRESSIVE_MODE_ENABLED,
     CONF_AGGRESSIVE_MODE_RANGE,
@@ -377,7 +334,6 @@ from .const import (
     CONF_GROUP_ROOMS,
 )
 from .heating_curve import HeatingCurve
-from .schedule_manager import ScheduleManager
 from .window_auto_detect import new_state as window_auto_new_state, update_auto_window
 from . import comfort_learning
 from .heating_controller import HeatingController
@@ -428,6 +384,7 @@ class IHCCoordinator(
         # Manual-override tracking: reset to AUTO on schedule transition
         self._room_manual_since: Dict[str, datetime] = {}       # room_id → when manual was set
         self._room_manual_period_key: Dict[str, str] = {}       # room_id → "start|end" snapshot
+        self._room_manual_sched_states: Dict[str, Dict[str, str]] = {}  # room_id → {schedule entity: state}
         # v2.7.1 – why a room went to manual (manual_cause.py): current trigger per room,
         # a short persisted log, IHC's own command contexts and recent TRV setpoint steps
         self._manual_trigger: Dict[str, dict] = {}
@@ -443,14 +400,29 @@ class IHCCoordinator(
         # v2.8 – load shedding, occupancy learning, direct valve control, weekly report
         self._load_shed_active: bool = False
         self._load_shed_below_since: Optional[float] = None
+        # v3.0.0 – §14a dimming signal and the price planner's next expensive stretch
+        self._grid_dimmed: bool = False
+        self._price_block: Optional[dict] = None
+        self._price_block_at: Optional[datetime] = None
+        self._price_source: Optional[str] = None      # "prices" | "tariff" (fixed tariff windows)
         self._occupancy: Dict[str, dict] = {}
         self._valve_limit_last: Dict[str, int] = {}
+        # v3.0.0 – Fußbodenheizung (floor_heating.py): PI controller, PWM and actuator
+        # command state per room/entity, open time summed for the RC model, screed protection
+        self._floor_ctrl: Dict[str, dict] = {}
+        self._floor_pwm: Dict[str, dict] = {}
+        self._floor_sent: Dict[str, tuple] = {}
+        self._floor_on_acc: Dict[str, dict] = {}
+        self._floor_protect: Dict[str, bool] = {}
         self._week: dict = {}
         # v2.8 – science: mould index, RC model, setback advice
         self._mould_index: Dict[str, float] = {}
         self._mould_last_ts: Dict[str, float] = {}
         self._thermal_models: Dict[str, dict] = {}
         self._thermal_last: Dict[str, tuple] = {}
+        # v3.0.0 heat-load check: mean radiator output factor while heating (heat_load.py)
+        self._heat_conditions: Dict[str, dict] = {}
+        self._heat_check_summary: dict = {}
         self._model_warmup: Dict[str, float] = {}
         self._manual_log: list = []
         self._ihc_context_ids: deque = deque(maxlen=400)
@@ -477,6 +449,7 @@ class IHCCoordinator(
 
         # Roadmap 1.2 – Vacation assistant: track auto-vacation mode
         self._vacation_auto_active: bool = False  # True when activated by date range
+        self._vacation_dismissed_range: Optional[str] = None  # "start|end" left by hand (early return)
 
         # Roadmap 2.0 – Guest mode
         self._guest_mode_active: bool = False
@@ -525,6 +498,7 @@ class IHCCoordinator(
         # transient like _room_demand_started, resets cleanly on HA restart) + rolling lux buffers.
         self._cover_cmd_pending: Dict[str, dict] = {}     # cover_entity -> {"position", "sent_at"}
         self._cover_override_since: Dict[str, "datetime"] = {}  # cover_entity -> when override was detected
+        self._cover_confirmed: Dict[str, int] = {}  # cover_entity -> position IHC sent and the cover reached
         self._lux_buffer: Dict[str, "deque"] = {}         # room_id -> deque of recent lux readings
 
         # Heating-automation backlog – warmup-stall watchdog: room_id → (start_time, start_temp)
@@ -543,6 +517,9 @@ class IHCCoordinator(
         # v2.7 – hydraulic balancing: per-room valve statistics while heating
         self._hydraulic_stats: Dict[str, dict] = {}
         self._flow_recommendation: Optional[dict] = None
+        # v3.0.0 – clamp-on flow/return sensors: running spread statistics per room
+        self._spread_stats: Dict[str, dict] = {}
+        self._spread_info: Dict[str, dict] = {}
         # v2.7 – Spar-Bilanz + Monatsbericht: {"month": "YYYY-MM", "heat": {cat: kWh}, "consumption": kWh}
         self._savings_month: dict = {}
         self._savings_prev: dict = {}
@@ -678,6 +655,10 @@ class IHCCoordinator(
         # transient (not persisted), just tracks rising/falling edges to avoid re-firing
         # the same persistent_notification every update cycle.
         self._heating_period_notified_rooms: set = set()
+        # v3.0.0 – push to phones: what was pushed (or waits for the end of the quiet
+        # hours / a "remind me later"), by notification key; transient like the bell
+        self._push_active: Dict[str, dict] = {}
+        self._push_listener_unsub: Optional[Any] = None
 
         # v1.8 – CO₂ rate-of-rise tracking per room: {room_id: [(datetime, ppm), ...]}
         self._co2_history: Dict[str, list] = {}
@@ -690,6 +671,11 @@ class IHCCoordinator(
         # min-on/off-time protection in energy_manager.py's _update_boiler_relay().
         self._boiler_state: Optional[bool] = None
         self._boiler_last_change: Optional[datetime] = None
+        # v3.0.0 (Beta) – demand-driven flow temperature (energy_manager._update_flow_control):
+        # sent = last value written (°C or K), flow = its absolute flow, trim = valve feedback (K)
+        self._flow_ctrl: Dict[str, Any] = {"sent": None, "flow": None, "sent_at": None,
+                                           "trim": 0.0, "trim_at": None, "heating": False}
+        self._flow_ctrl_info: Optional[dict] = None
 
         # v1.8 – Holiday calendar: cached per-cycle flags (set in _async_update_data)
         self._holiday_active: bool = False
@@ -707,27 +693,29 @@ class IHCCoordinator(
     # Configuration helpers
     # ------------------------------------------------------------------
 
+    def heating_curve_points(self) -> list:
+        """The curve that is really in use (after the default fallback), sorted."""
+        return [dict(p) for p in self._heating_curve.points]
+
     def _rebuild_from_config(self) -> None:
         """Re-build all sub-components from the current config entry options."""
         opts = dict(self._config_entry.data)
         opts.update(self._config_entry.options)
 
-        # Heating curve – fall back to defaults if saved curve has fewer than 2 points
-        curve_points = opts.get(CONF_HEATING_CURVE, {}).get(
-            CONF_CURVE_POINTS, DEFAULT_HEATING_CURVE
-        )
+        # Heating curve – fall back to the flat default if none (or < 2 points) is saved.
+        # v3.0.0: the curve is only the weather correction on top of each room's
+        # Wohlfühltemperatur (0 at 10 °C outside). An unchanged old steep default was
+        # replaced once by async_migrate_entry (__init__.py).
+        curve_cfg = opts.get(CONF_HEATING_CURVE, {})
+        curve_points = curve_cfg.get(CONF_CURVE_POINTS) if isinstance(curve_cfg, dict) else None
         if not isinstance(curve_points, list) or len(curve_points) < 2:
-            _LOGGER.warning("IHC: Heating curve has < 2 points, using defaults")
-            curve_points = DEFAULT_HEATING_CURVE
+            if curve_points:
+                _LOGGER.warning("IHC: Heating curve has < 2 points, using defaults")
+            curve_points = DEFAULT_HEATING_CURVE_FLAT
         self._heating_curve = HeatingCurve(curve_points)
 
-        # Schedule managers per room
-        rooms = opts.get(CONF_ROOMS, [])
-        self._schedule_managers: Dict[str, ScheduleManager] = {}
-        for room in rooms:
-            rid = room.get(CONF_ROOM_ID, "")
-            schedules = room.get(CONF_SCHEDULES, [])
-            self._schedule_managers[rid] = ScheduleManager(schedules)
+        # (v3.0.0: no per-room ScheduleManager cache any more - room_logic builds one per
+        # cycle from the groups that apply now, see _room_schedule_manager)
 
         # Per-room demand engine + cooling-switch gate
         self._controller = HeatingController()
@@ -739,6 +727,7 @@ class IHCCoordinator(
             self._setup_window_listeners()
             self._setup_ha_schedule_listeners()
             self._setup_trv_listeners()
+            self._setup_push_listener()
 
     async def async_load_runtime_state(self) -> None:
         """Load persisted runtime state from Store."""
@@ -777,6 +766,7 @@ class IHCCoordinator(
             except (ValueError, TypeError):
                 self._presence_arrive_pending_since = None
         self._vacation_auto_active = data.get("vacation_auto_active", False)
+        self._vacation_dismissed_range = data.get("vacation_dismissed_range")
         self._heating_runtime_today = data.get("heating_runtime_today", 0.0)
         self._heating_runtime_yesterday = data.get("heating_runtime_yesterday", 0.0)
         self._room_runtime_today = data.get("room_runtime_today", {})
@@ -828,11 +818,13 @@ class IHCCoordinator(
         self._trv_offset_samples = {k: list(v) for k, v in data.get("trv_offset_samples", {}).items()}
         self._afterheat_samples = {k: [list(s) for s in v] for k, v in data.get("afterheat_samples", {}).items()}
         self._hydraulic_stats = {k: dict(v) for k, v in data.get("hydraulic_stats", {}).items() if isinstance(v, dict)}
+        self._spread_stats = {k: dict(v) for k, v in (data.get("spread_stats") or {}).items() if isinstance(v, dict)}
         self._savings_month = dict(data.get("savings_month") or {})
         self._occupancy = {k: dict(v) for k, v in (data.get("occupancy") or {}).items() if isinstance(v, dict)}
         self._week = dict(data.get("week") or {})
         self._mould_index = {k: float(v) for k, v in (data.get("mould_index") or {}).items()}
         self._thermal_models = {k: dict(v) for k, v in (data.get("thermal_models") or {}).items() if isinstance(v, dict)}
+        self._heat_conditions = {k: dict(v) for k, v in (data.get("heat_conditions") or {}).items() if isinstance(v, dict)}
         self._savings_prev = dict(data.get("savings_prev") or {})
         self._manual_log = [e for e in (data.get("manual_log") or []) if isinstance(e, dict)][-LOG_MAXLEN:]
         for _e in self._manual_log:
@@ -884,6 +876,16 @@ class IHCCoordinator(
                 self._boiler_last_change = datetime.fromisoformat(boiler_change_str)
             except (ValueError, TypeError):
                 self._boiler_last_change = None
+        fc_saved = data.get("flow_control")
+        if isinstance(fc_saved, dict):
+            for key in ("sent", "flow", "trim"):
+                val = flow_control_mod.finite(fc_saved.get(key))
+                if val is not None:
+                    self._flow_ctrl[key] = val
+            for key in ("mode", "entity", "target", "gateway"):
+                self._flow_ctrl[key] = fc_saved.get(key)
+            if isinstance(fc_saved.get("ch"), bool):
+                self._flow_ctrl["ch"] = fc_saved["ch"]
         self._summer_mode_auto_active = (
             self.get_summer_mode_rolling_avg() is not None
             and bool(data.get("summer_mode_auto_active", False))
@@ -892,7 +894,7 @@ class IHCCoordinator(
     def _schedule_save(self) -> None:
         """Request a debounced save – coalesces rapid successive calls into one write.
 
-        v2.9: HA's own delayed save. It also writes on Home Assistant shutdown (final write),
+        v3.0: HA's own delayed save. It also writes on Home Assistant shutdown (final write),
         which the old loop.call_later timer did not - a restart could lose up to an hour of
         learned data (thermal model, occupancy, mould index, ...)."""
         self._store.async_delay_save(self._runtime_state_data, self._SAVE_DEBOUNCE_SECONDS)
@@ -908,7 +910,7 @@ class IHCCoordinator(
         "room_runtime_yesterday", "boost_until", "room_pre_boost_mode", "temp_history",
         "target_history", "warmup_history", "warmup_history_by_temp", "demand_heatmap",
         "cooling_rate_history", "trv_offset_samples", "afterheat_samples", "hydraulic_stats",
-        "occupancy", "mould_index", "thermal_models",
+        "occupancy", "mould_index", "thermal_models", "heat_conditions",
     )
 
     def _runtime_state_data(self) -> dict:
@@ -939,6 +941,7 @@ class IHCCoordinator(
             "presence_away_pending_since": self._presence_away_pending_since.isoformat() if self._presence_away_pending_since else None,
             "presence_arrive_pending_since": self._presence_arrive_pending_since.isoformat() if self._presence_arrive_pending_since else None,
             "vacation_auto_active": self._vacation_auto_active,
+            "vacation_dismissed_range": self._vacation_dismissed_range,
             "heating_runtime_today": self._heating_runtime_today,
             "heating_runtime_yesterday": self._heating_runtime_yesterday,
             "room_runtime_today": self._room_runtime_today,
@@ -973,11 +976,13 @@ class IHCCoordinator(
             "trv_offset_samples": self._trv_offset_samples,
             "afterheat_samples": self._afterheat_samples,
             "hydraulic_stats": self._hydraulic_stats,
+            "spread_stats": self._spread_stats,
             "savings_month": self._savings_month,
             "occupancy": {k: {"grid": v.get("grid"), "counts": v.get("counts")} for k, v in self._occupancy.items()},
             "week": self._week,
             "mould_index": self._mould_index,
             "thermal_models": self._thermal_models,
+            "heat_conditions": self._heat_conditions,
             "savings_prev": self._savings_prev,
             "manual_log": self._manual_log[-LOG_MAXLEN:],
             # Automatic Heizperioden-Erkennung: rolling daily averages + hysteresis state
@@ -989,6 +994,8 @@ class IHCCoordinator(
             "cumulative_degree_days": self._cumulative_degree_days,
             "boiler_state": self._boiler_state,
             "boiler_last_change": self._boiler_last_change.isoformat() if self._boiler_last_change else None,
+            "flow_control": {k: self._flow_ctrl.get(k) for k in ("sent", "flow", "trim", "mode", "entity",
+                                                                  "target", "gateway", "ch")},
             "summer_mode_auto_active": self._summer_mode_auto_active,
         }
 
@@ -1071,6 +1078,24 @@ class IHCCoordinator(
     # ------------------------------------------------------------------
 
     def set_system_mode(self, mode: str) -> None:
+        if mode != self._system_mode:
+            # v3.0.0 – a mode chosen by hand (panel, select, service) ends the automatic
+            # presence-away: coming home used to switch a hand-picked "Aus"/"Urlaub" back
+            # to auto. Presence and vacation logic set _system_mode directly, not via here.
+            self._presence_away_active = False
+            self._presence_arrive_pending_since = None
+            # Same for the vacation assistant: leaving an automatic vacation by hand (back
+            # early) must stick - it used to switch back to vacation within a minute, and a
+            # mode picked during the trip was replaced by auto when the range ended.
+            if self._vacation_auto_active:
+                self._vacation_auto_active = False
+                self._vacation_dismissed_range = self._vacation_range_key()
+            # ... but picking "Urlaub" by hand again inside the range (e.g. after a guest
+            # evening during the trip) hands it back to the assistant, so the end of the range
+            # and the return pre-heat still switch back to auto.
+            if mode == SYSTEM_MODE_VACATION and self._today_in_vacation_range():
+                self._vacation_auto_active = True
+                self._vacation_dismissed_range = None
         self._system_mode = mode
         # Re-check window states immediately so already-open windows are detected
         # on the very first update cycle after a mode change (e.g. OFF → AUTO).
@@ -1100,14 +1125,18 @@ class IHCCoordinator(
             # Track when manual mode was entered (for auto-reset on schedule transition)
             self._room_manual_since[room_id] = dt_util.utcnow()
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states[room_id] = self._ha_schedule_states(room_id)
             # Set through IHC (panel, IHC climate/select entity, service). The thermostat
             # override detection replaces this with the real cause right afterwards.
             if self._room_modes.get(room_id) != ROOM_MODE_MANUAL or room_id not in self._manual_trigger:
                 self._record_manual_trigger(room_id, {"cause": "ihc_panel"})
         else:
             # Clear manual tracking when leaving manual mode
+            if f"manual_override_{room_id}" in self._push_active:
+                self._dismiss(f"manual_override_{room_id}")   # v3.0.0 – push on the phone is obsolete
             self._room_manual_since.pop(room_id, None)
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states.pop(room_id, None)
             self._manual_trigger.pop(room_id, None)
         self._room_modes[room_id] = mode
         # Same fix: re-check open windows so mode changes react immediately
@@ -1118,6 +1147,16 @@ class IHCCoordinator(
         self.async_update_listeners()
         self._schedule_save()
         self.hass.async_create_task(self.async_request_refresh())
+
+    def _ha_schedule_states(self, room_id: str) -> Dict[str, str]:
+        """Current known states of the room's bound schedule.* entities."""
+        room = self.get_room_config(room_id) or {}
+        out: Dict[str, str] = {}
+        for ha_sched in room.get(CONF_HA_SCHEDULES, []) or []:
+            st = self.hass.states.get(ha_sched.get("entity", ""))
+            if st is not None and st.state not in ("unknown", "unavailable"):
+                out[st.entity_id] = st.state
+        return out
 
     def get_room_mode(self, room_id: str) -> str:
         return self._room_modes.get(room_id, ROOM_MODE_AUTO)
@@ -1147,6 +1186,7 @@ class IHCCoordinator(
                 self._room_pre_boost_mode.pop(room_id, None)
             self._room_manual_since.pop(room_id, None)
             self._room_manual_period_key.pop(room_id, None)
+            self._room_manual_sched_states.pop(room_id, None)
             self._room_modes[room_id] = ROOM_MODE_AUTO
         self._prefill_window_states()
         self.async_update_listeners()
@@ -1535,11 +1575,153 @@ class IHCCoordinator(
         self.hass.async_create_task(self.hass.services.async_call(
             "persistent_notification", "create",
             {"title": title, "message": message, "notification_id": f"ihc_{key}"}))
+        self._push(key, title, message)
 
     def _dismiss(self, key: str) -> None:
         ir.async_delete_issue(self.hass, DOMAIN, key)
         self.hass.async_create_task(self.hass.services.async_call(
             "persistent_notification", "dismiss", {"notification_id": f"ihc_{key}"}))
+        self._push_clear(key)
+
+    # ── v3.0.0 push to phones (companion app), see push.py ───────────────────
+    # Every bell notification that goes through _notify can also be pushed: once per
+    # occurrence (a refreshed text does not buzz again), held back during the quiet hours,
+    # removed from the phones again by _dismiss. Buttons send mobile_app_notification_action.
+
+    def _push_targets(self, cfg: Optional[dict] = None) -> list[str]:
+        cfg = cfg if cfg is not None else self.get_config()
+        raw = cfg.get(CONF_PUSH_TARGETS) or []
+        if isinstance(raw, str):
+            raw = [raw]
+        return [push_mod.service_name(t) for t in raw if push_mod.service_name(t)]
+
+    def _push_quiet(self, cfg: dict) -> bool:
+        return push_mod.in_quiet_hours(
+            dt_util.now().strftime("%H:%M"),
+            cfg.get(CONF_PUSH_QUIET_START, DEFAULT_PUSH_QUIET_START),
+            cfg.get(CONF_PUSH_QUIET_END, DEFAULT_PUSH_QUIET_END))
+
+    def _push(self, key: str, title: str, message: str) -> None:
+        cfg = self.get_config()
+        kind = push_mod.kind_of(key)
+        kinds = cfg.get(CONF_PUSH_KINDS)
+        if not isinstance(kinds, list):
+            kinds = push_mod.DEFAULT_KINDS
+        if kind is None or kind not in kinds or not self._push_targets(cfg):
+            return
+        entry = self._push_active.get(key)
+        if entry is not None:
+            # already pushed / waiting: only keep the newest text for a later send
+            entry.update(title=title, message=message)
+            return
+        self._push_active[key] = {"title": title, "message": message, "kind": kind,
+                                  "room_id": push_mod.room_of(key), "sent_to": [], "due": None}
+        if not self._push_quiet(cfg):
+            self._push_send(key)
+
+    def _push_send(self, key: str) -> None:
+        entry = self._push_active.get(key)
+        if entry is None:
+            return
+        cfg = self.get_config()
+        en = not str(self.hass.config.language or "de").lower().startswith("de")
+        data = push_mod.payload(entry["title"], entry["message"], f"ihc_{key}",
+                                push_mod.actions_for(entry["kind"], key, entry["room_id"], en))
+        sent = self._push_to(self._push_targets(cfg), data,
+                             only_home=bool(cfg.get(CONF_PUSH_ONLY_HOME, DEFAULT_PUSH_ONLY_HOME)))
+        entry["sent_to"] = sorted(set(entry["sent_to"]) | set(sent))
+        entry["due"] = None
+        entry["sent"] = True
+        if entry["kind"] == "reports":
+            self._push_active.pop(key, None)   # a report is pushed once and stays on the phone
+
+    def _push_target_home(self, service: str) -> bool:
+        """Only-at-home: the phone's own device tracker if there is one, else anyone home."""
+        tracker = push_mod.tracker_for(service)
+        st = self.hass.states.get(tracker) if tracker else None
+        if st is not None and st.state not in ("unknown", "unavailable"):
+            return st.state == "home"
+        return self._check_presence() is not False
+
+    def _push_to(self, targets: list[str], data: dict, only_home: bool = False) -> list[str]:
+        """Send to the notify services that exist (a removed phone is skipped, not an error)."""
+        sent = []
+        for target in targets:
+            if not self.hass.services.has_service("notify", target):
+                _LOGGER.debug("IHC: push target notify.%s not found", target)
+                continue
+            if only_home and not self._push_target_home(target):
+                continue
+            self.hass.async_create_task(self._async_push_call(target, data))
+            sent.append(target)
+        return sent
+
+    async def _async_push_call(self, target: str, data: dict) -> None:
+        try:
+            await self.hass.services.async_call("notify", target, data, blocking=True)
+        except Exception as exc:  # noqa: BLE001 - a phone problem must never break the cycle
+            _LOGGER.warning("IHC: push to notify.%s failed: %s", target, exc)
+
+    def _push_clear(self, key: str) -> None:
+        entry = self._push_active.pop(key, None)
+        if entry and entry.get("sent_to"):
+            self._push_to(entry["sent_to"], push_mod.clear_payload(f"ihc_{key}"))
+
+    def _push_tick(self) -> None:
+        """Every cycle: send what waited for the end of the quiet hours or a reminder."""
+        if not self._push_active:
+            return
+        cfg = self.get_config()
+        if self._push_quiet(cfg):
+            return
+        now = dt_util.utcnow()
+        for key, entry in list(self._push_active.items()):
+            if not entry.get("sent") or (entry.get("due") and now >= entry["due"]):
+                self._push_send(key)
+
+    def _setup_push_listener(self) -> None:
+        if self._push_listener_unsub is None:
+            self._push_listener_unsub = self.hass.bus.async_listen(
+                "mobile_app_notification_action", self._on_push_action)
+
+    @callback
+    def _on_push_action(self, event) -> None:
+        """A button of an IHC push was pressed on a phone."""
+        parsed = push_mod.parse_action((event.data or {}).get("action"))
+        if parsed is None:
+            return
+        verb, arg = parsed
+        if verb == "SNOOZE":
+            entry = self._push_active.get(arg)
+            if entry is not None:
+                entry["due"] = dt_util.utcnow() + timedelta(minutes=push_mod.SNOOZE_MINUTES)
+            return
+        if not self.get_room_config(arg):
+            return
+        if verb == "BOOST":
+            self.set_room_boost(arg, push_mod.BOOST_MINUTES)
+        elif verb == "AUTO":
+            self.set_room_mode(arg, ROOM_MODE_AUTO)
+        self._dismiss_room_pushes(arg, verb)
+
+    def _dismiss_room_pushes(self, room_id: str, verb: str) -> None:
+        """After a button did its job, its notification is done (bell + phones)."""
+        key = {"BOOST": f"heating_period_blocked_{room_id}", "AUTO": f"manual_override_{room_id}"}.get(verb)
+        if key:
+            self._dismiss(key)
+            if verb == "BOOST":
+                self._heating_period_notified_rooms.discard(room_id)
+
+    def async_push_test(self, targets: Optional[list] = None) -> dict:
+        """Test message to the given (or the saved) phones, regardless of quiet hours."""
+        names = [push_mod.service_name(t) for t in (targets if targets is not None else self._push_targets()) if t]
+        data = push_mod.payload(
+            self._t("IHC: Test", "IHC: test"),
+            self._t("So sehen Hinweise von IHC auf diesem Handy aus.",
+                    "This is how IHC notifications look on this phone."),
+            "ihc_push_test", [])
+        sent = self._push_to(names, data)
+        return {"sent": sent, "missing": [n for n in names if n not in sent]}
 
     def _purge_legacy_warning_issues(self) -> None:
         """Drop Repairs issues of the warnings that are notifications since 2.8.6."""
@@ -1784,25 +1966,21 @@ class IHCCoordinator(
                     "room_id": room_id, "room_name": name, "minutes": open_min,
                     "outdoor_temp": outdoor_temp, "auto_detected": bool(rdata.get("window_auto_detected")),
                 })
-                self.hass.async_create_task(self.hass.services.async_call(
-                    "persistent_notification", "create", {
-                        "title": self._t(f"IHC: Fenster in {name} schließen?", f"IHC: close the window in {name}?"),
-                        "message": self._t(
-                            f"In **{name}** ist seit {open_min} min ein Fenster offen"
-                            + (f" (draußen {outdoor_temp:.0f} °C)" if outdoor_temp is not None else "")
-                            + ". Stoßlüften für 5–10 Minuten reicht – danach heizt IHC das Zimmer wieder.",
-                            f"A window in **{name}** has been open for {open_min} min"
-                            + (f" ({outdoor_temp:.0f} °C outside)" if outdoor_temp is not None else "")
-                            + ". 5–10 minutes of airing are enough – IHC heats the room again afterwards.",
-                        ),
-                        "notification_id": f"ihc_window_open_{room_id}",
-                    },
-                ))
+                self._notify(
+                    f"window_open_{room_id}",
+                    self._t(f"IHC: Fenster in {name} schließen?", f"IHC: close the window in {name}?"),
+                    self._t(
+                        f"In **{name}** ist seit {open_min} min ein Fenster offen"
+                        + (f" (draußen {outdoor_temp:.0f} °C)" if outdoor_temp is not None else "")
+                        + ". Stoßlüften für 5–10 Minuten reicht – danach heizt IHC das Zimmer wieder.",
+                        f"A window in **{name}** has been open for {open_min} min"
+                        + (f" ({outdoor_temp:.0f} °C outside)" if outdoor_temp is not None else "")
+                        + ". 5–10 minutes of airing are enough – IHC heats the room again afterwards.",
+                    ),
+                )
             elif not due and room_id in self._window_reminder_sent and since is None:
                 self._window_reminder_sent.discard(room_id)
-                self.hass.async_create_task(self.hass.services.async_call(
-                    "persistent_notification", "dismiss", {"notification_id": f"ihc_window_open_{room_id}"},
-                ))
+                self._dismiss(f"window_open_{room_id}")
 
     def _check_warmup_stall_notifications(self, room_data: Dict[str, dict]) -> None:
         """Notify when a room has been calling for heat far longer than its own learned
@@ -1860,6 +2038,11 @@ class IHCCoordinator(
                 if sched_entity:
                     entity_ids.add(sched_entity)
                 cond_entity = ha_sched.get("condition_entity", "")
+                if cond_entity:
+                    entity_ids.add(cond_entity)
+            # v3.0.0 – also the conditions of IHC schedule groups (plan variants)
+            for group in room.get(CONF_SCHEDULES, []) or []:
+                cond_entity = group.get("condition_entity", "")
                 if cond_entity:
                     entity_ids.add(cond_entity)
 
@@ -2147,6 +2330,17 @@ class IHCCoordinator(
                 return cached_value
         return None
 
+    def _room_radiator_temps(self, room: dict) -> tuple:
+        """v3.0.0 – (flow, return) °C from the clamp-on sensors at the room's radiator, or
+        (None, None) without both sensors or with implausible readings (e.g. swapped)."""
+        fs, rs_ = room.get(CONF_RADIATOR_FLOW_SENSOR), room.get(CONF_RADIATOR_RETURN_SENSOR)
+        if not fs or not rs_:
+            return None, None
+        flow, ret = self._get_sensor_temp(fs), self._get_sensor_temp(rs_)
+        if not radiator_sensors_mod.plausible(flow, ret):
+            return None, None
+        return flow, ret
+
     def _get_room_temp_sensors_reading(self, room: dict) -> Optional[float]:
         """Combine a room's temperature sensor(s) into a single reading.
 
@@ -2311,6 +2505,12 @@ class IHCCoordinator(
             if outdoor_temp is not None
             else None
         )
+        # v3.0.0 – what the curve actually does now: the weather correction every room gets
+        # on top of its Wohlfühltemperatur (0 at 10 °C outside)
+        curve_correction = (
+            round(curve_target - self._heating_curve.get_target_temp(CURVE_REFERENCE_OUTDOOR), 2)
+            if curve_target is not None else None
+        )
         # Feed the automatic Heizperioden-Erkennung + Sommerautomatik-Hysterese once per
         # cycle (independent of whether either is actually in effect) BEFORE evaluating
         # them below, so the hysteresis states are current for this cycle, not stale.
@@ -2354,6 +2554,14 @@ class IHCCoordinator(
         solar_boost = self._get_solar_boost()
         # Use enhanced price-forecast offset (Tibber / Nordpool hourly aware)
         price_eco_offset = self._get_price_forecast_offset()
+        if self._grid_dimmed:
+            # §14a: no extra heat (cheap-hour boost) while the grid operator limits the power
+            price_eco_offset = min(price_eco_offset, 0.0)
+        # v3.0.0 – look ahead: pre-heat before expensive stretches (opt-in, price_planner.py)
+        price_slots = (self._get_price_slots()
+                       if cfg.get(CONF_PRICE_PREHEAT_ENABLED, DEFAULT_PRICE_PREHEAT_ENABLED) else [])
+        self._price_block = price_planner_mod.next_expensive_block(price_slots) if price_slots else None
+        self._price_block_at = dt_util.now()
         cold_boost = self._get_weather_cold_boost()
         # v1.4 – ETA pre-heat: minutes until someone arrives home
         eta_minutes = self._get_eta_preheat_minutes()
@@ -2362,6 +2570,7 @@ class IHCCoordinator(
         ctx.update({
             "outdoor_temp": outdoor_temp,
             "curve_target": curve_target,
+            "curve_correction": curve_correction,
             "summer_mode": summer_mode,
             "summer_mode_auto_active": self._summer_mode_auto_active,
             "summer_mode_rolling_avg": self.get_summer_mode_rolling_avg(),
@@ -2375,6 +2584,7 @@ class IHCCoordinator(
             "holiday_schedule_mode": holiday_schedule_mode,
             "solar_boost": solar_boost,
             "price_eco_offset": price_eco_offset,
+            "price_slots": price_slots,
             "cold_boost": cold_boost,
             "eta_minutes": eta_minutes,
         })
@@ -2477,6 +2687,9 @@ class IHCCoordinator(
         current_temp, demand_temp, trv_raw_temp = self._blend_trv_temp(
             room, calibrated_temp, trv_data
         )
+        # v3.0.0 – Fußbodenheizung: actuator state, floor probe, open time for the RC model
+        floor_state = self._read_floor_state(room, room_id)
+        trv_data = {**trv_data, "floor_cum_on": floor_state["cum_on"]}
 
         window_open = self._is_window_open(room, current_temp)
         # v2.6 – sensorless window detection (temperature drop) for rooms without any
@@ -2493,18 +2706,29 @@ class IHCCoordinator(
             manual_since = self._room_manual_since.get(room_id)
             if manual_since is not None:
                 reset_to_auto = False
-                # 1. HA schedule: reset if any bound schedule entity changed state after manual was set
+                # 1. HA schedule: reset when a bound schedule entity really switched since
+                # manual was set. v3.0.0 – compares the state, not last_changed: a schedule
+                # helper that loads after IHC (every HA restart) or comes back from
+                # "unavailable" got a fresh last_changed and reset manual mode to auto.
+                snap = self._room_manual_sched_states.setdefault(room_id, {})
                 for ha_sched in room.get(CONF_HA_SCHEDULES, []):
                     eid = ha_sched.get("entity", "")
                     st = self.hass.states.get(eid)
-                    if st is not None and st.last_changed > manual_since:
+                    if st is None or st.state in ("unknown", "unavailable"):
+                        continue
+                    if eid not in snap:
+                        snap[eid] = st.state   # first real state since manual was set
+                    elif snap[eid] != st.state:
                         reset_to_auto = True
                         break
                 # 2. IHC schedule: reset if the active period has changed since manual was set
-                if not reset_to_auto:
-                    mgr = self._schedule_managers.get(room_id)
+                if not reset_to_auto and room.get(CONF_SCHEDULES):
+                    # only the groups that apply now (v3.0.0 - a group whose condition is not
+                    # met changing its period used to end manual mode too)
+                    _now = dt_util.now()
+                    mgr = self._room_schedule_manager(room, _now)
                     if mgr:
-                        active = mgr.get_active_period(now=dt_util.now())
+                        active = mgr.get_active_period(now=_now)
                         current_key = f"{active.get('start')}|{active.get('end')}" if active else "none"
                         stored_key = self._room_manual_period_key.get(room_id)
                         if stored_key is None:
@@ -2591,6 +2815,7 @@ class IHCCoordinator(
         # price_eco_offset > 0 → cheap hour: raise setpoint to store heat
         # price_eco_offset < 0 → expensive hour: lower setpoint to save energy
         _t0 = target_temp
+        _target_before_price = target_temp
         if price_eco_offset != 0 and not _manual_target and meta.get("source") not in ("frost_protection", "system_away", "system_vacation", "room_off"):
             target_temp = min(
                 float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)),
@@ -2598,6 +2823,31 @@ class IHCCoordinator(
             )
             meta["price_eco_offset"] = price_eco_offset
         _note("price", _t0, target_temp)
+
+        # v3.0.0 – vorausschauend: before an expensive stretch, warm the room just enough that
+        # it lasts through it without heating (price_planner.py, Kapitel 15 Stufe 21a)
+        meta["price_preheat"] = None
+        if (ctx["price_slots"] and not self._grid_dimmed and not _manual_target and price_eco_offset >= 0
+                and not window_open and meta.get("source") not in _PRICE_PREHEAT_SKIP):
+            _model = self._thermal_models.get(room_id)
+            _plan = price_planner_mod.plan_room(
+                ctx["price_slots"], _model["theta"] if thermal_model_mod.ready(_model) else None,
+                outdoor_temp, _target_before_price,
+                float(cfg.get(CONF_ENERGY_PRICE_ECO_OFFSET, DEFAULT_ENERGY_PRICE_ECO_OFFSET)),
+                float(cfg.get(CONF_PRICE_PREHEAT_MAX_K, DEFAULT_PRICE_PREHEAT_MAX_K) or 0))
+            if _plan["phase"] in ("waiting", "preheat"):
+                _blk = _plan["block"]
+                meta["price_preheat"] = {
+                    "phase": _plan["phase"], "boost": _plan["boost"], "learned": _plan["learned"],
+                    "lead_minutes": round(_plan["lead_h"] * 60),
+                    "start": (dt_util.now() + timedelta(hours=_blk["start_h"])).isoformat(timespec="minutes"),
+                    "hours": _blk["hours"], "price": _blk["price"],
+                }
+            _extra = _plan["boost"] - max(0.0, price_eco_offset)   # a cheap-hour boost already counts
+            if _extra > 0:
+                _t0 = target_temp
+                target_temp = min(float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)), target_temp + _extra)
+                _note("price_preheat", _t0, target_temp)
 
         # Mold protection boost (Roadmap 2.0) – raise target to reduce humidity risk
         mold_boost = self._get_mold_temp_boost(room, current_temp)
@@ -2670,7 +2920,7 @@ class IHCCoordinator(
         # max_temp, so they used to push an eco/sleep/away target past that preset's own
         # configured maximum (e.g. sleep_max 17 -> 16.8 + mold +1 = 17.8 shown as 18).
         _src = meta.get("source", "")
-        _mode_tag = meta.get("schedule_mode") or meta.get("ha_schedule_mode") or ""
+        _mode_tag = meta.get("schedule_mode") or meta.get("ha_schedule_mode") or meta.get("off_mode") or ""
         _preset_max = None
         if _src in ("eco", "ha_schedule_eco") or _mode_tag == "eco":
             _preset_max = float(room.get(CONF_ECO_MAX_TEMP, DEFAULT_ECO_MAX_TEMP))
@@ -2777,22 +3027,34 @@ class IHCCoordinator(
             target_temp = max(self._get_frost_protection_temp(),
                               target_temp - float(cfg.get(CONF_SOLAR_GAIN_OFFSET, DEFAULT_SOLAR_GAIN_OFFSET)))
             _note("solar_forecast", _t0, target_temp)
-        if not _skip_sub and self._load_shed_active:
+        if not _skip_sub and (self._load_shed_active or self._grid_dimmed):
+            # load shedding and §14a dimming: the larger of the two, never both added up
+            _shed = float(cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET)) if self._load_shed_active else 0.0
+            _dim = float(cfg.get(CONF_GRID_DIMMING_OFFSET, DEFAULT_GRID_DIMMING_OFFSET) or 0) if self._grid_dimmed else 0.0
             _t0 = target_temp
-            target_temp = max(self._get_frost_protection_temp(),
-                              target_temp - float(cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET)))
-            _note("load_shed", _t0, target_temp)
+            target_temp = max(self._get_frost_protection_temp(), target_temp - max(_shed, _dim))
+            _note("grid_dimming" if _dim > _shed else "load_shed", _t0, target_temp)
         self._update_occupancy(room, room_id, room_presence_active)
 
+        rad_flow, rad_ret = self._room_radiator_temps(room)
         _science = self._update_room_science(room, room_id, current_temp, room_humidity, outdoor_temp,
                                              trv_data, window_open)
         # v2.8 – setback limiter (opt-in): eco/sleep no deeper than the room can usefully cool
         _adv = _science.get("setback_advice")
-        if (_adv and cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED) and not _manual_target
-                and comfort_eff is not None and (meta.get("source") in ("eco", "sleep", "ha_schedule_eco", "ha_schedule_sleep")
+        # v3.0.0 – a floor-heating room always: a deep setback only lengthens the screed's reheat
+        _is_floor = floor_state["type"] == "floor"
+        _depth = None
+        if _is_floor:
+            _depth = min(_adv["recommended_k"], floor_mod.FLOOR_SETBACK_K) if _adv else floor_mod.FLOOR_SETBACK_K
+        elif _adv and cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED):
+            _depth = _adv["recommended_k"]
+        if (_depth is not None and not _manual_target
+                and comfort_eff is not None and (meta.get("source") in ("eco", "sleep", "ha_schedule_eco", "ha_schedule_sleep",
+                                                                        "schedule_eco", "schedule_sleep")
                                                  or meta.get("schedule_mode") in ("eco", "sleep")
-                                                 or meta.get("ha_schedule_mode") in ("eco", "sleep"))):
-            _floor = comfort_eff - _adv["recommended_k"]
+                                                 or meta.get("ha_schedule_mode") in ("eco", "sleep")
+                                                 or meta.get("off_mode") in ("eco", "sleep"))):
+            _floor = comfort_eff - _depth
             if target_temp < _floor:
                 _t0 = target_temp
                 target_temp = _floor
@@ -2897,7 +3159,7 @@ class IHCCoordinator(
             and room_mode not in (ROOM_MODE_OFF, ROOM_MODE_MANUAL, ROOM_MODE_COMFORT)
         ):
             optimum_stop_info = self.get_optimum_stop_info(
-                room_id, current_temp, outdoor_temp, room
+                room_id, current_temp, outdoor_temp, room, target_temp, deadband
             )
             if optimum_stop_info.get("active"):
                 demand = 0.0
@@ -2937,7 +3199,9 @@ class IHCCoordinator(
             current_temp=current_temp,
             window_open=window_open,
         )
-        warmup_stall = self.get_warmup_stall_info(room_id, current_temp, outdoor_temp)
+        warmup_stall = self.get_warmup_stall_info(
+            room_id, current_temp, outdoor_temp,
+            min_minutes=floor_mod.STALL_MIN_MINUTES if floor_state["type"] == "floor" else 0)
 
         # TRV offset calibration assistant: sample room-vs-TRV difference while idle
         self._update_trv_offset_calibration(room_id, calibrated_temp, trv_raw_temp, demand, window_open)
@@ -3021,6 +3285,19 @@ class IHCCoordinator(
             "trv_min_battery": trv_data.get("trv_min_battery"),
             "trv_low_battery": trv_data.get("trv_low_battery", False),
             "trv_stuck_valves": stuck_valves,
+            # v3.0.0 – Vor-/Rücklauffühler am Heizkörper (measured, None without sensors)
+            "radiator_flow_temp": rad_flow,
+            "radiator_return_temp": rad_ret,
+            "radiator_spread": round(rad_flow - rad_ret, 1) if rad_flow is not None else None,
+            # v3.0.0 – Fußbodenheizung (Beta): duty/open/protection are set in Phase D
+            "heating_type": floor_state["type"],
+            "floor_on": floor_state["on"],
+            "floor_only": floor_state["only"],
+            "floor_temp": floor_state["temp"],
+            "floor_temp_entity": floor_state["temp_entity"],
+            "floor_duty": None,
+            "floor_open": None,
+            "floor_protect_active": False,
             "trv_suggested_offset": self.get_suggested_trv_offset(room_id),
             # Heating-automation backlog: "calling for heat but room isn't warming up"
             # watchdog - complements trv_stuck_valves (mechanical) with a thermal check
@@ -3070,6 +3347,7 @@ class IHCCoordinator(
         self._check_heating_period_notifications(room_data, summer_mode, heating_period_active)
         self._check_warmup_stall_notifications(room_data)
         self._check_window_reminders(room_data, ctx.get("outdoor_temp"))
+        self._push_tick()
         try:
             self._check_repairs()
         except Exception:
@@ -3103,6 +3381,10 @@ class IHCCoordinator(
             any_room_heating = any(self._trv_room_is_heating(rd) for rd in room_data.values())
 
         self._update_boiler_relay(any_room_heating)
+        try:
+            self._update_flow_control(room_data, ctx.get("outdoor_temp"), any_room_heating, startup_grace_active)
+        except Exception:
+            self._log_problem_once("flow_control", "IHC: flow temperature control failed")
 
         # v1.8 – Peak Shaving: stagger room demand during the first N minutes after
         # heating starts (trigger: any room just went from idle to demanding heat).
@@ -3279,10 +3561,9 @@ class IHCCoordinator(
         text = savings_mod.month_report(
             done.get("month", ""), done.get("consumption"), done.get("heat", {}), p["efficiency"],
             self._energy_calibration_factor, self._savings_price(), (prev or {}).get("consumption"), notes, en=en)
-        self.hass.async_create_task(self.hass.services.async_call("persistent_notification", "create", {
-            "title": self._t(f"IHC Monatsbericht {done.get('month', '')}", f"IHC monthly report {done.get('month', '')}"),
-            "message": text, "notification_id": "ihc_monthly_report",
-        }))
+        self._notify("monthly_report",
+                     self._t(f"IHC Monatsbericht {done.get('month', '')}", f"IHC monthly report {done.get('month', '')}"),
+                     text)
         self.hass.bus.async_fire(EVENT_MONTHLY_REPORT, {
             "month": done.get("month"), "consumption_kwh": done.get("consumption"),
             "saved_kwh": self._savings_final(done.get("heat", {})), "notes": notes,
@@ -3324,7 +3605,8 @@ class IHCCoordinator(
             src = meta.get("source", "")
             sleeping = bool(room.get(CONF_DEWPOINT_GUARD_SKIP_SLEEP, DEFAULT_DEWPOINT_GUARD_SKIP_SLEEP)) and (
                 room_mode == ROOM_MODE_SLEEP or src in ("sleep", "ha_schedule_sleep")
-                or meta.get("schedule_mode") == "sleep" or meta.get("ha_schedule_mode") == "sleep")
+                or meta.get("schedule_mode") == "sleep" or meta.get("ha_schedule_mode") == "sleep"
+                or meta.get("off_mode") == "sleep")
             nobody = src in ("system_away", "system_vacation", "room_presence_away", "pir_absence")
             state, action = dewpoint_step(
                 self._dewpoint_state.get(room_id), info, now, can_ventilate=not nobody,
@@ -3348,25 +3630,22 @@ class IHCCoordinator(
                 action = "ventilate" if until - now > DRYING_MINUTES * 60 else "drying"
                 if airing:
                     action = "ok"
-        nid = f"ihc_ventilate_{room_id}"
         if action == "ventilate" and room_id not in self._ventilate_notified:
             self._ventilate_notified.add(room_id)
             humid = self._week.setdefault("humid", {})
             humid[name] = humid.get(name, 0) + 1
             hum = f"{rh:.0f} %" if rh is not None else "?"
-            self.hass.async_create_task(self.hass.services.async_call(
-                "persistent_notification", "create", {
-                    "title": self._t(f"IHC: {name} lüften", f"IHC: air {name}"),
-                    "message": self._t(
-                        f"In **{name}** ist die Luft feucht ({hum}). 5–10 Minuten Stoßlüften – sonst "
-                        "wird es an Fenster und Ecken nass. Danach heizt IHC wenn nötig kurz nach.",
-                        f"The air in **{name}** is humid ({hum}). Air the room for 5–10 minutes, "
-                        "otherwise windows and corners get wet. IHC heats a little afterwards if needed."),
-                    "notification_id": nid}))
+            self._notify(
+                f"ventilate_{room_id}",
+                self._t(f"IHC: {name} lüften", f"IHC: air {name}"),
+                self._t(
+                    f"In **{name}** ist die Luft feucht ({hum}). 5–10 Minuten Stoßlüften – sonst "
+                    "wird es an Fenster und Ecken nass. Danach heizt IHC wenn nötig kurz nach.",
+                    f"The air in **{name}** is humid ({hum}). Air the room for 5–10 minutes, "
+                    "otherwise windows and corners get wet. IHC heats a little afterwards if needed."))
         elif action != "ventilate" and room_id in self._ventilate_notified:
             self._ventilate_notified.discard(room_id)
-            self.hass.async_create_task(self.hass.services.async_call(
-                "persistent_notification", "dismiss", {"notification_id": nid}))
+            self._dismiss(f"ventilate_{room_id}")
         return info, action
 
     # ── v2.8 helpers ──────────────────────────────────────────────────────
@@ -3388,6 +3667,13 @@ class IHCCoordinator(
         if self._load_shed_active != was:
             _LOGGER.info("IHC: Lastabwurf %s (Leistung %s W, Grenze %.0f W)",
                          "aktiv" if self._load_shed_active else "beendet", power, limit)
+        # v3.0.0 – §14a EnWG: the grid operator dims the heat pump / heating rod
+        dim_entity = cfg.get(CONF_GRID_DIMMING_ENTITY) or ""
+        dim_state = self.hass.states.get(dim_entity) if dim_entity else None
+        was_dimmed = self._grid_dimmed
+        self._grid_dimmed = price_planner_mod.is_dimmed(dim_state.state if dim_state is not None else None)
+        if self._grid_dimmed != was_dimmed:
+            _LOGGER.info("IHC: §14a-Dimmung %s (%s)", "aktiv" if self._grid_dimmed else "beendet", dim_entity)
 
     def _solar_gain_now(self, room: dict) -> bool:
         cfg = self.get_config()
@@ -3452,17 +3738,44 @@ class IHCCoordinator(
         # RC model, one sample per SAMPLE_MINUTES
         if temp is not None and outdoor is not None:
             valve = trv_data.get("trv_avg_valve")
-            u = valve / 100.0 if valve is not None else (1.0 if trv_data.get("trv_any_heating") else 0.0)
+            # v3.0.0 – u is the radiator's heat output share, not the raw valve opening: output
+            # vs. opening is strongly concave (30 % open ≈ 50 % heat), a linear u made rooms that
+            # usually heat half-open look much stronger than they are (optimum start, heat check)
+            u = (heat_output_mod.valve_output_share(valve) if valve is not None
+                 else (1.0 if trv_data.get("trv_any_heating") else 0.0))
             s_proxy = self._solar_proxy(room)
+            flow, ret = self._current_flow_return(outdoor)
+            factor = heat_output_mod.output_factor(flow, ret, temp)
+            # v3.0.0 – clamp-on sensors at the radiator: its real output instead of the
+            # estimate (u = measured share of the fully open output at this flow)
+            rf, rr = self._room_radiator_temps(room)
+            hp = self._heating_params()
+            measured = (radiator_sensors_mod.measured_output(rf, rr, temp, hp["design_flow"], hp["spread"])
+                        if rf is not None else None)
+            if measured is not None:
+                u, factor = measured["u"], measured["factor"]
+            # v3.0.0 – floor actuators switch on/off in cycles: their heat input over the
+            # interval is the share of time they were open, not the state at the sample
+            cum_on = trv_data.get("floor_cum_on")
+            sample = (now, temp, outdoor, u, s_proxy, window_open, factor,
+                      valve is not None or measured is not None, cum_on)
             prev = self._thermal_last.get(room_id)
-            if prev is None:
-                self._thermal_last[room_id] = (now, temp, outdoor, u, s_proxy, window_open)
+            if prev is None or len(prev) < 9:
+                self._thermal_last[room_id] = sample
             elif now - prev[0] >= thermal_model_mod.SAMPLE_MINUTES * 60:
+                u_prev = prev[3]
+                if cum_on is not None and prev[8] is not None:
+                    share = max(0.0, min(1.0, (cum_on - prev[8]) / max(1.0, now - prev[0])))
+                    u_prev = max(share, u_prev if valve is not None else 0.0)
                 if not window_open and not prev[5]:
                     self._thermal_models[room_id] = thermal_model_mod.update(
-                        self._thermal_models.get(room_id), prev[1], temp, prev[2], prev[3], prev[4],
+                        self._thermal_models.get(room_id), prev[1], temp, prev[2], u_prev, prev[4],
                         (now - prev[0]) / 3600)
-                self._thermal_last[room_id] = (now, temp, outdoor, u, s_proxy, window_open)
+                    if cum_on is None:   # radiator check only: EN 442 does not fit a floor
+                        self._heat_conditions[room_id] = heat_load_mod.update_conditions(
+                            self._heat_conditions.get(room_id), prev[6], u_prev, prev[7]
+                        ) or self._heat_conditions.get(room_id)
+                self._thermal_last[room_id] = sample
             model = self._thermal_models.get(room_id)
             p = thermal_model_mod.params(model)
             if p:
@@ -3487,6 +3800,121 @@ class IHCCoordinator(
             if adv:
                 out["setback_advice"] = adv
         return out
+
+    # ── v3.0.0 heat-load and radiator check (hints only, see heat_load.py) ─────────
+    def _heat_check_room(self, room: dict) -> dict:
+        room_id = room.get(CONF_ROOM_ID, "")
+        model = self._thermal_models.get(room_id) or {}
+        theta = model.get("theta") or [0, 0, 0]
+        params = {"a": theta[0], "b": theta[1], "n": model.get("n", 0)}
+        p = self._heating_params()
+        # what the room should reach on the coldest day: Wohlfühltemperatur + weather correction
+        comfort = (self._get_room_preset_temps(room, heat_output_mod.DESIGN_OUTDOOR)[0]
+                   + float(room.get(CONF_ROOM_OFFSET, 0.0) or 0.0))
+        rated = float(room.get(CONF_RADIATOR_KW, DEFAULT_RADIATOR_KW) or 0.0)
+        explicit = rated > 0 and rated != DEFAULT_RADIATOR_KW
+        return heat_load_mod.check_room(
+            params, self._heat_conditions.get(room_id), comfort, p["design_flow"], p["spread"],
+            rated_kw=rated if explicit else None, area_m2=float(room.get(CONF_ROOM_QM, 0.0) or 0.0),
+            model_samples_needed=thermal_model_mod.MIN_SAMPLES)
+
+    def _update_heat_check(self, room_data: Dict[str, dict]) -> None:
+        checks = {}
+        for room in self.get_rooms():
+            rid = room.get(CONF_ROOM_ID, "")
+            if rid not in room_data:
+                continue
+            if self._is_floor_room(room):
+                # EN 442 radiator physics do not apply to a floor; not part of the check
+                room_data[rid]["heat_check"] = {"status": "floor"}
+                continue
+            checks[rid] = self._heat_check_room(room)
+            room_data[rid]["heat_check"] = checks[rid]
+        self._heat_check_summary = heat_load_mod.summarize(checks, self._heating_params()["design_flow"])
+
+    def build_ask_answer(self, question: Optional[str] = None, topic: Optional[str] = None,
+                         room: Optional[str] = None, language: Optional[str] = None) -> dict:
+        """v3.0.0 – „Frag deine Heizung“: answer an everyday question from IHC's own data
+        (ask.py). `room` may be an id, a name or a climate entity; `topic` skips the
+        keyword detection (panel buttons)."""
+        data = self.data if isinstance(self.data, dict) else {}
+        rooms_data = data.get("rooms", {}) or {}
+        outdoor = data.get("outdoor_temp")
+        snaps = []
+        for r in self.get_rooms():
+            rid = r.get(CONF_ROOM_ID, "")
+            rd = dict(rooms_data.get(rid) or {})
+            cur, tgt = rd.get("current_temp"), rd.get("target_temp")
+            eta = None
+            if cur is not None and tgt is not None and outdoor is not None and cur < tgt:
+                try:
+                    eta = thermal_model_mod.warmup_minutes(self._thermal_models.get(rid), float(cur),
+                                                           float(tgt), float(outdoor))
+                except (TypeError, ValueError):
+                    eta = None
+            rd.update({
+                "id": rid, "name": r.get(CONF_ROOM_NAME, rid),
+                "heating": bool(rd) and self._trv_room_is_heating(rd),
+                "eta_minutes": eta or None,
+                "preheat_minutes": rd.get("learned_preheat_minutes") or rd.get("avg_warmup_minutes"),
+                "comfort_temp": rd.get("comfort_temp_eff"),
+                "deadband": float(r.get(CONF_DEADBAND, DEFAULT_DEADBAND)),
+            })
+            snaps.append(rd)
+        house = {k: data.get(k) for k in (
+            "outdoor_temp", "system_mode", "summer_mode", "heating_period_active", "startup_grace_active",
+            "guest_mode_active", "energy_today_kwh", "energy_yesterday_kwh", "heating_runtime_today",
+            "meter_today_kwh", "savings", "grid_dimming_active", "price_plan", "flow_control",
+            "tariff_level")}
+        house["price"] = self._savings_price()
+        room_id = None
+        if room:
+            room_id = self.resolve_room_id(room)
+            if room_id is None:
+                room_id = ask_mod.find_room(str(room), snaps)
+        lang = language or self.hass.config.language or "de"
+        return ask_mod.answer(question, snaps, house, lang=lang, now=dt_util.now().replace(tzinfo=None),
+                              topic=topic, room_id=room_id)
+
+    def build_heat_check_report(self) -> dict:
+        """Dienst heat_check_report: the check as data + a Markdown report for the installer."""
+        p = self._heating_params()
+        en = not str(self.hass.config.language or "de").lower().startswith("de")
+        system_names = {
+            "gas": ("Gas", "gas"), "oil": ("Öl", "oil"), "pellets": ("Pellets", "pellets"),
+            "heatpump": ("Wärmepumpe", "heat pump"), "district": ("Fernwärme", "district heating"),
+            "electric": ("Strom", "electric"),
+        }
+        rooms_data = (self.data or {}).get("rooms", {}) if isinstance(self.data, dict) else {}
+        rows, checks, floor_rooms = [], {}, []
+        for room in self.get_rooms():
+            rid = room.get(CONF_ROOM_ID, "")
+            if self._is_floor_room(room):
+                floor_rooms.append(room.get(CONF_ROOM_NAME, rid))
+                continue
+            check = self._heat_check_room(room)
+            checks[rid] = check
+            rated = float(room.get(CONF_RADIATOR_KW, DEFAULT_RADIATOR_KW) or 0.0)
+            explicit = rated > 0 and rated != DEFAULT_RADIATOR_KW
+            hint = (rooms_data.get(rid) or {}).get("hydraulic_hint")
+            rows.append({
+                "id": rid, "name": room.get(CONF_ROOM_NAME, rid), "check": check,
+                "radiator_kw": round(self._get_room_radiator_kw(room), 2) or None, "radiator_set": explicit,
+                "area": float(room.get(CONF_ROOM_QM, 0.0) or 0.0) or None,
+                "hint": {"too_little": self._t("bekommt zu wenig Heizwasser", "gets too little hot water"),
+                         "too_much": self._t("bekommt mehr Heizwasser als nötig", "gets more hot water than needed"),
+                         }.get(hint, ""),
+            })
+        summary = heat_load_mod.summarize(checks, p["design_flow"])
+        meta = {
+            "date": dt_util.now().strftime("%Y-%m-%d"),
+            "system": system_names.get(p["system"], (p["system"], p["system"]))[1 if en else 0],
+            "design_flow": p["design_flow"], "spread": p["spread"],
+            "flow_basis": "sensor" if self.get_config().get(CONF_FLOW_TEMP_SENSOR) else "estimate",
+            "floor_rooms": floor_rooms,
+        }
+        return {"summary": summary, "rooms": rows, "meta": meta,
+                "markdown": heat_load_mod.report_markdown(rows, summary, meta, en=en)}
 
     def _solar_proxy(self, room: dict) -> float:
         orientation = room.get(CONF_WINDOW_ORIENTATION, "")
@@ -3612,9 +4040,7 @@ class IHCCoordinator(
         self.hass.bus.async_fire(EVENT_WEEKLY_REPORT, {"week_start": week["start"], "consumption_kwh": week.get("consumption"),
                                                        "saved_kwh": round(saved, 2), "humid": week.get("humid", {}),
                                                        "manual_changes": manual})
-        self.hass.async_create_task(self.hass.services.async_call("persistent_notification", "create", {
-            "title": self._t("IHC: Wochenbericht", "IHC: weekly report"), "message": body,
-            "notification_id": "ihc_weekly_report"}))
+        self._notify("weekly_report", self._t("IHC: Wochenbericht", "IHC: weekly report"), body)
 
     def _update_afterheat(self, room_id: str, rdata: dict, frost_temp: float,
                           disturbed: bool, enabled: bool) -> Optional[float]:
@@ -3715,13 +4141,30 @@ class IHCCoordinator(
             should_be_off = (room_mode == ROOM_MODE_OFF and not system_override_active) or (system_is_off and not off_use_frost)
             if is_flow_room and not window_open:
                 should_be_off = False          # the minimum-flow room is never switched off
-            # v2.7 – Restwärme nutzen (learn always, coast only in the normal branch below)
+            # v3.0.0 – Fußbodenheizung: actuators run their own time-proportional control;
+            # Estrich-Schutz shuts the room while the floor/flow probe is above its limit
+            floor_acts = bool(self._room_floor_actuators(room))
+            outdoor = ctx.get("outdoor_temp")
+            floor_limit = (float(room.get(CONF_FLOOR_MAX_TEMP, DEFAULT_FLOOR_MAX_TEMP) or 0.0)
+                           if rdata.get("heating_type") == "floor" else 0.0)
+            floor_protect = floor_mod.protect_step(
+                self._floor_protect.get(room_id, False), rdata.get("floor_temp"), floor_limit)
+            if floor_protect:
+                if not self._floor_protect.get(room_id):
+                    _LOGGER.warning("IHC: %s – Estrich-Schutz: %.1f °C am Bodenfühler (Grenze %.1f °C), Heizung zu",
+                                    room.get(CONF_ROOM_NAME, room_id), rdata.get("floor_temp"), floor_limit)
+                self._floor_protect[room_id] = True
+            else:
+                self._floor_protect.pop(room_id, None)
+            rdata["floor_protect_active"] = floor_protect
+            # v2.7 – Restwärme nutzen (learn always, coast only in the normal branch below);
+            # not with floor actuators: their cycling is no "valve closed" event to learn from
             coast_target = self._update_afterheat(
                 room_id, rdata, frost_temp,
-                disturbed=window_open or should_be_off or heating_gated
+                disturbed=window_open or should_be_off or heating_gated or floor_acts or floor_protect
                 or self.get_boost_remaining_minutes(room_id) > 0
                 or rdata.get("source") == "temp_threshold_override",
-                enabled=bool(cfg.get(CONF_AFTERHEAT_ENABLED, DEFAULT_AFTERHEAT_ENABLED)),
+                enabled=bool(cfg.get(CONF_AFTERHEAT_ENABLED, DEFAULT_AFTERHEAT_ENABLED)) and not floor_acts,
             )
             # v2.7 – hydraulic balancing statistics (normal heating only)
             if not (window_open or should_be_off or heating_gated):
@@ -3733,18 +4176,32 @@ class IHCCoordinator(
                 ) or self._hydraulic_stats.get(room_id)
                 if self._hydraulic_stats.get(room_id) is None:
                     self._hydraulic_stats.pop(room_id, None)
-            if window_open and window_open_temp > 0 and not should_be_off and not heating_gated:
+                # v3.0.0 – measured spread at the radiator (clamp-on sensors)
+                if rdata.get("radiator_flow_temp") is not None:
+                    spread_st = radiator_sensors_mod.update_stats(
+                        self._spread_stats.get(room_id), rdata["radiator_flow_temp"],
+                        rdata["radiator_return_temp"], rdata.get("current_temp"),
+                    )
+                    if spread_st is not None:
+                        self._spread_stats[room_id] = spread_st
+            if floor_protect:
+                # Estrich-Schutz (Kapitel 15, Phase D 34b): thermostats and actuators shut
+                self._turn_off_valve_entities(room)
+                self._apply_floor_heating(room, rdata, "off")
+            elif window_open and window_open_temp > 0 and not should_be_off and not heating_gated:
                 # Window open but configured min-temp: hold at that temp (e.g. 15°C) instead of frost.
                 # Only when the room would otherwise heat - this branch used to run first and
                 # sent 15 °C to rooms that were switched off, in summer mode, or with system OFF.
                 actual = max(window_open_temp, frost_temp)
                 rdata["target_temp"] = actual
                 self._set_valve_entities(room, actual)
+                self._apply_floor_heating(room, rdata, "heat", actual, outdoor)
             elif window_open or should_be_off:
                 # Turn TRV off (or frost-protect if off mode not supported by the device)
                 if window_open:
                     rdata["target_temp"] = float(room.get(CONF_MIN_TEMP, DEFAULT_MIN_TEMP))
                 self._turn_off_valve_entities(room)
+                self._apply_floor_heating(room, rdata, "off")
             elif self.get_boost_remaining_minutes(room_id) > 0:
                 # Boost active: an explicit, time-limited user request overrides
                 # Sommerautomatik and an inactive Heizperiode (e.g. a quick warm-up
@@ -3756,12 +4213,14 @@ class IHCCoordinator(
                 if not self._boost_valve_entities(room):
                     max_temp = float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP))
                     self._set_valve_entities(room, max_temp)
+                self._apply_floor_heating(room, rdata, "open")
             elif rdata.get("source") == "temp_threshold_override":
                 # Safety floor (CONF_ROOM_TEMP_THRESHOLD): the room fell below its
                 # configured minimum - same reasoning as boost above, this must not
                 # be blocked by Sommerautomatik or an inactive Heizperiode either.
                 trv_target = self._apply_aggressive_mode(room, rdata["target_temp"], rdata.get("current_temp"))
                 self._set_valve_entities(room, trv_target)
+                self._apply_floor_heating(room, rdata, "heat", rdata["target_temp"], outdoor)
             elif summer_mode or (not heating_period_active and not rdata.get("ignore_heating_period")):
                 # Sommerautomatik or heating period disabled: turn TRVs off completely.
                 # Setting frost temp keeps them in HEAT mode which misleads users.
@@ -3769,9 +4228,11 @@ class IHCCoordinator(
                 # should stay heatable year-round) skip the Heizperiode part of this gate -
                 # Sommerautomatik still applies, there's no point heating when it's genuinely hot.
                 self._turn_off_valve_entities(room)
+                self._apply_floor_heating(room, rdata, "off")
             else:
                 # Always send the desired target – TRV decides whether to heat
                 trv_target = self._apply_aggressive_mode(room, rdata["target_temp"], rdata.get("current_temp"))
+                floor_target, floor_mode = rdata["target_temp"], "heat"
                 if ctx.get("peak_shaving_active") and room_id in ctx.get("peak_shaving_held_room_ids", set()):
                     # Real load staggering: hold the valve mostly closed during the
                     # staggered-start window instead of sending the full setpoint, so
@@ -3782,6 +4243,7 @@ class IHCCoordinator(
                     current_temp = rdata.get("current_temp")
                     if current_temp is not None:
                         trv_target = min(trv_target, current_temp + PEAK_SHAVING_HOLD_MARGIN_C)
+                        floor_target = min(floor_target, current_temp + PEAK_SHAVING_HOLD_MARGIN_C)
                 if coast_target is not None and not is_flow_room:
                     # Restwärme nutzen: close the valve now, the radiator's residual heat
                     # brings the room to its target (Kapitel 15, Phase D 40a)
@@ -3790,6 +4252,8 @@ class IHCCoordinator(
                     # keep this valve a little open so water keeps flowing
                     trv_target = max(trv_target, round((rdata["current_temp"] + 1.0) * 2) / 2)
                     rdata["min_flow_active"] = True
+                    floor_mode = "open"
+                self._apply_floor_heating(room, rdata, floor_mode, floor_target, outdoor)
                 # v2.8 – staggered closing: several valves closing in the same minute make the
                 # boiler/heat pump short-cycle; at most MAX_CLOSES_PER_CYCLE close per cycle
                 _last = self._stagger_last_target.get(room_id)
@@ -3814,6 +4278,24 @@ class IHCCoordinator(
             rdata_h["hydraulic_valve_avg"] = round(st["avg"]) if st else None
             rdata_h["hydraulic_hours"] = round(st["n"] / 60, 1) if st else 0
         self._flow_recommendation = flow_recommendation(hyd_input)
+        # v3.0.0 – rooms with clamp-on sensors: the measured spread decides (replaces the
+        # estimate from the valve position for that room)
+        sensor_rooms = {r.get(CONF_ROOM_ID, "") for r in self.get_rooms()
+                        if r.get(CONF_RADIATOR_FLOW_SENSOR) and r.get(CONF_RADIATOR_RETURN_SENSOR)}
+        for rid in list(self._spread_stats):
+            if rid not in sensor_rooms:
+                self._spread_stats.pop(rid, None)    # sensors removed: forget their numbers
+        hp = self._heating_params()
+        self._spread_info = radiator_sensors_mod.hints(
+            {rid: st for rid, st in self._spread_stats.items() if rid in room_data}, hp["spread"], hp["system"])
+        for rid, rdata_h in room_data.items():
+            info = self._spread_info.get(rid)
+            rdata_h["spread_info"] = info
+            rdata_h["hydraulic_basis"] = "measured" if info else (
+                "valve" if rdata_h.get("hydraulic_valve_avg") is not None else None)
+            if info:
+                rdata_h["hydraulic_hint"] = info["hint"]
+        self._update_heat_check(room_data)
 
         # v2.7 – Spar-Bilanz (only while heating would be needed at all)
         self._update_savings(room_data, ctx.get("outdoor_temp"),
@@ -3909,6 +4391,24 @@ class IHCCoordinator(
             "outdoor_humidity_out": outdoor_humidity_out,
         })
 
+    def _price_plan_summary(self, room_data: Dict[str, dict]) -> Optional[dict]:
+        """v3.0.0 – the next expensive stretch and which rooms pre-heat for it (None = off or no
+        hourly prices / nothing expensive ahead)."""
+        blk = self._price_block
+        if not blk or self._price_block_at is None:
+            return None
+        at = self._price_block_at
+        return {
+            "start": (at + timedelta(hours=blk["start_h"])).isoformat(timespec="minutes"),
+            "end": (at + timedelta(hours=blk["end_h"])).isoformat(timespec="minutes"),
+            "hours": blk["hours"], "price": blk["price"], "now": blk["start_h"] <= 0,
+            "source": self._price_source,
+            "preheating": sorted(rid for rid, rd in room_data.items()
+                                 if (rd.get("price_preheat") or {}).get("phase") == "preheat"),
+            "waiting": sorted(rid for rid, rd in room_data.items()
+                              if (rd.get("price_preheat") or {}).get("phase") == "waiting"),
+        }
+
     def _build_update_result(self, room_data: Dict[str, dict], ctx: Dict[str, Any]) -> dict:
         """Phase 8: assemble the final coordinator.data dict that every entity
         reads from, including guest-mode countdown and the hourly energy-price
@@ -3947,14 +4447,20 @@ class IHCCoordinator(
             "heating_efficiency": self._heating_params()["efficiency"],
             "flow_temp_now": self._flow_temp_now,
             "flow_recommendation": self._flow_recommendation,
+            "heat_check": self._heat_check_summary,
             "savings": self._savings_summary(),
             "manual_log": list(reversed(self._manual_log[-10:])),
             "load_shed_active": self._load_shed_active,
+            "grid_dimming_active": self._grid_dimmed,
+            "price_plan": self._price_plan_summary(room_data),
+            "tariff_level": self._tariff_level_now(),
+            "flow_control": self._flow_ctrl_info,
             "outdoor_running_mean": self.get_outdoor_running_mean(),
             "energy_calibration_factor": self._energy_calibration_factor,
             "meter_today_kwh": self._meter_today_kwh(),
             "weather_entity_effective": self._get_weather_entity_id(),
             "curve_target": ctx["curve_target"],
+            "curve_correction": ctx["curve_correction"],
             "total_demand": ctx["total_demand"],
             "rooms_demanding": ctx["rooms_demanding"],
             "heating_active": ctx["any_room_heating"],
@@ -4000,6 +4506,7 @@ class IHCCoordinator(
             "outdoor_humidity": ctx["outdoor_humidity_out"],
             # v1.8 – Holiday calendar
             "holiday_active": ctx["holiday_active"],
+            "someone_home": self._check_presence(),   # v3.0.0 – plan-variant conditions in the panel
             "holiday_schedule_mode": ctx["holiday_schedule_mode"],
             # v1.8 – Peak Shaving
             "peak_shaving_active": ctx["peak_shaving_active"],
@@ -4153,6 +4660,69 @@ class IHCCoordinator(
         self._rebuild_from_config()
         await self.async_request_refresh()
 
+    def build_backup(self) -> dict:
+        """v3.0.0 – the complete configuration (settings, rooms, groups) as a backup
+        that async_import_backup restores unchanged."""
+        import json
+        return {
+            "ihc_backup": BACKUP_FORMAT,
+            "exported_at": dt_util.now().isoformat(),
+            # the update assistant notice belongs to this installation, not to its backup
+            "config": json.loads(json.dumps(
+                {k: v for k, v in self.get_config().items() if k != CONF_UPGRADE_NOTICE}, default=str)),
+        }
+
+    async def async_import_backup(self, backup: dict) -> int:
+        """v3.0.0 – replace the whole configuration with a backup in ONE options update.
+
+        Validates everything first and raises ValueError without changing anything if
+        the backup is unusable. Room ids from the backup are kept, so restored rooms get
+        their old entity ids back (automations keep working). Returns the room count.
+        """
+        cfg = backup.get("config") if isinstance(backup, dict) else None
+        if not isinstance(cfg, dict):
+            raise ValueError("no configuration in backup")
+        rooms = cfg.get(CONF_ROOMS, [])
+        if not isinstance(rooms, list) or not all(isinstance(r, dict) and r.get(CONF_ROOM_NAME) for r in rooms):
+            raise ValueError("rooms are not valid")
+        rooms = [dict(r) for r in rooms]
+        seen: set = set()
+        for room in rooms:
+            rid = str(room.get(CONF_ROOM_ID) or "")
+            if not rid or rid in seen:
+                rid = str(uuid.uuid4())[:8]
+            room[CONF_ROOM_ID] = rid
+            seen.add(rid)
+        new_options = dict(cfg)
+        new_options[CONF_ROOMS] = rooms
+        # v3.0.0 – keep this installation's update assistant notice, never take one from a file
+        new_options.pop(CONF_UPGRADE_NOTICE, None)
+        notice = self._config_entry.options.get(CONF_UPGRADE_NOTICE)
+        if isinstance(notice, dict):
+            new_options[CONF_UPGRADE_NOTICE] = notice
+        for old in self.get_rooms():
+            if old.get(CONF_ROOM_ID) not in seen:
+                self._remove_room_entities(old.get(CONF_ROOM_ID))
+        # No _suppress_reload: entities change, the entry reloads with the backup.
+        self.hass.config_entries.async_update_entry(self._config_entry, options=new_options)
+        return len(rooms)
+
+    def _remove_room_entities(self, room_id) -> None:
+        """Remove every registry entity of a room (unique ids {entry_id}_room_{room_id}*)."""
+        try:
+            registry = er.async_get(self.hass)
+            entry_id = self._config_entry.entry_id
+            room_uid_prefix = f"{entry_id}_room_{room_id}"
+            entities_to_remove = [
+                entity for entity in er.async_entries_for_config_entry(registry, entry_id)
+                if entity.unique_id and entity.unique_id.startswith(room_uid_prefix)
+            ]
+            for entity_entry in entities_to_remove:
+                registry.async_remove(entity_entry.entity_id)
+                _LOGGER.debug("IHC: Removed entity %s for deleted room %s", entity_entry.entity_id, room_id)
+        except Exception as exc:
+            _LOGGER.warning("IHC: Could not clean up entities for room %s: %s", room_id, exc)
+
     async def async_remove_room(self, room_id: str) -> None:
         """Remove a room by ID and clean up all associated entities from the registry."""
         new_options = dict(self._config_entry.options)
@@ -4164,24 +4734,9 @@ class IHCCoordinator(
         self._room_modes.pop(room_id, None)
         self._room_manual_temps.pop(room_id, None)
         self._room_child_locks.pop(room_id, None)
-        self._schedule_managers.pop(room_id, None)
 
         # Remove all HA entities associated with this room from the entity registry
-        try:
-            registry = er.async_get(self.hass)
-            entry_id = self._config_entry.entry_id
-            # Find all entities for this config entry that belong to this room
-            # Unique IDs follow the pattern: {entry_id}_room_{room_id}*
-            room_uid_prefix = f"{entry_id}_room_{room_id}"
-            entities_to_remove = [
-                entity for entity in er.async_entries_for_config_entry(registry, entry_id)
-                if entity.unique_id and entity.unique_id.startswith(room_uid_prefix)
-            ]
-            for entity_entry in entities_to_remove:
-                registry.async_remove(entity_entry.entity_id)
-                _LOGGER.debug("IHC: Removed entity %s for deleted room %s", entity_entry.entity_id, room_id)
-        except Exception as exc:
-            _LOGGER.warning("IHC: Could not clean up entities for room %s: %s", room_id, exc)
+        self._remove_room_entities(room_id)
 
         self._rebuild_from_config()
         await self.async_request_refresh()
@@ -4203,6 +4758,17 @@ class IHCCoordinator(
         finally:
             self._suppress_reload = False
         self._rebuild_from_config()
+        await self.async_request_refresh()
+
+    async def async_dismiss_upgrade_notice(self) -> None:
+        """v3.0.0 – the update assistant was read. The notice (with the old curve) stays,
+        so the assistant can still be opened from the settings - it just doesn't pop up."""
+        notice = self._config_entry.options.get(CONF_UPGRADE_NOTICE)
+        if not isinstance(notice, dict) or notice.get("dismissed"):
+            return
+        new_options = dict(self._config_entry.options)
+        new_options[CONF_UPGRADE_NOTICE] = {**notice, "dismissed": True}
+        self._update_options_without_reload(new_options)
         await self.async_request_refresh()
 
     async def async_update_global_settings(self, updates: dict) -> None:

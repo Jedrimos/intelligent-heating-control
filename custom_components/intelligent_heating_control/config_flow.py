@@ -18,6 +18,19 @@ from .const import (
     CONF_SETBACK_LIMIT_ENABLED,
     DEFAULT_SETBACK_LIMIT_ENABLED,
     CONF_DIRECT_VALVE_CONTROL,
+    CONF_HEATING_TYPE,
+    DEFAULT_HEATING_TYPE,
+    HEATING_TYPES,
+    CONF_FLOOR_ACTUATORS,
+    CONF_FLOOR_ACTUATOR_INVERTED,
+    DEFAULT_FLOOR_ACTUATOR_INVERTED,
+    CONF_FLOOR_TEMP_SENSOR,
+    CONF_RADIATOR_FLOW_SENSOR,
+    CONF_RADIATOR_RETURN_SENSOR,
+    CONF_FLOOR_MAX_TEMP,
+    DEFAULT_FLOOR_MAX_TEMP,
+    CONF_FLOOR_CYCLE_MINUTES,
+    DEFAULT_FLOOR_CYCLE_MINUTES,
     DEFAULT_DIRECT_VALVE_CONTROL,
     CONF_SOLAR_GAIN_FORECAST_ENABLED,
     DEFAULT_SOLAR_GAIN_FORECAST_ENABLED,
@@ -30,6 +43,27 @@ from .const import (
     DEFAULT_LOAD_SHED_LIMIT_W,
     CONF_LOAD_SHED_OFFSET,
     DEFAULT_LOAD_SHED_OFFSET,
+    CONF_PRICE_PREHEAT_ENABLED,
+    DEFAULT_PRICE_PREHEAT_ENABLED,
+    CONF_PRICE_PREHEAT_MAX_K,
+    DEFAULT_PRICE_PREHEAT_MAX_K,
+    CONF_TARIFF_HIGH_WINDOWS,
+    CONF_TARIFF_LOW_WINDOWS,
+    CONF_GRID_DIMMING_ENTITY,
+    CONF_GRID_DIMMING_OFFSET,
+    DEFAULT_GRID_DIMMING_OFFSET,
+    CONF_FLOW_CONTROL_ENABLED,
+    DEFAULT_FLOW_CONTROL_ENABLED,
+    CONF_FLOW_CONTROL_ENTITY,
+    CONF_FLOW_CONTROL_MODE,
+    DEFAULT_FLOW_CONTROL_MODE,
+    CONF_FLOW_CONTROL_MIN,
+    DEFAULT_FLOW_CONTROL_MIN,
+    CONF_FLOW_CONTROL_MAX,
+    DEFAULT_FLOW_CONTROL_MAX,
+    CONF_FLOW_CONTROL_TARGET,
+    DEFAULT_FLOW_CONTROL_TARGET,
+    CONF_FLOW_CONTROL_GATEWAY,
     CONF_WEEKLY_REPORT_ENABLED,
     DEFAULT_WEEKLY_REPORT_ENABLED,
     CONF_WINDOW_TILT_MODE,
@@ -305,7 +339,6 @@ from .const import (
     DEFAULT_HEATING_SYSTEM,
     CONF_HEATING_EFFICIENCY,
     CONF_DESIGN_FLOW_TEMP,
-    CONF_ENERGY_METER_ENTITY,
     DEFAULT_ROOM_IGNORE_HEATING_PERIOD,
     CONF_COMFORT_TEMP_ENTITY,
     CONF_ECO_TEMP_ENTITY,
@@ -329,7 +362,6 @@ from .const import (
     DEFAULT_VACATION_TEMP,
     DEFAULT_MIN_TEMP,
     DEFAULT_MAX_TEMP,
-    DEFAULT_HEATING_CURVE,
     DEFAULT_HEATING_CURVE_FLAT,
     DEFAULT_WINDOW_REACTION_TIME,
     DEFAULT_WINDOW_CLOSE_DELAY,
@@ -383,8 +415,10 @@ _LOGGER = logging.getLogger(__name__)
 
 
 _ENTITY_KEYS_GLOBAL = (CONF_SUMMER_MODE_ENTITY, CONF_HEATING_PERIOD_ENTITY, CONF_BATTERY_SOC_ENTITY,
-                       CONF_BOILER_SWITCH_ENTITY, CONF_LOAD_SHED_POWER_ENTITY)
-_ENTITY_KEYS_ROOM = (CONF_LUX_SENSOR, CONF_PRESENCE_SENSOR)
+                       CONF_BOILER_SWITCH_ENTITY, CONF_LOAD_SHED_POWER_ENTITY, CONF_GRID_DIMMING_ENTITY,
+                       CONF_FLOW_CONTROL_ENTITY)
+_ENTITY_KEYS_ROOM = (CONF_LUX_SENSOR, CONF_PRESENCE_SENSOR, CONF_FLOOR_TEMP_SENSOR,
+                     CONF_RADIATOR_FLOW_SENSOR, CONF_RADIATOR_RETURN_SENSOR)
 
 
 def _opt_entity(key: str, current):
@@ -400,6 +434,10 @@ class IHCConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle the initial setup flow for Intelligent Heating Control."""
 
     VERSION = 1
+    # 1.2 (v3.0.0): unchanged old default curve -> flat curve; 1.3: update assistant notice.
+    # See async_migrate_entry. A new installation starts at the current minor version and
+    # therefore never gets the notice.
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         self._data: dict = {}
@@ -665,6 +703,30 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_LOAD_SHED_OFFSET,
                 default=float(cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET))
             ): selector.selector({"number": {"min": 0.5, "max": 5, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}}),
+            # --- v3.0.0: §14a-Dimmung + vorausschauendes Heizen nach Strompreis ---
+            _opt_entity(CONF_GRID_DIMMING_ENTITY, cfg.get(CONF_GRID_DIMMING_ENTITY, "")): selector.selector(
+                {"entity": {"domain": ["binary_sensor", "input_boolean", "switch"]}}),
+            vol.Optional(
+                CONF_GRID_DIMMING_OFFSET,
+                default=float(cfg.get(CONF_GRID_DIMMING_OFFSET, DEFAULT_GRID_DIMMING_OFFSET))
+            ): selector.selector({"number": {"min": 0.5, "max": 5, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}}),
+            vol.Optional(
+                CONF_PRICE_PREHEAT_ENABLED,
+                default=bool(cfg.get(CONF_PRICE_PREHEAT_ENABLED, DEFAULT_PRICE_PREHEAT_ENABLED))
+            ): selector.selector({"boolean": {}}),
+            vol.Optional(
+                CONF_PRICE_PREHEAT_MAX_K,
+                default=float(cfg.get(CONF_PRICE_PREHEAT_MAX_K, DEFAULT_PRICE_PREHEAT_MAX_K))
+            ): selector.selector({"number": {"min": 0.5, "max": 3, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}}),
+            # --- v3.0.0: feste Tarifzeiten (HT/NT, §14a Modul 3) ---
+            vol.Optional(
+                CONF_TARIFF_HIGH_WINDOWS,
+                default=str(cfg.get(CONF_TARIFF_HIGH_WINDOWS, "") or "")
+            ): selector.selector({"text": {}}),
+            vol.Optional(
+                CONF_TARIFF_LOW_WINDOWS,
+                default=str(cfg.get(CONF_TARIFF_LOW_WINDOWS, "") or "")
+            ): selector.selector({"text": {}}),
             # --- v2.7: Restwärme nutzen ---
             vol.Optional(
                 CONF_AFTERHEAT_ENABLED,
@@ -1040,6 +1102,33 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_BOILER_MIN_OFF_SECONDS,
                 default=int(cfg.get(CONF_BOILER_MIN_OFF_SECONDS, DEFAULT_BOILER_MIN_OFF_SECONDS))
             ): selector.selector({"number": {"min": 0, "max": 1800, "step": 30, "unit_of_measurement": "s"}}),
+            # --- v3.0.0 (Beta): Vorlauftemperatur nach Bedarf ---
+            vol.Optional(
+                CONF_FLOW_CONTROL_ENABLED,
+                default=bool(cfg.get(CONF_FLOW_CONTROL_ENABLED, DEFAULT_FLOW_CONTROL_ENABLED))
+            ): selector.selector({"boolean": {}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_TARGET,
+                default=cfg.get(CONF_FLOW_CONTROL_TARGET, DEFAULT_FLOW_CONTROL_TARGET)
+            ): selector.selector({"select": {"options": ["entity", "opentherm_gw"], "mode": "dropdown"}}),
+            _opt_entity(CONF_FLOW_CONTROL_ENTITY, cfg.get(CONF_FLOW_CONTROL_ENTITY, "")): selector.selector(
+                {"entity": {"domain": ["number", "input_number", "script"]}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_GATEWAY,
+                default=str(cfg.get(CONF_FLOW_CONTROL_GATEWAY, "") or "")
+            ): selector.selector({"text": {}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_MODE,
+                default=cfg.get(CONF_FLOW_CONTROL_MODE, DEFAULT_FLOW_CONTROL_MODE)
+            ): selector.selector({"select": {"options": ["setpoint", "offset"], "mode": "dropdown"}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_MIN,
+                default=float(cfg.get(CONF_FLOW_CONTROL_MIN, DEFAULT_FLOW_CONTROL_MIN))
+            ): selector.selector({"number": {"min": 15, "max": 60, "step": 1, "unit_of_measurement": "°C"}}),
+            vol.Optional(
+                CONF_FLOW_CONTROL_MAX,
+                default=float(cfg.get(CONF_FLOW_CONTROL_MAX, DEFAULT_FLOW_CONTROL_MAX))
+            ): selector.selector({"number": {"min": 0, "max": 90, "step": 1, "unit_of_measurement": "°C"}}),
             vol.Optional(
                 CONF_MOLD_BOOST_EXCEEDS_PRESET_MAX,
                 default=bool(cfg.get(CONF_MOLD_BOOST_EXCEEDS_PRESET_MAX, DEFAULT_MOLD_BOOST_EXCEEDS_PRESET_MAX))
@@ -1084,7 +1173,7 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
         """Edit the heating curve as a text field (JSON-like)."""
         cfg = dict(self._config_entry.data)
         cfg.update(self._options)
-        current_curve = cfg.get(CONF_HEATING_CURVE, {}).get(CONF_CURVE_POINTS, DEFAULT_HEATING_CURVE)
+        current_curve = cfg.get(CONF_HEATING_CURVE, {}).get(CONF_CURVE_POINTS, DEFAULT_HEATING_CURVE_FLAT)
         errors: dict = {}
 
         if user_input is not None:
@@ -1199,6 +1288,14 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_DEWPOINT_GUARD_VENTILATE_FIRST: bool(user_input.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)),
                 CONF_SHOWER_DETECTION_ENABLED: bool(user_input.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED)),
                 CONF_DIRECT_VALVE_CONTROL: bool(user_input.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL)),
+                CONF_HEATING_TYPE: user_input.get(CONF_HEATING_TYPE, DEFAULT_HEATING_TYPE),
+                CONF_FLOOR_ACTUATORS: list(user_input.get(CONF_FLOOR_ACTUATORS, [])),
+                CONF_FLOOR_ACTUATOR_INVERTED: bool(user_input.get(CONF_FLOOR_ACTUATOR_INVERTED, DEFAULT_FLOOR_ACTUATOR_INVERTED)),
+                CONF_FLOOR_TEMP_SENSOR: user_input.get(CONF_FLOOR_TEMP_SENSOR, ""),
+                CONF_FLOOR_MAX_TEMP: float(user_input.get(CONF_FLOOR_MAX_TEMP, DEFAULT_FLOOR_MAX_TEMP)),
+                CONF_FLOOR_CYCLE_MINUTES: int(user_input.get(CONF_FLOOR_CYCLE_MINUTES, DEFAULT_FLOOR_CYCLE_MINUTES)),
+                CONF_RADIATOR_FLOW_SENSOR: user_input.get(CONF_RADIATOR_FLOW_SENSOR, ""),
+                CONF_RADIATOR_RETURN_SENSOR: user_input.get(CONF_RADIATOR_RETURN_SENSOR, ""),
                 CONF_PRESENCE_SENSOR: user_input.get(CONF_PRESENCE_SENSOR, ""),
                 CONF_PRESENCE_SENSOR_ON_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_ON_DELAY, DEFAULT_PRESENCE_SENSOR_ON_DELAY)),
                 CONF_PRESENCE_SENSOR_OFF_DELAY: int(user_input.get(CONF_PRESENCE_SENSOR_OFF_DELAY, DEFAULT_PRESENCE_SENSOR_OFF_DELAY)),
@@ -1314,6 +1411,20 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, default=bool(DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST)): selector.selector({"boolean": {}}),
             vol.Optional(CONF_SHOWER_DETECTION_ENABLED, default=bool(DEFAULT_SHOWER_DETECTION_ENABLED)): selector.selector({"boolean": {}}),
             vol.Optional(CONF_DIRECT_VALVE_CONTROL, default=bool(DEFAULT_DIRECT_VALVE_CONTROL)): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_HEATING_TYPE, default=DEFAULT_HEATING_TYPE): selector.selector({
+                "select": {"options": list(HEATING_TYPES), "translation_key": "heating_type"}
+            }),
+            vol.Optional(CONF_FLOOR_ACTUATORS, default=[]): selector.selector({
+                "entity": {"domain": ["switch", "valve", "input_boolean"], "multiple": True}
+            }),
+            vol.Optional(CONF_FLOOR_ACTUATOR_INVERTED, default=bool(DEFAULT_FLOOR_ACTUATOR_INVERTED)): selector.selector({"boolean": {}}),
+            _opt_entity(CONF_FLOOR_TEMP_SENSOR, ""): selector.selector({"entity": {"domain": "sensor"}}),
+            vol.Optional(CONF_FLOOR_MAX_TEMP, default=float(DEFAULT_FLOOR_MAX_TEMP)): selector.selector({
+                "number": {"min": 0, "max": 60, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}
+            }),
+            vol.Optional(CONF_FLOOR_CYCLE_MINUTES, default=DEFAULT_FLOOR_CYCLE_MINUTES): selector.selector({
+                "number": {"min": 10, "max": 60, "step": 5, "unit_of_measurement": "min", "mode": "box"}
+            }),
             vol.Optional(CONF_WINDOW_CASCADE_DELAY_MINUTES, default=DEFAULT_WINDOW_CASCADE_DELAY_MINUTES): selector.selector({
                 "number": {"min": 5, "max": 120, "step": 5, "unit_of_measurement": "min", "mode": "box"}
             }),
@@ -1360,6 +1471,8 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_RADIATOR_KW, default=DEFAULT_RADIATOR_KW): selector.selector({
                 "number": {"min": 0.1, "max": 10, "step": 0.1, "unit_of_measurement": "kW", "mode": "box"}
             }),
+            _opt_entity(CONF_RADIATOR_FLOW_SENSOR, ""): selector.selector({"entity": {"domain": "sensor"}}),
+            _opt_entity(CONF_RADIATOR_RETURN_SENSOR, ""): selector.selector({"entity": {"domain": "sensor"}}),
             vol.Optional(CONF_HKV_SENSOR, default=""): selector.selector({"text": {}}),
             vol.Optional(CONF_HKV_FACTOR, default=DEFAULT_HKV_FACTOR): selector.selector({
                 "number": {"min": 0.01, "max": 1.0, "step": 0.001, "unit_of_measurement": "kWh/Einheit", "mode": "box"}
@@ -1544,6 +1657,20 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, default=bool(room.get(CONF_DEWPOINT_GUARD_VENTILATE_FIRST, DEFAULT_DEWPOINT_GUARD_VENTILATE_FIRST))): selector.selector({"boolean": {}}),
             vol.Optional(CONF_SHOWER_DETECTION_ENABLED, default=bool(room.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED))): selector.selector({"boolean": {}}),
             vol.Optional(CONF_DIRECT_VALVE_CONTROL, default=bool(room.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL))): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_HEATING_TYPE, default=room.get(CONF_HEATING_TYPE) if room.get(CONF_HEATING_TYPE) in HEATING_TYPES else DEFAULT_HEATING_TYPE): selector.selector({
+                "select": {"options": list(HEATING_TYPES), "translation_key": "heating_type"}
+            }),
+            vol.Optional(CONF_FLOOR_ACTUATORS, default=list(room.get(CONF_FLOOR_ACTUATORS) or [])): selector.selector({
+                "entity": {"domain": ["switch", "valve", "input_boolean"], "multiple": True}
+            }),
+            vol.Optional(CONF_FLOOR_ACTUATOR_INVERTED, default=bool(room.get(CONF_FLOOR_ACTUATOR_INVERTED, DEFAULT_FLOOR_ACTUATOR_INVERTED))): selector.selector({"boolean": {}}),
+            _opt_entity(CONF_FLOOR_TEMP_SENSOR, room.get(CONF_FLOOR_TEMP_SENSOR, "")): selector.selector({"entity": {"domain": "sensor"}}),
+            vol.Optional(CONF_FLOOR_MAX_TEMP, default=float(room.get(CONF_FLOOR_MAX_TEMP, DEFAULT_FLOOR_MAX_TEMP))): selector.selector({
+                "number": {"min": 0, "max": 60, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}
+            }),
+            vol.Optional(CONF_FLOOR_CYCLE_MINUTES, default=int(room.get(CONF_FLOOR_CYCLE_MINUTES, DEFAULT_FLOOR_CYCLE_MINUTES))): selector.selector({
+                "number": {"min": 10, "max": 60, "step": 5, "unit_of_measurement": "min", "mode": "box"}
+            }),
             vol.Optional(CONF_WINDOW_CASCADE_DELAY_MINUTES, default=int(room.get(CONF_WINDOW_CASCADE_DELAY_MINUTES, DEFAULT_WINDOW_CASCADE_DELAY_MINUTES))): selector.selector({
                 "number": {"min": 5, "max": 120, "step": 5, "unit_of_measurement": "min", "mode": "box"}
             }),
@@ -1590,6 +1717,8 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
             vol.Optional(CONF_RADIATOR_KW, default=float(room.get(CONF_RADIATOR_KW, DEFAULT_RADIATOR_KW))): selector.selector({
                 "number": {"min": 0.1, "max": 10, "step": 0.1, "unit_of_measurement": "kW", "mode": "box"}
             }),
+            _opt_entity(CONF_RADIATOR_FLOW_SENSOR, room.get(CONF_RADIATOR_FLOW_SENSOR, "")): selector.selector({"entity": {"domain": "sensor"}}),
+            _opt_entity(CONF_RADIATOR_RETURN_SENSOR, room.get(CONF_RADIATOR_RETURN_SENSOR, "")): selector.selector({"entity": {"domain": "sensor"}}),
             vol.Optional(CONF_HKV_SENSOR, default=room.get(CONF_HKV_SENSOR, "")): selector.selector({"text": {}}),
             vol.Optional(CONF_HKV_FACTOR, default=float(room.get(CONF_HKV_FACTOR, DEFAULT_HKV_FACTOR))): selector.selector({
                 "number": {"min": 0.01, "max": 1.0, "step": 0.001, "unit_of_measurement": "kWh/Einheit", "mode": "box"}

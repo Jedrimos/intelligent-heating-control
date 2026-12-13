@@ -176,3 +176,41 @@ async def test_child_lock_leaves_covers_alone(hass, setup_ihc, freezer):
     freezer.tick(7200)  # past manual-override re-arm
     await cycle(hass, coord, 2)
     assert pos(hass) == 100
+
+
+async def test_manual_move_after_cover_reached_position_is_respected(hass, setup_ihc, freezer):
+    """v3.0.0 – the usual case: the shutter reached IHC's position and is moved by hand
+    later. Override detection only noticed a command that never arrived, so IHC drove the
+    shutter straight back on the next cycle."""
+    cover(hass, position=100)
+    at(freezer, 23)
+    sun(hass, 0, -40)
+    weather(hass, "sunny")
+    coord, hw = await _setup(hass, setup_ihc)
+    await cycle(hass, coord, 2)          # closed for the night, then confirmed
+    assert pos(hass) == 0
+    freezer.tick(600)
+    await cycle(hass, coord)
+    cover(hass, position=60)             # opened by hand
+    await cycle(hass, coord)
+    freezer.tick(60)
+    await cycle(hass, coord)
+    assert pos(hass) == 60 and coord.data["rooms"]["wz"]["solar_cover_overridden"] is True
+    freezer.tick(7300)                   # re-arm: IHC takes over again
+    await cycle(hass, coord)
+    assert pos(hass) == 0
+
+
+async def test_manual_move_of_cover_ihc_never_had_to_move(hass, setup_ihc, freezer):
+    """Already closed when the night started (no command needed) - opening it by hand
+    must still count as a manual change."""
+    cover(hass, position=0)
+    at(freezer, 23)
+    sun(hass, 0, -40)
+    weather(hass, "sunny")
+    coord, hw = await _setup(hass, setup_ihc)
+    await cycle(hass, coord, 2)
+    assert not hw.of("cover", "set_cover_position")
+    cover(hass, position=70)
+    await cycle(hass, coord, 2)
+    assert pos(hass) == 70 and not hw.of("cover", "set_cover_position")

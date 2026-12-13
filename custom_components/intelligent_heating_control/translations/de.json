@@ -162,7 +162,15 @@
           "window_glazing": "Fensterart",
           "dewpoint_guard_skip_sleep": "Nicht nachheizen während der Schlafenszeit",
           "dewpoint_guard_ventilate_first": "Erst ans Lüften erinnern, dann heizen",
-          "shower_detection_enabled": "Duscherkennung (danach trocken heizen)"
+          "shower_detection_enabled": "Duscherkennung (danach trocken heizen)",
+          "heating_type": "Heizkörper oder Fußbodenheizung",
+          "floor_actuators": "Stellantriebe der Fußbodenheizung (Schalter/Ventil)",
+          "floor_actuator_inverted": "Stellantriebe stromlos offen (Einschalten schließt)",
+          "floor_temp_sensor": "Boden- oder FBH-Vorlauffühler",
+          "floor_max_temp": "Estrich-Schutz: Grenze dieses Fühlers (°C, 0 = aus)",
+          "floor_cycle_minutes": "Takt der Stellantriebe (min)",
+          "radiator_flow_sensor": "Vorlauf-Anlegefühler am Heizkörper (optional)",
+          "radiator_return_sensor": "Rücklauf-Anlegefühler am Heizkörper (optional)"
         },
         "data_description": {
           "name": "Ein eindeutiger Name für diesen Raum, z.B. 'Wohnzimmer' oder 'Schlafzimmer'.",
@@ -207,7 +215,15 @@
           "window_glazing": "Fensterart",
           "dewpoint_guard_skip_sleep": "Nicht nachheizen während der Schlafenszeit",
           "dewpoint_guard_ventilate_first": "Erst ans Lüften erinnern, dann heizen",
-          "shower_detection_enabled": "Duscherkennung (danach trocken heizen)"
+          "shower_detection_enabled": "Duscherkennung (danach trocken heizen)",
+          "heating_type": "Heizkörper oder Fußbodenheizung",
+          "floor_actuators": "Stellantriebe der Fußbodenheizung (Schalter/Ventil)",
+          "floor_actuator_inverted": "Stellantriebe stromlos offen (Einschalten schließt)",
+          "floor_temp_sensor": "Boden- oder FBH-Vorlauffühler",
+          "floor_max_temp": "Estrich-Schutz: Grenze dieses Fühlers (°C, 0 = aus)",
+          "floor_cycle_minutes": "Takt der Stellantriebe (min)",
+          "radiator_flow_sensor": "Vorlauf-Anlegefühler am Heizkörper (optional)",
+          "radiator_return_sensor": "Rücklauf-Anlegefühler am Heizkörper (optional)"
         },
         "data_description": {
           "name": "Ein eindeutiger Name für diesen Raum, z.B. 'Wohnzimmer' oder 'Schlafzimmer'.",
@@ -281,6 +297,12 @@
         "double": "2-fach-Wärmeschutzglas (ab ca. 1995)",
         "old_double": "Alte 2-fach-Verglasung",
         "single": "Einfachglas"
+      }
+    },
+    "heating_type": {
+      "options": {
+        "radiator": "Heizkörper",
+        "floor": "Fußbodenheizung (Beta)"
       }
     }
   }

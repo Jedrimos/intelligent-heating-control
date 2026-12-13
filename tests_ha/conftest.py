@@ -48,6 +48,7 @@ class Hw:
             ("climate", "set_temperature"), ("climate", "set_hvac_mode"),
             ("climate", "set_preset_mode"), ("cover", "set_cover_position"),
             ("switch", "turn_on"), ("switch", "turn_off"),
+            ("valve", "open_valve"), ("valve", "close_valve"),
             ("persistent_notification", "create"), ("persistent_notification", "dismiss"),
             ("notify", "notify"), ("number", "set_value"), ("select", "select_option"),
         ]:
@@ -84,6 +85,12 @@ class Hw:
                 st = self.hass.states.get(eid)
                 if st is not None:
                     self.hass.states.async_set(eid, str(call.data.get("value", call.data.get("option"))), st.attributes)
+            if isinstance(eid, str) and domain in ("switch", "valve"):
+                st = self.hass.states.get(eid)
+                if st is not None:
+                    new = {"turn_on": "on", "turn_off": "off",
+                           "open_valve": "open", "close_valve": "closed"}[service]
+                    self.hass.states.async_set(eid, new, st.attributes, context=call.context)
             if isinstance(eid, str) and domain == "cover":
                 st = self.hass.states.get(eid)
                 if st is not None:
@@ -125,6 +132,16 @@ def room(room_id="wz", name="Wohnzimmer", **cfg):
     return base
 
 
+# A steep curve (+2.5 K at -10 °C) for scenarios that need a clearly visible weather
+# correction. Not identical to the pre-3.0.0 default on purpose: that one is replaced
+# by the flat default when it is found unchanged in an installation.
+STEEP_CURVE = {"points": [
+    {"outdoor_temp": -20, "target_temp": 24.0}, {"outdoor_temp": -10, "target_temp": 23.0},
+    {"outdoor_temp": 0, "target_temp": 22.0}, {"outdoor_temp": 10, "target_temp": 20.5},
+    {"outdoor_temp": 15, "target_temp": 19.5}, {"outdoor_temp": 20, "target_temp": 18.0},
+]}
+
+
 @pytest.fixture
 async def setup_ihc(hass: HomeAssistant):
     """Factory: await setup_ihc(rooms=[...], **global_options) -> (coordinator, hw)."""
@@ -134,9 +151,11 @@ async def setup_ihc(hass: HomeAssistant):
         hw = created.get("hw") or Hw(hass)
         created["hw"] = hw
         await hass.config.async_set_time_zone("Europe/Berlin")
+        minor_version = options.pop("_minor_version", 1)      # 1 = installed before 3.0.0
         opts = {"show_panel": False, "startup_grace_seconds": 0, "rooms": rooms}
         opts.update(options)
-        entry = MockConfigEntry(domain=DOMAIN, data={"outdoor_temp_sensor": options.get("outdoor_temp_sensor", "")}, options=opts)
+        entry = MockConfigEntry(domain=DOMAIN, data={"outdoor_temp_sensor": options.get("outdoor_temp_sensor", "")},
+                                options=opts, version=1, minor_version=minor_version)
         entry.add_to_hass(hass)
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

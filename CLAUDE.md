@@ -11,9 +11,9 @@
 die eine intelligente, raumbasierte Heizungssteuerung realisiert.
 
 - **Domain:** `intelligent_heating_control`
-- **Version:** `2.8.6`
+- **Version:** `3.0.0`
 - **Repository:** https://github.com/Jedrimos/intelligent-heating-control
-- **Aktiver Entwicklungs-Branch:** `claude/fix-ihc-climate-heating-l9eLh`
+- **Entwicklungs-Branch:** wird pro Session vorgegeben (`claude/<thema>-<id>`), siehe Kapitel 7
 - **Dateipfad:** `/home/user/intelligent-heating-control/`
 - **Integration-Pfad:** `custom_components/intelligent_heating_control/`
 
@@ -254,6 +254,14 @@ this._modalOpen         // true wenn Add/Edit-Modal offen
   condition_state: "home"          // optional, default "on"
 }]
 // IHC-Perioden haben ebenfalls `mode` (comfort/eco/sleep/away/manual); `temperature` zählt nur bei mode "manual"
+
+// Bedingungen (seit 3.0.0, IHC-Gruppen UND HA-Einträge, Editor: _conditionEditorHtml in 08_modals.js):
+{ condition_type: "entity" | "calendar" | "guest" | "holiday" | "home" | "nobody_home" | "",
+  condition_entity: "binary_sensor.kids_da",  // entity/calendar
+  condition_state: "on",                      // entity: mehrere mit Komma ("home,on")
+  condition_keyword: "Kids",                  // calendar: Stichwort in Titel/Beschreibung
+  condition_replace: true }                   // Plan-Variante: ersetzt den normalen Plan
+// Ohne condition_type, aber mit condition_entity = alter Typ "entity" (abwärtskompatibel)
 ```
 
 ### Service-Calls (Frontend → Backend)
@@ -442,21 +450,21 @@ Integration neu laden (keine Parameter).
 
 ## 7. Git-Workflow
 
-Der aktive Branch heißt `claude/fix-ihc-climate-heating-l9eLh`.
-Branches beginnen immer mit `claude/` + Session-ID. Push scheitert mit HTTP 403 wenn Branchname falsch.
+Der Branch wird pro Session vorgegeben und beginnt immer mit `claude/`. Push scheitert mit
+HTTP 403, wenn der Branchname falsch ist. Im Folgenden steht `<branch>` für diesen Namen.
 
 ```bash
 # Auf korrekten Branch wechseln / erstellen
-git checkout claude/fix-ihc-climate-heating-l9eLh
+git checkout <branch>
 # oder erstellen falls nötig:
-git checkout -b claude/fix-ihc-climate-heating-l9eLh
+git checkout -b <branch>
 
 # Commiten
 git add custom_components/intelligent_heating_control/DATEI.py
 git commit -m "fix: beschreibung der änderung"
 
 # Pushen (IMMER so, nie abkürzen)
-git push -u origin claude/fix-ihc-climate-heating-l9eLh
+git push -u origin <branch>
 ```
 
 **Niemals auf `main` pushen.**
@@ -606,6 +614,66 @@ Beide Stellen sind immer gemeinsam zu ändern:
   "Fensterkontakt"), Fachbegriffe (TRV, Hysterese, Deadband) nur im Expertenbereich.
 - **Erklärende Karten:** "🤖 Was IHC automatisch macht" (Einstellungen) und "🧭 Was IHC in diesem
   Zimmer nutzt" (Zimmer-Detail) – beide zeigen ✓ / automatisch / 💡 Tipp.
+- **Einstellungen-Tab (seit 3.0.0, `05_tab_settings.js`):** Bereiche `<section class="set-section">`
+  (Grundlagen, Heizsaison, Alltag, Komfort, Sparen & Energie, Technik, Sicherung) mit Karten
+  `<details class="ihc-card set-card" id="card-…">`, jede mit Untertitel (`.ihc-card-sub`) und genau
+  einem `.card-save`-Knopf. Neue globale Einstellung = Feld in die passende Karte + Schlüssel im
+  Handler dieser Karte. Handler lesen Zahlen nur über `form().n(sel, {int, empty})` (prüft min/max
+  des Inputs, markiert rot, speichert dann nichts) und melden über
+  `this._settingsSaved(btn, await this._callService(...), "✓ … gespeichert")` – `_callService`
+  gibt `false` zurück, wenn der Dienst fehlschlug. Reine Anzeige-Schalter (localStorage) tragen
+  `data-instant`, damit sie die Karte nicht als ungespeichert markieren. Das Backend nimmt nur
+  Schlüssel aus `global_setting_keys` (`__init__.py`) an – `tests/test_frontend_sync.py` prüft beides.
+- **Backup:** `export_config` liefert mit `return_response` die Sicherung (`coordinator.build_backup()`),
+  `import_config` spielt sie in EINEM Options-Update ein (`async_import_backup`, alte Panel-Sicherungen
+  werden umgerechnet). Nie wieder Zimmer einzeln löschen/anlegen.
+- **Raumtemperatur-Kurve (seit 3.0.0, `07_tab_curve.js`):** bearbeitet als Zuschlag in K um den
+  Bezugspunkt `CURVE_REFERENCE_OUTDOOR` (10 °C = 0) – daneben eine bearbeitbare °C-Spalte für ein
+  Beispiel-Zimmer (Wohlfühltemperatur + Zuschlag, localStorage `ihc_curve_room`), beide Spalten
+  laufen synchron; gespeichert wird nur aus der K-Spalte. Gespeichert weiterhin als absolute Punkte
+  (Höhe des alten Werts bei 10 °C bleibt). Ohne gespeicherte Kurve gilt
+  `DEFAULT_HEATING_CURVE_FLAT` (`coordinator._rebuild_from_config`); eine unveränderte alte
+  Standardkurve ersetzt EINMALIG die Config-Entry-Migration 1.1 → 1.2 (`async_migrate_entry` in
+  `__init__.py`, `MINOR_VERSION` im ConfigFlow, seit dem Update-Assistenten 3) – nie bei jedem Laden vergleichen, sonst
+  verliert ein Nutzer die alte Form, wenn er sie bewusst speichert. Der Kurven-Sensor liefert die
+  wirksame Kurve (`heating_curve_points()`).
+- **Update-Assistent (seit 3.0.0):** Config-Entry-Migration 1.2 → 1.3 (`async_migrate_entry`)
+  legt bei Installationen mit Zimmern `upgrade_notice` = `{version, old_curve, dismissed}` in die
+  Options – `old_curve` ist die Kurve VOR der 1.1→1.2-Ersetzung (ohne gespeicherte Kurve die alte
+  Standardkurve). `room_logic.build_upgrade_report()` (Dienst `upgrade_report`, nur Antwort)
+  rechnet „bisher“ mit der alten Formel (Kurvenwert = Komfort), „ab jetzt“ mit der neuen; das
+  Panel (`_showUpgradeAssistant` in 08_modals.js) öffnet sich bei `upgrade_notice_pending` einmal
+  pro Seitenaufruf für Admins. `build_backup` lässt den Hinweis weg, `async_import_backup` behält
+  den eigenen. Eine weitere Verhaltensänderung, die Nutzer nach dem Update sehen sollen, gehört in
+  diesen Bericht (neues Feld + Zeile im Dialog), nicht in einen zweiten Dialog.
+- **Anlage einrichten (seit 3.0.0):** `_showSetupWizard()` (08_modals.js, Knopf `#open-setup-wizard`
+  in der Karte „Meine Heizung“) fragt nur VORHANDENE Einstellungen ab: `heating_system`,
+  `design_flow_temp` (0 = automatisch, Vorschlag aus dem Sensor-Attribut `design_flow_defaults` =
+  `heat_output.HEATING_SYSTEMS[…]["flow"]`), `flow_temp_sensor`, `boiler_switch_entity`,
+  `flow_control_*` und pro Zimmer `heating_type`/erster `floor_actuators`-Eintrag (weitere
+  Stellantriebe bleiben). Gespeichert wird mit EINEM `update_global_settings` + `update_room` nur für
+  geänderte Zimmer. Neue Anlagen-Einstellung, die Einsteiger brauchen = Schritt/Feld hier ergänzen
+  (Payload-Szenario in `tests_ha/test_setup_wizard.py`), keinen zweiten Assistenten bauen.
+- **Wochenplan-Anzeige (seit 3.0.0):** `_roomPlanGrid(room, sim)` (04_tab_rooms.js) ist die
+  einzige Stelle im Panel, die Stufe 16–18 der Prioritätenkette nachbildet (HA-Zeitpläne ersetzen
+  den IHC-Plan, Plan-Varianten, Nacht-Zeiträume, „Außerhalb der Heizzeiten“, Tag ohne Plan =
+  Wohlfühltemperatur). Zimmer-Wochenansicht und „Wochenplan aller Zimmer“ zeichnen daraus; ändert
+  sich die Regel in `room_logic._calculate_target_temp`, dann auch dort. `sim` = „Was wäre wenn“
+  (`_conditionKey`/`_conditionMet(entry, sim)` in 08_modals.js).
+- **Hinweise aufs Handy (seit 3.0.0):** Jeder Hinweis an den Nutzer läuft über
+  `coordinator._notify(key, title, message)` / `_dismiss(key)` (Glocke + Push), nie direkt über
+  `persistent_notification`. Die Push-Art leitet `push.kind_of()` aus dem Präfix des Keys ab
+  (`push._PREFIXES`) – eine neue Hinweis-Art braucht dort ein Präfix, in `push.KINDS` einen
+  Namen und in `05_tab_settings.js` (`PUSH_KINDS`) eine Zeile. Knöpfe: `push.actions_for()`,
+  ausgeführt in `coordinator._on_push_action()` (Event `mobile_app_notification_action`,
+  Aktions-ID `IHC_<VERB>__<room_id>`, Zimmer wird geprüft). Ruhezeit/„nur zu Hause“ hält
+  `_push_tick()` nach; ein schon gemeldeter Hinweis wird nur aktualisiert (kein neues Klingeln).
+- **Import-Prüfung:** `import_config` prüft vor dem Einspielen (`_backup_problem` in `__init__.py`):
+  Listen-/Objekt-Felder eines Zimmers müssen Listen/Objekte sein, Zahlen Zahlen (auch als Text),
+  Zeitpläne/Kurve/Gruppen ihre Struktur haben. Text-/Ja-Nein-Felder bleiben großzügig (ältere
+  Versionen speicherten dort andere Formen).
+- **`this._tr(text)`** übersetzt nur bei nicht-deutscher Oberfläche (für `confirm()`-Texte usw.);
+  neue Texte trotzdem in `frontend/i18n/en.py` eintragen.
 - **Auto-Erkennung:** `_discoverRooms()` (02_utils.js) gruppiert climate/Temperatur/Feuchte/Fenster
   nach HA-Bereich (Entity-Bereich, sonst Geräte-Bereich), überspringt Diagnose-/versteckte
   Entitäten und den eingebauten Sensor des Thermostats. Angelegt wird über `add_rooms`
@@ -651,7 +719,7 @@ grep -rn "2\.1\.0" --include="*.md" --include="*.js" --include="*.json" --includ
 
 ---
 
-## 11. Bekannte offene Punkte / Roadmap
+## 11a. Frühe Roadmap (historisch, Stand bis 1.2 – aktueller Stand unter „11. … (aktualisiert)“)
 
 ### Implementiert (✅)
 - Zeitpläne und Kalender als Zimmer-Sub-Tabs statt globale Tabs
@@ -832,8 +900,8 @@ Falls du diesen Chat frisch öffnest ohne Verlauf, tue folgendes:
 # 1. Ins Projekt wechseln
 cd /home/user/intelligent-heating-control
 
-# 2. Auf richtigen Branch wechseln
-git checkout claude/fix-ihc-climate-heating-l9eLh
+# 2. Auf den für diese Session vorgegebenen Branch wechseln
+git checkout <branch>
 
 # 3. Aktuellen Status sehen
 git status
@@ -1310,7 +1378,7 @@ regeln weiterhin jedes Zimmer einzeln, siehe Kapitel 1/14).
   basiert, prüft Panel-`src/` und beide Lovelace-Karten; `node tests/tools/check_html_escape.js
   <src> --fix` wrappt automatisch). Toasts sind reiner Text (`textContent`), nie HTML übergeben.
   `localStorage` nur über `this._lsGet()/_lsSet()`.
-- **Recorder-Regel (seit 2.9.0):** Neue Attribute an `climate.py` müssen entweder in
+- **Recorder-Regel (seit 3.0.0):** Neue Attribute an `climate.py` müssen entweder in
   `RECORDED_ATTRS` (bewusst im HA-Verlauf) oder in `IHCRoomClimate._unrecorded_attributes`
   stehen – `tests_ha/test_recorder.py` schlägt sonst an. Sensoren/Binärsensoren speichern per
   `_unrecorded_attributes = frozenset({MATCH_ALL})` nur ihren Zustand. Nie wieder eigene
@@ -1402,8 +1470,89 @@ gesetzt in Phase D Zweig 40 `_apply_direct_valve`), `load_shedding.py`, `weekly_
 DIN 4108-2, Schimmel-Index VTT-ähnlich, EN-16798-Gleitmittel), `thermal_model.py` (RLS-1R1C,
 `coordinator._update_room_science` sammelt alle 10 min, persistiert `thermal_models`,
 `_model_warmup` fließt in Optimum-Start in `room_logic`), `setback.py`. Repair `mould_risk`.
+Seit 3.0.0 ist `u` im RC-Modell der Wärmeanteil (`heat_output.valve_output_share`), nicht die
+rohe Ventilöffnung – neue Nutzer des Modells (b = Erwärmung bei voller Leistung) rechnen damit.
+**Heizkörper-Check (3.0.0):** `heat_load.py` (HA-frei). `rise = b/a` aus dem RC-Modell ×
+EN-442-Leistungsfaktor-Verhältnis (Auslegung ÷ zuletzt) → reicht der Heizkörper bei
+`DESIGN_OUTDOOR` (−12 °C), nötige Vorlauftemperatur; die Heizkörperleistung kürzt sich heraus
+und wird nur für die Heizlast in W gebraucht (nur wenn `radiator_kw` ausdrücklich gesetzt).
+Der Mittelwert des Leistungsfaktors beim Heizen steckt in `_heat_conditions` (persistiert als
+`heat_conditions`, gesammelt mit jeder RC-Probe). Ohne Ventil-Signal nie „zu klein“ (Status
+`unsure`), Haus-Urteil nur aus Zimmern mit Ventil-Signal. Ergebnis: `rdata["heat_check"]`,
+Sensor-Attribut `heat_check`, Dienst `heat_check_report` (Markdown aus `report_markdown`).
 `coordinator.resolve_room_id()` macht Services namensfähig (Sprachbefehle, Blueprint unter
 `blueprints/automation/intelligent_heating_control/ihc_voice.yaml`).
+**Fußbodenheizung (3.0.0, Beta):** `floor_heating.py` (HA-frei, unit-getestet). Zimmerfeld
+`heating_type` (`radiator`/`floor`) + `floor_actuators` (switch/valve/input_boolean),
+`floor_actuator_inverted`, `floor_temp_sensor`, `floor_max_temp`, `floor_cycle_minutes`.
+`feedforward()` (RC-Modell `a·(Soll−außen)/b`, sonst Fallback) + `controller_step()` (PI um die
+Vorsteuerung, Anti-Windup) → Wärmeanteil 0–100 %, `pwm_step()` macht daraus Ein/Aus im Takt
+(Mindestzeiten 4 min, Rest-Übertrag, Raster mit `phase_offset()` pro Zimmer). In Phase D ruft
+jeder Zweig `_apply_floor_heating(room, rdata, "heat"|"open"|"off")` (trv_controller) –
+**neuer Zweig in Phase D = auch dort die Antriebe behandeln**. Ein FBH-Thermostat bleibt in
+`valve_entities`; sein Bodenfühler (Attribut `floor_temperature` o. ä. oder Geschwister-Sensor,
+Rolle `floor_temp` in `trv_capabilities`) wird automatisch gefunden. Im RC-Modell ist `u` bei
+FBH-Zimmern der Öffnungsanteil der Antriebe im Intervall (`floor_cum_on`, 9. Element der Probe).
+Nicht im Heizkörper-Check (`heat_check = {"status": "floor"}`), Absenkung immer max. 2 K
+(Stufe 26d), Warmup-Stall erst nach `STALL_MIN_MINUTES`.
+**Frag deine Heizung (3.0.0):** `ask.py` (HA-frei, unit-getestet): `classify()` (Stichwörter in
+10 Sprachen, Reihenfolge consumption → savings → when → problems → why → status → help),
+`find_room()`, `answer()` → `{answer, lines, topic, room_id, room, language}` in den zehn
+Panel-Sprachen (`_lang()`: unbekannt → Englisch). Alle Sätze stehen in `ask_texts.py` (`T`,
+`SOURCE`, `ADJ`, `CATEGORY`, `MODE` – je ein Tupel in `LANGS`-Reihenfolge, gleiche Platzhalter;
+Polnisch/Tschechisch schreiben Zeitangaben nach „ab/bis“ als „Beginn: …“, weil `_at()` keine
+Fälle kennt). Die Beispielfragen der Hilfe (`HELP_QUESTIONS`) muss `classify()` in jeder Sprache
+richtig zuordnen – neue Stichwörter also auch dort testen (`tests/test_ask.py`). `coordinator.build_ask_answer()` baut die Zimmer-/Haus-Momentaufnahme aus
+`self.data` (+ `heating`, `eta_minutes` aus dem RC-Modell, `preheat_minutes`). Dienst `ask`
+(nur Antwort). Panel: `_showAskModal()`/`_bindAskButtons()` (08_modals.js) – ein Modal, weil das
+Dashboard alle 5 s neu zeichnet; Antworten in `[data-no-tr]` (der DOM-Übersetzer lässt sie in
+Ruhe). **Neue `source`-Regel = auch Satz in `ask_texts.SOURCE`** (alle zehn Sprachen; Test prüft
+alle Labels aus `decision_reason`), neue Hinweis-Art in `ask.room_hints()` + Text in `ask_texts.T`.
+**Anlegefühler am Heizkörper (3.0.0):** `radiator_sensors.py` (HA-frei, unit-getestet). Zimmerfelder
+`radiator_flow_sensor`/`radiator_return_sensor`; `coordinator._room_radiator_temps()` liefert
+`(flow, ret)` nur bei beiden Fühlern und `plausible()` (5–95 °C, Rücklauf nicht deutlich wärmer),
+sonst `(None, None)` → überall Rückfall auf die Schätzung. Mit Messung: Leistung =
+`radiator_kw × output_factor(vl, rl, raum)` (`energy_manager._update_room_heat_energy`), RC-Modell
+bekommt `u`/`factor` aus `measured_output()` (Bezug = voll offener Heizkörper bei diesem Vorlauf,
+dieselbe Einheit wie bei geschätzten Zimmern), `_spread_stats` (EMA, persistiert) nur im
+Normalbetrieb (wie die Ventilstatistik). `hints()` ab `MIN_SAMPLES` Heizminuten: Bezug = Median
+der gemessenen Zimmer (≥ 2), sonst Auslegungsspreizung des Erzeugers; das Ergebnis ersetzt
+`hydraulic_hint` dieses Zimmers (`hydraulic_basis = "measured"`), dazu `return_hot`
+(Gas/Öl, ≥ 55 °C) und `hp_spread` (Wärmepumpe, > 8 K).
+**Vorausschauendes Heizen nach Strompreis (3.0.0):** `price_planner.py` (HA-frei, unit-getestet).
+`climate_adjustments._get_price_slots()` liest Stundenpreise heute + morgen (Attribut aus
+`tomorrow_attribute()`: today_prices → tomorrow_prices, today → tomorrow, raw_today → raw_tomorrow);
+jeder Slot trägt den Durchschnitt seines eigenen Tages, damit „teuer“ (≥ 1,3 × Ø) exakt die Stunden
+sind, die die Stundenlogik später absenkt. `plan_room()`: nächste teure Phase ≥ 1 h → nötiger
+Vorsprung, damit das Zimmer ohne Heizen nicht unter Soll − Eco-Absenkung fällt
+(1R1C-Abkühlung, `a` aus dem RC-Modell, sonst τ = 30 h), Start = Aufheizzeit aus `a`/`b` (+15 min,
+sonst 2 h vorher), max. `CONF_PRICE_PREHEAT_MAX_K`, halbe Grad. `rdata["price_preheat"]` (Zimmer),
+`price_plan` (Haus, Sensor-Attribut), §14a: `_grid_dimmed` aus `_update_load_shedding()`
+(`price_planner.is_dimmed`). Panel: Karte Strompreis (Schalter, Höchstwert, nächste Phase),
+Lastabwurf-Karte (§14a), Dashboard-Hinweise, Zimmer-Chip; `ask._price_lines()`.
+Ohne Stundenpreise: feste Tarifzeiten `CONF_TARIFF_HIGH_WINDOWS`/`_LOW_WINDOWS` (Text,
+`parse_windows()`: `17:00-20:00`, optional Tage davor `Mo-Fr`, über Mitternacht gehört zum Starttag;
+die Prüfung im Panel-Handler muss dieselben Regeln haben). `tariff_slots()` baut daraus
+Viertelstunden-Slots mit Normaltarif als Bezug (HT 1,5 = immer teuer, NT 0,6 = immer günstig),
+`_get_price_forecast_offset_raw()`: Stundenpreise → Tarifzeiten → Schwelle. `self._price_source`
+("prices"/"tariff") landet in `price_plan.source`, `tariff_level` im Sensor-Attribut.
+**Vorlauftemperatur nach Bedarf (3.0.0, Beta):** `flow_control.py` (HA-frei, unit-getestet) – NICHT
+die in 2.0.0 entfernte Vorlauf-PID, sondern ein zusätzliches Ausgangssignal wie das Kessel-Relais.
+`energy_manager._update_flow_control()` läuft in Phase 5 direkt nach `_update_boiler_relay()`:
+pro heizendem Zimmer `room_flow()` (RC-Modell: nötiger Leistungsfaktor
+`factor·(a·(T−außen)+Aufheizrate)/b / HEADROOM`, per EN 442 nach Vorlauf aufgelöst; ohne Modell
+`curve_flow()` = Kesselkurve aus `design_flow` + (Soll − 20); FBH mind. 35 °C), Maximum +
+`trim_step()` (Ventil-Korrektur ±1 K je 10 min, klingt ab), Grenzen, `to_command()` (Sollwert oder
+Abstand zur Kurve, Schritt/Grenzen der Entität), `should_send()` (≥ 1 K, ≥ 10 min, außer ein Zimmer
+fängt an). Zustand `_flow_ctrl` (persistiert: sent/flow/trim/mode/entity/target/gateway/ch),
+Anzeige `_flow_ctrl_info` → Sensor-Attribut `flow_control` (`kind` = Ziel-Art – `target` ist dort
+der berechnete Vorlauf). Aus/keine Außentemperatur: `fallback_command()` (Offset 0 bzw.
+Kurvenwert). Ziel-Art `opentherm_gw` (`CONF_FLOW_CONTROL_TARGET`): Gateway aus
+`opentherm_gateways()` (Config-Entries, `pick_gateway()`), immer Sollwert, `otgw_commands()` –
+Sollwert per `set_control_setpoint`, Heizbetrieb per `set_central_heating_ovrd` an/aus (aus nur,
+wenn IHC schon übernommen hat), 0 = zurück an den Thermostat (keine Außentemperatur, Ausschalten). Solange aktiv, nimmt `_current_flow_return()` den
+gesendeten Vorlauf statt der Kurve (RC-Modell/Verbrauch). Panel: Karte „Vorlauftemperatur nach
+Bedarf“ (Technik), Hinweis im Abgleich (Analyse), `ask._flow_line()`.
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
 mit `context=self._ihc_context()` (trv_controller) – **neue climate-Aufrufe immer mit diesem
 Context**, sonst hält IHC das Echo für eine Bedienung von Hand. `_setup_trv_listeners()` zählt
@@ -1442,7 +1591,8 @@ erst ausgewertet:
 1. Systemmodus **Aus** (`system_off`, oder `frost_protection` je nach `CONF_OFF_USE_FROST_PROTECTION`)
 2. Systemmodus **Abwesend** (`system_away`)
 3. Systemmodus **Urlaub** (`system_vacation`)
-4. Systemmodus **Gäste** (`guest_mode`)
+4. Systemmodus **Gäste** (`guest_mode`) – seit 3.0.0 nicht, wenn das Zimmer eine Zeitplan-Gruppe
+   mit Bedingung „Gäste-Modus“ hat (`_room_has_guest_plan`): dann folgt es diesem Plan (Stufe 16/17)
 5. Systemmodus **Heizen erzwungen** (`system_heat`)
 6. **Temperaturschwelle** `CONF_ROOM_TEMP_THRESHOLD` (`temp_threshold_override`) – Sicherheits-
    Boden, läuft bewusst VOR den Anwesenheits-Checks (7/8), damit er auch bei "niemand da" greift
@@ -1456,17 +1606,36 @@ erst ausgewertet:
 14. Zimmermodus **Schlafen** (`sleep`)
 15. Zimmermodus **Manuell** (`manual` – fällt ohne gespeicherten Wert auf `auto` zurück und
     läuft dann durch Stufe 16+)
-16. **HA-Zeitplan-Entitäten** (`ha_schedule`, Einträge mit Bedingung vor denen ohne) bzw. deren
-    Fallback (`ha_schedule_eco`/`ha_schedule_sleep`, inkl. ETA-Vorheizen `preheat`)
-17. **Internes IHC-Zeitplan** (`schedule`, inkl. Vorheizfenster `preheat`)
-18. **Heizkurve** als Default (`heating_curve`) – greift nur außerhalb jedes Zeitplans
+16. **HA-Zeitplan-Entitäten** (`ha_schedule`) bzw. deren Fallback „Außerhalb der Heizzeiten“
+    (`ha_schedule_eco`/`_sleep`/`_away` = `ha_schedule_off_mode`, inkl. ETA-Vorheizen `preheat`).
+    Reihenfolge seit 3.0.0 über `schedule_manager.pick_schedule_groups()`: erfüllte Bedingung vor
+    bedingungslos, eine erfüllte **Plan-Variante** (`condition_replace`) ersetzt die bedingungslosen
+    Einträge, unerfüllte fallen weg. Bedingungen: `room_logic._schedule_condition()`
+    (`condition_type` entity/calendar+`condition_keyword`/guest/holiday/home/nobody_home)
+17. **Internes IHC-Zeitplan** (`schedule`, inkl. Vorheizfenster `preheat`) – Gruppen über
+    `_room_schedule_manager()`: Plan-Varianten wie in 16, aber nur an den Tagen, an denen die
+    Variante Zeiträume hat; ein Nacht-Zeitraum gehört zum Starttag, sein Teil nach Mitternacht
+    kommt aus den Gruppen von gestern (`ScheduleManager(tail_schedules=…)`). Zwischen den
+    Zeiträumen eines geplanten Tages: `schedule_eco`/`_sleep`/`_away` (`ha_schedule_off_mode`,
+    seit 3.0.0 – vorher fiel das auf 18 = Komfort durch)
+18. **Heizkurve** als Default (`heating_curve`) – nur ohne Zeitplan bzw. an Tagen ganz ohne Plan:
+    Wohlfühltemperatur des Zimmers. **Komfort-Formel (seit 3.0.0, `_get_room_preset_temps`):**
+    `comfort_temp + curve(außen) − curve(CURVE_REFERENCE_OUTDOOR = 10 °C)` – die Kurve liefert nur
+    die Wetter-Korrektur (`curve_correction`); vorher ersetzte ihr Wert die Wohlfühltemperatur.
+    Standard ist die flache Kurve (+1 K bei −10 °C), siehe Kapitel 10 „Raumtemperatur-Kurve“
 
 ### B) Nachträgliche Modifikatoren (`coordinator.py` `_process_room()`, nach A, in dieser Reihenfolge)
 
 19. **Notfrost bei System Aus** (`system_off` + Außentemp <0°C + Raum <10°C + Fenster zu) –
     übersteuert Stufe 1 komplett zu `frost_protection`
 20. **Solar-Boost** (additiv, übersprungen bei frost/away/vacation/room_off)
-21. **Energiepreis-Offset** (additiv/subtraktiv, gleiche Sperrliste wie 20)
+21. **Energiepreis-Offset** (additiv/subtraktiv, gleiche Sperrliste wie 20) – bei §14a-Dimmung
+    nur noch subtraktiv (kein Billig-Stunden-Zuschlag); ohne Stundenpreise aus den festen
+    Tarifzeiten (Hochtarif = teuer, Niedertarif = günstig)
+21a. **Vorheizen vor teurem Strom** (seit 3.0.0, opt-in `CONF_PRICE_PREHEAT_ENABLED`,
+    `price_planner.plan_room`): additiv, Bezug ist der Sollwert vor Stufe 21, ein Billig-Zuschlag
+    aus 21 wird angerechnet. Nicht bei Manuell, offenem Fenster, §14a-Dimmung, in einer teuren
+    Stunde und für Quellen aus `_PRICE_PREHEAT_SKIP` (Fix-Ziele und alle Eco/Schlaf/Abwesend-Quellen)
 22. **Schimmelschutz-Boost** (additiv, übersprungen bei frost/away/vacation)
 23. **Kälteprognose-Boost** (additiv, gleiche Sperrliste wie 20)
 24. **CO₂-Vorheiz-Boost** (+1°C, gleiche Sperrliste wie 20)
@@ -1493,11 +1662,15 @@ erst ausgewertet:
     beim Trocknen), nicht bei Manuell/Frost/Aus/Boost, aber bewusst auch bei Abwesend/Urlaub.
     Liegt nach dem Preset-Maximum (darf es überschreiten – Sicherheit), außer während der
     Schlafenszeit (`dewpoint_guard_skip_sleep`). Ist er aktiv, entfällt Stufe 22 (Schimmel +1 °C)
-26c. **Sonnenprognose** (seit 2.8.0, `solar_forecast.py`, global opt-in) und **Lastabwurf**
+26c. **Sonnenprognose** (seit 2.8.0, `solar_forecast.py`, global opt-in) und **Lastabwurf** bzw.
+    **§14a-Dimmung** (seit 3.0.0, `CONF_GRID_DIMMING_ENTITY`; mit Lastabwurf zusammen gilt die
+    größere Absenkung, Notiz `load_shed` oder `grid_dimming`)
     (`load_shedding.py`, Zustand pro Zyklus in Phase 2 `_update_load_shedding`) – beide
     subtraktiv, nicht bei Manuell/Frost/Aus/Boost/Schwelle/Abwesend/Urlaub; liegen vor 26b
 26d. **Absenkung begrenzen** (seit 2.8.0, opt-in, `setback.py`) – hebt Eco/Schlafen auf
     `comfort − recommended_k` an (Zeitkonstante aus RC-Modell, sonst Abkühlrate; Wärmepumpe max 2 K)
+    Seit 3.0.0 gilt das für Fußbodenheizungs-Zimmer immer (auch ohne Opt-in), Tiefe höchstens
+    `floor_heating.FLOOR_SETBACK_K` (2 K); Quellen auch `schedule_eco`/`schedule_sleep`
 27. (seit 2.7.1 nach 24a verschoben: Gefühlte-Temperatur-Anpassung – seit 2.8.0 operative
     Temperatur aus `comfort_physics.py`, abzüglich dessen, was die Heizkurve ggü. 10 °C draußen
     schon anhebt `CURVE_REFERENCE_OUTDOOR` → keine Doppelkompensation)
@@ -1511,7 +1684,11 @@ erst ausgewertet:
 30. TRV-Ventilposition-Blending (60 % Ventil + 40 % Temperaturdelta, siehe Kapitel 13)
 31. **Sicherheits-Gate**: Ist ≥ Soll − Totband → Demand zwingend 0
 32. **Optimum-Stop**: Nachlaufwärme reicht voraussichtlich → Demand zwingend 0 (übersprungen bei
-    Zimmermodus Aus/Manuell/Komfort)
+    Zimmermodus Aus/Manuell/Komfort). Seit 3.0.0 nur, wenn die vorhergesagte Temperatur am
+    Zeitraum-Ende ≥ aktueller Sollwert − Totband − `OPTIMUM_STOP_MAX_DROP` (0,5 K) – vorher
+    reichte der (niedrigere) Sollwert des nächsten Zeitraums. Ohne das Totband konnte er nie
+    greifen (er läuft nur bei Demand > 0, also unter Soll − Totband). Der Nachfolger ist der
+    Zeitraum, der zum Ende-Zeitpunkt laut Plan gilt (sonst „Außerhalb der Heizzeiten“)
 33. (Phase 5) **Peak Shaving**: untere 50 % der anfordernden Zimmer auf max. 30 % gedeckelt, nur
     für die konfigurierte Verzögerung nach Heizstart
 
@@ -1520,6 +1697,10 @@ gesendet wird, unabhängig von A-C, kann deren Ergebnis komplett verwerfen)
 
 34. **Start-Gnadenfrist** (`startup_grace_active`) – IHC sendet seit 2.7.3 **nichts** (Thermostate
     behalten ihren Wert; vorher Frostschutz an alle = zwei Ventilfahrten je Neustart)
+34b. **Estrich-Schutz** (seit 3.0.0, nur `heating_type == "floor"`, `floor_heating.protect_step`):
+    Boden-/Vorlauffühler ≥ `floor_max_temp` → Thermostate aus und Stellantriebe zu, bis der Fühler
+    1 K darunter liegt (`rdata["floor_protect_active"]`, Dashboard-Hinweis). Steht vor Fenster
+    offen, damit auch Boost/Schwelle/Durchfluss-Zimmer den Estrich nicht überhitzen
 35. **Fenster offen** (Sensor ODER seit 2.6.0 sensorlose Temperatursturz-Erkennung,
     `window_auto_detect.py`) – TRV aus. `CONF_WINDOW_OPEN_TEMP` wird nur gesendet, wenn das Zimmer
     sonst heizen würde (nicht bei 36/39 – vor 2.6.0 bekam ein ausgeschaltetes Zimmer 15 °C)

@@ -16,7 +16,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from . import heat_output
+from . import push as push_mod
 from .const import (
+    CURVE_REFERENCE_OUTDOOR,
     CONF_MIN_FLOW_ROOM,
     CONF_OUTDOOR_RUNNING_MEAN_ENABLED,
     DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED,
@@ -33,6 +36,27 @@ from .const import (
     DEFAULT_LOAD_SHED_LIMIT_W,
     CONF_LOAD_SHED_OFFSET,
     DEFAULT_LOAD_SHED_OFFSET,
+    CONF_PRICE_PREHEAT_ENABLED,
+    DEFAULT_PRICE_PREHEAT_ENABLED,
+    CONF_PRICE_PREHEAT_MAX_K,
+    CONF_TARIFF_HIGH_WINDOWS,
+    CONF_TARIFF_LOW_WINDOWS,
+    DEFAULT_PRICE_PREHEAT_MAX_K,
+    CONF_GRID_DIMMING_ENTITY,
+    CONF_GRID_DIMMING_OFFSET,
+    DEFAULT_GRID_DIMMING_OFFSET,
+    CONF_FLOW_CONTROL_ENABLED,
+    DEFAULT_FLOW_CONTROL_ENABLED,
+    CONF_FLOW_CONTROL_ENTITY,
+    CONF_FLOW_CONTROL_MODE,
+    DEFAULT_FLOW_CONTROL_MODE,
+    CONF_FLOW_CONTROL_MIN,
+    DEFAULT_FLOW_CONTROL_MIN,
+    CONF_FLOW_CONTROL_MAX,
+    DEFAULT_FLOW_CONTROL_MAX,
+    CONF_FLOW_CONTROL_TARGET,
+    DEFAULT_FLOW_CONTROL_TARGET,
+    CONF_FLOW_CONTROL_GATEWAY,
     CONF_WEEKLY_REPORT_ENABLED,
     DEFAULT_WEEKLY_REPORT_ENABLED,
     DOMAIN, CONF_ROOM_ID, CONF_ROOM_NAME,
@@ -54,6 +78,7 @@ from .const import (
     CONF_HEATING_PERIOD_AUTO_DAYS,
     DEFAULT_HEATING_PERIOD_AUTO_DAYS,
     CONF_HEATING_PERIOD_NOTIFY_ENABLED,
+    CONF_UPGRADE_NOTICE,
     DEFAULT_HEATING_PERIOD_NOTIFY_ENABLED,
     CONF_WARMUP_STALL_NOTIFY_ENABLED,
     DEFAULT_WARMUP_STALL_NOTIFY_ENABLED,
@@ -71,6 +96,14 @@ from .const import (
     DEFAULT_PRESENCE_AUTO_PERSONS,
     CONF_WINDOW_REMINDER_MINUTES,
     DEFAULT_WINDOW_REMINDER_MINUTES,
+    CONF_PUSH_TARGETS,
+    CONF_PUSH_KINDS,
+    CONF_PUSH_QUIET_START,
+    DEFAULT_PUSH_QUIET_START,
+    CONF_PUSH_QUIET_END,
+    DEFAULT_PUSH_QUIET_END,
+    CONF_PUSH_ONLY_HOME,
+    DEFAULT_PUSH_ONLY_HOME,
     CONF_SAVING_OFFSET,
     DEFAULT_SAVING_OFFSET,
     CONF_WINDOW_AUTO_DETECT_DROP,
@@ -199,7 +232,7 @@ async def async_setup_entry(
 class _IHCBase(CoordinatorEntity):
     # Recorder: only the state (plus unit/device class/friendly name). The attributes are a
     # live mirror for the panel, which never reads them from history - recording them wrote
-    # several KB per minute into the database (v2.9).
+    # several KB per minute into the database (v3.0).
     _unrecorded_attributes = frozenset({MATCH_ALL})
 
     # Some HA versions combine the device name into the friendly_name (and the
@@ -291,6 +324,7 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "weather_entity_effective":    d.get("weather_entity_effective"),
             # v1.8 – Holiday calendar + Peak Shaving
             "holiday_active":              d.get("holiday_active", False),
+            "someone_home":                d.get("someone_home", True),
             "holiday_schedule_mode":       d.get("holiday_schedule_mode", "weekend"),
             "peak_shaving_active":         d.get("peak_shaving_active", False),
             # v1.7 – Heizgruppen (read by frontend panel)
@@ -399,6 +433,11 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "heating_period_auto_days":        cfg.get(CONF_HEATING_PERIOD_AUTO_DAYS, DEFAULT_HEATING_PERIOD_AUTO_DAYS),
             "heating_period_notify_enabled":   cfg.get(CONF_HEATING_PERIOD_NOTIFY_ENABLED, DEFAULT_HEATING_PERIOD_NOTIFY_ENABLED),
             "warmup_stall_notify_enabled":     cfg.get(CONF_WARMUP_STALL_NOTIFY_ENABLED, DEFAULT_WARMUP_STALL_NOTIFY_ENABLED),
+            # v3.0.0 – update assistant: opens by itself while pending, from the settings after
+            "upgrade_notice_version":          (cfg.get(CONF_UPGRADE_NOTICE) or {}).get("version", "")
+                                               if isinstance(cfg.get(CONF_UPGRADE_NOTICE), dict) else "",
+            "upgrade_notice_pending":          isinstance(cfg.get(CONF_UPGRADE_NOTICE), dict)
+                                               and not cfg[CONF_UPGRADE_NOTICE].get("dismissed", False),
             # were read by the settings tab but never exposed -> fields showed defaults and
             # saving the temperature card overwrote the user's values with them
             "degree_day_base_temp":            cfg.get(CONF_DEGREE_DAY_BASE_TEMP, DEFAULT_DEGREE_DAY_BASE_TEMP),
@@ -413,6 +452,21 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "load_shed_power_entity":          cfg.get(CONF_LOAD_SHED_POWER_ENTITY, ""),
             "load_shed_limit_w":               cfg.get(CONF_LOAD_SHED_LIMIT_W, DEFAULT_LOAD_SHED_LIMIT_W),
             "load_shed_offset":                cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET),
+            "price_preheat_enabled":           cfg.get(CONF_PRICE_PREHEAT_ENABLED, DEFAULT_PRICE_PREHEAT_ENABLED),
+            "price_preheat_max_k":             cfg.get(CONF_PRICE_PREHEAT_MAX_K, DEFAULT_PRICE_PREHEAT_MAX_K),
+            "tariff_high_windows":             cfg.get(CONF_TARIFF_HIGH_WINDOWS, ""),
+            "tariff_low_windows":              cfg.get(CONF_TARIFF_LOW_WINDOWS, ""),
+            "grid_dimming_entity":             cfg.get(CONF_GRID_DIMMING_ENTITY, ""),
+            "grid_dimming_offset":             cfg.get(CONF_GRID_DIMMING_OFFSET, DEFAULT_GRID_DIMMING_OFFSET),
+            "flow_control_enabled":            cfg.get(CONF_FLOW_CONTROL_ENABLED, DEFAULT_FLOW_CONTROL_ENABLED),
+            "flow_control_entity":             cfg.get(CONF_FLOW_CONTROL_ENTITY, ""),
+            "flow_control_mode":               cfg.get(CONF_FLOW_CONTROL_MODE, DEFAULT_FLOW_CONTROL_MODE),
+            "flow_control_min":                cfg.get(CONF_FLOW_CONTROL_MIN, DEFAULT_FLOW_CONTROL_MIN),
+            "flow_control_max":                cfg.get(CONF_FLOW_CONTROL_MAX, DEFAULT_FLOW_CONTROL_MAX),
+            "flow_control_target":             cfg.get(CONF_FLOW_CONTROL_TARGET, DEFAULT_FLOW_CONTROL_TARGET),
+            "flow_control_gateway":            cfg.get(CONF_FLOW_CONTROL_GATEWAY, ""),
+            "flow_control_gateways":           [{"id": g["id"], "name": g["name"]}
+                                                for g in self.coordinator.opentherm_gateways()],
             "outdoor_running_mean_enabled":    cfg.get(CONF_OUTDOOR_RUNNING_MEAN_ENABLED, DEFAULT_OUTDOOR_RUNNING_MEAN_ENABLED),
             "setback_limit_enabled":           cfg.get(CONF_SETBACK_LIMIT_ENABLED, DEFAULT_SETBACK_LIMIT_ENABLED),
             "min_flow_room":                   cfg.get(CONF_MIN_FLOW_ROOM, ""),
@@ -422,6 +476,13 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "window_auto_detect_hold_minutes": cfg.get(CONF_WINDOW_AUTO_DETECT_HOLD_MINUTES, DEFAULT_WINDOW_AUTO_DETECT_HOLD_MINUTES),
             "saving_offset":                   cfg.get(CONF_SAVING_OFFSET, DEFAULT_SAVING_OFFSET),
             "window_reminder_minutes":         cfg.get(CONF_WINDOW_REMINDER_MINUTES, DEFAULT_WINDOW_REMINDER_MINUTES),
+            # v3.0.0 – push to phones
+            "push_targets":                    list(cfg.get(CONF_PUSH_TARGETS) or []),
+            "push_kinds":                      (list(cfg[CONF_PUSH_KINDS]) if isinstance(cfg.get(CONF_PUSH_KINDS), list)
+                                                else list(push_mod.DEFAULT_KINDS)),
+            "push_quiet_start":                cfg.get(CONF_PUSH_QUIET_START, DEFAULT_PUSH_QUIET_START),
+            "push_quiet_end":                  cfg.get(CONF_PUSH_QUIET_END, DEFAULT_PUSH_QUIET_END),
+            "push_only_home":                  bool(cfg.get(CONF_PUSH_ONLY_HOME, DEFAULT_PUSH_ONLY_HOME)),
             "presence_auto_persons":           cfg.get(CONF_PRESENCE_AUTO_PERSONS, DEFAULT_PRESENCE_AUTO_PERSONS),
             # v2.6 – Komfort
             "wakeup_alarm_entities":           cfg.get("wakeup_alarm_entities", []),
@@ -435,13 +496,20 @@ class IHCTotalDemandSensor(_IHCBase, SensorEntity):
             "heating_system":                  cfg.get("heating_system", "gas"),
             "heating_efficiency":              cfg.get("heating_efficiency", 0),
             "design_flow_temp":                cfg.get("design_flow_temp", 0),
+            # v3.0.0 – what "0 = automatisch" means per heating type (setup wizard)
+            "design_flow_defaults":            {k: v["flow"] for k, v in heat_output.HEATING_SYSTEMS.items()},
             "flow_temp_sensor":                cfg.get("flow_temp_sensor", ""),
             "energy_meter_entity":             cfg.get("energy_meter_entity", ""),
             "flow_temp_now":                   (self.coordinator.data or {}).get("flow_temp_now"),
             "flow_recommendation":             (self.coordinator.data or {}).get("flow_recommendation"),
+            "heat_check":                      (self.coordinator.data or {}).get("heat_check") or {},
             "savings":                         (self.coordinator.data or {}).get("savings"),
             "manual_log":                      (self.coordinator.data or {}).get("manual_log") or [],
             "load_shed_active":                bool((self.coordinator.data or {}).get("load_shed_active")),
+            "grid_dimming_active":             bool((self.coordinator.data or {}).get("grid_dimming_active")),
+            "price_plan":                      (self.coordinator.data or {}).get("price_plan"),
+            "tariff_level":                    (self.coordinator.data or {}).get("tariff_level"),
+            "flow_control":                    (self.coordinator.data or {}).get("flow_control"),
             "energy_calibration_factor":       (self.coordinator.data or {}).get("energy_calibration_factor", 1.0),
             "meter_today_kwh":                 (self.coordinator.data or {}).get("meter_today_kwh"),
             # v2.6 – the presence entities actually used (configured or auto-discovered persons)
@@ -501,12 +569,13 @@ class IHCCurveTargetSensor(_IHCBase, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        cfg = self.coordinator.get_config()
-        curve_data = cfg.get("heating_curve") or {}
-        if not isinstance(curve_data, dict):
-            curve_data = {}
         return {
-            "curve_points": curve_data.get("points", []),
+            # v3.0.0: the curve in use (flat default when none is saved), not the raw option
+            "curve_points": self.coordinator.heating_curve_points(),
+            "reference_outdoor": CURVE_REFERENCE_OUTDOOR,
+            # v3.0.0 – the state is the raw curve value; what rooms get is this correction
+            # on top of their own Wohlfühltemperatur (0 at 10 °C outside)
+            "weather_correction": (self.coordinator.data or {}).get("curve_correction"),
         }
 
 
@@ -787,7 +856,7 @@ class IHCRoomEnergySensor(_IHCBase, SensorEntity):
         if self.coordinator.data:
             room = self.coordinator.data.get("rooms", {}).get(self._room_id)
             if room:
-                # 0.01 kWh steps: a new database row every ~minute of heating is plenty (v2.9)
+                # 0.01 kWh steps: a new database row every ~minute of heating is plenty (v3.0)
                 return round(room.get("energy_today_kwh", 0.0) or 0.0, 2)
         return None
 

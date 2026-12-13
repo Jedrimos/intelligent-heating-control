@@ -66,10 +66,21 @@ class IHCPanel extends HTMLElement {
   connectedCallback() {
     if (!this._initialized) this._render();
     this._startAutoRefresh();
+    // v3.0.0 – reloading the page with unsaved settings or room edits asks first
+    if (!this._beforeUnload) {
+      this._beforeUnload = e => {
+        let dirty = false;
+        try { dirty = this._roomUnsavedParts().length > 0 || (this._activeTab === "settings" && this._settingsHaveUnsaved()); }
+        catch (_) { dirty = false; }
+        if (dirty) { e.preventDefault(); e.returnValue = ""; }
+      };
+    }
+    window.addEventListener("beforeunload", this._beforeUnload);
   }
 
   disconnectedCallback() {
     if (this._refreshTimer) clearInterval(this._refreshTimer);
+    if (this._beforeUnload) window.removeEventListener("beforeunload", this._beforeUnload);
   }
 
   _startAutoRefresh() {
@@ -94,6 +105,7 @@ class IHCPanel extends HTMLElement {
     }
     this._refreshTimer = setInterval(() => {
       if (!this._hass || this._modalOpen || this._userInteracting) return;
+      if (!this._upgradeAsked) this._maybeShowUpgradeAssistant();   // v3.0.0 update assistant
       const content = this.shadowRoot?.querySelector("#tab-content");
       // Always re-render if the content area is empty (recovery from blank screen)
       const isEmpty = content && content.childElementCount === 0;
@@ -123,7 +135,7 @@ class IHCPanel extends HTMLElement {
         </button>
         <span class="topbar-title">Intelligent Heating Control</span>
         <button class="ui-mode-toggle" id="ihc-ui-mode" title="Zwischen einfacher Ansicht und allen Einstellungen umschalten"></button>
-        <span class="topbar-version">v2.8.6</span>
+        <span class="topbar-version">v3.0.0</span>
       `;
       shadow.appendChild(topbar);
       // Einfach/Experte (v2.6): beginners only see what they need, tinkerers get everything
@@ -135,6 +147,8 @@ class IHCPanel extends HTMLElement {
       };
       paintModeBtn();
       modeBtn.addEventListener("click", () => {
+        if (!this._confirmLeaveSettings()) return;   // re-render would drop unsaved input
+        if (this._activeTab === "rooms" && !this._confirmLeaveRoom({ keepSchedule: true })) return;
         this._setUiMode(this._uiMode() === "simple" ? "expert" : "simple");
         paintModeBtn();
         if (this._uiMode() === "simple" && ["analyse", "curve"].includes(this._activeTab)) {
@@ -189,6 +203,8 @@ class IHCPanel extends HTMLElement {
     // Tab switching – NO full re-render, only update active class + content
     panel.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("click", () => {
+        if (tab.dataset.tab !== this._activeTab && !this._confirmLeaveSettings()) return;
+        if (tab.dataset.tab !== this._activeTab && this._activeTab === "rooms" && !this._confirmLeaveRoom()) return;
         this._activeTab = tab.dataset.tab;
         this._updateActiveTab();
         this._renderTabContent();
@@ -239,6 +255,8 @@ class IHCPanel extends HTMLElement {
     if (this._i18nActive()) requestAnimationFrame(() => this._translateTree(shadow));
     this._updateActiveTab();
     this._renderTabContent();
+    // v3.0.0 – after an update from 2.x: show once what changes per room
+    setTimeout(() => this._maybeShowUpgradeAssistant(), 1200);
   }
 
   _updateActiveTab() {

@@ -67,11 +67,15 @@ def test_global_settings_read_by_panel_are_exposed():
 def test_global_settings_sent_by_panel_are_accepted():
     src = _all_js()
     init = (COMP / "__init__.py").read_text(encoding="utf-8")
-    allowed = set(re.findall(r'"([a-z_0-9]+)"', _block(init, "async def handle_update_global_settings",
-                                                        "updates = {k: v for k, v in call.data.items()")))
+    allowed = set(re.findall(r'"([a-z_0-9]+)"', _block(init, "global_setting_keys = frozenset({",
+                                                        "async def handle_update_global_settings")))
     sent = set()
-    for body in re.findall(r'_callService\("update_global_settings",\s*\{(.*?)\}\);', src, re.S):
+    bodies = re.findall(r'_callService\("update_global_settings",\s*\{(.*?)\}\);', src, re.S)
+    # guard against the check passing vacuously when the calls are written differently
+    assert len(bodies) >= 20, f"only {len(bodies)} update_global_settings calls found"
+    for body in bodies:
         sent |= set(re.findall(r"^\s*([a-z_0-9]+)\s*:", body, re.M))
+    assert len(sent) >= 100, f"only {len(sent)} keys found"
     missing = sorted(sent - allowed)
     assert not missing, f"panel sends global settings the service silently drops: {missing}"
 

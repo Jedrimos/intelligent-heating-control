@@ -245,6 +245,73 @@ add_room:
       required: false
       selector:
         boolean:
+    heating_type:
+      name: Heizkörper oder Fußbodenheizung
+      description: "radiator = Heizkörper (Standard), floor = Fußbodenheizung (Beta): Stellantriebe im Takt, flache Absenkung, Estrich-Schutz."
+      required: false
+      selector:
+        select:
+          options:
+            - radiator
+            - floor
+    floor_actuators:
+      name: Stellantriebe (Fußbodenheizung)
+      description: "Schalter oder Ventile der Fußbodenheizung (switch.*, valve.*, input_boolean.*). Nur bei heating_type floor."
+      required: false
+      selector:
+        entity:
+          multiple: true
+          domain:
+            - switch
+            - valve
+            - input_boolean
+    floor_actuator_inverted:
+      name: Stellantriebe stromlos offen
+      description: "Einschalten schließt den Stellantrieb (NO-Antriebe). Standard: stromlos geschlossen (NC)."
+      required: false
+      selector:
+        boolean:
+    floor_temp_sensor:
+      name: Bodenfühler
+      description: "Boden- oder FBH-Vorlauffühler für den Estrich-Schutz. Leer: Bodenfühler des FBH-Thermostats, falls vorhanden."
+      required: false
+      selector:
+        entity:
+          domain: sensor
+    floor_max_temp:
+      name: Grenze Bodenfühler
+      description: "Darüber schließt IHC die Heizung des Zimmers, bis es 1 K kühler ist (Boden 29 °C, Bad 33 °C, Vorlauf-Anlegefühler 45 °C). 0 = aus."
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 60
+          step: 0.5
+          unit_of_measurement: "°C"
+    floor_cycle_minutes:
+      name: Takt der Stellantriebe
+      description: "Länge eines Schaltzyklus in Minuten. Der Stellantrieb ist darin so lange offen, wie das Zimmer Wärme braucht."
+      required: false
+      selector:
+        number:
+          min: 10
+          max: 60
+          step: 5
+          unit_of_measurement: min
+    radiator_flow_sensor:
+      name: Vorlauf-Anlegefühler
+      description: "Temperatursensor am Vorlaufrohr des Heizkörpers (optional). Mit Rücklauffühler misst IHC die Spreizung und die echte Heizleistung."
+      required: false
+      selector:
+        entity:
+          domain: sensor
+    radiator_return_sensor:
+      name: Rücklauf-Anlegefühler
+      description: "Temperatursensor am Rücklaufrohr des Heizkörpers (optional, nur zusammen mit dem Vorlauffühler)."
+      required: false
+      selector:
+        entity:
+          domain: sensor
     window_tilt_mode:
       name: Fenster gekippt
       description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."
@@ -397,11 +464,20 @@ add_room:
         boolean:
     schedules:
       name: IHC-Zeitpläne
+      description: >-
+        Liste von Gruppen {days, periods, name?, condition_*}. Zeiträume {start, end, mode}
+        mit mode comfort/eco/sleep/away (Temperatur des Zimmers) oder manual + temperature.
+        Bedingung: condition_type entity/calendar/guest/holiday/home/nobody_home,
+        condition_entity, condition_state (mehrere mit Komma), condition_keyword (Kalender),
+        condition_replace true = Plan-Variante (ersetzt den normalen Plan an ihren Tagen).
       required: false
       selector:
         object:
     ha_schedules:
       name: HA-Zeitpläne
+      description: >-
+        Liste von {entity: schedule.*, mode} mit denselben condition_*-Feldern wie bei den
+        IHC-Zeitplänen (condition_replace = ersetzt die Einträge ohne Bedingung).
       required: false
       selector:
         object:
@@ -798,11 +874,20 @@ update_room:
         text:
     schedules:
       name: IHC-Zeitpläne
+      description: >-
+        Liste von Gruppen {days, periods, name?, condition_*}. Zeiträume {start, end, mode}
+        mit mode comfort/eco/sleep/away (Temperatur des Zimmers) oder manual + temperature.
+        Bedingung: condition_type entity/calendar/guest/holiday/home/nobody_home,
+        condition_entity, condition_state (mehrere mit Komma), condition_keyword (Kalender),
+        condition_replace true = Plan-Variante (ersetzt den normalen Plan an ihren Tagen).
       required: false
       selector:
         object:
     ha_schedules:
       name: HA-Zeitpläne
+      description: >-
+        Liste von {entity: schedule.*, mode} mit denselben condition_*-Feldern wie bei den
+        IHC-Zeitplänen (condition_replace = ersetzt die Einträge ohne Bedingung).
       required: false
       selector:
         object:
@@ -927,6 +1012,73 @@ update_room:
       required: false
       selector:
         boolean:
+    heating_type:
+      name: Heizkörper oder Fußbodenheizung
+      description: "radiator = Heizkörper (Standard), floor = Fußbodenheizung (Beta): Stellantriebe im Takt, flache Absenkung, Estrich-Schutz."
+      required: false
+      selector:
+        select:
+          options:
+            - radiator
+            - floor
+    floor_actuators:
+      name: Stellantriebe (Fußbodenheizung)
+      description: "Schalter oder Ventile der Fußbodenheizung (switch.*, valve.*, input_boolean.*). Nur bei heating_type floor."
+      required: false
+      selector:
+        entity:
+          multiple: true
+          domain:
+            - switch
+            - valve
+            - input_boolean
+    floor_actuator_inverted:
+      name: Stellantriebe stromlos offen
+      description: "Einschalten schließt den Stellantrieb (NO-Antriebe). Standard: stromlos geschlossen (NC)."
+      required: false
+      selector:
+        boolean:
+    floor_temp_sensor:
+      name: Bodenfühler
+      description: "Boden- oder FBH-Vorlauffühler für den Estrich-Schutz. Leer: Bodenfühler des FBH-Thermostats, falls vorhanden."
+      required: false
+      selector:
+        entity:
+          domain: sensor
+    floor_max_temp:
+      name: Grenze Bodenfühler
+      description: "Darüber schließt IHC die Heizung des Zimmers, bis es 1 K kühler ist (Boden 29 °C, Bad 33 °C, Vorlauf-Anlegefühler 45 °C). 0 = aus."
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 60
+          step: 0.5
+          unit_of_measurement: "°C"
+    floor_cycle_minutes:
+      name: Takt der Stellantriebe
+      description: "Länge eines Schaltzyklus in Minuten. Der Stellantrieb ist darin so lange offen, wie das Zimmer Wärme braucht."
+      required: false
+      selector:
+        number:
+          min: 10
+          max: 60
+          step: 5
+          unit_of_measurement: min
+    radiator_flow_sensor:
+      name: Vorlauf-Anlegefühler
+      description: "Temperatursensor am Vorlaufrohr des Heizkörpers (optional). Mit Rücklauffühler misst IHC die Spreizung und die echte Heizleistung."
+      required: false
+      selector:
+        entity:
+          domain: sensor
+    radiator_return_sensor:
+      name: Rücklauf-Anlegefühler
+      description: "Temperatursensor am Rücklaufrohr des Heizkörpers (optional, nur zusammen mit dem Vorlauffühler)."
+      required: false
+      selector:
+        entity:
+          domain: sensor
     window_tilt_mode:
       name: Fenster gekippt
       description: "open = wie offen (Heizung aus), reduce = absenken, ignore = wie zu. Nur für Sensoren, die Kippen melden."
@@ -1677,6 +1829,55 @@ update_global_settings:
           max: 5
           step: 0.5
           unit_of_measurement: "°C"
+    price_preheat_enabled:
+      name: Vor teuren Stunden vorheizen
+      description: "Braucht Stundenpreise (Tibber/Nordpool). Heizt jedes Zimmer vor einer teuren Phase so weit vor, dass es ohne Heizen durchkommt."
+      required: false
+      selector:
+        boolean:
+    price_preheat_max_k:
+      name: Vorheizen – höchstens
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 3
+          step: 0.5
+          unit_of_measurement: "°C"
+    tariff_high_windows:
+      name: Hochtarif-Zeiten
+      description: >-
+        Feste Hochtarif-Zeitfenster ohne Stundenpreise (HT/NT-Tarif, §14a Modul 3), z. B.
+        "17:00-20:00" oder "Mo-Fr 06:00-08:00, 17:00-20:00". Gelten als teuer: Eco-Absenkung,
+        mit Vorheizen wird vorher vorgeheizt. Stundenpreise eines Preis-Sensors haben Vorrang.
+      required: false
+      selector:
+        text:
+    tariff_low_windows:
+      name: Niedertarif-Zeiten
+      description: 'Feste Niedertarif-Zeitfenster, z. B. "22:00-06:00" – gelten als günstig (Heizboost).'
+      required: false
+      selector:
+        text:
+    grid_dimming_entity:
+      name: §14a-Dimmsignal
+      description: "Steuersignal des Netzbetreibers (Relais der Steuerbox → binary_sensor/input_boolean). An = gedimmt."
+      required: false
+      selector:
+        entity:
+          domain:
+            - binary_sensor
+            - input_boolean
+            - switch
+    grid_dimming_offset:
+      name: §14a – Absenkung
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 5
+          step: 0.5
+          unit_of_measurement: "°C"
     monthly_report_enabled:
       name: Monatsbericht
       description: >-
@@ -1823,6 +2024,42 @@ update_global_settings:
           max: 120
           step: 5
           unit_of_measurement: min
+    push_targets:
+      name: Push – Handys
+      description: >-
+        notify-Dienste der Home-Assistant-App (z. B. mobile_app_pixel_8), an die IHC seine
+        Hinweise zusätzlich als Push schickt. Leer = kein Push.
+      required: false
+      selector:
+        object:
+    push_kinds:
+      name: Push – welche Hinweise
+      description: >-
+        Liste aus window, ventilate, mould, heating_period, warmup_stall, manual, reports.
+        Standard: window, ventilate, mould, heating_period, warmup_stall.
+      required: false
+      selector:
+        object:
+    push_quiet_start:
+      name: Push – Ruhezeit ab
+      description: "HH:MM, leer = keine Ruhezeit. In der Ruhezeit wartet ein Push bis zu ihrem Ende."
+      required: false
+      selector:
+        text:
+    push_quiet_end:
+      name: Push – Ruhezeit bis
+      description: "HH:MM"
+      required: false
+      selector:
+        text:
+    push_only_home:
+      name: Push – nur an Handys zu Hause
+      description: >-
+        Nur an Handys, deren Gerät (device_tracker der App) gerade zu Hause ist; ohne
+        device_tracker zählt, ob jemand zu Hause ist.
+      required: false
+      selector:
+        boolean:
     presence_auto_persons:
       name: Anwesenheit automatisch aus HA-Personen
       description: >-
@@ -2317,6 +2554,72 @@ update_global_settings:
       selector:
         entity:
           domain: switch
+    flow_control_enabled:
+      name: Vorlauftemperatur nach Bedarf (Beta)
+      description: >-
+        Das Zimmer, das das wärmste Wasser braucht, bestimmt den Vorlauf (gelerntes Zimmer-Modell,
+        sonst Kesselkurve; Korrektur über die Ventilstellungen). Standard aus.
+      required: false
+      selector:
+        boolean:
+    flow_control_target:
+      name: Vorlauf – Wohin schreibt IHC?
+      description: >-
+        entity = Ziel-Entität (number/input_number/script), opentherm_gw = OpenTherm Gateway direkt
+        (Dienst opentherm_gw.set_control_setpoint; schaltet den Heizbetrieb aus, solange kein Zimmer
+        heizt, Sollwert 0 = zurück an den Thermostat).
+      required: false
+      selector:
+        select:
+          options:
+            - entity
+            - opentherm_gw
+    flow_control_gateway:
+      name: Vorlauf – OpenTherm-Gateway-ID
+      description: "Leer = das erste geladene OpenTherm Gateway."
+      required: false
+      selector:
+        text:
+    flow_control_entity:
+      name: Vorlauf – Ziel-Entität
+      description: >-
+        number/input_number des Wärmeerzeugers (OpenTherm Gateway, EMS-ESP, ebusd, Wärmepumpe)
+        oder ein script, das die Variablen flow_temperature, value und mode bekommt.
+      required: false
+      selector:
+        entity:
+          domain:
+            - number
+            - input_number
+            - script
+    flow_control_mode:
+      name: Vorlauf – Art des Werts
+      description: "setpoint = Vorlauf-Sollwert in °C, offset = Verschiebung der Heizkurve des Wärmeerzeugers in K."
+      required: false
+      selector:
+        select:
+          options:
+            - setpoint
+            - offset
+    flow_control_min:
+      name: Vorlauf – Untergrenze
+      required: false
+      selector:
+        number:
+          min: 15
+          max: 60
+          step: 1
+          unit_of_measurement: "°C"
+    flow_control_max:
+      name: Vorlauf – Obergrenze
+      description: "0 = Auslegungs-Vorlauf der Heizung (Einstellungen → Meine Heizung)."
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 90
+          step: 1
+          unit_of_measurement: "°C"
     boiler_min_on_seconds:
       name: Kessel-Relais – Mindest-Einschaltzeit (s)
       description: Schützt die Hardware vor Kurztakten.
@@ -2350,7 +2653,100 @@ reload:
 
 export_config:
   name: Konfiguration exportieren
-  description: Exportiert die aktuelle IHC-Konfiguration als JSON in eine persistente Benachrichtigung.
+  description: >-
+    Exportiert die komplette IHC-Konfiguration (Einstellungen, Zimmer, Gruppen). Mit
+    Antwort (z. B. in einem Skript mit response_variable) kommt das Backup als Antwort
+    zurück, sonst erscheint es als JSON in einer persistenten Benachrichtigung.
+
+import_config:
+  name: Konfiguration wiederherstellen
+  description: >-
+    Spielt ein mit export_config erstelltes Backup in einem Schritt ein und ersetzt die
+    aktuelle Konfiguration komplett. Ist das Backup unbrauchbar, bleibt alles unverändert.
+    Ältere Panel-Backups (global_settings + rooms) werden ebenfalls angenommen.
+  fields:
+    backup:
+      name: Backup
+      description: Inhalt der Backup-Datei (JSON-Objekt mit "config").
+      required: true
+      selector:
+        object:
+
+upgrade_report:
+  name: Update-Bericht (3.0.0)
+  description: >-
+    Liefert als Antwort pro Zimmer, worauf es bis Version 2.8 geheizt hat und worauf es
+    jetzt heizt (heute und bei -10 °C), dazu Hinweise zur Raumtemperatur-Kurve und zu den
+    Wochenplänen. Nur nach einem Update von 2.x vorhanden. Wird vom Update-Assistenten im
+    Panel benutzt.
+
+dismiss_upgrade_notice:
+  name: Update-Hinweis erledigt
+  description: >-
+    Der Update-Assistent öffnet sich danach nicht mehr von selbst. In den Einstellungen
+    (Sicherung) bleibt er erreichbar.
+
+heat_check_report:
+  name: Heizkörper-Check (Bericht)
+  description: >-
+    Liefert als Antwort den Heizlast- und Heizkörper-Check: pro Zimmer, ob der Heizkörper an
+    kalten Tagen (-12 °C) reicht, welche Vorlauftemperatur das Zimmer dann braucht und – wenn
+    die Heizkörperleistung eingetragen ist – die Heizlast. Dazu ein Bericht für den
+    Heizungsbauer als Markdown-Text (markdown). Nur Hinweise, IHC verstellt nichts.
+
+ask:
+  name: Frag deine Heizung
+  description: >-
+    Beantwortet eine Frage in Alltagssprache aus IHCs eigenen Daten, z. B. "Warum ist es im Bad
+    kalt?", "Wann ist das Wohnzimmer warm?", "Wie viel habe ich heute verbraucht?", "Was hat IHC
+    gespart?" oder "Ist alles in Ordnung?". Antwortet mit answer (Text), lines (einzelne Sätze),
+    topic, room_id und room. Ohne KI und ohne Cloud – praktisch für Sprachassistenten.
+  fields:
+    question:
+      name: Frage
+      description: Die Frage in Alltagssprache (Deutsch, Englisch und die anderen Panel-Sprachen)
+      required: false
+      example: "Warum ist es im Bad kalt?"
+      selector:
+        text:
+    name:
+      name: Zimmername
+      description: "Optional: das Zimmer, um das es geht (sonst aus der Frage gelesen)"
+      required: false
+      selector:
+        text:
+    id:
+      name: Zimmer-ID
+      description: "Optional: statt des Namens die Zimmer-ID"
+      required: false
+      selector:
+        text:
+    topic:
+      name: Thema
+      description: "Optional: Thema statt Frage – why, when, consumption, savings, status, problems, help"
+      required: false
+      selector:
+        select:
+          options: ["why", "when", "consumption", "savings", "status", "problems", "help"]
+    language:
+      name: Sprache
+      description: "Optional: Sprache der Antwort (de, en, fr, nl, es, it, pl, cs, da, sv – andere bekommen Englisch); Standard ist die Sprache von Home Assistant"
+      required: false
+      selector:
+        text:
+
+push_test:
+  name: Test-Push senden
+  description: >-
+    Schickt eine Test-Nachricht an die angegebenen Handys (oder die gespeicherten). Antwortet
+    mit den erreichten (sent) und nicht gefundenen (missing) notify-Diensten.
+  fields:
+    targets:
+      name: Handys
+      description: notify-Dienste, z. B. ["mobile_app_pixel_8"]. Leer = die gespeicherten.
+      required: false
+      selector:
+        object:
 
 activate_guest_mode:
   name: Gäste-Modus aktivieren

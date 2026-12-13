@@ -37,6 +37,10 @@
       "ha_schedule": "📅 HA Zeitplan",
       "ha_schedule_eco": "📅 HA Zeitplan (Eco)",
       "ha_schedule_sleep": "📅 HA Zeitplan (Schlaf)",
+      "ha_schedule_away": "📅 HA Zeitplan (Abwesend)",
+      "schedule_eco": "📅 Zeitplan (Eco)",
+      "schedule_sleep": "📅 Zeitplan (Schlaf)",
+      "schedule_away": "📅 Zeitplan (Abwesend)",
     };
 
     // Which system modes fully override room modes? (must be defined before roomCards map)
@@ -144,6 +148,7 @@
         else if (dg && dg.action === "drying") alerts.push(`<div class="room-alert alert-info">🚿 Trocknet nach dem Duschen</div>`);
         else if (dg && dg.action === "sleep_wait") alerts.push(`<div class="room-alert alert-info">💧 Feucht – morgens lüften (nachts kein Nachheizen)</div>`);
       }
+      if (room.floor_protect_active)       alerts.push(`<div class="room-alert alert-danger" title="Der Boden- oder Vorlauffühler liegt über seiner Grenze – IHC öffnet erst wieder, wenn er 1 K kühler ist">🧱 Estrich-Schutz – Fußbodenheizung zu</div>`);
       if (room.min_flow_active)            alerts.push(`<div class="room-alert alert-info" title="Kein anderes Zimmer heizt – dieses Ventil bleibt für den Mindestdurchfluss leicht offen">🔧 Durchfluss-Zimmer – Ventil leicht offen</div>`);
       if (room.window_auto_detected)       alerts.push(`<div class="room-alert alert-info" title="Kein Fenstersensor - erkannt an einem plötzlichen Temperatursturz">🪟 Fenster offen erkannt (Temperatursturz) – Heizung pausiert</div>`);
       // Fenster-Kaskade: zeigt welches Zimmer diese Absenkung verursacht
@@ -268,6 +273,7 @@
             <div class="feel-row">
               <button class="feel-btn" data-room-id="${ihcEsc(room.room_id)}" data-feel="cold" title="+1 °C für 2 Stunden – IHC lernt mit">🥶 Mir ist kalt</button>
               <button class="feel-btn" data-room-id="${ihcEsc(room.room_id)}" data-feel="warm" title="−1 °C für 2 Stunden – IHC lernt mit">🥵 Mir ist warm</button>
+              <button class="feel-btn ask-why" data-ask-topic="why" data-ask-room="${ihcEsc(room.room_id)}" data-ask-room-name="${ihcEsc(room.name)}" data-ask-label="Warum diese Temperatur?" title="Warum diese Temperatur?">💬</button>
             </div>
             ${(room.feel_temp_offset || room.feel_learned_offset || room.person_offset || room.wakeup_active) ? `<div class="feel-badge">${[
               room.feel_temp_offset ? `${room.feel_temp_offset > 0 ? "+" : ""}${ihcEsc(room.feel_temp_offset)} °C auf Wunsch${room.feel_temp_until ? ` bis ${new Date(room.feel_temp_until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}` : "",
@@ -284,6 +290,11 @@
     const _demA = (this._stSuffix("sensor", "ihc_gesamtanforderung") || { attributes: {} }).attributes;
     const banners = [
       g.load_shed_active ? `<div class="system-banner warn">⚡ <strong>Lastabwurf aktiv</strong> – Hausleistung über der Grenze, alle Zimmer kurz etwas zurückgenommen</div>` : "",
+      g.grid_dimming_active ? `<div class="system-banner warn">⚡ <strong>§14a: Netzbetreiber dimmt</strong> <span>– alle Zimmer etwas zurückgenommen, kein Vorheizen</span></div>` : "",
+      g.price_plan && !g.price_plan.now && (g.price_plan.preheating || []).length ? (() => {
+        const names = g.price_plan.preheating.map(id => (Object.values(rooms).find(x => x.room_id === id) || {}).name || id);
+        return `<div class="system-banner preheat">💶 <strong>Vorheizen vor teurem Strom</strong> · <span>${g.price_plan.source === "tariff" ? "Hochtarif ab" : "teuer ab"}</span> <strong>${ihcEsc(this._clockOf(g.price_plan.start))}</strong> · ${names.map(n => this._esc(n)).join(", ")}</div>`;
+      })() : "",
       _demA.startup_grace_active ? `<div class="system-banner warn">⏳ <strong>Startup-Gnadenfrist aktiv</strong> – Heizung gesperrt bis alle Sensoren geladen sind</div>` : "",
       // Sommermodus: mit zugeordnetem Schalter IMMER den aktuellen Status zeigen (an oder aus),
       // ohne Schalter nur wenn die Automatik gerade tatsächlich sperrt.
@@ -357,7 +368,7 @@
           <div class="hero-label">Außen</div>
           <div class="hero-value" style="font-size:20px">
             ${g.outdoor_temp != null ? ihcEsc(g.outdoor_temp) + " °C" : "—"}
-            ${g.curve_target != null ? `<span style="font-size:13px;font-weight:400;color:var(--secondary-text-color);margin-left:4px" title="Heizkurven-Sollwert (→ TRV-Setpoint)">→ ${g.curve_target.toFixed(1)} °C</span>` : ""}
+            ${g.curve_correction != null ? `<span style="font-size:13px;font-weight:400;color:var(--secondary-text-color);margin-left:4px" title="Wetter-Korrektur: so viel wärmer (+) oder kühler (−) als ihre Wohlfühltemperatur heizen die Zimmer gerade">→ ${ihcEsc((g.curve_correction > 0 ? "+" : g.curve_correction < 0 ? "−" : "±") + Math.abs(g.curve_correction).toFixed(1))} K</span>` : ""}
           </div>
           ${g.efficiency_score != null ? `<div class="hero-sub">Effizienz: <strong style="color:${g.efficiency_score >= 80 ? "#66bb6a" : g.efficiency_score >= 50 ? "#ffa726" : "#ef5350"}">${g.efficiency_score.toFixed(0)} %</strong></div>` : ""}
         </div>
@@ -422,6 +433,20 @@
         </div>` : ""}
       </div>`;
 
+    // v3.0.0 – „Frag deine Heizung“: opens the ask modal (08_modals.js); a chip for the
+    // room furthest below its target when one is clearly too cold
+    const coldest = Object.values(rooms)
+      .filter(r => r.current_temp != null && r.target_temp != null && !r.window_open
+                   && r.target_temp - r.current_temp >= 1)
+      .sort((a, b) => (b.target_temp - b.current_temp) - (a.target_temp - a.current_temp))[0];
+    const askBar = `
+      <div class="ask-bar">
+        <button class="ask-open" data-ask-open>💬 <span>Frag deine Heizung …</span></button>
+        <button class="set-chip" data-ask-topic="status">Was macht die Heizung gerade?</button>
+        <button class="set-chip" data-ask-topic="problems">Ist alles in Ordnung?</button>
+        ${coldest ? `<button class="set-chip" data-ask-topic="why" data-ask-room="${ihcEsc(coldest.room_id)}" data-ask-room-name="${ihcEsc(coldest.name)}">🥶 <span>${this._esc(coldest.name)}</span> – <span>Warum so kalt?</span></button>` : ""}
+      </div>`;
+
     // v2.6 – first-run welcome: one click to a working setup
     if (Object.keys(rooms).length === 0) {
       const found = this._discoverRooms().filter(r => !r.exists);
@@ -448,6 +473,7 @@
       ${banners}
       ${heroSection}
       ${statsGrid}
+      ${askBar}
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--secondary-text-color);margin-bottom:10px">${ihcEsc(sortedRooms.length)} Zimmer</div>
       <div class="rooms-grid">${roomCards}</div>
     `;
@@ -490,6 +516,8 @@
         this._toast(`✓ Modus: ${MODE_LABELS[m] || m}`);
       });
     });
+
+    this._bindAskButtons(content);
 
     // v2.6 – "Mir ist kalt / warm"
     content.querySelectorAll(".feel-btn[data-room-id]").forEach(btn => {

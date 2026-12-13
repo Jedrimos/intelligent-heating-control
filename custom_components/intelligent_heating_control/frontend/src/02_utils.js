@@ -25,6 +25,16 @@
     return this._hass ? this._hass.states[entityId] : null;
   }
 
+  // "17:00" / "morgen 01:00" from an ISO time (v3.0.0, price planner)
+  _clockOf(iso) {
+    const t = new Date(iso);
+    if (isNaN(t)) return "";
+    const clock = `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+    const today = new Date();
+    const days = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+    return days >= 1 ? `${this._uiLang() === "de" ? "morgen" : "tomorrow"} ${clock}` : clock;
+  }
+
   // Escapes a value for safe insertion into innerHTML (text content or quoted
   // attribute). Entity friendly_name/state come from HA state objects, which
   // can contain arbitrary characters (renamed entities, free-text states) -
@@ -68,14 +78,17 @@
     return (typeof IHC_I18N_LANGS !== "undefined" && IHC_I18N_LANGS[l]) ? l : "en";
   }
 
-  _trCore(norm) {
-    const lang = this._uiLang();
-    if (lang !== "en" && lang !== "de") {
+  // scope "lang" = only the further language (fr, nl, …), "en" = only English
+  _trCore(norm, scope) {
+    if (scope === "lang") {
+      const lang = this._uiLang();
+      if (lang === "en" || lang === "de") return null;
       const dict = IHC_I18N_LANGS[lang];
       if (Object.prototype.hasOwnProperty.call(dict, norm)) return dict[norm];
       for (const [re, rep] of (IHC_I18N_LANG_PATTERNS[lang] || [])) {
         if (re.test(norm)) return norm.replace(re, rep);
       }
+      return null;
     }
     if (Object.prototype.hasOwnProperty.call(IHC_I18N_EN, norm)) return IHC_I18N_EN[norm];
     for (const [re, rep] of IHC_I18N_EN_PATTERNS) {
@@ -88,19 +101,25 @@
   }
 
   _tr(text) {
-    if (!text || !/[A-Za-zÄÖÜäöüß]/.test(text)) return text;
+    // German UI = no translation (also for direct calls such as confirm(this._tr(...)))
+    if (!text || !this._i18nActive() || !/[A-Za-zÄÖÜäöüß]/.test(text)) return text;
     const m = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
     const lead = m[1], trail = m[3];
     const norm = m[2].replace(/\s+/g, " ");
-    let out = this._trCore(norm);
-    if (out == null) {
-      // strip leading emoji / symbols / punctuation ("🔥 Heizen", "· Zeitplan", "+ Punkt")
-      const pm = norm.match(/^([^\p{L}„"(]+)([\s\S]+)$/u);
-      if (pm) {
-        const core = this._trCore(pm[2]);
-        if (core != null) out = pm[1] + core;
+    // strip leading emoji / symbols / punctuation ("🔥 Heizen", "· Zeitplan", "+ Punkt")
+    const pm = norm.match(/^([^\p{L}„"(]+)([\s\S]+)$/u);
+    const lookup = scope => {
+      let o = this._trCore(norm, scope);
+      if (o == null && pm) {
+        const core = this._trCore(pm[2], scope);
+        if (core != null) o = pm[1] + core;
       }
-    }
+      return o;
+    };
+    // the chosen language first (with and without the leading icon), English only after that –
+    // otherwise an English entry with icon ("🍄 Schimmelgefahr") beats the French one without
+    let out = lookup("lang");
+    if (out == null) out = lookup("en");
     if (out == null && norm.split(" ").length >= 3 && this._uiLang() === "en") {
       // word fallback only for sentences - short texts are often user room names
       out = norm;
@@ -129,6 +148,8 @@
     while ((n = tw.nextNode())) {
       if (n.parentNode && skip.has(n.parentNode.nodeName)) continue;
       if (n._ihcTr === n.nodeValue) continue;
+      // v3.0.0 – answers from the backend are already in the UI language ("Frag deine Heizung")
+      if (n.parentElement && n.parentElement.closest("[data-no-tr]")) { n._ihcTr = n.nodeValue; continue; }
       if (isName(n.nodeValue)) { n._ihcTr = n.nodeValue; continue; }
       const t = this._tr(n.nodeValue);
       if (t !== n.nodeValue) n.nodeValue = t;
@@ -256,6 +277,8 @@
   _renderRoomCapabilities(room) {
     const g = this._getGlobal();
     const hasTrv = (room.valve_entities || []).length > 0;
+    const isFloor = room.heating_type === "floor";
+    const floorActs = isFloor ? (room.floor_actuators || []) : [];
     const hasTemp = !!room.temp_sensor || (room.temp_sensors || []).length > 0;
     const hasWindow = (room.window_sensors || []).length > 0;
     const autoWindow = g.window_auto_detect_enabled !== false;
@@ -270,9 +293,17 @@
     return `
       <div class="card cap-card">
         <div class="card-title">🧭 Was IHC in diesem Zimmer nutzt</div>
-        ${row(hasTrv, "🔥", hasTrv ? "Thermostat verbunden" : "Kein Thermostat",
+        ${floorActs.length ? row(true, "♨️", "Fußbodenheizung (Beta)",
+          `${floorActs.map(e => this._esc(this._friendly(e))).join(", ")} – IHC öffnet die Stellantriebe im Takt, so lange das Zimmer Wärme braucht.`) : ""}
+        ${hasTrv || !floorActs.length ? row(hasTrv, "🔥", hasTrv ? "Thermostat verbunden" : "Kein Thermostat",
           hasTrv ? `${(room.valve_entities || []).map(e => this._esc(this._friendly(e))).join(", ")} – IHC stellt die Solltemperatur ein, das Thermostat regelt selbst.`
-                 : "Ohne Thermostat kann IHC hier nichts steuern. Unter „Thermostate / TRVs“ hinzufügen.")}
+                 : (isFloor ? "Ohne Thermostat oder Stellantrieb kann IHC hier nichts steuern. Unter „Heizkörper oder Fußbodenheizung“ die Stellantriebe hinzufügen."
+                            : "Ohne Thermostat kann IHC hier nichts steuern. Unter „Thermostate / TRVs“ hinzufügen.")) : ""}
+        ${isFloor ? row(room.floor_temp_entity ? true : false, "🧱",
+          room.floor_temp_entity ? "Estrich-Schutz" : "Kein Bodenfühler",
+          room.floor_temp_entity
+            ? `<span>Über </span><span>${this._esc(String(room.floor_max_temp))} °C</span><span> am Fühler schließt IHC die Heizung des Zimmers.</span>`
+            : "💡 Ein Bodenfühler (oder der des Fußbodenheizungs-Thermostats) schützt den Estrich vor zu heißem Wasser.") : ""}
         ${row(hasTemp ? true : "auto", "🌡️", hasTemp ? "Eigener Temperatursensor" : "Temperatur vom Thermostat",
           hasTemp ? "Misst die echte Raumtemperatur – am genauesten."
                   : "💡 Tipp: Ein Raumthermometer (ab ~10 €) misst genauer als das Thermostat direkt am Heizkörper.")}
@@ -296,8 +327,14 @@
         })()}
         ${room.external_sensor_sync ? row(true, "🌡️", "Raumfühler im Thermostat", "Das Thermostat regelt mit der echten Raumtemperatur.") : ""}
         ${room.wakeup_enabled ? row(true, "⏰", "Warm aufwachen", "Warm, wenn der Handy-Wecker klingelt.") : ""}
-        ${room.hydraulic_hint === "too_little" ? row(false, "🔧", "Bekommt zu wenig Heizwasser", "💡 Ventil oft ganz offen und trotzdem zu kalt – Voreinstellung am Ventilunterteil höher stellen (hydraulischer Abgleich).") : ""}
-        ${room.hydraulic_hint === "too_much" ? row(false, "🔧", "Bekommt mehr Heizwasser als nötig", "💡 Ventil öffnet kaum – Voreinstellung am Ventilunterteil kleiner stellen, dann bleibt mehr für die anderen Zimmer.") : ""}
+        ${room.heat_check?.status === "too_small" ? row(false, "🔥", "Heizkörper zu klein für kalte Tage", "💡 Bei −12 °C draußen wird es hier voraussichtlich nicht warm genug. Details und ein Bericht für den Heizungsbauer: Tab „Analyse“ → Heizkörper-Check.") : ""}
+        ${room.radiator_flow_sensor && room.radiator_return_sensor ? row(true, "🌡️", "Vor- und Rücklauf gemessen", "Anlegefühler am Heizkörper: IHC misst die Spreizung und die abgegebene Wärme, statt sie aus der Ventilöffnung zu schätzen.") : ""}
+        ${room.hydraulic_hint === "too_little" && room.hydraulic_basis === "measured" ? row(false, "🔧", "Bekommt zu wenig Heizwasser", "💡 Laut Vor- und Rücklauf kühlt das Wasser hier viel stärker ab als in den anderen Zimmern – Voreinstellung am Ventilunterteil höher stellen (hydraulischer Abgleich).") : ""}
+        ${room.hydraulic_hint === "too_much" && room.hydraulic_basis === "measured" ? row(false, "🔧", "Bekommt mehr Heizwasser als nötig", "💡 Laut Vor- und Rücklauf läuft das Wasser hier fast ungekühlt durch – Voreinstellung am Ventilunterteil kleiner stellen, dann bleibt mehr für die anderen Zimmer.") : ""}
+        ${room.hydraulic_hint === "too_little" && room.hydraulic_basis !== "measured" ? row(false, "🔧", "Bekommt zu wenig Heizwasser", "💡 Ventil oft ganz offen und trotzdem zu kalt – Voreinstellung am Ventilunterteil höher stellen (hydraulischer Abgleich).") : ""}
+        ${room.hydraulic_hint === "too_much" && room.hydraulic_basis !== "measured" ? row(false, "🔧", "Bekommt mehr Heizwasser als nötig", "💡 Ventil öffnet kaum – Voreinstellung am Ventilunterteil kleiner stellen, dann bleibt mehr für die anderen Zimmer.") : ""}
+        ${room.spread_info?.return_hot ? row(false, "🔥", "Rücklauf zu heiß für Brennwert", "💡 Das Wasser kommt hier über 55 °C zurück – der Kessel kann dann kaum Brennwert nutzen. Vorlauftemperatur senken oder Voreinstellung kleiner stellen.") : ""}
+        ${room.spread_info?.hp_spread ? row(false, "♨️", "Spreizung zu groß für die Wärmepumpe", "💡 Wärmepumpen arbeiten am besten mit kleiner Spreizung (unter 8 K). Mehr Durchfluss (Voreinstellung höher, Pumpe) senkt die nötige Vorlauftemperatur.") : ""}
         ${room.afterheat_overshoot ? row(true, "♨️", `Restwärme: +${room.afterheat_overshoot} °C`, "Der Heizkörper heizt so viel nach – IHC schließt das Ventil entsprechend früher.") : ""}
         ${room.feel_learned_offset ? row(true, "🧠", `Gelernt: ${room.feel_learned_offset > 0 ? "+" : ""}${room.feel_learned_offset} °C um diese Zeit`, "Aus deinen „Mir ist kalt/warm“-Rückmeldungen gelernt.") : ""}
         ${row(hasPresence ? true : false, "👤", hasPresence ? "Anwesenheit im Zimmer" : "Keine Zimmer-Anwesenheit",
@@ -332,12 +369,14 @@
       feel: "Wärmeempfinden", window_restore: "Fenster-Wiederherstellung", cascade: "Fenster-Kaskade",
       tilt: "Fenster gekippt", dewpoint: "Taupunkt-Wächter", drying: "Trocknen",
       solar_forecast: "Sonnenprognose", load_shed: "Lastabwurf", setback_limit: "Absenkung begrenzt",
+      price_preheat: "Vorheizen vor teurem Strom", grid_dimming: "§14a-Dimmung",
     } : {
       solar: "solar", price: "energy price", mold: "mould protection", cold: "cold forecast",
       co2: "CO₂ pre-heat", felt: "felt", preset_max: "maximum", saving: "saving dial",
       feel: "comfort feedback", window_restore: "window restore", cascade: "window cascade",
       tilt: "window tilted", dewpoint: "dew-point guard", drying: "drying",
       solar_forecast: "sun forecast", load_shed: "load shedding", setback_limit: "setback limited",
+      price_preheat: "pre-heating before expensive power", grid_dimming: "§14a dimming",
     };
     const parts = adj.map(x => {
       const d = Number(x.delta) || 0;
@@ -521,9 +560,24 @@
         mould_index:          state.attributes.mould_index ?? null,
         mould_level:          state.attributes.mould_level || null,
         thermal_model:        state.attributes.thermal_model || null,
+        heat_check:           state.attributes.heat_check || null,
         model_warmup_minutes: state.attributes.model_warmup_minutes ?? null,
         setback_advice:       state.attributes.setback_advice || null,
         min_flow_active:      state.attributes.min_flow_active === true,
+        // v3.0.0 – Fußbodenheizung (Beta)
+        heating_type:         state.attributes.heating_type || "radiator",
+        floor_actuators:      state.attributes.floor_actuators || [],
+        floor_actuator_inverted: state.attributes.floor_actuator_inverted === true,
+        floor_temp_sensor:    state.attributes.floor_temp_sensor || "",
+        floor_max_temp:       state.attributes.floor_max_temp ?? 29,
+        floor_cycle_minutes:  state.attributes.floor_cycle_minutes ?? 20,
+        floor_on:             state.attributes.floor_on ?? null,
+        floor_open:           state.attributes.floor_open ?? null,
+        floor_duty:           state.attributes.floor_duty ?? null,
+        floor_feedforward:    state.attributes.floor_feedforward ?? null,
+        floor_temp:           state.attributes.floor_temp ?? null,
+        floor_temp_entity:    state.attributes.floor_temp_entity || "",
+        floor_protect_active: state.attributes.floor_protect_active === true,
         // Temperature threshold & dynamic entities
         room_temp_threshold:  state.attributes.room_temp_threshold ?? 0,
         comfort_temp_entity:  state.attributes.comfort_temp_entity || "",
@@ -547,6 +601,14 @@
         hydraulic_hint:          state.attributes.hydraulic_hint || null,
         hydraulic_valve_avg:     state.attributes.hydraulic_valve_avg ?? null,
         hydraulic_hours:         state.attributes.hydraulic_hours ?? 0,
+        radiator_flow_sensor:    state.attributes.radiator_flow_sensor || "",
+        radiator_return_sensor:  state.attributes.radiator_return_sensor || "",
+        radiator_flow_temp:      state.attributes.radiator_flow_temp ?? null,
+        radiator_return_temp:    state.attributes.radiator_return_temp ?? null,
+        radiator_spread:         state.attributes.radiator_spread ?? null,
+        spread_info:             state.attributes.spread_info || null,
+        hydraulic_basis:         state.attributes.hydraulic_basis || null,
+        price_preheat:           state.attributes.price_preheat || null,
         optimum_stop_minutes:    state.attributes.optimum_stop_minutes ?? null,
         optimum_stop_predicted:  state.attributes.optimum_stop_predicted ?? null,
         ha_schedule_entity:      state.attributes.ha_schedule_entity || "",
@@ -635,15 +697,21 @@
       outdoor_temp_source:       a.outdoor_temp_source || null,
       flow_temp_now:             a.flow_temp_now ?? null,
       flow_recommendation:       a.flow_recommendation || null,
+      heat_check:                a.heat_check || {},
       heating_system:            a.heating_system || "gas",
       savings:                   a.savings || null,
       manual_log:                a.manual_log || [],
       load_shed_active:          a.load_shed_active === true,
+      grid_dimming_active:       a.grid_dimming_active === true,
+      price_plan:                a.price_plan || null,
+      tariff_level:              a.tariff_level || null,
+      flow_control:              a.flow_control || null,
       weather_entity_effective:  a.weather_entity_effective || null,
       presence_entities:         a.presence_entities || [],
       heating_active:            sw  ? sw.state === "on" : (a.heating_active || false),
       system_mode:               (sel && SYSTEM_MODE_LABEL_TO_KEY[sel.state]) || a.system_mode || "—",
       curve_target:              ct  ? (isNaN(parseFloat(ct.state)) ? null : parseFloat(ct.state)) : null,
+      curve_correction:          ct && typeof ct.attributes?.weather_correction === "number" ? ct.attributes.weather_correction : null,
       outdoor_temp:              ot  ? (isNaN(parseFloat(ot.state)) ? null : parseFloat(ot.state)) : null,
       rooms_demanding:           a.rooms_demanding || 0,
       summer_mode:               a.summer_mode || false,
@@ -679,6 +747,7 @@
       groups:                    a.groups || [],
       // v1.8 – Holiday calendar + Peak Shaving
       holiday_active:            a.holiday_active || false,
+      someone_home:              a.someone_home !== false,
       peak_shaving_active:       a.peak_shaving_active || false,
       // v1.8 – Hourly price forecast (from IHC Energie heute sensor)
       price_forecast:            ea.price_forecast || [],
@@ -715,13 +784,17 @@
 
   // ── Service Calls ──────────────────────────────────────────────────────────
 
+  // v3.0.0: returns true on success, false after showing the error – callers toast
+  // "saved" only when it really was saved.
   async _callService(service, data) {
-    if (!this._hass) return;
+    if (!this._hass) return false;
     try {
       await this._hass.callService(DOMAIN, service, data);
+      return true;
     } catch (e) {
       console.error("IHC service error:", service, e);
       this._toast("❌ Fehler: " + (e.message || "Unbekannt"));
+      return false;
     }
   }
 
@@ -912,7 +985,7 @@
         <input type="checkbox" class="presence-cb" value="${this._esc(id)}" ${ihcEsc(checked)} style="margin:0">
         ${dot}
         <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this._esc(label)}</span>
-        <span style="font-size:10px;color:var(--secondary-text-color);flex-shrink:0">${isHome ? "zuhause" : "weg"}</span>
+        <span style="font-size:10px;color:var(--secondary-text-color);flex-shrink:0">${!state ? "fehlt" : isHome ? "zuhause" : "weg"}</span>
       </label>`;
     };
 
@@ -920,7 +993,13 @@
     const trackers = Object.keys(this._hass.states).filter(id => id.startsWith("device_tracker.")).sort();
     const booleans = Object.keys(this._hass.states).filter(id => id.startsWith("input_boolean.")).sort();
 
-    if (!persons.length && !trackers.length && !booleans.length)
+    // v3.0.0: entries that are configured but not listed above (other domains such as
+    // binary_sensor/group, or an entity that is missing right now) stay visible and
+    // ticked - before, saving the presence card silently dropped them.
+    const listed = new Set([...persons, ...trackers, ...booleans]);
+    const others = (currentEntities || []).filter(id => id && !listed.has(id));
+
+    if (!persons.length && !trackers.length && !booleans.length && !others.length)
       return "<em style='color:var(--secondary-text-color);font-size:12px'>Keine person.* / device_tracker.* Entitäten gefunden</em>";
 
     const section = (title, ids) => ids.length === 0 ? "" : `
@@ -945,7 +1024,8 @@
           </button>` : ""}`;
     }
 
-    return section("Personen", persons) + trackerBlock + section("Schalter (input_boolean)", booleans);
+    return section("Personen", persons) + trackerBlock + section("Schalter (input_boolean)", booleans)
+      + section("Weitere eingetragene", others);
   }
 
   /** Binds "+"-buttons that add entity rows to entity-list containers. */

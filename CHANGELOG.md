@@ -10,7 +10,288 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ## [Unreleased]
 
 ### Geplant
-Siehe [ROADMAP.md](ROADMAP.md) – 2.9.0 ist offen, 3.0.0 wird der Heizkörper- & Anlagen-Manager.
+Siehe [ROADMAP.md](ROADMAP.md) – 3.0.0 wird der Heizkörper- & Anlagen-Manager.
+
+---
+
+## [3.0.0] - noch nicht veröffentlicht
+
+Die große neue Version – in Arbeit, weitere Funktionen folgen vor dem Release.
+
+Zeitpläne mit Modi und Plan-Varianten, Rechenfehler bei der Zieltemperatur behoben, dazu eine
+Fehlersuche über das ganze Repository (die nie veröffentlichte 2.8.7 steckt hier mit drin).
+Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
+`tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests_ha/test_backup.py`,
+`tests_ha/test_curve.py`, `tests_ha/test_push.py`, `tests_ha/test_heat_check.py`,
+`tests_ha/test_floor_heating.py`, `tests_ha/test_ask.py`, `tests_ha/test_radiator_sensors.py`, `tests/test_schedule_variants.py`,
+`tests/test_heat_load.py`, `tests/test_floor_heating.py`, `tests/test_ask.py`, `tests/test_radiator_sensors.py`, `tests/test_price_planner.py`,
+`tests_ha/test_price_preheat.py`, `tests/test_flow_control.py`, `tests_ha/test_flow_control.py`).
+
+### ⚠️ Bitte nach dem Update prüfen
+- **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
+  im Komfort denselben Wert aus der Raumtemperatur-Kurve (z. B. 20,5 °C), egal was im Zimmer
+  eingestellt war – sobald es eine Außentemperatur gab, und die gibt es seit 2.6.0 immer
+  (Wetter-Fallback). Zimmer mit einer niedrigeren Wohlfühltemperatur (z. B. 18 °C) werden
+  deshalb ab jetzt kühler. Wer es dort wärmer möchte: die Wohlfühltemperatur im Zimmer anheben.
+- **Die Kurve liefert nur noch die Wetter-Korrektur:** Bei 10 °C draußen gilt genau die
+  Wohlfühltemperatur, ist es kälter, kommt der Unterschied der Kurve dazu (kalte Wände), ist es
+  wärmer, geht er ab. Nur die Form der Kurve zählt, nicht ihre Höhe. Das Dashboard zeigt neben
+  der Außentemperatur diese Korrektur in K statt des Kurvenwerts. Der Sensor
+  „IHC Heizkurven-Zieltemperatur“ bleibt unverändert (neue Attribute `weather_correction`,
+  `reference_outdoor`; `curve_points` zeigt jetzt die wirksame Kurve).
+- **Eine eigene, steile Kurve ist jetzt zu steil:** Bis 2.8 war die Kurve selbst die
+  Zieltemperatur – eine Kurve von 19 °C (bei 10 °C) auf 23,5 °C (bei −10 °C) gibt jetzt jedem
+  Zimmer bei −10 °C **4,5 K zusätzlich** auf seine Wohlfühltemperatur. Üblich sind 0,5–1,5 K.
+  Der Kurven-Tab warnt bei solchen Kurven und lädt mit einem Klick die empfohlene flache Kurve.
+- **Ohne eigene Kurve gilt die flache Standardkurve** (+1 K bei −10 °C, 0 bei 10 °C, −0,5 K
+  bei 20 °C). Installationen, in denen noch die unveränderte alte Standardkurve gespeichert
+  ist (+2,5 K bei −10 °C), bekommen beim Update einmalig die flache Kurve – eine selbst
+  angepasste Kurve bleibt, und wer die alte Form danach bewusst wieder speichert, behält sie.
+- **IHC-Wochenplan spart jetzt außerhalb der Zeiträume:** Zwischen den Zeiträumen heizte das
+  Zimmer bisher nach der Kurve, also den ganzen Tag Komfort. Jetzt gilt dort „Außerhalb der
+  Heizzeiten“ (Eco, Schlafen oder Abwesend – im Zeitplan wählbar). Tage ganz ohne Plan heizen
+  weiter auf die Wohlfühltemperatur.
+
+### Neu
+- **Update-Assistent:** Nach dem Update von 2.x öffnet sich einmal ein Dialog „Das ändert sich
+  für dich“: pro Zimmer, worauf es bisher geheizt hat und worauf jetzt – heute und bei −10 °C
+  draußen. Die Wohlfühltemperatur lässt sich dort direkt ändern (die Spalte „ab jetzt“ rechnet
+  mit), „↩ Wie bisher eintragen“ trägt die Werte ein, mit denen die Zimmer so warm werden wie
+  vorher, eine zu steile Kurve lässt sich mit einem Klick durch die flache ersetzen, und Zimmer
+  mit Wochenplan zeigen, was jetzt zwischen den Zeiträumen gilt. Danach bleibt der Assistent
+  unter Einstellungen → Sicherung erreichbar. Neue Dienste `upgrade_report` (mit Antwort) und
+  `dismiss_upgrade_notice`; die Config-Entry-Migration 1.2 → 1.3 merkt sich dafür die Kurve von
+  vorher. Neue Installationen sehen ihn nie, Sicherungen nehmen den Hinweis nicht mit.
+- **Wochenplan mit Modi statt Gradzahlen:** Pro Zeitraum Komfort, Eco, Schlafen oder Abwesend –
+  dann gilt die Temperatur des Zimmers samt Wetter-Korrektur. „✏️ Manuell“ bleibt für eine feste
+  Gradzahl. Der Import aus HA-Zeitplänen übernimmt den Modus, statt nach Grad zu fragen, und die
+  Wochenansicht zeigt die tatsächlichen Temperaturen der Modi und der Zeit dazwischen.
+- **Plan-Varianten** („wenn die Kids da sind, gilt ein anderer Plan“): Eine Gruppe mit Bedingung
+  kann den normalen Plan an ihren Tagen ersetzen, statt ihn nur zu ergänzen. Gilt für
+  IHC-Wochenpläne und HA-Zeitplan-Einträge.
+- **Mehr Bedingungen für Zeitpläne:** Entität mit Zustand (mehrere mit Komma, z. B. `home,on`),
+  Kalender-Termin (optional mit Stichwort, z. B. „Kids“), Gäste-Modus, Feiertag/Ferien, jemand
+  zu Hause, niemand zu Hause.
+- **Gäste-Plan:** Hat ein Zimmer eine Gruppe mit der Bedingung „Gäste-Modus“, folgt es im
+  Gäste-Modus diesem Plan statt pauschal Komfort.
+- **Ungespeicherte Änderungen im Zimmer:** Wochenplan, HA-Zeitpläne und Zimmer-Einstellungen
+  zeigen „✏️ Nicht gespeichert“, und IHC fragt nach, bevor sie beim Zurück, beim Wechsel des
+  Zimmer- oder Haupt-Tabs oder beim Neuladen der Seite verloren gehen. Der Wochenplan bleibt beim
+  Wechsel zur Wochenansicht erhalten. Schlägt das Speichern fehl, bleiben die Änderungen jetzt
+  stehen (vorher waren sie trotzdem weg und es kam „gespeichert“), und „Außerhalb der
+  Heizzeiten“ springt beim Hinzufügen eines Zeitraums nicht mehr auf den gespeicherten Wert zurück.
+- **Wochenplan aller Zimmer:** Im Zimmer-Tab zeigt der Umschalter „🗓️ Wochenplan“ alle Zimmer
+  untereinander, Stunde für Stunde, farbig nach der Temperatur, die der Plan verlangt – Tag
+  wählbar, die aktuelle Stunde markiert. Antippen eines Felds zeigt Zimmer, Zeitraum, Modus,
+  Temperatur und Gruppe; ein Name öffnet die Wochenansicht des Zimmers. Zimmer, deren Modus
+  nicht auf Auto steht, sind ausgegraut, ein Systemmodus oder eine Heizpause wird genannt.
+- **„Was wäre wenn …“:** Beide Wochenansichten haben Schalter für alle Bedingungen der Pläne
+  (Gäste-Modus, „Kids da“, Kalender-Termin, jemand zu Hause …). Damit lässt sich ausprobieren,
+  wie die Woche mit Gästen oder ohne Kinder aussieht, ohne etwas umzustellen.
+- **Hinweise aufs Handy (Einstellungen → Alltag → „📱 Aufs Handy“):** Wichtige Hinweise kommen
+  zusätzlich als Push über die Home-Assistant-App – mit Knöpfen zum direkten Reagieren:
+  „In 30 min erinnern“ (Fenster zu lange offen, Lüften wegen feuchter Luft), „1 h heizen“
+  (Zimmer will heizen, aber Heizpause) und „Zurück auf Auto“ (Thermostat von Hand verstellt).
+  Handys werden automatisch gefunden, pro Art an- und abschaltbar, mit Ruhezeit (Standard
+  22–7 Uhr, ein Push wartet bis zu ihrem Ende) und auf Wunsch nur an Handys, die gerade zu Hause
+  sind. Erledigt sich ein Hinweis (Fenster zu, Luft wieder trocken), verschwindet er auch vom
+  Handy. Ein Hinweis, der schon da ist, wird nur aktualisiert und klingelt nicht erneut. Der
+  Knopf „Test senden“ prüft die Einrichtung. Ohne ausgewähltes Handy ändert sich nichts – alles
+  bleibt wie bisher in der Glocke von Home Assistant.
+- **Heizkörper-Check für kalte Tage (Tab „Analyse“):** IHC beantwortet aus dem, was es beim
+  Heizen lernt, ob jeder Heizkörper bei −12 °C draußen noch reicht, welche Temperatur das Zimmer
+  dann erreicht und welche Vorlauftemperatur es braucht. Daraus folgt für das ganze Haus „passt
+  eine Wärmepumpe?“ (bis 45 °C gut, bis 55 °C geeignet, darüber erst Heizkörper vergrößern – mit
+  den betroffenen Zimmern) und ob die Heizkurve an kalten Tagen tiefer liegen könnte. Die
+  Heizkörperleistung muss dafür nicht bekannt sein; ist sie eingetragen, kommt die Heizlast in
+  Watt dazu (mit Plausibilitäts-Hinweis bei unrealistischen W/m²). Zimmer, deren Thermostat keine
+  Ventilöffnung meldet, gelten nie als „zu klein“, sondern als „unsicher“. Ein Knopf lädt einen
+  Bericht für den Heizungsbauer herunter (Markdown, Dienst `heat_check_report`). Ein zu kleiner
+  Heizkörper erscheint auch im Zimmer unter „Was IHC in diesem Zimmer nutzt“. Nur Hinweise – IHC
+  verstellt nichts.
+- **Fußbodenheizung (Beta):** Pro Zimmer „Heizkörper oder Fußbodenheizung“ wählbar (Zimmer →
+  ⚙️ Einstellungen). Für eine Fußbodenheizung schaltet IHC die Stellantriebe (`switch.*`,
+  `valve.*`, `input_boolean.*`, auch stromlos offene) im Takt: Ein Regler rechnet aus
+  Außentemperatur und gelerntem Zimmer-Modell, welcher Wärmeanteil gebraucht wird, und öffnet die
+  Antriebe entsprechend lange in einem 20-Minuten-Takt (einstellbar). Mindestens 4 Minuten an und
+  aus, kürzere Pulse werden für den nächsten Takt gesammelt; mehrere Zimmer schalten versetzt.
+  Eco und Schlafen senken höchstens 2 K ab, weil ein Estrich Stunden zum Aufheizen braucht.
+  **Estrich-Schutz:** Liegt der Boden- oder Vorlauffühler (eigener Sensor oder der Bodenfühler
+  des Fußbodenheizungs-Thermostats, wird automatisch gefunden) über der Grenze (Standard 29 °C),
+  schließt IHC das Zimmer, bis der Fühler 1 K kühler ist – Hinweis im Dashboard. Ersetzt nicht
+  den Sicherheits-Temperaturbegrenzer der Anlage. Fenster offen, Zimmer aus, Sommer und
+  Heizperiode schließen die Antriebe wie bei Thermostaten, Boost öffnet sie ganz. Gemischte
+  Häuser (Bad Fußboden, Rest Heizkörper) gehen. Fußbodenheizungs-Zimmer sind nicht Teil des
+  Heizkörper-Checks; der Hinweis „heizt, wird aber nicht wärmer“ wartet dort mindestens 4 Stunden.
+- **Frag deine Heizung:** Fragen in Alltagssprache, ohne KI und ohne Internet – IHC antwortet
+  aus seinen eigenen Daten. „Warum ist es im Bad kalt?“ erklärt Ziel, Regel (Zeitplan, Modus,
+  Fenster, Boost …), Zu- und Abschläge, ob gerade geheizt wird und warum nicht; „Wann ist das
+  Wohnzimmer warm?“ nennt die Aufheizzeit aus dem gelernten Zimmer-Modell oder die nächste
+  Heizzeit; dazu Verbrauch (heute/gestern, Kosten, größte Verbraucher), Ersparnis, Überblick und
+  „Ist alles in Ordnung?“ (Batterie, Thermometer, Ventil, Schimmel, Heizkörper, Fenster). Im
+  Dashboard über „💬 Frag deine Heizung …“, den 💬-Knopf jeder Zimmerkarte und die Fragen im
+  Zimmer; Dienst `ask` (Antwort mit `answer` und `lines`) für Automationen. Der Sprach-Blueprint
+  beantwortet die Fragen jetzt auch über Assist. Versteht und antwortet in allen zehn
+  Panel-Sprachen (Deutsch, Englisch, Französisch, Niederländisch, Spanisch, Italienisch,
+  Polnisch, Tschechisch, Dänisch, Schwedisch) – in der Sprache der Oberfläche bzw. von Home
+  Assistant, andere Sprachen bekommen Englisch.
+- **Vor- und Rücklauffühler am Heizkörper (Anlegefühler):** Pro Zimmer lassen sich zwei
+  Temperaturfühler zuordnen (Zimmer → ⚡ Heizkörper & Verbrauch, Expertenansicht). Dann misst IHC
+  die Spreizung, statt sie zu schätzen: die abgegebene Wärme (Verbrauch, Zimmer-Modell,
+  Heizkörper-Check) kommt aus den gemessenen Wassertemperaturen, und der hydraulische Abgleich
+  vergleicht die gemessene Spreizung der Zimmer (zu große Spreizung = zu wenig Heizwasser, sehr
+  kleine = zu viel) – genauer als aus der Ventilstellung. Dazu zwei Hinweise: Rücklauf über
+  55 °C (Brennwertkessel kondensiert kaum) und Spreizung über 8 K bei Wärmepumpen. Live-Anzeige
+  im Zimmer (♨️ Vorlauf → Rücklauf · Δ), Tabelle im Tab „Analyse“, auch in „Ist alles in
+  Ordnung?“. Vertauschte oder unplausible Fühler ignoriert IHC und schätzt wie bisher.
+- **Vorausschauend heizen nach Strompreis:** Mit Stundenpreisen (Tibber, Nordpool – heute und,
+  sobald veröffentlicht, morgen) erkennt IHC die nächste teure Phase und heizt jedes Zimmer kurz
+  vorher gerade so weit vor, dass es ohne Heizen durchkommt und am Ende nicht kälter ist als die
+  Absenkung für teure Stunden. Wie weit und wann, rechnet IHC aus dem gelernten Zimmer-Modell
+  (schlecht gedämmte Zimmer früher und mehr, gut gedämmte gar nicht); ohne Modell vorsichtig
+  2 Stunden vorher. Höchstens 1,5 °C (einstellbar), nur in Zimmern, die gerade normal heizen –
+  nicht bei Eco, Schlafen, Abwesend, offenem Fenster oder von Hand gesetzten Werten. Standard aus
+  (Einstellungen → Sparen & Energie → Strompreis). Dashboard-Hinweis, Anzeige im Zimmer, Erklärung
+  in „Frag deine Heizung“.
+- **Feste Tarifzeiten (Hoch-/Niedertarif):** Für Tarife ohne Stundenpreise – Wärmepumpen-Tarif mit
+  HT/NT oder zeitvariable Netzentgelte (§14a Modul 3) – trägt man die Zeiten ein, z. B.
+  `17:00-20:00` oder `Mo-Fr 06:00-08:00, 17:00-20:00`, auch über Mitternacht (`22:00-06:00`). Im
+  Hochtarif gilt die Eco-Absenkung wie in einer teuren Stunde, im Niedertarif der Heizboost wie in
+  einer günstigen, und das vorausschauende Vorheizen heizt vor dem Hochtarif vor. Stundenpreise
+  eines Preis-Sensors haben Vorrang. Ungültige Zeitfenster weist das Panel beim Speichern ab.
+- **§14a-Dimmung:** Ein Dimmsignal des Netzbetreibers (Steuerbox → `binary_sensor`/`input_boolean`)
+  senkt alle Zimmer um 1 °C (einstellbar) und unterbindet Vorheizen und Billig-Stunden-Zuschlag,
+  solange gedimmt wird. Zusammen mit dem Lastabwurf gilt die größere Absenkung.
+- **Vorlauftemperatur nach Bedarf (Beta):** Für Kessel und Wärmepumpen, deren Vorlauf sich in
+  Home Assistant einstellen lässt (OpenTherm Gateway, EMS-ESP, ebusd, Wärmepumpen-Integrationen).
+  Das Zimmer, das das wärmste Wasser braucht, bestimmt den Vorlauf: mit gelerntem Zimmer-Modell
+  genau so warm, dass der Heizkörper das Zimmer hält (und bis 1 K/h aufheizt), sonst nach der
+  Heizkurve des Wärmeerzeugers. Dazu eine Korrektur über die Ventile (ganz offen und zu kalt →
+  wärmer, alle kaum offen → kühler). Ziel ist ein `number`/`input_number` (Vorlauf-Sollwert in °C
+  oder Verschiebung der Heizkurve in K) oder ein `script` – oder direkt ein **OpenTherm Gateway**
+  (`opentherm_gw.set_control_setpoint`, Gateway wird automatisch gefunden): IHC übernimmt dann die
+  Rolle des Thermostats, schaltet den Heizbetrieb aus, solange kein Zimmer Wärme braucht, und gibt
+  mit Sollwert 0 die Kontrolle an den Thermostat zurück. Unter-/Obergrenze, höchstens alle
+  10 Minuten und erst ab 1 K Änderung; ohne Außentemperatur oder beim Ausschalten bekommt der
+  Wärmeerzeuger seine eigene Kurve zurück. Standard aus (Einstellungen → Technik).
+- **Anlage einrichten (Assistent):** Einstellungen → Grundlagen → „🧰 Anlage einrichten“ fragt in
+  fünf Schritten nach dem Wärmeerzeuger, Heizkörper oder Fußbodenheizung pro Zimmer (mit
+  Stellantrieb), der Vorlauftemperatur bei −12 °C (Auswahl nach Heizkörper-Art, „weiß ich nicht“
+  zeigt den Standardwert des Wärmeerzeugers), einem Kessel-/Pumpen-Relais und der Vorlauf-Regelung
+  (Entität oder OpenTherm Gateway, ein gefundenes Gateway wird vorgeschlagen) und zeigt am Ende eine
+  Zusammenfassung. Nur vorhandene Einstellungen, alles bleibt einzeln änderbar; nicht vorhandene
+  Entitäten und Werte außerhalb 25–90 °C weist der Assistent vor dem Speichern ab.
+
+### Einstellungen neu aufgebaut
+- **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &
+  Energie, Technik, Sicherung – jede Karte mit einem Satz, wofür sie da ist, und einem eigenen
+  Speichern-Knopf. Zusammengehöriges liegt zusammen (z. B. Lüften und Schimmelschutz, Urlaub und
+  Feiertage, Nachtabsenkung und Vorheizen), Rollläden haben eine eigene Karte.
+- **Suche und Sprungleiste:** Ein Suchfeld findet jede Einstellung, auch versteckte in der
+  Expertenansicht („weitere Treffer in der Expertenansicht“).
+- **Nicht gespeichert:** Geänderte Karten werden markiert, unten erscheint eine Leiste mit
+  „Alle speichern“, und beim Tab-Wechsel fragt IHC nach, statt Änderungen still zu verwerfen.
+- **Einfache Ansicht** zeigt nur Bereiche mit Einsteiger-Karten; was schon eingerichtet ist,
+  bleibt trotzdem sichtbar.
+- **Raumtemperatur-Kurve als Zuschlag:** Der Kurven-Tab bearbeitet die Kurve in K (10 °C = 0,
+  fester Bezugspunkt), zeigt pro Zimmer die tatsächliche Temperatur bei frei wählbarer
+  Außentemperatur und warnt bei zu steilen Kurven. Daneben steht dieselbe Kurve in °C für ein
+  wählbares Beispiel-Zimmer – wer lieber in Grad denkt, trägt sie dort ein, der Zuschlag rechnet
+  sich mit. Vorher zeigte die Vorschau für alle Zimmer den Kurvenwert, nicht deren
+  Wohlfühltemperatur.
+- **Backup & Wiederherstellen:** Die Sicherung enthält jetzt die echte Konfiguration aus dem
+  Backend (neuer Rückgabewert von `export_config`) statt der Anzeigewerte im Browser.
+  Wiederherstellen läuft über den neuen Dienst `import_config` in einem Schritt: Vorher wurden
+  erst alle Zimmer gelöscht und dann einzeln angelegt (ein Neustart pro Zimmer) – ein Fehler
+  mittendrin hinterließ eine halbe Konfiguration. Ist die Datei unbrauchbar, bleibt jetzt alles,
+  wie es ist – auch, wenn darin z. B. ein Zeitplan kein Zeitplan ist oder eine Zahl keine Zahl
+  (vorher landete so etwas in der Konfiguration und brach jeden Durchlauf ab). Alte Sicherungen
+  aus dem Panel werden umgerechnet.
+
+### Behoben – Einstellungen
+- **„Gespeichert“ erschien auch, wenn das Speichern fehlschlug.** Die Meldung kommt jetzt erst
+  nach Erfolg, sonst bleibt die Karte als ungespeichert markiert.
+- **Ungültige Zahlen wurden still durch 0 oder einen Standardwert ersetzt** (z. B. ein leeres
+  Feld). Jetzt wird das Feld rot markiert, die Meldung nennt den erlaubten Bereich, und es wird
+  nichts gespeichert.
+- **Anwesenheit: Einträge anderer Art gingen beim Speichern verloren** – eingetragene
+  `binary_sensor`, `group` usw. oder eine gerade fehlende Entität wurden nicht angezeigt und beim
+  Speichern entfernt. Sie erscheinen jetzt unter „Weitere eingetragene“.
+- Ein fester Strompreis ließ sich nicht wieder entfernen (ein leeres Feld wurde ignoriert).
+- Toter Knopf „Kurvenkorrektur zurücksetzen“ entfernt (hatte keine Funktion).
+- Eingabe- und Auswahlfelder wurden in manchen Karten auf die ganze Zeilenhöhe gestreckt.
+- Englische Oberfläche: alle Texte der Einstellungen und des Kurven-Tabs übersetzt; die
+  Rückfrage beim Verlassen bleibt im deutschen Panel deutsch.
+
+### Behoben – Rechen- und Ablauffehler
+- **Wochenansicht eines Zimmers mit HA-Zeitplänen blieb leer** (Fehler beim Zeichnen, seit dem
+  Umbau auf Modi in dieser Version). Sie zeigt außerdem jetzt, was IHC wirklich tut: Sind
+  HA-Zeitpläne verknüpft, nutzt IHC nur diese – die IHC-Gruppen erschienen trotzdem farbig.
+  Tage ohne Plan zeigen die Wohlfühltemperatur statt einer leeren Zeile, und alle Werte enthalten
+  den Zimmer-Offset und die Grenzen des Zimmers.
+- **Gruppen mit Bedingung wirkten nur, wenn sie oben standen:** Eine „Gäste“-Gruppe unter dem
+  normalen Plan wurde nie wirksam. Erfüllte Bedingungen gehen jetzt immer vor.
+- **Nacht-Zeiträume (z. B. 22–06 Uhr) am falschen Tag:** Der Teil nach Mitternacht hing am
+  neuen Tag – ein Mo–Fr-Plan heizte Sonntagnacht, aber nicht Freitagnacht. Die Nacht gehört
+  jetzt zum Tag, an dem sie beginnt, auch wenn am nächsten Tag eine Plan-Variante gilt.
+- **„Außerhalb der Heizzeiten: Abwesend“ ergab Eco.**
+- **Optimum-Stop schaltete zu früh ab:** Er beendete das Heizen schon, wenn die Restwärme bis
+  zum nächsten, niedrigeren Zeitraum reichte – der laufende Komfort-Zeitraum wurde dadurch bis
+  zu 1,5 Stunden vor seinem Ende kühler. Jetzt nur noch, wenn die Temperatur bis zum Ende
+  höchstens 0,5 K unter die untere Grenze des Totbands um den aktuellen Sollwert fällt. Was nach
+  dem Zeitraum kommt, liest IHC jetzt für genau diesen Zeitpunkt aus dem Plan – vorher galt ein
+  Zeitraum an einem anderen Tag als direkter Nachfolger, wenn er zur selben Uhrzeit begann.
+- **Manuell endete durch Gruppen, deren Bedingung gar nicht erfüllt war** (ein Zeitraumwechsel
+  in einer inaktiven Gruppe zählte als Zeitplanwechsel).
+- Zeitplan-Bedingungen reagieren sofort, wenn sich die Bedingungs-Entität ändert.
+- **Gelerntes Raum-Modell überschätzte Heizkörper:** Es wertete die Ventilöffnung als Heizleistung
+  (30 % offen = 30 % Wärme). Ein Heizkörper gibt bei 30 % Öffnung aber schon etwa die Hälfte
+  seiner Wärme ab – Zimmer, die meist halb offen heizen, wirkten dadurch deutlich stärker, und
+  die Vorheizzeit aus dem Modell fiel zu kurz aus. Das Modell lernt jetzt mit dem Wärmeanteil
+  (wie die Verbrauchsschätzung) und passt sich in ein bis zwei Tagen neu an.
+- Wochenplan auf dem Handy: Zeiträume zweizeilig, nichts läuft mehr seitlich aus dem Bild.
+- Englische Oberfläche: fehlende Übersetzungen in „Was IHC in diesem Zimmer nutzt“ ergänzt.
+
+### Behoben – Fehlersuche über das ganze Repository
+- **Manuell-Modus fiel nach einem HA-Neustart auf Auto zurück:** Hat ein Zimmer eine
+  HA-Zeitplan-Entität, wurde „Manuell“ beendet, sobald diese Entität einen neuen Zeitstempel
+  bekam – das passiert bei jedem Neustart (Zeitplan-Helfer lädt nach IHC) und wenn sie kurz
+  „nicht verfügbar“ war. Jetzt zählt nur ein echter Wechsel des Zeitplans (an ↔ aus).
+- **Heimkommen überschrieb einen von Hand gewählten Systemmodus:** War das Haus automatisch auf
+  „Abwesend“ und man stellte danach selbst z. B. „Aus“ oder den Gäste-Modus ein, setzte die
+  Heimkehr den Modus trotzdem auf Auto zurück. Die Heimkehr nimmt jetzt nur noch IHCs eigenes
+  „Abwesend“ zurück.
+- **Urlaubs-Rückkehr-Vorheizen schaltete jede Minute hin und her:** Während der Vorheiztage
+  sprang der Systemmodus bei jedem Durchlauf auf „Urlaub“ und sofort wieder auf Auto (zwei
+  Schreibvorgänge und zwei Logzeilen pro Minute, tagelang). Außerdem blieb das Vorheiz-Flag
+  nach der Reise stehen und blockierte den nächsten Urlaub.
+- **Früher aus dem Urlaub zurück wurde nicht respektiert:** Wer den automatischen Urlaub von
+  Hand beendete, war eine Minute später wieder im Urlaubsmodus. Ein von Hand beendeter
+  Urlaubszeitraum bleibt jetzt beendet (übersteht auch einen Neustart); ein neuer Zeitraum wird
+  wieder automatisch aktiv. Wer innerhalb des Zeitraums später doch wieder „Urlaub“ wählt,
+  bekommt wieder das automatische Ende und das Vorheizen vor der Rückkehr.
+- **Rollladen wurde nach dem Verstellen von Hand sofort zurückgefahren:** Die
+  Handbetrieb-Erkennung griff nur, wenn ein IHC-Befehl nie ankam. Den üblichen Fall – Rollladen
+  hat IHCs Position erreicht und wird danach von Hand bewegt – erkennt IHC jetzt und lässt ihn
+  für die eingestellte Zeit in Ruhe. Positionen auf ±2 % genau gelten als erreicht (viele Motoren
+  melden 59/61 statt 60), und ein wiederholter Befehl verschiebt die 90-Sekunden-Frist nicht
+  mehr, sodass ein blockierter Motor auch erkannt wird.
+- **Kipp-Kontakte, die nur am Namen erkennbar sind, beim Start übersehen:** Der Start-Abgleich
+  und die Änderungs-Erkennung der Fensterkontakte werteten den Anzeigenamen nicht aus („…
+  gekippt“) – ein gekipptes Fenster galt bis zur nächsten Änderung als offen bzw. zu.
+- **Kalkschutz-Ventilübung brach ab**, wenn ein Thermostat `max_temp` leer meldete.
+- **Lovelace-Karten:** Beide Karten ließen sich nicht gemeinsam als klassische
+  „JavaScript“-Ressource laden (YAML-Modus) – die zweite brach mit „already declared“ ab.
+  Automatisch als Modul registriert (Standard) war das schon vorher in Ordnung.
+- **Übersetzung:** In Französisch, Niederländisch usw. erschienen manche Texte mit Symbol davor
+  auf Englisch (z. B. „🍄 Mould risk“), weil ein englischer Eintrag mit Symbol Vorrang vor dem
+  Eintrag der gewählten Sprache ohne Symbol hatte. Die gewählte Sprache wird jetzt immer zuerst
+  vollständig geprüft.
+
+### Aufgeräumt
+- Über 100 ungenutzte Importe im Backend, rund 60 Übersetzungen für längst entfernte Oberflächen
+  (alter Einstellungen-Tab, alter Kurven-Tab, alter Zeitplan-Editor), tote CSS-Regeln und eine
+  nie aufgerufene Methode entfernt. Keine Funktionsänderung.
 
 ---
 

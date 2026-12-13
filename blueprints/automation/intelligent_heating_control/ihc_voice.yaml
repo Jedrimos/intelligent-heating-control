@@ -4,6 +4,9 @@ blueprint:
     Sprachbefehle für Intelligent Heating Control über den Home-Assistant-Sprachassistenten.
     Beispiele: „Mir ist kalt im Bad“, „Mir ist warm im Wohnzimmer“, „Bad aufheizen“,
     „Schlafzimmer auf Eco“, „Heizung Urlaub“, „Heizung auf Automatik“.
+    Fragen (seit 3.0.0, „Frag deine Heizung“): „Warum ist es im Bad kalt?“,
+    „Wann ist das Wohnzimmer warm?“, „Was macht die Heizung gerade?“, „Ist mit der Heizung
+    alles in Ordnung?“, „Wie viel hat die Heizung heute verbraucht?“, „Was hat die Heizung gespart?“.
     Zimmer werden über ihren Namen in IHC gefunden.
   domain: automation
   source_url: https://github.com/Jedrimos/intelligent-heating-control/blob/main/blueprints/automation/intelligent_heating_control/ihc_voice.yaml
@@ -48,6 +51,29 @@ trigger:
     command:
       - "heizung [auf] {systemmodus}"
       - "heating [to] {systemmodus}"
+  # v3.0.0 – „Frag deine Heizung“: questions go to the ask service, its answer is spoken
+  - platform: conversation
+    id: ask_room
+    command:
+      - "warum ist es [im|in der|in dem|in] {raum} [so] (kalt|warm|zu kalt|zu warm)"
+      - "warum ist [der|die|das] {raum} [so] (kalt|warm|zu kalt|zu warm)"
+      - "wann (ist|wird) [es] [im|in der|in dem|in] {raum} warm"
+      - "wann (ist|wird) [der|die|das] {raum} warm"
+      - "wie viel verbraucht [der|die|das] {raum} [heute]"
+      - "why is [it] [so] (cold|warm|hot) in [the] {raum}"
+      - "why is [the] {raum} [so] (cold|warm|hot)"
+      - "when will [the] {raum} be warm"
+  - platform: conversation
+    id: ask
+    command:
+      - "was macht die heizung [gerade]"
+      - "ist [mit der heizung|bei der heizung] alles in ordnung"
+      - "wie viel (habe ich|hat die heizung) heute verbraucht"
+      - "was hat (die heizung|ihc) [diesen monat] gespart"
+      - "what is the heating doing"
+      - "is [the heating|everything] (okay|ok|all right)"
+      - "how much (did i use|did the heating use) today"
+      - "what did (the heating|ihc) save"
 
 variables:
   modes:
@@ -108,5 +134,13 @@ action:
             data:
               mode: "{{ system_modes[trigger.slots.systemmodus | lower] }}"
           - set_conversation_response: "{{ 'Heizung steht auf ' ~ trigger.slots.systemmodus ~ '.' }}"
+      - conditions: "{{ trigger.id in ['ask', 'ask_room'] }}"
+        sequence:
+          - service: intelligent_heating_control.ask
+            data:
+              question: "{{ trigger.sentence }}"
+              name: "{{ trigger.slots.raum if trigger.id == 'ask_room' else '' }}"
+            response_variable: antwort
+          - set_conversation_response: "{{ antwort.answer }}"
     default:
       - set_conversation_response: "Das habe ich nicht verstanden."

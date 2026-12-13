@@ -66,16 +66,17 @@ def test_overnight_period_active_before_midnight():
     assert active["temperature"] == 18.0
 
 
-def test_overnight_period_active_after_midnight_still_matches_start_day():
-    # 00:30 on the same weekday the period *starts* (Monday 22:00-06:00) - the
-    # period is attached to "mon" so it must also match at 00:30 on Monday
-    # itself (the schedule's mental model is "the overnight block that begins
-    # on this weekday").
+def test_overnight_period_after_midnight_belongs_to_the_start_day():
+    # v3.0.0 – a Monday 22:00-06:00 block runs into TUESDAY morning. Monday 00:30 is the
+    # tail of Sunday night's block, which this Monday-only group does not have (it used to
+    # match, so a Mon-Fri group heated Sunday night but not Friday night).
     mgr = ScheduleManager(OVERNIGHT_SCHEDULE)
-    now = MONDAY.replace(hour=0, minute=30)
-    active = mgr.get_active_period(now)
+    assert mgr.get_active_period(MONDAY.replace(hour=0, minute=30)) is None
+    tuesday = MONDAY.replace(day=MONDAY.day + 1, hour=0, minute=30)
+    active = mgr.get_active_period(tuesday)
     assert active is not None
     assert active["temperature"] == 18.0
+    assert mgr.get_active_period(tuesday.replace(hour=6, minute=0)) is None
 
 
 def test_upcoming_period_within_window():
@@ -111,6 +112,7 @@ def test_next_period_skips_already_passed_periods_today():
     nxt = mgr.get_next_period(now)
     assert nxt is not None
     assert nxt["start"] == "17:00"
+    assert nxt["days_ahead"] == 0
 
 
 def test_next_period_looks_ahead_to_the_following_day():
@@ -122,6 +124,7 @@ def test_next_period_looks_ahead_to_the_following_day():
     # next calendar occurrence - it comes before Monday's morning block.
     assert nxt["start"] == "08:00"
     assert nxt["temperature"] == 21.5
+    assert nxt["days_ahead"] == 1
 
 
 def test_next_period_wraps_to_following_week_when_nothing_left():
@@ -135,6 +138,7 @@ def test_next_period_wraps_to_following_week_when_nothing_left():
     nxt = mgr.get_next_period(now)
     assert nxt is not None
     assert nxt["start"] == "06:30"
+    assert nxt["days_ahead"] == 7
 
 
 def test_active_period_end_minutes_same_day():

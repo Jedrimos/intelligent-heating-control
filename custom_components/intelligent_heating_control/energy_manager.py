@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 from typing import Optional
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.util import dt as dt_util
 
@@ -29,8 +30,22 @@ from .const import (
     CONF_FLOW_TEMP_SENSOR,
     CONF_ENERGY_METER_ENTITY,
     CONF_ROOM_ID,
+    CONF_FLOW_CONTROL_ENABLED,
+    DEFAULT_FLOW_CONTROL_ENABLED,
+    CONF_FLOW_CONTROL_ENTITY,
+    CONF_FLOW_CONTROL_MODE,
+    DEFAULT_FLOW_CONTROL_MODE,
+    CONF_FLOW_CONTROL_MIN,
+    DEFAULT_FLOW_CONTROL_MIN,
+    CONF_FLOW_CONTROL_MAX,
+    DEFAULT_FLOW_CONTROL_MAX,
+    CONF_FLOW_CONTROL_TARGET,
+    DEFAULT_FLOW_CONTROL_TARGET,
+    CONF_FLOW_CONTROL_GATEWAY,
 )
 from . import heat_output
+from . import flow_control
+from . import thermal_model
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -61,6 +76,11 @@ class EnergyManagerMixin:
                 except ValueError:
                     flow = None
         if flow is None:
+            # v3.0.0 (Beta) – IHC sets the flow itself: the value it sent is the best estimate
+            fc = getattr(self, "_flow_ctrl", None) or {}
+            if fc.get("flow") is not None and (getattr(self, "_flow_ctrl_info", None) or {}).get("enabled"):
+                flow = float(fc["flow"])
+        if flow is None:
             flow = heat_output.weather_compensated_flow(p["design_flow"], outdoor_temp)
         share = max(0.3, (flow - 20.0) / max(1.0, p["design_flow"] - 20.0))
         return flow, flow - p["spread"] * min(1.0, share)
@@ -78,11 +98,18 @@ class EnergyManagerMixin:
             room = rooms.get(room_id)
             if room is None:
                 continue
-            power = heat_output.room_heat_power_kw(
-                self._get_room_radiator_kw(room), rdata.get("trv_avg_valve"),
-                self._trv_room_is_heating(rdata), float(rdata.get("demand", 0) or 0),
-                flow, ret, rdata.get("current_temp"),
-            )
+            rf, rr = rdata.get("radiator_flow_temp"), rdata.get("radiator_return_temp")
+            if rf is not None and rr is not None and rdata.get("current_temp") is not None:
+                # v3.0.0 – clamp-on sensors: the radiator's measured output (valve included)
+                hot = rf - rdata["current_temp"] >= 5.0
+                power = (self._get_room_radiator_kw(room)
+                         * heat_output.output_factor(rf, rr, rdata["current_temp"])) if hot else 0.0
+            else:
+                power = heat_output.room_heat_power_kw(
+                    self._get_room_radiator_kw(room), rdata.get("trv_avg_valve"),
+                    self._trv_room_is_heating(rdata), float(rdata.get("demand", 0) or 0),
+                    flow, ret, rdata.get("current_temp"),
+                )
             rdata["instant_power_w"] = round(power * 1000.0, 1)
             if dt_h > 0:
                 self._room_heat_kwh_today[room_id] = self._room_heat_kwh_today.get(room_id, 0.0) + power * dt_h
@@ -158,11 +185,18 @@ class EnergyManagerMixin:
         """Decide if a TRV room is actively heating – same logic as climate.hvac_action.
 
         Priority:
+          0. Floor actuator open (v3.0.0); a room with only actuators is idle when shut
           1. Valve position > 8 %  (most reliable, direct hardware signal)
           2. TRV reports hvac_action == "heating"
           3. IHC calculated demand > 0 (post-safety-gate)
           4. Fallback: no TRV state available → room below its setpoint
         """
+        # v3.0.0 – floor actuators are a hardware signal of their own: open = heating
+        floor_on = rdata.get("floor_on")
+        if floor_on:
+            return True
+        if floor_on is not None and rdata.get("floor_only"):
+            return False
         avg_valve = rdata.get("trv_avg_valve")
         if avg_valve is not None:
             return avg_valve > 8
@@ -251,6 +285,181 @@ class EnergyManagerMixin:
         self._boiler_state = any_room_heating
         self._boiler_last_change = now
         self._schedule_save()
+
+    # ── v3.0.0 (Beta) demand-driven flow temperature (see flow_control.py) ──────────
+    def _flow_ctrl_write(self, entity: str, mode: str, value: float, flow: float) -> None:
+        domain = entity.split(".", 1)[0]
+        if domain == "script":
+            self.hass.async_create_task(self.hass.services.async_call(
+                "script", "turn_on", {"entity_id": entity, "variables": {
+                    "flow_temperature": round(flow, 1), "value": value, "mode": mode}}))
+        else:
+            self.hass.async_create_task(self.hass.services.async_call(
+                domain, "set_value", {"entity_id": entity, "value": value}))
+
+    def opentherm_gateways(self) -> list:
+        """OpenTherm Gateways set up in Home Assistant: [{"id", "name", "loaded"}]."""
+        out = []
+        for entry in self.hass.config_entries.async_entries("opentherm_gw"):
+            gid = (entry.data or {}).get("id")
+            if gid:
+                out.append({"id": str(gid), "name": entry.title or str(gid),
+                            "loaded": entry.state is ConfigEntryState.LOADED})
+        return out
+
+    def _otgw_call(self, service: str, data: dict) -> None:
+        self.hass.async_create_task(self.hass.services.async_call("opentherm_gw", service, data))
+
+    def _update_flow_control(self, room_data: dict, outdoor_temp: Optional[float],
+                             any_room_heating: bool, startup_grace: bool) -> None:
+        """Write the flow temperature the most demanding room needs (beta, opt-in)."""
+        cfg = self.get_config()
+        st = self._flow_ctrl
+        entity = str(cfg.get(CONF_FLOW_CONTROL_ENTITY) or "").strip()
+        target = cfg.get(CONF_FLOW_CONTROL_TARGET, DEFAULT_FLOW_CONTROL_TARGET)
+        target = target if target in flow_control.TARGETS else DEFAULT_FLOW_CONTROL_TARGET
+        otgw = target == "opentherm_gw"
+        mode = cfg.get(CONF_FLOW_CONTROL_MODE, DEFAULT_FLOW_CONTROL_MODE)
+        mode = mode if mode in flow_control.MODES else DEFAULT_FLOW_CONTROL_MODE
+        if otgw:
+            mode = "setpoint"          # the gateway takes an absolute control set point
+        enabled = (bool(cfg.get(CONF_FLOW_CONTROL_ENABLED, DEFAULT_FLOW_CONTROL_ENABLED))
+                   and (otgw or bool(entity)))
+        p = self._heating_params()
+        design = p["design_flow"]
+        curve = round(flow_control.curve_flow(design, outdoor_temp), 1)
+        now = dt_util.utcnow().timestamp()
+
+        def _limits(ent_state):
+            attrs = ent_state.attributes if ent_state is not None else {}
+            return (flow_control.finite(attrs.get("min")), flow_control.finite(attrs.get("max")),
+                    flow_control.finite(attrs.get("step")))
+
+        if not enabled:
+            # switched off (or entity removed): hand the heat source back to its own curve once
+            old = st.get("entity")
+            if st.get("target") == "opentherm_gw":
+                gw_old = st.get("gateway")
+                if (st.get("sent") not in (None, 0, 0.0) and gw_old
+                        and self.hass.services.has_service("opentherm_gw", "set_control_setpoint")):
+                    self._otgw_call("set_control_setpoint", {"gateway_id": gw_old, "temperature": 0})
+                    _LOGGER.info("IHC: flow control off – OpenTherm Gateway %s back to the thermostat", gw_old)
+            elif st.get("sent") is not None and old:
+                ent_state = self.hass.states.get(old)
+                if ent_state is not None and ent_state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+                    old_mode = st.get("mode") if st.get("mode") in flow_control.MODES else mode
+                    value = flow_control.fallback_command(old_mode, curve, *_limits(ent_state))
+                    self._flow_ctrl_write(old, old_mode, value, curve)
+                    _LOGGER.info("IHC: flow control off – %s back to the heat source's curve (%s)", old, value)
+            if st.get("sent") is not None or st.get("trim"):
+                st.update(sent=None, flow=None, sent_at=None, trim=0.0, trim_at=None, heating=False,
+                          ch=None)
+                self._schedule_save()
+            self._flow_ctrl_info = None
+            return
+
+        lo = float(cfg.get(CONF_FLOW_CONTROL_MIN, DEFAULT_FLOW_CONTROL_MIN) or DEFAULT_FLOW_CONTROL_MIN)
+        hi = float(cfg.get(CONF_FLOW_CONTROL_MAX, DEFAULT_FLOW_CONTROL_MAX) or 0) or design
+        gw = (flow_control.pick_gateway(self.opentherm_gateways(), str(cfg.get(CONF_FLOW_CONTROL_GATEWAY) or ""))
+              if otgw else None)
+        if ((st.get("target") or "entity") != target or st.get("mode") not in (None, mode)
+                or (not otgw and st.get("entity") not in (None, entity))
+                or (otgw and gw and st.get("gateway") not in (None, gw))):
+            st.update(sent=None, sent_at=None, ch=None)     # new target: start fresh
+        st["target"], st["mode"] = target, mode
+        if otgw:
+            if gw:
+                st["gateway"] = gw
+        else:
+            st["entity"] = entity
+        info = {"enabled": True, "kind": target, "entity": None if otgw else entity, "gateway": gw,
+                "mode": mode, "min": lo, "max": max(lo, hi),
+                "curve": curve, "trim": round(float(st.get("trim") or 0.0), 1), "sent": st.get("sent"),
+                "flow": st.get("flow"), "status": "grace", "leader": None, "leader_name": None,
+                "basis": None, "rooms": {}, "ch": st.get("ch")}
+        self._flow_ctrl_info = info
+        if startup_grace:
+            return
+        if otgw:
+            if gw is None or not self.hass.services.has_service("opentherm_gw", "set_control_setpoint"):
+                info["status"] = "unavailable"
+                return
+            ent_min = ent_max = step = None
+        else:
+            ent_state = self.hass.states.get(entity)
+            if ent_state is None or ent_state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+                info["status"] = "unavailable"
+                return
+            ent_min, ent_max, step = _limits(ent_state)
+
+        rooms = {}
+        for rid, rd in room_data.items():
+            heating = (any_room_heating and not rd.get("window_open")
+                       and self._trv_room_is_heating(rd))
+            model = self._thermal_models.get(rid)
+            cond = self._heat_conditions.get(rid) or {}
+            rooms[rid] = {
+                "heating": heating, "temp": rd.get("current_temp"), "target": rd.get("target_temp"),
+                "theta": model["theta"] if thermal_model.ready(model) else None,
+                "cond_factor": cond.get("factor"), "cond_n": cond.get("n", 0),
+                "floor": rd.get("heating_type") == "floor", "valve": rd.get("trv_avg_valve"),
+            }
+        heating_rooms = [r for r in rooms.values() if r["heating"]]
+        trim = float(st.get("trim") or 0.0)
+        trim_at = st.get("trim_at")
+        if trim_at is None:
+            st["trim_at"] = now
+        else:
+            new_trim = flow_control.trim_step(trim, heating_rooms, now - trim_at)
+            if now - trim_at >= flow_control.TRIM_INTERVAL_S:
+                st["trim_at"] = now
+                if round(new_trim, 2) != round(trim, 2):
+                    trim = round(new_trim, 2)
+                    st["trim"] = trim
+                    self._schedule_save()
+        res = flow_control.target_flow(rooms, outdoor_temp, design, p["spread"], trim, lo, hi)
+        leader = res.get("leader")
+        info.update(status=res["status"], leader=leader, basis=res.get("basis"),
+                    leader_name=(room_data.get(leader) or {}).get("name") if leader else None,
+                    rooms=res.get("rooms") or {}, trim=round(trim, 1))
+        started = res["heating"] and not st.get("heating")
+        st["heating"] = res["heating"]
+        if otgw:
+            since = None if st.get("sent_at") is None else now - st["sent_at"]
+            cmd = flow_control.otgw_commands(res["flow"], res["heating"], st.get("sent"), st.get("ch"),
+                                             since, started)
+            if cmd["cs"] is not None:
+                self._otgw_call("set_control_setpoint", {"gateway_id": gw, "temperature": cmd["cs"]})
+                st.update(sent=cmd["cs"], flow=cmd["cs"] or None, sent_at=now)
+                if not cmd["cs"]:
+                    st["ch"] = None             # back with the thermostat
+                self._schedule_save()
+                _LOGGER.debug("IHC: OpenTherm Gateway %s control set point → %s", gw, cmd["cs"])
+            if cmd["ch"] is not None:
+                self._otgw_call("set_central_heating_ovrd", {"gateway_id": gw, "ch_override": cmd["ch"]})
+                st["ch"] = cmd["ch"]
+                self._schedule_save()
+            info.update(sent=st.get("sent"), flow=st.get("flow"), target=res["flow"], ch=st.get("ch"))
+            return
+        if res["flow"] is None:
+            # no outdoor temperature: offset mode falls back to the heat source's curve
+            if mode == "offset" and st.get("sent") != 0:
+                value = flow_control.fallback_command(mode, curve, ent_min, ent_max, step)
+                self._flow_ctrl_write(entity, mode, value, curve)
+                st.update(sent=value, flow=None, sent_at=now)
+                self._schedule_save()
+            info.update(sent=st.get("sent"), flow=st.get("flow"))
+            return
+        value = flow_control.to_command(res["flow"], mode, curve, ent_min, ent_max, step)
+        min_step = max(flow_control.MIN_STEP_K, step or 0.0)
+        since = None if st.get("sent_at") is None else now - st["sent_at"]
+        if flow_control.should_send(value, st.get("sent"), since, started, min_step):
+            self._flow_ctrl_write(entity, mode, value, res["flow"])
+            sent_flow = value if mode != "offset" else round(curve + value, 1)
+            st.update(sent=value, flow=sent_flow, sent_at=now)
+            self._schedule_save()
+            _LOGGER.debug("IHC: flow temperature %s → %s (%s, leader %s)", entity, value, mode, leader)
+        info.update(sent=st.get("sent"), flow=st.get("flow"), target=res["flow"])
 
     def get_heating_runtime_today_minutes(self) -> float:
         """Total heating runtime today in minutes (including current session)."""

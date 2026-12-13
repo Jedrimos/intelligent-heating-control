@@ -14,6 +14,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import device_registry as dr
 
 from .manual_cause import classify as manual_classify, count_steps, describe as manual_describe
+from . import floor_heating as floor_mod, thermal_model as _thermal_model
 from .trv_capabilities import classify_sibling, external_option, external_temp_value, internal_option, quirks_for
 from homeassistant.util import dt as dt_util
 
@@ -42,13 +43,15 @@ from .const import (
     DEFAULT_LIMESCALE_TIME,
     CONF_LIMESCALE_DURATION_MINUTES,
     DEFAULT_LIMESCALE_DURATION_MINUTES,
-    CONF_AGGRESSIVE_MODE_ENABLED,
-    DEFAULT_AGGRESSIVE_MODE_ENABLED,
-    CONF_AGGRESSIVE_MODE_RANGE,
-    DEFAULT_AGGRESSIVE_MODE_RANGE,
-    CONF_AGGRESSIVE_MODE_OFFSET,
-    DEFAULT_AGGRESSIVE_MODE_OFFSET,
     ROOM_MODE_MANUAL,
+    CONF_HEATING_TYPE,
+    DEFAULT_HEATING_TYPE,
+    CONF_FLOOR_ACTUATORS,
+    CONF_FLOOR_ACTUATOR_INVERTED,
+    DEFAULT_FLOOR_ACTUATOR_INVERTED,
+    CONF_FLOOR_TEMP_SENSOR,
+    CONF_FLOOR_CYCLE_MINUTES,
+    DEFAULT_FLOOR_CYCLE_MINUTES,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -68,6 +71,11 @@ TRV_HEATING_INFER_GAP_C = 0.5
 # before a suggestion is considered reliable enough to show.
 TRV_OFFSET_CALIBRATION_MAX_SAMPLES = 100
 TRV_OFFSET_CALIBRATION_MIN_SAMPLES = 20
+
+# v3.0.0 – Fußbodenheizung (floor_heating.py)
+FLOOR_ACTUATOR_DOMAINS = ("switch", "valve", "input_boolean")
+FLOOR_RESEND_S = 120            # an actuator that did not follow is asked again after this
+FLOOR_TEMP_ATTRS = ("floor_temperature", "local_temperature_floor", "floor_temp")
 
 
 class TRVControllerMixin:
@@ -206,7 +214,8 @@ class TRVControllerMixin:
         caps: dict = {"entity": climate_entity_id, "manufacturer": None, "model": None,
                       "valve_entity": None, "external_temp_entity": None, "sensor_select_entity": None,
                       "sensor_select_option": None, "sensor_select_internal": None,
-                      "calibration_entity": None, "valve_limit_entity": None, "quirks": []}
+                      "calibration_entity": None, "valve_limit_entity": None,
+                      "floor_temp_entity": None, "quirks": []}
         try:
             reg = er.async_get(self.hass)
             entry = reg.async_get(climate_entity_id)
@@ -236,6 +245,8 @@ class TRVControllerMixin:
                         caps["calibration_entity"] = sib.entity_id
                     elif role == "valve_limit" and not caps["valve_limit_entity"]:
                         caps["valve_limit_entity"] = sib.entity_id
+                    elif role == "floor_temp" and not caps["floor_temp_entity"]:
+                        caps["floor_temp_entity"] = sib.entity_id
         except Exception:  # noqa: BLE001 - registry lookup must never break the update cycle
             _LOGGER.debug("IHC: capability detection failed for %s", climate_entity_id, exc_info=True)
         caps["quirks"] = [
@@ -938,27 +949,20 @@ class TRVControllerMixin:
                                            f" until {next_period.get('start', '')}")
                     except Exception as exc:
                         _LOGGER.debug("IHC: Could not format next period for notification: %s", exc)
-                # Send HA notification
-                self.hass.async_create_task(
-                    self.hass.services.async_call(
-                        "persistent_notification",
-                        "create",
-                        {
-                            "title": self._t(f"IHC: Manueller Eingriff – {room_name}",
-                                             f"IHC: manual change – {room_name}"),
-                            "message": self._t(
-                                f"**{room_name}** wurde {how} auf "
-                                f"**{trv_target:.1f} °C** gestellt (vorher {last_ihc:.1f} °C) "
-                                f"und bleibt bis zur nächsten Schaltzeit{next_str} im Modus **Manuell**.\n\n"
-                                "Der Modus wird beim nächsten Zeitplan-Event automatisch zurückgesetzt.",
-                                f"**{room_name}** was set to **{trv_target:.1f} °C** ({how_en}, was "
-                                f"{last_ihc:.1f} °C) and stays "
-                                f"in **manual** mode{next_str}.\n\nThe mode is reset automatically at the "
-                                "next schedule change.",
-                            ),
-                            "notification_id": f"ihc_manual_override_{room_id}",
-                        },
-                    )
+                # Notification (bell, and as push with "Zurück auf Auto" since v3.0.0)
+                self._notify(
+                    f"manual_override_{room_id}",
+                    self._t(f"IHC: Manueller Eingriff – {room_name}", f"IHC: manual change – {room_name}"),
+                    self._t(
+                        f"**{room_name}** wurde {how} auf "
+                        f"**{trv_target:.1f} °C** gestellt (vorher {last_ihc:.1f} °C) "
+                        f"und bleibt bis zur nächsten Schaltzeit{next_str} im Modus **Manuell**.\n\n"
+                        "Der Modus wird beim nächsten Zeitplan-Event automatisch zurückgesetzt.",
+                        f"**{room_name}** was set to **{trv_target:.1f} °C** ({how_en}, was "
+                        f"{last_ihc:.1f} °C) and stays "
+                        f"in **manual** mode{next_str}.\n\nThe mode is reset automatically at the "
+                        "next schedule change.",
+                    ),
                 )
                 break  # Only trigger once per update cycle per room
 
@@ -1033,6 +1037,129 @@ class TRVControllerMixin:
     # Kalkschutz (Limescale Protection)
     # ------------------------------------------------------------------
 
+    # ── v3.0.0 Fußbodenheizung (Beta, floor_heating.py) ─────────────────────────
+    def _is_floor_room(self, room: dict) -> bool:
+        return room.get(CONF_HEATING_TYPE, DEFAULT_HEATING_TYPE) == "floor"
+
+    def _room_floor_actuators(self, room: dict) -> list:
+        if not self._is_floor_room(room):
+            return []
+        return [e for e in (room.get(CONF_FLOOR_ACTUATORS) or [])
+                if isinstance(e, str) and e.split(".")[0] in FLOOR_ACTUATOR_DOMAINS]
+
+    def _floor_temp_reading(self, room: dict) -> tuple:
+        """(°C, entity): the configured floor/flow sensor, else the floor probe of the room's
+        floor-heating thermostat (attribute or sibling sensor). (None, None) if there is none."""
+        def _num(value):
+            try:
+                v = float(value)
+            except (TypeError, ValueError):
+                return None
+            return round(v, 1) if -30 < v < 100 else None
+
+        sensor = room.get(CONF_FLOOR_TEMP_SENSOR)
+        if sensor:
+            st = self.hass.states.get(sensor)
+            v = _num(st.state) if st is not None else None
+            if v is not None:
+                return v, sensor
+        for eid in self._room_valve_entities(room):
+            if not eid.startswith("climate."):
+                continue
+            st = self.hass.states.get(eid)
+            for key in FLOOR_TEMP_ATTRS:
+                v = _num(st.attributes.get(key)) if st is not None else None
+                if v is not None:
+                    return v, eid
+            sib = self._get_trv_capabilities(eid).get("floor_temp_entity")
+            sst = self.hass.states.get(sib) if sib else None
+            v = _num(sst.state) if sst is not None else None
+            if v is not None:
+                return v, sib
+        return None, None
+
+    def _read_floor_state(self, room: dict, room_id: str) -> dict:
+        """Live state of a floor room: actuators open?, floor temperature, and the open time
+        summed up for the RC model (the PWM duty is the room's heat input)."""
+        if not self._is_floor_room(room):
+            return {"type": "radiator", "on": None, "only": False, "temp": None,
+                    "temp_entity": None, "cum_on": None}
+        acts = self._room_floor_actuators(room)
+        inverted = bool(room.get(CONF_FLOOR_ACTUATOR_INVERTED, DEFAULT_FLOOR_ACTUATOR_INVERTED))
+        known = []
+        for eid in acts:
+            st = self.hass.states.get(eid)
+            state = floor_mod.actuator_is_open(eid.split(".")[0], st.state if st else None, inverted)
+            if state is not None:
+                known.append(state)
+        on = any(known)
+        now = time.time()
+        acc = self._floor_on_acc.setdefault(room_id, {"t": now, "cum": 0.0, "on": False})
+        if acc["on"]:
+            acc["cum"] += max(0.0, min(600.0, now - acc["t"]))
+        acc["t"], acc["on"] = now, on
+        temp, temp_entity = self._floor_temp_reading(room)
+        return {"type": "floor", "on": on if acts else None,
+                "only": bool(acts) and not self._room_valve_entities(room),
+                "temp": temp, "temp_entity": temp_entity, "cum_on": acc["cum"] if acts else None}
+
+    def _apply_floor_heating(self, room: dict, rdata: dict, mode: str,
+                             target: Optional[float] = None, outdoor: Optional[float] = None) -> None:
+        """Phase D for a floor room's actuators. mode: "heat" (time-proportional control
+        towards target), "open" (boost / minimum-flow room) or "off"."""
+        acts = self._room_floor_actuators(room)
+        if not acts:
+            return
+        rid = room.get(CONF_ROOM_ID, "")
+        now = time.time()
+        try:
+            cycle_min = int(room.get(CONF_FLOOR_CYCLE_MINUTES, DEFAULT_FLOOR_CYCLE_MINUTES) or DEFAULT_FLOOR_CYCLE_MINUTES)
+        except (TypeError, ValueError):
+            cycle_min = DEFAULT_FLOOR_CYCLE_MINUTES
+        cycle_s = max(10, min(60, cycle_min)) * 60
+        prev = self._floor_pwm.get(rid) or {}
+        if mode == "heat" and target is not None:
+            model = self._thermal_models.get(rid)
+            a = b = None
+            if _thermal_model.ready(model):
+                a, b = model["theta"][0], model["theta"][1]
+            ff = floor_mod.feedforward(target, outdoor, a, b)
+            duty, self._floor_ctrl[rid] = floor_mod.controller_step(
+                self._floor_ctrl.get(rid), target, rdata.get("current_temp"), ff, now)
+            open_, self._floor_pwm[rid] = floor_mod.pwm_step(
+                prev, duty, now, cycle_s, phase_s=floor_mod.phase_offset(rid, cycle_s))
+            rdata["floor_feedforward"] = round(ff, 1)
+        else:
+            self._floor_ctrl[rid] = floor_mod.controller_idle(self._floor_ctrl.get(rid), now)
+            open_ = mode == "open"
+            duty = 100.0 if open_ else 0.0
+            was_on = bool(prev.get("on"))
+            self._floor_pwm[rid] = {"on": open_, "idle": True,
+                                    "off_at": now if (was_on and not open_) else prev.get("off_at")}
+        rdata["floor_duty"] = duty
+        rdata["floor_open"] = open_
+        self._set_floor_actuators(room, open_)
+
+    def _set_floor_actuators(self, room: dict, open_: bool) -> None:
+        inverted = bool(room.get(CONF_FLOOR_ACTUATOR_INVERTED, DEFAULT_FLOOR_ACTUATOR_INVERTED))
+        now = time.monotonic()
+        for eid in self._room_floor_actuators(room):
+            if eid in self._limescale_in_progress:
+                continue
+            st = self.hass.states.get(eid)
+            if st is None or st.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                continue
+            domain = eid.split(".")[0]
+            if floor_mod.actuator_is_open(domain, st.state, inverted) == open_:
+                continue
+            last = self._floor_sent.get(eid)
+            if last is not None and last[0] == open_ and now - last[1] < FLOOR_RESEND_S:
+                continue
+            self._floor_sent[eid] = (open_, now)
+            svc_domain, service = floor_mod.actuator_command(domain, open_, inverted)
+            self.hass.async_create_task(self.hass.services.async_call(
+                svc_domain, service, {"entity_id": eid}, context=self._ihc_context()))
+
     def _run_limescale_protection(self, room_data: dict) -> None:
         """Periodically exercise all TRV valves to prevent limescale calcification.
 
@@ -1087,6 +1214,8 @@ class TRVControllerMixin:
             single = room.get(CONF_VALVE_ENTITY, "")
             if single and single not in entities:
                 entities.insert(0, single)
+            actuators = self._room_floor_actuators(room)   # v3.0.0 – floor valves stick, too
+            entities += [a for a in actuators if a not in entities]
             for eid in entities:
                 if not eid:
                     continue
@@ -1102,6 +1231,7 @@ class TRVControllerMixin:
                         del self._limescale_in_progress[eid]
                         self._last_sent_temps.pop(eid, None)  # force fresh setpoint next cycle
                         self._trv_cmd_pending.pop(eid, None)
+                        self._floor_sent.pop(eid, None)
                         _LOGGER.info("IHC: Kalkschutz abgeschlossen für %s", eid)
                     # Still in progress – keep max_temp (set again to be safe)
                     # Still in progress: nothing to resend - Phase D skips valves in
@@ -1113,8 +1243,20 @@ class TRVControllerMixin:
                 last_exercise = self._limescale_last_exercise.get(eid)
                 days_since = (today - last_exercise).days if last_exercise else interval_days + 1
 
-                if days_since >= interval_days and in_window and not any_demand:
-                    max_temp = float(state.attributes.get("max_temp", 30.0))
+                if days_since >= interval_days and in_window and not any_demand and eid in actuators:
+                    _LOGGER.info("IHC: Kalkschutz gestartet für Stellantrieb %s", eid)
+                    self._limescale_in_progress[eid] = now_mono
+                    self._limescale_last_exercise[eid] = today
+                    svc_domain, service = floor_mod.actuator_command(
+                        eid.split(".")[0], True,
+                        bool(room.get(CONF_FLOOR_ACTUATOR_INVERTED, DEFAULT_FLOOR_ACTUATOR_INVERTED)))
+                    self.hass.async_create_task(self.hass.services.async_call(
+                        svc_domain, service, {"entity_id": eid}, context=self._ihc_context()))
+                elif days_since >= interval_days and in_window and not any_demand:
+                    try:
+                        max_temp = float(state.attributes.get("max_temp") or 30.0)
+                    except (TypeError, ValueError):
+                        max_temp = 30.0
                     _LOGGER.info(
                         "IHC: Kalkschutz gestartet für %s (letzter: %s, max=%.1f°C)",
                         eid, last_exercise, max_temp,

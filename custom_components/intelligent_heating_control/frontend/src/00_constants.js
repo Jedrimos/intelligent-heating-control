@@ -15,6 +15,10 @@ function ihcEsc(value) {
 const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
+// v3.0.0 – recommended flat room temperature curve as correction in K around 10 °C outside
+// (the backend's DEFAULT_HEATING_CURVE_FLAT); used by the curve tab and the update assistant
+const CURVE_FLAT_K = [[-20, 1.5], [-10, 1.0], [0, 0.5], [10, 0], [20, -0.5]];
+
 const MODE_LABELS = {
   auto: "Auto", comfort: "Komfort", eco: "Eco",
   sleep: "Schlafen", away: "Abwesend", off: "Aus", manual: "Manuell",

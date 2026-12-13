@@ -12,13 +12,25 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import UnitOfTemperature, ATTR_TEMPERATURE
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     CONF_DIRECT_VALVE_CONTROL,
     DEFAULT_DIRECT_VALVE_CONTROL,
+    CONF_HEATING_TYPE,
+    DEFAULT_HEATING_TYPE,
+    CONF_FLOOR_ACTUATORS,
+    CONF_FLOOR_ACTUATOR_INVERTED,
+    DEFAULT_FLOOR_ACTUATOR_INVERTED,
+    CONF_FLOOR_TEMP_SENSOR,
+    CONF_RADIATOR_FLOW_SENSOR,
+    CONF_RADIATOR_RETURN_SENSOR,
+    CONF_FLOOR_MAX_TEMP,
+    DEFAULT_FLOOR_MAX_TEMP,
+    CONF_FLOOR_CYCLE_MINUTES,
+    DEFAULT_FLOOR_CYCLE_MINUTES,
     CONF_WINDOW_TILT_MODE,
     DEFAULT_WINDOW_TILT_MODE,
     CONF_WINDOW_TILT_OFFSET,
@@ -54,7 +66,6 @@ from .const import (
     ATTR_SCHEDULE_ACTIVE,
     ATTR_WINDOW_OPEN,
     ATTR_ROOM_MODE,
-    ATTR_OFFSET,
     CONF_ABSOLUTE_MIN_TEMP,
     CONF_ROOM_QM,
     CONF_ROOM_PREHEAT_MINUTES,
@@ -193,7 +204,7 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
     # Recorder: keep the standard climate attributes (current/target temperature, hvac_action)
     # plus the few IHC values worth a history graph (_RECORDED_ATTRS). Everything else is a
     # live mirror for the panel - recording it wrote ~6 KB per room per minute into the
-    # database (v2.9). tests_ha/test_recorder.py fails if a new attribute is missing here.
+    # database (v3.0). tests_ha/test_recorder.py fails if a new attribute is missing here.
     _unrecorded_attributes = frozenset({
         "absolute_min_temp",
         "afterheat_coasting",
@@ -247,15 +258,30 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
         "feel_temp_offset",
         "feel_temp_until",
         "felt_temperature",
+        "floor_actuator_inverted",
+        "floor_actuators",
+        "floor_cycle_minutes",
+        "floor_duty",
+        "floor_feedforward",
+        "floor_max_temp",
+        "floor_on",
+        "floor_open",
+        "floor_protect_active",
+        "floor_temp",
+        "floor_temp_entity",
+        "floor_temp_sensor",
         "ha_schedule_blocks",
         "ha_schedule_entity",
         "ha_schedule_mode",
         "ha_schedule_off_mode",
         "ha_schedules",
+        "heat_check",
+        "heating_type",
         "hkv_factor",
         "hkv_sensor",
         "humidity",
         "humidity_sensor",
+        "hydraulic_basis",
         "hydraulic_hint",
         "hydraulic_hours",
         "hydraulic_valve_avg",
@@ -286,7 +312,13 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
         "presence_sensor",
         "presence_sensor_off_delay",
         "presence_sensor_on_delay",
+        "price_preheat",
+        "radiator_flow_sensor",
+        "radiator_flow_temp",
         "radiator_kw",
+        "radiator_return_sensor",
+        "radiator_return_temp",
+        "radiator_spread",
         "reason",
         "room_id",
         "room_offset",
@@ -314,6 +346,7 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
         "solar_glare_protection_enabled",
         "solar_passive_cool",
         "solar_passive_heat",
+        "spread_info",
         "surface_rh",
         "target_adjustments",
         "target_base",
@@ -438,6 +471,12 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
             return HVACAction.OFF
         # Window open → IDLE (heating paused while ventilating)
         if d.get("window_open"):
+            return HVACAction.IDLE
+
+        # v3.0.0 – floor actuators: open = heating; a room with only actuators idles when shut
+        if d.get("floor_on"):
+            return HVACAction.HEATING
+        if d.get("floor_on") is not None and d.get("floor_only"):
             return HVACAction.IDLE
 
         demand = d.get("demand", 0)
@@ -587,12 +626,27 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
             "shower_detection_enabled": room_cfg.get(CONF_SHOWER_DETECTION_ENABLED, DEFAULT_SHOWER_DETECTION_ENABLED),
             "direct_valve_control": room_cfg.get(CONF_DIRECT_VALVE_CONTROL, DEFAULT_DIRECT_VALVE_CONTROL),
             "valve_limit": d.get("valve_limit"),
+            # v3.0.0 – Fußbodenheizung (Beta)
+            "heating_type": room_cfg.get(CONF_HEATING_TYPE, DEFAULT_HEATING_TYPE),
+            "floor_actuators": list(room_cfg.get(CONF_FLOOR_ACTUATORS) or []),
+            "floor_actuator_inverted": room_cfg.get(CONF_FLOOR_ACTUATOR_INVERTED, DEFAULT_FLOOR_ACTUATOR_INVERTED),
+            "floor_temp_sensor": room_cfg.get(CONF_FLOOR_TEMP_SENSOR, ""),
+            "floor_max_temp": room_cfg.get(CONF_FLOOR_MAX_TEMP, DEFAULT_FLOOR_MAX_TEMP),
+            "floor_cycle_minutes": room_cfg.get(CONF_FLOOR_CYCLE_MINUTES, DEFAULT_FLOOR_CYCLE_MINUTES),
+            "floor_on": d.get("floor_on"),
+            "floor_open": d.get("floor_open"),
+            "floor_duty": d.get("floor_duty"),
+            "floor_feedforward": d.get("floor_feedforward"),
+            "floor_temp": d.get("floor_temp"),
+            "floor_temp_entity": d.get("floor_temp_entity"),
+            "floor_protect_active": d.get("floor_protect_active", False),
             "schedule_suggestion": d.get("schedule_suggestion"),
             # v2.8 – science
             "surface_rh": d.get("surface_rh"),
             "mould_index": d.get("mould_index"),
             "mould_level": d.get("mould_level"),
             "thermal_model": d.get("thermal_model"),
+            "heat_check": d.get("heat_check"),
             "model_warmup_minutes": d.get("model_warmup_minutes"),
             "setback_advice": d.get("setback_advice"),
             "min_flow_active": bool(d.get("min_flow_active")),
@@ -670,6 +724,16 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
             "hydraulic_hint": d.get("hydraulic_hint"),
             "hydraulic_valve_avg": d.get("hydraulic_valve_avg"),
             "hydraulic_hours": d.get("hydraulic_hours", 0),
+            # v3.0.0 – Vor-/Rücklauffühler am Heizkörper
+            "radiator_flow_sensor": room_cfg.get(CONF_RADIATOR_FLOW_SENSOR, ""),
+            "radiator_return_sensor": room_cfg.get(CONF_RADIATOR_RETURN_SENSOR, ""),
+            "radiator_flow_temp": d.get("radiator_flow_temp"),
+            "radiator_return_temp": d.get("radiator_return_temp"),
+            "radiator_spread": d.get("radiator_spread"),
+            "spread_info": d.get("spread_info"),
+            "hydraulic_basis": d.get("hydraulic_basis"),
+            # v3.0.0 – vorausschauendes Heizen vor teuren Stunden
+            "price_preheat": d.get("price_preheat"),
             # v2.7 – Restwärme nutzen
             "afterheat_overshoot": d.get("afterheat_overshoot"),
             "afterheat_minutes": d.get("afterheat_minutes"),

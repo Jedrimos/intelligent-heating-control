@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 from homeassistant.const import STATE_ON
 from homeassistant.util import dt as dt_util
@@ -118,9 +117,12 @@ class PresenceManagerMixin:
                     elapsed = (dt_util.utcnow() - self._presence_arrive_pending_since).total_seconds() / 60
                     if elapsed < arrive_delay:
                         return
-                _LOGGER.info("IHC: Person arrived home – restoring auto mode")
                 self._presence_arrive_pending_since = None
-                self._system_mode = SYSTEM_MODE_AUTO
+                # v3.0.0 – only undo IHC's own "Abwesend": a mode chosen meanwhile through a
+                # path that does not clear the flag (guest mode) used to be replaced by auto.
+                if self._system_mode == SYSTEM_MODE_AWAY:
+                    _LOGGER.info("IHC: Person arrived home – restoring auto mode")
+                    self._system_mode = SYSTEM_MODE_AUTO
                 self._presence_away_active = False
                 self.hass.async_create_task(self._async_save_runtime_state())
             else:

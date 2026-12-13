@@ -238,10 +238,11 @@
               <label>Zimmer mit Anforderung</label>
               <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${ihcEsc(g.rooms_demanding)}</div>
             </div>
-            ${g.curve_target != null ? `
+            ${g.curve_correction != null ? `
             <div class="settings-item">
-              <label>Raumtemperatur-Kurve Zieltemperatur</label>
-              <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${g.curve_target.toFixed(1)} °C</div>
+              <label>Wetter-Korrektur (Raumtemperatur-Kurve)</label>
+              <div style="font-size:22px;font-weight:700;color:var(--primary-color)">${ihcEsc((g.curve_correction > 0 ? "+" : g.curve_correction < 0 ? "−" : "±") + Math.abs(g.curve_correction).toFixed(1))} K</div>
+              <span class="form-hint">auf die Wohlfühltemperatur jedes Zimmers · 0 bei 10 °C draußen</span>
             </div>` : ""}
             ${g.solar_power != null ? `
             <div class="settings-item">
@@ -519,6 +520,8 @@
       const g = this._getGlobal();
       const learned = roomList.filter(r => (r.hydraulic_hours || 0) >= 6);
       const hintRooms = roomList.filter(r => r.hydraulic_hint);
+      const measured = roomList.filter(r => r.spread_info);
+      const waitSensors = roomList.filter(r => r.radiator_flow_sensor && r.radiator_return_sensor && !r.spread_info);
       const fr = g.flow_recommendation;
       const sysName = { heatpump: "Wärmepumpe" }[g.heating_system] || "Kessel";
       const hyCard = document.createElement("div");
@@ -529,21 +532,121 @@
         <div style="font-size:13px;color:var(--secondary-text-color);margin-bottom:8px">
           IHC vergleicht, wie weit die Ventile der Zimmer beim Heizen öffnen und wie schnell die Zimmer warm werden. Nur Hinweise – IHC verstellt hier nichts.
         </div>
-        ${learned.length < 2 ? `<div style="font-size:13px">Wird gelernt: braucht mindestens 2 Zimmer mit Ventilstellung und je 6 Stunden Heizbetrieb (bisher ${ihcEsc(learned.length)}).</div>` : `
+        ${measured.length ? `
+          <div style="font-size:13px;margin-bottom:6px">🌡️ <strong>Gemessen am Heizkörper</strong> <span>(Anlegefühler an Vor- und Rücklauf)</span></div>
+          <div style="font-size:12px;color:var(--secondary-text-color);margin-bottom:4px"><span>${measured.length >= 2 ? "Vergleichswert (Mittel der gemessenen Zimmer):" : "Vergleichswert (Auslegung der Heizung):"}</span> <strong>${ihcEsc(measured[0].spread_info.reference)} K</strong></div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">
+            <tr style="color:var(--secondary-text-color)"><td>Zimmer</td><td style="text-align:right">Ø Vorlauf</td><td style="text-align:right">Ø Rücklauf</td><td style="text-align:right">Ø Spreizung</td></tr>
+            ${measured.map(m => `<tr><td>${this._esc(m.name)}${m.spread_info.return_hot ? " 🔥" : ""}${m.spread_info.hp_spread ? " ♨️" : ""}</td><td style="text-align:right">${ihcEsc(m.spread_info.flow)} °C</td><td style="text-align:right">${ihcEsc(m.spread_info.ret)} °C</td><td style="text-align:right">${ihcEsc(m.spread_info.spread)} K</td></tr>`).join("")}
+          </table>
+          ${measured.some(m => m.spread_info.return_hot) ? `<div style="font-size:13px;margin:4px 0">🔥 Rücklauf über 55 °C – der Kessel kann dann kaum Brennwert nutzen. Vorlauftemperatur senken oder Voreinstellung kleiner stellen.</div>` : ""}
+          ${measured.some(m => m.spread_info.hp_spread) ? `<div style="font-size:13px;margin:4px 0">♨️ Spreizung über 8 K – für die Wärmepumpe zu groß. Mehr Durchfluss senkt die nötige Vorlauftemperatur.</div>` : ""}` : ""}
+        ${waitSensors.length ? `<div style="font-size:13px;margin-bottom:6px">⏳ <span>Anlegefühler werden eingelernt (etwa 2 Stunden Heizbetrieb):</span> ${waitSensors.map(w => `<strong>${this._esc(w.name)}</strong>`).join(", ")}</div>` : ""}
+        ${learned.length < 2 && !measured.length ? `<div style="font-size:13px">Wird gelernt: braucht mindestens 2 Zimmer mit Ventilstellung und je 6 Stunden Heizbetrieb (bisher ${ihcEsc(learned.length)}).</div>` : `
           ${hintRooms.length ? hintRooms.map(r => `<div style="font-size:13px;margin:4px 0">${r.hydraulic_hint === "too_little"
-              ? `🔺 <strong>${this._esc(r.name)}</strong>: bekommt zu wenig Heizwasser – Voreinstellung am Ventilunterteil höher stellen.`
-              : `🔻 <strong>${this._esc(r.name)}</strong>: bekommt mehr als nötig – Voreinstellung am Ventilunterteil kleiner stellen.`}</div>`).join("")
+              ? `🔺 <strong>${this._esc(r.name)}</strong>: bekommt zu wenig Heizwasser – Voreinstellung am Ventilunterteil höher stellen.${r.hydraulic_basis === "measured" ? " <span>(gemessen)</span>" : ""}`
+              : `🔻 <strong>${this._esc(r.name)}</strong>: bekommt mehr als nötig – Voreinstellung am Ventilunterteil kleiner stellen.${r.hydraulic_basis === "measured" ? " <span>(gemessen)</span>" : ""}`}</div>`).join("")
             : `<div style="font-size:13px">✓ Die Zimmer werden gleichmäßig versorgt.</div>`}
-          <div style="font-size:13px;margin-top:8px">${fr
+          <div style="font-size:13px;margin-top:8px">${g.flow_control && g.flow_control.enabled
+            ? `🌡️ <span>IHC regelt die Vorlauftemperatur selbst (Beta) – Einstellungen → Technik.</span>`
+            : fr
             ? (fr.direction === "down"
               ? `🌡️ <strong>Vorlauftemperatur senken:</strong> Alle Zimmer werden mit halb offenen Ventilen warm – die Heizkurve am ${ihcEsc(sysName)} kann etwa <strong>${ihcEsc(fr.kelvin)} K</strong> tiefer. Spart Energie${g.heating_system === "heatpump" ? " (bei Wärmepumpen besonders viel)" : ""}.`
               : `🌡️ <strong>Vorlauftemperatur zu niedrig:</strong> Mehrere Zimmer bleiben trotz voll offener Ventile kalt – die Heizkurve am ${ihcEsc(sysName)} etwa <strong>${ihcEsc(fr.kelvin)} K</strong> anheben.`)
             : "🌡️ Vorlauftemperatur passt."}</div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:8px">
+          ${learned.length ? `<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:8px">
             <tr style="color:var(--secondary-text-color)"><td>Zimmer</td><td style="text-align:right">Ø Ventil beim Heizen</td><td style="text-align:right">Ø Aufheizzeit</td></tr>
             ${learned.map(r => `<tr><td>${this._esc(r.name)}</td><td style="text-align:right">${ihcEsc(r.hydraulic_valve_avg)} %</td><td style="text-align:right">${r.avg_warmup_minutes != null ? Math.round(r.avg_warmup_minutes) + " min" : "–"}</td></tr>`).join("")}
-          </table>`}`;
+          </table>` : ""}`}`;
       content.appendChild(hyCard);
+    }
+
+    // ── Heizkörper-Check für kalte Tage (v3.0.0, heat_load.py) ───────────────
+    {
+      const g = this._getGlobal();
+      const hc = g.heat_check || {};
+      const nameOf = id => (roomList.find(r => r.room_id === id) || {}).name || id;
+      const names = ids => (ids || []).map(id => `<strong>${this._esc(nameOf(id))}</strong>`).join(", ");
+      const deg = v => v == null ? "–" : `${Number(v).toFixed(1)} °C`;
+      const ST = {
+        ok: ["✓ reicht", "#2e7d32"], tight: ["knapp", "#ef6c00"], too_small: ["zu klein", "#c62828"],
+        unsure: ["unsicher", "#ef6c00"], learning: ["wird gelernt", "var(--secondary-text-color)"],
+        unclear: ["unklar", "var(--secondary-text-color)"],
+      };
+      const DONE = ["ok", "tight", "too_small", "unsure"];
+      const checked = roomList.filter(r => r.heat_check && r.heat_check.status !== "floor");
+      const floorRooms = roomList.filter(r => r.heat_check?.status === "floor");
+      const verdict = {
+        good: ["✅ Wärmepumpe: gut geeignet", "Alle gemessenen Zimmer werden auch mit höchstens 45 °C Vorlauf warm."],
+        ok: ["🟡 Wärmepumpe: geeignet", "Bis 55 °C Vorlauf schaffen moderne Wärmepumpen gut. Mit größeren Heizkörpern in diesen Zimmern reichen 45 °C:"],
+        upgrade: ["🔺 Wärmepumpe: erst Heizkörper vergrößern", "Über 55 °C Vorlauf arbeitet eine Wärmepumpe teuer. Diese Zimmer brauchen größere Heizkörper:"],
+      }[hc.heat_pump];
+      const verdictRooms = hc.heat_pump === "upgrade" ? hc.over_55 : hc.over_45;
+      const noLoad = checked.some(r => DONE.includes(r.heat_check.status) && r.heat_check.heat_load_w == null);
+      const hcCard = document.createElement("div");
+      hcCard.className = "card heat-check";
+      hcCard.style.marginTop = "12px";
+      hcCard.innerHTML = `
+        <div class="card-title">🔥 Heizkörper-Check für kalte Tage</div>
+        <div style="font-size:13px;color:var(--secondary-text-color);margin-bottom:8px">
+          Reicht jeder Heizkörper bei −12 °C draußen? Welche Vorlauftemperatur braucht das Haus – passt eine Wärmepumpe? IHC rechnet aus dem, was es beim Heizen gelernt hat. Nur Hinweise – IHC verstellt nichts.
+        </div>
+        ${!hc.checked ? `<div style="font-size:13px">Wird gelernt: IHC braucht pro Zimmer einige Stunden Heizbetrieb mit Raumthermometer und Außentemperatur.</div>` : `
+          ${verdict ? `<div class="hc-verdict hc-${ihcEsc(hc.heat_pump)}">
+              <div><strong>${ihcEsc(verdict[0])}</strong></div>
+              <div class="hc-line"><span>Nötige Vorlauftemperatur an kalten Tagen:</span> <strong>${hc.flow_hp != null ? `${ihcEsc(hc.flow_hp)} °C` : "> 90 °C"}</strong>
+                <span class="hc-dim">(<span>bestimmt von</span> ${names([hc.worst_room])})</span></div>
+              <div class="hc-line"><span>${ihcEsc(verdict[1])}</span> ${hc.heat_pump !== "good" ? names(verdictRooms) : ""}</div>
+            </div>`
+            : `<div style="font-size:13px">Für die Aussage zur Vorlauftemperatur braucht IHC Thermostate, die ihre Ventilöffnung melden, und einige Stunden Heizbetrieb.</div>`}
+          ${hc.too_small?.length ? `<div class="hc-line">🔺 <span>Heizkörper zu klein für kalte Tage:</span> ${names(hc.too_small)}</div>
+            <div class="hc-line hc-dim">💡 Erst prüfen, ob das Zimmer genug Heizwasser bekommt (Karte oben), dann Heizkörper vergrößern oder die Vorlauftemperatur anheben.</div>` : ""}
+          ${hc.tight?.length ? `<div class="hc-line">🟠 <span>Knapp an kalten Tagen:</span> ${names(hc.tight)}</div>` : ""}
+          ${hc.unsure?.length ? `<div class="hc-line">❔ <span>Unsicher, weil das Thermostat keine Ventilöffnung meldet:</span> ${names(hc.unsure)}</div>` : ""}
+          ${hc.flow_lower_k ? `<div class="hc-line">🌡️ <span>Heizkurve an kalten Tagen absenkbar um etwa</span> <strong>${ihcEsc(hc.flow_lower_k)} K</strong></div>` : ""}
+          ${hc.heat_load_w ? `<div class="hc-line">🏠 <span>Heizlast der Zimmer mit eingetragener Heizkörperleistung:</span> <strong>${ihcEsc((hc.heat_load_w / 1000).toFixed(1))} kW</strong>
+              ${hc.heat_load_rooms > 1 ? `<span class="hc-dim">(<span>${ihcEsc(hc.heat_load_rooms)} Zimmer</span>)</span>` : ""}</div>` : ""}
+          <table class="hc-table">
+            <tr><td>Zimmer</td><td>Bei −12 °C</td><td>Ergebnis</td><td>Nötiger Vorlauf</td><td>Heizlast</td></tr>
+            ${checked.map(r => {
+              const c = r.heat_check;
+              const st = ST[c.status] || ["–", ""];
+              const done = DONE.includes(c.status);
+              return `<tr>
+                <td>${this._esc(r.name)}</td>
+                <td>${done ? ihcEsc(deg(c.reach)) : "–"}</td>
+                <td><span style="color:${ihcEsc(st[1])};font-weight:600">${ihcEsc(st[0])}</span>${c.status === "learning" ? ` <span class="hc-dim">${ihcEsc(c.progress ?? 0)} %</span>` : ""}</td>
+                <td>${done ? (c.flow_needed != null ? `${ihcEsc(c.flow_needed)} °C` : "> 90 °C") : "–"}</td>
+                <td>${c.heat_load_w != null ? `${ihcEsc(c.heat_load_w)} W${c.plausible === false ? ` <span title="${ihcEsc(this._tr("Heizkörperleistung prüfen"))}">⚠️</span>` : ""}` : "–"}</td>
+              </tr>`;
+            }).join("")}
+          </table>
+          <div class="hc-line hc-dim">„Bei −12 °C“ = Raumtemperatur mit voll aufgedrehtem Heizkörper. Ziel ist die Wohlfühltemperatur des Zimmers mit Wetter-Zuschlag.</div>
+          ${floorRooms.length ? `<div class="hc-line hc-dim">♨️ <span>Fußbodenheizung, nicht Teil des Checks:</span> ${floorRooms.map(r => this._esc(r.name)).join(", ")}</div>` : ""}
+          ${noLoad ? `<div class="hc-line hc-dim">💡 Mit eingetragener Heizkörperleistung (Zimmer → Einstellungen) rechnet IHC auch die Heizlast in Watt.</div>` : ""}`}
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn btn-secondary" id="heat-check-report">📄 Bericht für den Heizungsbauer</button>
+        </div>`;
+      hcCard.querySelector("#heat-check-report").addEventListener("click", async () => {
+        try {
+          const res = await this._hass.callWS({
+            type: "call_service", domain: DOMAIN, service: "heat_check_report",
+            service_data: {}, return_response: true,
+          });
+          const md = res?.response?.markdown;
+          if (typeof md !== "string") throw new Error("keine Daten");
+          const url = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `ihc_heizkoerper_check_${new Date().toISOString().slice(0, 10)}.md`;
+          link.click();
+          URL.revokeObjectURL(url);
+          this._toast("✓ Bericht heruntergeladen");
+        } catch (e) {
+          this._toast("❌ Bericht fehlgeschlagen: " + (e.message || e));
+        }
+      });
+      content.appendChild(hcCard);
     }
 
     // ── Heatmap card ─────────────────────────────────────────────────────────

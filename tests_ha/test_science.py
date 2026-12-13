@@ -8,7 +8,7 @@ from homeassistant.helpers import issue_registry as ir
 from custom_components.intelligent_heating_control import thermal_model
 from custom_components.intelligent_heating_control.const import DOMAIN
 
-from .conftest import cycle, room, temp_sensor, trv
+from .conftest import STEEP_CURVE, cycle, room, temp_sensor, trv
 
 BERLIN = ZoneInfo("Europe/Berlin")
 
@@ -34,7 +34,7 @@ async def test_felt_adjustment_does_not_double_count_the_heating_curve(hass, set
          room("kz", "Kinderzimmer", temp_sensor="sensor.t_kz", window_glazing="old_double",
               comfort_temp_entity="input_number.kz_komfort")],
         outdoor_temp_sensor="sensor.out", outdoor_temp_smoothing_minutes=0,
-        felt_temp_adjustment_enabled=True, felt_temp_adjustment_max=1.5)
+        felt_temp_adjustment_enabled=True, felt_temp_adjustment_max=1.5, heating_curve=STEEP_CURVE)
     coord.set_room_mode("wz", "comfort")
     coord.set_room_mode("kz", "comfort")
     await cycle(hass, coord)
@@ -50,7 +50,8 @@ async def test_running_mean_damps_the_heating_curve(hass, setup_ihc, freezer):
     temp_sensor(hass, "sensor.t_wz", 19.0)
     temp_sensor(hass, "sensor.out", -5.0)
     coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")], outdoor_temp_sensor="sensor.out",
-                                outdoor_temp_smoothing_minutes=0, outdoor_running_mean_enabled=True)
+                                outdoor_temp_smoothing_minutes=0, outdoor_running_mean_enabled=True,
+                                heating_curve=STEEP_CURVE)
     for d in range(5):
         coord._heating_period_daily_avg.append((f"2026-11-{18 + d}", 8.0))   # mild days before
     coord._heating_period_day_sum, coord._heating_period_day_count = 0.0, 0

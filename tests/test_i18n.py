@@ -79,7 +79,7 @@ def test_generated_files_contain_further_languages():
     assert "const IHC_I18N_LANGS" in panel and '"Pièces"' in panel and '"Pokoje"' in panel
     for card in ("ihc-room-card.js", "ihc-dashboard-card.js"):
         text = (FRONTEND / card).read_text(encoding="utf-8")
-        assert "const _IHC_CARD_LANGS" in text and '"Hier"' in text, card
+        assert "var _IHC_CARD_LANGS" in text and '"Hier"' in text, card
 
 
 def test_ha_translation_files_share_keys():

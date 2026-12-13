@@ -9,7 +9,7 @@ auf dem Tisch liegen.
 > erschienene Release **2.0.0** (TRV-only – Heizungsschalter-/Switch-Modus, Wärmeerzeuger-Modus
 > und aktive Kühlung entfernt, erster Release seit v1.9.2) hatte mit den damals so benannten
 > Meilensteinen nichts zu tun. Diese Roadmap arbeitet deshalb mit Prioritäts-Buckets statt mit
-> Versionsversprechen. Aktueller Stand des Codes: **2.8.6**.
+> Versionsversprechen. Aktueller Stand des Codes: **3.0.0** (in Arbeit, noch nicht veröffentlicht).
 
 > **Architektur-Kontext:** IHC steuert ausschließlich **Thermostatventile (TRVs)** direkt.
 > Es gibt keinen zentralen Heizungsschalter-Modus, keine Vorlauftemperatur-PID-Regelung,
@@ -18,14 +18,38 @@ auf dem Tisch liegen.
 
 ---
 
-## 🧩 2.9.0 – offen
+## 🧩 3.0.0, Teil 1 – Zeitpläne, Einstellungen, Raumtemperatur-Kurve ✅ (umgesetzt, noch nicht veröffentlicht)
 
-Platz für neue Ideen und Rückmeldungen aus den Issues zu 2.8.0. Die großen Anlagen-Themen
-unten bleiben bewusst für 3.0.0 aufgehoben.
+- Wochenplan-Zeiträume mit Modus (Komfort/Eco/Schlafen/Abwesend) statt fester Gradzahl,
+  „Außerhalb der Heizzeiten“ wählbar, jedes Zimmer heizt auf seine eigene Wohlfühltemperatur
+  (die Raumtemperatur-Kurve liefert nur noch die Wetter-Korrektur um 10 °C).
+- Plan-Varianten („Kids da“ ersetzt den normalen Plan an ihren Tagen) und mehr Bedingungen:
+  Kalender-Termin mit Stichwort, Gäste-Modus, Feiertag/Ferien, jemand/niemand zu Hause.
+- Einstellungen neu gegliedert, Raumtemperatur-Kurve als Wetter-Zuschlag (auch in °C für ein
+  Beispiel-Zimmer), Backup in einem Schritt.
+- Fehlersuche über das ganze Repository, siehe CHANGELOG 3.0.0.
+- Update-Assistent: zeigt nach dem Update pro Zimmer „bisher → ab jetzt“, Wohlfühltemperatur
+  direkt anpassbar, flache Kurve mit einem Klick.
+- Ungespeicherte Änderungen im Zimmer werden markiert, IHC fragt vor dem Verlassen.
+- Wochenplan aller Zimmer (Heatmap) mit „Was wäre wenn“ (Gäste, Kids da, niemand zu Hause …).
+- Hinweise aufs Handy mit Knöpfen (erinnern, 1 h heizen, zurück auf Auto), Ruhezeit, nur zu Hause.
+- Heizkörper-Check für kalte Tage: reicht jeder Heizkörper bei −12 °C, nötige Vorlauftemperatur,
+  „passt eine Wärmepumpe?“, Heizlast, Bericht für den Heizungsbauer (Punkt 1 aus Teil 2).
+- Fußbodenheizung (Beta): Stellantriebe im Takt (Vorsteuerung aus RC-Modell + PI-Regler,
+  Pulsweiten mit Mindestzeiten), Estrich-Schutz, flache Absenkung (Punkt 5 aus Teil 2).
+- „Frag deine Heizung“: Fragen in Alltagssprache aus IHCs eigenen Daten beantworten – Panel,
+  Dienst `ask`, Sprach-Blueprint (Punkt 6 aus Teil 2).
+- Vor-/Rücklauffühler am Heizkörper: gemessene Spreizung für Abgleich, Wärmeabgabe und
+  Heizkörper-Check, Hinweise zu Rücklauf (Brennwert) und Spreizung (Wärmepumpe) (Punkt 4 aus Teil 2).
+- Vorausschauendes Heizen nach Strompreis und §14a-Dimmung (Punkt 3 aus Teil 2).
+- Vorlauftemperatur nach Bedarf, Beta (Punkt 2 aus Teil 2).
+
+Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
+Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
 
 ---
 
-## 🚀 3.0.0 – Heizkörper- & Anlagen-Manager (die große neue Version)
+## 🚀 3.0.0, Teil 2 – Heizkörper- & Anlagen-Manager (geplant)
 
 3.0.0 wird keine weitere Funktionsliste, sondern ein **neues Kapitel**: IHC versteht dann nicht
 mehr nur Zimmer und Thermostate, sondern die ganze Heizungsanlage – Heizkörper, Fußbodenheizung,
@@ -37,21 +61,39 @@ Ergebnis der Heizungsbauer-Durchsicht (2026-11-29). Alles, was in die Anlage ein
 Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen über die Issue-Vorlage
 „🧪 Beta-Rückmeldung“** entscheiden, wann etwas aus der Beta kommt. Reihenfolge = Priorität:
 
-1. **Heizlast- und Heizkörper-Check** (nur Hinweise): Heizkörper-Leistung bei der aktuellen
-   Vorlauftemperatur vs. gemessener Wärmebedarf des Zimmers → „Wärmepumpen-tauglich?“, „dieser
-   Heizkörper ist zu klein“, Bericht für den Heizungsbauer (PDF/Markdown).
-2. **Bedarfsgeführte Vorlauftemperatur** über OpenTherm Gateway, EMS-ESP, ebusd oder
+1. ✅ **Heizlast- und Heizkörper-Check** (nur Hinweise, umgesetzt in Teil 1: `heat_load.py`,
+   Tab „Analyse“, Dienst `heat_check_report` mit Markdown-Bericht). Mit Anlegefühlern (Punkt 4)
+   rechnet er mit den gemessenen Wassertemperaturen. Offen: PDF statt Markdown.
+2. ✅ **Bedarfsgeführte Vorlauftemperatur** über OpenTherm Gateway, EMS-ESP, ebusd oder
    Wärmepumpen-Integrationen: das am meisten fordernde Zimmer bestimmt den Vorlauf, mit festen
-   Ober-/Untergrenzen und Rückfall auf die Kesselkurve.
-3. **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells.
-4. **Vor-/Rücklauffühler am Heizkörper** (Anlegefühler): gemessene Spreizung → echter
-   hydraulischer Abgleich statt Schätzung aus der Ventilstellung.
-5. **Fußbodenheizung** (wieder aufgenommen): eigener Regeltyp pro Zimmer für Stellantriebe
-   (`switch.*`/`valve.*`) und FBH-Thermostate – träge Regelung (lange Mindestlaufzeiten,
-   Vorausschau über das RC-Modell statt Zweipunkt), Estrich-Schutz (Vorlauf-/Bodentemperatur-
-   Grenze), Taupunkt bleibt unberührt (keine Kühlung). Einsatz auch gemischt: Bad FBH,
-   Rest Heizkörper.
-6. **„Frag deine Heizung“** – Assistent, der Entscheidungen und Verbrauch in Alltagssprache erklärt.
+   Ober-/Untergrenzen und Rückfall auf die Kesselkurve (umgesetzt in Teil 1 als Beta:
+   `flow_control.py`, Ziel `number`/`input_number`/`script` oder das OpenTherm Gateway direkt
+   (`opentherm_gw.set_control_setpoint`, Heizbetrieb aus ohne Wärmebedarf, 0 = zurück an den
+   Thermostat), Sollwert oder Kurvenverschiebung, Ventil-Korrektur). Offen: Rückmeldungen echter
+   Anlagen, Vorlauf je Heizkreis (Mischer).
+3. ✅ **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells
+   (umgesetzt in Teil 1: `price_planner.py`): Vorheizen vor teuren Phasen, so weit wie das Zimmer
+   laut Modell durchhält, Preise von heute und morgen; §14a-Dimmsignal senkt ab und sperrt
+   Vorheizen; ohne Stundenpreise feste Hoch-/Niedertarif-Zeitfenster (HT/NT-Tarif, zeitvariable
+   Netzentgelte nach §14a Modul 3). Offen: Abwägung gegen die Mehrverluste beim Vorheizen.
+4. ✅ **Vor-/Rücklauffühler am Heizkörper** (Anlegefühler, umgesetzt in Teil 1:
+   `radiator_sensors.py`): gemessene Spreizung → hydraulischer Abgleich aus der Spreizung statt
+   aus der Ventilstellung, gemessene Wärmeabgabe für Verbrauch, RC-Modell und Heizkörper-Check,
+   Hinweise zu heißem Rücklauf (Brennwert) und großer Spreizung (Wärmepumpe). Offen: zentraler
+   Rücklauffühler am Erzeuger, Durchflussmessung (echte Wärmemenge statt Leistungsfaktor).
+5. ✅ **Fußbodenheizung** (Beta, umgesetzt in Teil 1: `floor_heating.py`): eigener Regeltyp pro
+   Zimmer für Stellantriebe (`switch.*`/`valve.*`/`input_boolean.*`) und FBH-Thermostate –
+   Vorsteuerung aus dem RC-Modell + PI-Regler, Pulsweiten im 20-min-Takt mit Mindestzeiten,
+   Estrich-Schutz über Boden-/Vorlauffühler, Absenkung höchstens 2 K. Auch gemischt (Bad FBH,
+   Rest Heizkörper). Offen: Vorlauftemperatur je Heizkreis (Mischer), Pumpe pro Verteiler,
+   Rückmeldungen aus echten Anlagen.
+6. ✅ **„Frag deine Heizung“** (umgesetzt in Teil 1: `ask.py`, Dienst `ask`, Panel, Sprach-Blueprint) –
+   erklärt Entscheidungen, Aufheizzeit, Verbrauch, Ersparnis und Probleme in Alltagssprache,
+   ohne KI. Antworten in allen zehn Panel-Sprachen (Texte in `ask_texts.py`).
+7. ✅ **Einrichtungsassistent für die Anlage** (umgesetzt in Teil 1: „🧰 Anlage einrichten“ in
+   Einstellungen → Grundlagen): Wärmeerzeuger, Heizkörper/Fußbodenheizung pro Zimmer mit
+   Stellantrieb, Auslegungs-Vorlauf, Kessel-/Pumpen-Relais, Vorlauf nach Bedarf (Entität oder
+   OpenTherm Gateway) – nur vorhandene Einstellungen, ein Speichervorgang.
 
 ---
 
@@ -149,6 +191,11 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 - [x] Eigene Sensor-Entitäten pro Zimmer (Luftfeuchtigkeit, gefühlte Temperatur, Laufzeit, …)
 - [x] Dashboard mit Hero-Bereich, Override-Banner, Kaskade-Alerts, Batterie-Chips
 - [x] Zeitpläne + Wochenansicht + Verlauf als Sub-Tabs im Zimmer-Detail
+- [x] **Wochenplan aller Zimmer** (Heatmap, 3.0.0) mit „Was wäre wenn“ für Plan-Bedingungen
+- [x] **Raumtemperatur-Kurven-Simulation**: Schieberegler „bei −15 °C draußen“ im Kurven-Tab
+- [x] **Schlaf-Temperaturprofil** (`sleep_temp_profile`): Kurve über die Nacht statt fixem Abzug
+- [x] **Rollosteuerung / passive Solarnutzung** (2.1, Tageszyklus seit 2.6.0)
+- [x] **Lovelace-Karten** `ihc-dashboard-card` und `ihc-room-card` (im Paket enthalten)
 - [x] Diagnose-Tab mit Live-ETA-Status, Energiepreis-Chart und Sensor-Übersicht
 - [x] Analyse-Tab pro Zimmer: Anforderungs-Heatmap, Optimum-Start-Lernkurve, Optimum-Stop-Status
 - [x] **Wärmebrücken-Erkennung**: vergleicht die gelernte Abkühlrate (`avg_cooling_rate`) eines
@@ -171,25 +218,12 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 
 ### Konfigurations-Assistent (Setup Wizard)
 
-- Geführter Einrichtungsassistent für neue Nutzer
-- **Automatische Entitätserkennung**: scannt `climate.*`, `sensor.*temperature*`,
-  `binary_sensor.*window*` und schlägt sinnvolle Zuordnungen vor
-- Gebäudetyp-Auswahl (Altbau / Neubau / Passivhaus) → vorbelegte Heizkurve
-- Test-Modus: „Alles korrekt verbunden?" mit visueller Prüfung
-
-### Erweiterte Dashboard-Ansichten
-
-- **Zeitplan-Kalenderansicht**: Wochenüberblick aller Zimmer gleichzeitig (Heatmap-Stil)
-- **Heizkurven-Simulation**: „Was wäre wenn es draußen −15 °C hätte?" – interaktiver Slider
-
-> Die pro-Zimmer-Anforderungs-Heatmap (welches Zimmer heizt wann) ist bereits im Analyse-Tab
-> umgesetzt, siehe oben.
-
-### Schlaf-Temperaturprofil
-
-- Statt eines fixen `sleep_offset`: Temperaturkurve über die Nacht
-- Optimum laut Schlafforschung: ~20 °C beim Einschlafen → 16–17 °C um 3 Uhr → 19 °C ab 6 Uhr
-- Umsetzung: `CONF_SLEEP_TEMP_PROFILE` = Liste von `{time, temp}`-Punkten pro Zimmer
+- [x] Willkommensbildschirm und **automatische Zimmer-Erkennung** aus den HA-Bereichen
+      (Thermostate, Temperatur-, Feuchte- und Fenstersensoren, seit 2.6.0)
+- [x] **Anlage einrichten** (3.0.0): Wärmeerzeuger, Heizkörper/Fußbodenheizung pro Zimmer,
+      Auslegungs-Vorlauf, Kessel-Relais, Vorlauf nach Bedarf – Schritt für Schritt
+- [ ] Gebäudetyp-Auswahl (Altbau / Neubau / Passivhaus) → vorbelegte Raumtemperatur-Kurve
+- [ ] Test-Modus: „Alles korrekt verbunden?" mit visueller Prüfung
 
 ### Multi-Zonen-Anwesenheit
 
@@ -200,30 +234,11 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 
 ## 💡 Mittelfristige Ideen
 
-### Rollosteuerung / Passive Solarnutzung
-
-Bevor die Heizung morgens anläuft → Rolladen hochfahren, damit Sonnenwärme den Raum vorwärmt.
-Im Sommer umgekehrt: Rolladen runterfahren, um das Aufheizen durch die Sonne zu verhindern.
-
-- Neue Konstanten pro Zimmer: `CONF_COVER_ENTITIES`, `CONF_WINDOW_ORIENTATION`,
-  `CONF_SOLAR_PASSIVE_HEAT`, `CONF_SOLAR_PASSIVE_SHADE`
-- Azimut-Check aus `sun.sun` (Elevation + Azimut) gegen die Fensterausrichtung
-- Opt-in pro Zimmer; IHC bewegt nur Rolladen, die es selbst gesetzt hat
-- Priorität: Fensteroffenerkennung > Rollosteuerung > Heizanforderung
-
-> **Nicht verwechseln** mit der in 2.0.0 entfernten aktiven Kühlung: Hier wird nichts
-> gekühlt, sondern nur beschattet bzw. Sonneneinstrahlung genutzt. Diese Idee bleibt bestehen.
-
-### Lovelace-Card (separate HACS-Komponente)
-
-- Kompakte Karte für das normale HA-Dashboard
-- Zeigt aktuelle Zimmertemperaturen, Heizstatus, Systemmodus
-- „Quick Actions": Modus-Chips direkt in der Karte
-
 ### Erweiterte Anomalie-Erkennung
 
 - **Energieanomalie**: „Diese Woche 40 % mehr Verbrauch als der Durchschnitt – Ursache?"
-- **Push-Benachrichtigungen** über den HA-Notification-Service für alle Diagnose-Alarme
+- **Push für weitere Diagnose-Alarme** (Ventil klemmt, Sensor ausgefallen, Batterie leer) –
+  die Grundlage gibt es seit 3.0.0 (`push.py`, Karte „📱 Aufs Handy“), es fehlen nur die Arten
 - Baut auf der bestehenden Stuck-Valve-/Sensor-/Wärmebrücken-Erkennung auf
 
 ### Gebäude-thermisches Modell
@@ -272,14 +287,14 @@ Im Sommer umgekehrt: Rolladen runterfahren, um das Aufheizen durch die Sonne zu 
 ## Bekannte Einschränkungen
 
 - [ ] **Keine aktive Kühlung**: IHC steuert TRVs, und TRVs können nicht kühlen. Ein Kühlmodus
-      ist nicht geplant. Passive Ansätze (Beschattung via Rollosteuerung, siehe oben) sind die
+      ist nicht geplant. Passive Ansätze (Beschattung über die Rollosteuerung) sind die
       einzige angedachte Richtung.
 - [ ] Config-Flow Heizkurven-Editor: auf 7 Punkte limitiert — Frontend-Editor empfohlen
-- [ ] Zeitplan-Persistierung: ungespeicherte Änderungen im Frontend gehen beim Tab-Wechsel verloren
+- [x] Zeitplan-Persistierung: ungespeicherte Änderungen werden markiert, IHC fragt vor dem Verlassen (3.0.0)
 - [ ] Kein Support für mehrere separate Config Entries (nur eine IHC-Instanz pro HA-Instanz)
 
 ---
 
-*Zuletzt aktualisiert: 2026-09-09*
+*Zuletzt aktualisiert: 2026-12-12*
 
 *Beiträge und Feature-Requests sind herzlich willkommen über [GitHub Issues](https://github.com/Jedrimos/intelligent-heating-control/issues)*

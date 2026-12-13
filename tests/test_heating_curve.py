@@ -73,3 +73,13 @@ def test_as_dict_roundtrip():
     data = curve.as_dict()
     assert "points" in data
     assert len(data["points"]) == len(DEFAULT_POINTS)
+
+
+def test_same_curve_ignores_order_and_number_types():
+    from custom_components.intelligent_heating_control.heating_curve import same_curve
+    a = [{"outdoor_temp": 10, "target_temp": 20.5}, {"outdoor_temp": -10, "target_temp": 23}]
+    b = [{"outdoor_temp": -10.0, "target_temp": 23.0}, {"outdoor_temp": 10.0, "target_temp": 20.5}]
+    assert same_curve(a, b)
+    assert not same_curve(a, b[:1])
+    assert not same_curve(a, [{"outdoor_temp": -10, "target_temp": 23.5}, {"outdoor_temp": 10, "target_temp": 20.5}])
+    assert not same_curve(a, [{"x": 1}])          # broken data never counts as equal

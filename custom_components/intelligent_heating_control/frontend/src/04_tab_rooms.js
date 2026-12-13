@@ -1,7 +1,9 @@
 /**
  * 04_tab_rooms.js
  * IHC Frontend – Rooms Tab
- * Contains: _renderRooms, _renderRoomDetail, _renderRoomScheduleInline, _renderRoomCalendarInline
+ * Contains: _renderRooms, _renderRoomDetail, _renderRoomScheduleInline, _renderRoomCalendarInline,
+ *           _roomUnsavedParts, _markRoomDirty, _clearRoomDirty, _paintRoomUnsaved,
+ *           _discardRoomEdits, _confirmLeaveRoom (v3.0.0)
  */
   _renderRooms(content) {
     const rooms = this._getRoomData();
@@ -43,9 +45,31 @@
       </div>`;
     }).join("");
 
+    // v3.0.0 – second view: the week plan of all rooms side by side
+    const view = roomList.length ? (this._lsGet("ihc_rooms_view") || "list") : "list";
+    const toggle = roomList.length ? `
+        <div class="wk-viewtoggle">
+          <button class="wk-view${view === "list" ? " active" : ""}" data-view="list">🚪 Zimmer</button>
+          <button class="wk-view${view === "week" ? " active" : ""}" data-view="week">🗓️ Wochenplan</button>
+        </div>` : "";
+    const bindToggle = () => content.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => {
+      this._lsSet("ihc_rooms_view", btn.dataset.view);
+      this._renderRooms(content);
+    }));
+    if (view === "week") {
+      content.innerHTML = `
+      <div class="card">
+        <div class="card-title wk-title">🗓️ Wochenplan aller Zimmer ${toggle}</div>
+        <div id="wk-body"></div>
+      </div>`;
+      bindToggle();
+      this._renderWeekPlan(roomList, content.querySelector("#wk-body"), content);
+      return;
+    }
+
     content.innerHTML = `
       <div class="card">
-        <div class="card-title">🚪 Zimmer verwalten</div>
+        <div class="card-title wk-title">🚪 Zimmer verwalten ${toggle}</div>
         <div id="room-list">
           ${list || '<div style="color:var(--secondary-text-color);padding:8px">Noch keine Zimmer.</div>'}
         </div>
@@ -55,6 +79,7 @@
         </div>
       </div>`;
 
+    bindToggle();
     content.querySelector("#add-room-btn").addEventListener("click", () => this._showAddRoomModal());
     content.querySelector("#discover-rooms-btn").addEventListener("click", () => this._showDiscoverRoomsModal());
 
@@ -67,6 +92,157 @@
       });
     });
 
+  }
+
+  /** v3.0.0 – week plan of all rooms: one weekday, rooms × hours, coloured by the temperature
+   *  the plan asks for (same computation as the room's week view, see _roomPlanGrid). */
+  _renderWeekPlan(roomList, body, content) {
+    const sim = this._planSim || {};
+    const now = new Date();
+    const todayIdx = (now.getDay() + 6) % 7, nowH = now.getHours();
+    const di = this._weekDay ?? todayIdx;
+    const g = this._getGlobal();
+    const plans = new Map(roomList.map(room => [room.entity_id, this._roomPlanGrid(room, sim)]));
+
+    const dayChips = DAYS.map((d, i) =>
+      `<button class="wk-day${i === di ? " active" : ""}${i === todayIdx ? " today" : ""}" data-day="${ihcEsc(i)}"
+        title="${ihcEsc(i === todayIdx ? "Heute" : "")}">${ihcEsc(d)}</button>`).join("");
+    const hours = Array.from({ length: 24 }, (_, h) => `<div class="wk-h">${h % 3 === 0 ? ihcEsc(h) : ""}</div>`).join("");
+
+    const rows = roomList.map(room => {
+      const plan = plans.get(room.entity_id);
+      const mode = room.room_mode || "auto";
+      const paused = mode !== "auto";
+      const cells = plan.cells[di].map((cell, h) => {
+        const look = this._planCellLook(cell);
+        const isNow = di === todayIdx && h === nowH;
+        return `<div class="wk-cell ${ihcEsc(look.cls)}${isNow ? " now" : ""}" data-room="${ihcEsc(room.entity_id)}" data-h="${ihcEsc(h)}"
+          title="${ihcEsc(look.title)}" style="background:${ihcEsc(look.bg)};opacity:${ihcEsc(look.opacity)}"><span>${ihcEsc(look.label)}</span></div>`;
+      }).join("");
+      const flags = [];
+      if (paused) flags.push(`<span class="wk-flag" title="${ihcEsc("Der Plan gilt erst wieder auf Auto")}">⏸ ${ihcEsc(MODE_LABELS[mode] || mode)}</span>`);
+      if (plan.usesHa) flags.push(`<span class="wk-flag">🏠 HA</span>`);
+      return `<div class="wk-row${paused ? " paused" : ""}">
+        <button class="wk-name" data-open="${ihcEsc(room.entity_id)}" title="${ihcEsc("Wochenansicht dieses Zimmers öffnen")}">
+          <span class="wk-name-txt">${this._esc(room.name)}</span>${flags.join("")}
+        </button>
+        <div class="wk-cells">${cells}</div>
+      </div>`;
+    }).join("");
+
+    const notes = [];
+    const sm = g.system_mode;
+    if (["off", "away", "vacation"].includes(sm)) {
+      notes.push(`Systemmodus „${this._tr(SYSTEM_MODE_LABELS[sm] || sm)}“ ist aktiv – er hat Vorrang vor allen Plänen.`);
+    } else if (sm === "guest") {
+      notes.push("Gäste-Modus ist aktiv: Zimmer mit Gäste-Plan folgen ihm, alle anderen halten die Gäste-Temperatur.");
+    }
+    if (g.summer_mode || g.heating_period_active === false) {
+      notes.push("Gerade ist Heizpause (Sommer oder Heizperiode aus) – die Thermostate bleiben zu, bis wieder geheizt wird.");
+    }
+
+    body.innerHTML = `
+      <div class="form-hint" style="margin-bottom:10px">So heizt IHC jedes Zimmer laut Plan – farbig nach Temperatur. Tippe auf ein Feld für Details, auf einen Namen für die Woche des Zimmers.</div>
+      <div class="wk-days">${dayChips}</div>
+      ${this._planSimChips(roomList)}
+      ${notes.map(n => `<div class="form-hint wk-note"><span aria-hidden="true">ℹ️</span> ${ihcEsc(n)}</div>`).join("")}
+      <div class="wk-grid">
+        <div class="wk-row wk-head"><div class="wk-name"></div><div class="wk-cells">${hours}</div></div>
+        ${rows}
+      </div>
+      <div class="wk-detail" id="wk-detail">Tippe auf ein Feld für Details.</div>
+      <div class="wk-legend">
+        <span>Kalt</span><span class="wk-scale"></span><span>Warm</span>
+        <span class="wk-lg"><i class="wk-sw off"></i>Blass: außerhalb der Heizzeiten</span>
+        <span class="wk-lg"><i class="wk-sw curve"></i>Halb blass: kein Zeitplan – Wohlfühltemperatur</span>
+      </div>`;
+
+    const rerender = () => this._renderWeekPlan(roomList, body, content);
+    body.querySelectorAll("[data-day]").forEach(btn => btn.addEventListener("click", () => {
+      this._weekDay = Number(btn.dataset.day);
+      rerender();
+    }));
+    this._bindPlanSimChips(body, rerender);
+    body.querySelectorAll("[data-open]").forEach(btn => btn.addEventListener("click", () => {
+      this._selectedRoom = btn.dataset.open;
+      this._selectedRoomTab = "calendar";
+      this._renderRooms(content);
+    }));
+    const detail = body.querySelector("#wk-detail");
+    body.querySelectorAll(".wk-cell[data-room]").forEach(el => el.addEventListener("click", () => {
+      body.querySelectorAll(".wk-cell.picked").forEach(x => x.classList.remove("picked"));
+      el.classList.add("picked");
+      const room = roomList.find(r => r.entity_id === el.dataset.room);
+      const h = Number(el.dataset.h);
+      const cell = plans.get(el.dataset.room)?.cells[di][h];
+      if (!room || !cell) return;
+      const look = this._planCellLook(cell);
+      const hh = (x) => String(x).padStart(2, "0") + ":00";
+      const time = cell.start ? `${cell.start}–${cell.end}` : `${hh(h)}–${hh(h + 1)}`;
+      detail.innerHTML = `<b>${this._esc(room.name)}</b> · <span>${ihcEsc(DAYS[di])}</span> ${ihcEsc(time)} · <span>${ihcEsc(look.title)}</span>${cell.src ? ` · <span class="wk-src">${this._esc(cell.src)}</span>` : ""}`;
+    }));
+  }
+
+  // ── Unsaved room edits (v3.0.0) ──────────────────────────────────────────
+  // The week plan is edited in a buffer (_editingSchedules) - it counts as unsaved when it
+  // differs from the snapshot taken when it was loaded. Form fields (room settings, HA
+  // schedules) are only in the page, so they are marked dirty on input. Leaving the room,
+  // the tab or the page asks first instead of dropping the changes silently.
+
+  _roomUnsavedParts() {
+    const out = [];
+    const rooms = this._getRoomData();
+    for (const [id, buf] of Object.entries(this._editingSchedules || {})) {
+      const base = (this._schedBase || {})[id];
+      const off = (this._schedOffEdit || {})[id];
+      const savedOff = rooms[id]?.ha_schedule_off_mode || "eco";
+      if ((base !== undefined && JSON.stringify(buf) !== base) || (off !== undefined && off !== savedOff)) {
+        out.push({ part: "sched", label: "Zeitplan", room: rooms[id]?.name || "" });
+      }
+    }
+    const LABELS = { settings: "Einstellungen", ha_sched: "HA-Zeitpläne" };
+    for (const [part, name] of Object.entries(this._roomDirty || {})) {
+      out.push({ part, label: LABELS[part] || part, room: name });
+    }
+    return out;
+  }
+
+  _markRoomDirty(part, room) {
+    this._roomDirty = this._roomDirty || {};
+    this._roomDirty[part] = room?.name || "";
+    this._paintRoomUnsaved();
+  }
+
+  _clearRoomDirty(part) {
+    if (this._roomDirty) delete this._roomDirty[part];
+    this._paintRoomUnsaved();
+  }
+
+  _paintRoomUnsaved() {
+    const parts = new Set(this._roomUnsavedParts().map(p => p.part));
+    this.shadowRoot.querySelectorAll("[data-unsaved]").forEach(el => { el.hidden = !parts.has(el.dataset.unsaved); });
+  }
+
+  /** Drop unsaved room edits. keepSchedule: only the form fields (a sub-tab switch keeps
+   *  the week-plan buffer). Clean buffers go too, so the room is read fresh next time. */
+  _discardRoomEdits({ keepSchedule = false } = {}) {
+    if (!keepSchedule) {
+      this._editingSchedules = {};
+      this._schedBase = {};
+      this._schedOffEdit = {};
+    }
+    this._roomDirty = {};
+  }
+
+  /** true = go ahead (nothing unsaved, or the user agreed to drop it). */
+  _confirmLeaveRoom({ keepSchedule = false } = {}) {
+    const parts = this._roomUnsavedParts().filter(p => !(keepSchedule && p.part === "sched"));
+    if (parts.length) {
+      const list = parts.map(p => `${this._tr(p.label)} (${p.room})`).join(", ");
+      if (!confirm(this._tr(`Nicht gespeichert: ${list}. Trotzdem verlassen?`))) return false;
+    }
+    this._discardRoomEdits({ keepSchedule });
+    return true;
   }
 
   _renderRoomDetail(room, content) {
@@ -85,6 +261,8 @@
         ${room.trv_raw_temp != null ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#fb8c00 15%,transparent);color:var(--primary-text-color)" title="TRV-Eigentemperatur (am Heizkörper gemessen, vor Korrektur)">🌡️ TRV ${ihcEsc(room.trv_raw_temp)} °C</span>` : ""}
         ${room.trv_avg_valve != null ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#42a5f5 15%,transparent);color:var(--primary-text-color)" title="Durchschnittliche TRV-Ventilöffnung">🔧 Ventil ${ihcEsc(room.trv_avg_valve)} %</span>` : ""}
         ${room.trv_any_heating ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#ef5350 15%,transparent);color:var(--primary-text-color)" title="Mindestens ein TRV meldet aktives Heizen">🔥 TRV heizt</span>` : ""}
+        ${room.price_preheat?.phase === "preheat" ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#1565c0 12%,transparent);color:var(--primary-text-color)" title="Vor einer teuren Phase etwas vorheizen">💶 +${ihcEsc(Number(room.price_preheat.boost).toFixed(1))} °C · <span>teuer ab</span> ${ihcEsc(this._clockOf(room.price_preheat.start))}</span>` : ""}
+        ${room.radiator_flow_temp != null && room.radiator_return_temp != null ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#ef5350 12%,transparent);color:var(--primary-text-color)" title="Anlegefühler am Heizkörper: Vorlauf → Rücklauf (Spreizung)">♨️ ${ihcEsc(Number(room.radiator_flow_temp).toFixed(1))} → ${ihcEsc(Number(room.radiator_return_temp).toFixed(1))} °C · Δ ${ihcEsc(room.radiator_spread != null ? Number(room.radiator_spread).toFixed(1) : "–")} K</span>` : ""}
         ${room.trv_min_battery != null ? (() => { const lw = room.trv_min_battery < 20; const med = room.trv_min_battery < 40; const bg = lw ? "color-mix(in srgb,#ef5350 15%,transparent)" : med ? "color-mix(in srgb,#fb8c00 15%,transparent)" : "color-mix(in srgb,#66bb6a 15%,transparent)"; const ico = lw ? "🪫" : "🔋"; return `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:${ihcEsc(bg)};color:var(--primary-text-color)" title="TRV-Batterie (niedrigster Wert aller TRVs)">${ihcEsc(ico)} ${ihcEsc(room.trv_min_battery)}%</span>`; })() : ""}
         ${room.room_mode === "manual" && room.next_period ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#9c27b0 15%,transparent);color:var(--primary-text-color)" title="Automatischer Reset beim nächsten Zeitplan-Eintrag">↩ Reset ${ihcEsc(room.next_period.start)} Uhr</span>` : ""}
         ${(room.room_temp_threshold > 0) ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#29b6f6 15%,transparent);color:var(--primary-text-color)" title="Mindesttemperatur-Schwelle aktiv: heizt immer wenn Raumtemp darunter fällt">🌡 Min ${ihcEsc(room.room_temp_threshold)}°C</span>` : ""}
@@ -94,6 +272,11 @@
         ${room.presence_sensor ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:${room.pir_presence === false ? "color-mix(in srgb,#ef5350 15%,transparent)" : room.pir_presence === true ? "color-mix(in srgb,#66bb6a 15%,transparent)" : "color-mix(in srgb,#78909c 15%,transparent)"};color:var(--primary-text-color)" title="PIR: ${ihcEsc(room.presence_sensor)}">${room.pir_presence === false ? "🚶 Niemand da" : room.pir_presence === true ? "🏃 Bewegung" : "👁 PIR konfiguriert"}</span>` : ""}
         ${room.source === "pir_absence" ? `<span style="font-size:11px;padding:2px 7px;border-radius:8px;background:color-mix(in srgb,#ef5350 25%,transparent);color:var(--primary-text-color)" title="Abwesend-Temperatur wegen PIR-Abwesenheit aktiv">🚶 PIR abwesend</span>` : ""}
       </div>
+      <div class="ask-row">
+        ${[["why", "💬 Warum diese Temperatur?"], ["when", "⏱ Wann wird es warm?"],
+           ["consumption", "⚡ Wie viel verbraucht?"], ["problems", "✅ Alles in Ordnung?"]].map(([t, l]) =>
+          `<button class="set-chip" data-ask-topic="${ihcEsc(t)}" data-ask-room="${ihcEsc(room.room_id)}" data-ask-room-name="${ihcEsc(room.name)}">${ihcEsc(l)}</button>`).join("")}
+      </div>
       <div class="tabs" style="margin-bottom:16px">
         <div class="tab ${tab === "schedule" ? "active" : ""}" data-subtab="schedule">📅 Zeitplan</div>
         <div class="tab ${tab === "calendar" ? "active" : ""}" data-subtab="calendar">🗓️ Wochenansicht</div>
@@ -102,12 +285,16 @@
       </div>
       <div id="room-detail-content"></div>`;
 
+    this._bindAskButtons(content.querySelector(".ask-row"));
     content.querySelector("#back-to-rooms").addEventListener("click", () => {
+      if (!this._confirmLeaveRoom()) return;
       this._selectedRoom = null;
       this._renderRooms(content);
     });
     content.querySelectorAll("[data-subtab]").forEach(t => {
       t.addEventListener("click", () => {
+        // the week-plan buffer survives a sub-tab switch, form fields don't
+        if (t.dataset.subtab !== tab && !this._confirmLeaveRoom({ keepSchedule: true })) return;
         this._selectedRoomTab = t.dataset.subtab;
         this._renderRoomDetail(room, content);
       });
@@ -118,6 +305,73 @@
     else if (tab === "history") this._renderRoomHistory(room, detailContent);
     else if (tab === "settings") this._renderRoomDetailSettings(room, detailContent, content);
     else this._renderRoomCalendarInline(room, detailContent);
+  }
+
+  // v3.0.0 – Fußbodenheizung (Beta): heating type, actuators, floor probe, live status
+  _renderFloorHeatingSettings(room) {
+    const isFloor = room.heating_type === "floor";
+    const acts = (room.floor_actuators || []).length ? room.floor_actuators : [""];
+    const DOMAINS = "switch,valve,input_boolean";
+    const rows = acts.map((e, i) => `
+      <div class="entity-row">
+        <input type="text" class="form-input" value="${ihcEsc(e)}" placeholder="switch.fbh_bad (optional)"
+          data-ep-domains="${ihcEsc(DOMAINS)}" autocomplete="off">
+        ${i === 0
+          ? `<button class="btn btn-secondary btn-icon add-entity" data-list="rs-floor-list" data-ep-domains="${ihcEsc(DOMAINS)}">+</button>`
+          : `<button class="btn btn-danger btn-icon remove-entity">✕</button>`}
+      </div>`).join("");
+    const live = isFloor && (room.floor_actuators || []).length;
+    const duty = room.floor_duty;
+    const status = live ? `
+      <div class="floor-status ${room.floor_protect_active ? "floor-protect" : ""}">
+        ${room.floor_protect_active
+          ? `<span>🧱 Estrich-Schutz: Heizung zu, bis der Fühler 1 K unter der Grenze ist</span>`
+          : `<span>${room.floor_on ? "♨️ Stellantrieb offen" : "⏸ Stellantrieb zu"}</span>`}
+        ${duty != null && !room.floor_protect_active ? `<span class="floor-sep">·</span><span>Wärmeanteil </span><span>${ihcEsc(Math.round(duty))} %</span>` : ""}
+        ${room.floor_temp != null ? `<span class="floor-sep">·</span><span>Fühler </span><span>${ihcEsc(Number(room.floor_temp).toFixed(1))} °C</span>` : ""}
+      </div>` : "";
+    const autoProbe = room.floor_temp_entity && !room.floor_temp_sensor
+      ? `<span class="form-hint"><span>Gefunden: </span><span>${this._esc(this._friendly(room.floor_temp_entity))}</span></span>` : "";
+    return `
+      <details class="modal-collapsible" ${isFloor ? "open" : ""}>
+        <summary class="modal-section-title">♨️ Heizkörper oder Fußbodenheizung</summary>
+        <div class="form-group">
+          <label class="form-label">Wie wird das Zimmer beheizt?</label>
+          <select class="form-select" id="rs-heating-type">
+            <option value="radiator" ${isFloor ? "" : "selected"}>Heizkörper</option>
+            <option value="floor" ${isFloor ? "selected" : ""}>Fußbodenheizung (Beta)</option>
+          </select>
+        </div>
+        <div id="rs-floor-block" ${isFloor ? "" : "hidden"}>
+          <div class="form-hint" style="margin-bottom:8px">Ein Estrich braucht Stunden zum Aufheizen. IHC öffnet die Stellantriebe deshalb im Takt – so lange, wie das Zimmer Wärme braucht – und senkt höchstens 2 K ab. Thermostate der Fußbodenheizung trägst du oben unter „Thermostate / TRVs“ ein.</div>
+          ${status}
+          <label class="form-label">Stellantriebe (Schalter oder Ventile)</label>
+          <div class="entity-list" id="rs-floor-list">${rows}</div>
+          <div class="settings-grid" style="margin-top:8px">
+            <div class="settings-item">
+              <label>Bodenfühler (optional)</label>
+              <input type="text" class="form-input" id="rs-floor-sensor" value="${ihcEsc(room.floor_temp_sensor || "")}"
+                placeholder="sensor.bad_boden" data-ep-domains="sensor" autocomplete="off">
+              <span class="form-hint">Boden- oder Vorlauffühler der Fußbodenheizung. Leer: der Bodenfühler des Thermostats, falls vorhanden.</span>
+              ${autoProbe}
+            </div>
+            <div class="settings-item">
+              <label>Estrich-Schutz: Grenze (°C)</label>
+              <input type="number" class="form-input" id="rs-floor-max" value="${ihcEsc(room.floor_max_temp ?? 29)}" min="0" max="60" step="0.5">
+              <span class="form-hint">Boden 29 °C, Bad 33 °C, Anlegefühler am Vorlauf 45 °C. 0 = aus. Ersetzt nicht den Sicherheits-Temperaturbegrenzer der Anlage.</span>
+            </div>
+            <div class="settings-item expert-only ${(room.floor_cycle_minutes ?? 20) !== 20 ? "in-use" : ""}">
+              <label>Takt (min)</label>
+              <input type="number" class="form-input" id="rs-floor-cycle" value="${ihcEsc(room.floor_cycle_minutes ?? 20)}" min="10" max="60" step="5">
+              <span class="form-hint">So lang ist ein Schaltzyklus. Kürzere Pulse als 4 min sammelt IHC für den nächsten Takt.</span>
+            </div>
+            <div class="settings-item expert-only ${room.floor_actuator_inverted ? "in-use" : ""}">
+              <label class="toggle-label"><input type="checkbox" id="rs-floor-inverted" ${room.floor_actuator_inverted ? "checked" : ""}> Stellantriebe stromlos offen</label>
+              <span class="form-hint">Nur für NO-Antriebe: Einschalten schließt sie. Die meisten Antriebe sind stromlos geschlossen.</span>
+            </div>
+          </div>
+        </div>
+      </details>`;
   }
 
   _renderRoomDetailSettings(room, container, fullContent) {
@@ -152,7 +406,7 @@
          </div>`;
 
     const ROOM_MODES_SELECT = ["auto","comfort","eco","sleep","away","off","manual"].map(m =>
-      `<option value="${m}" ${room.room_mode === m ? "selected" : ""}>${ihcEsc(MODE_ICONS[m] || "")} ${ihcEsc(MODE_LABELS[m] || m)}</option>`
+      `<option value="${ihcEsc(m)}" ${room.room_mode === m ? "selected" : ""}>${ihcEsc(MODE_ICONS[m] || "")} ${ihcEsc(MODE_LABELS[m] || m)}</option>`
     ).join("");
 
     container.innerHTML = `
@@ -186,6 +440,8 @@
           <div class="entity-list" id="rs-valve-list">${valveRows}</div>
           ${this._renderTrvCapabilities(room)}
         </details>
+
+        ${this._renderFloorHeatingSettings(room)}
 
         <details class="modal-collapsible">
           <summary class="modal-section-title">🪟 Fenstersensoren</summary>
@@ -461,7 +717,7 @@
           </div>
         </details>
 
-        <details class="modal-collapsible" ${room.hkv_sensor || (room.radiator_kw && room.radiator_kw !== 1.0) ? "open" : ""}>
+        <details class="modal-collapsible" ${room.hkv_sensor || room.radiator_flow_sensor || room.radiator_return_sensor || (room.radiator_kw && room.radiator_kw !== 1.0) ? "open" : ""}>
           <summary class="modal-section-title">⚡ Heizkörper &amp; Verbrauch</summary>
           <div class="settings-grid">
             <div class="settings-item">
@@ -492,6 +748,20 @@
               <label>HKV-Faktor (kWh/Einheit)</label>
               <input type="number" class="form-input" id="rs-hkv-factor"
                 value="${ihcEsc(room.hkv_factor ?? 0.083)}" step="0.001" min="0.001" max="1.0">
+            </div>
+            <div class="settings-item expert-only">
+              <label>Vorlauf-Anlegefühler am Heizkörper</label>
+              <input type="text" class="form-input" id="rs-rad-flow-sensor"
+                value="${ihcEsc(room.radiator_flow_sensor || '')}" placeholder="sensor.heizkoerper_vorlauf"
+                data-ep-domains="sensor" autocomplete="off">
+              <span class="form-hint">Am Zulauf oben, direkt am Ventil. Mit Rücklauf misst IHC Spreizung und Wärmeabgabe.</span>
+            </div>
+            <div class="settings-item expert-only">
+              <label>Rücklauf-Anlegefühler am Heizkörper</label>
+              <input type="text" class="form-input" id="rs-rad-return-sensor"
+                value="${ihcEsc(room.radiator_return_sensor || '')}" placeholder="sensor.heizkoerper_ruecklauf"
+                data-ep-domains="sensor" autocomplete="off">
+              <span class="form-hint">Am Ablauf unten (Rücklaufverschraubung). Sind Vor- und Rücklauf vertauscht, ignoriert IHC die Werte.</span>
             </div>
           </div>
         </details>
@@ -809,6 +1079,7 @@
         </details>
 
         <div class="btn-row" style="margin-top:16px">
+          <span class="unsaved-chip" data-unsaved="settings" hidden>✏️ Nicht gespeichert</span>
           <button class="btn btn-primary" id="rs-save-btn">💾 Einstellungen speichern</button>
         </div>
 
@@ -899,14 +1170,31 @@
       this._toast(`≈ ${kw} kW – jetzt speichern`);
     });
 
+    // v3.0.0 – remember unsaved edits (the delete confirmation is not a setting)
+    const markSettings = e => { if (e.target.id !== "rs-delete-confirm-name") this._markRoomDirty("settings", room); };
+    container.addEventListener("input", markSettings);
+    container.addEventListener("change", markSettings);
+    const heatingType = container.querySelector("#rs-heating-type");
+    heatingType?.addEventListener("change", () => {
+      const block = container.querySelector("#rs-floor-block");
+      if (block) block.hidden = heatingType.value !== "floor";
+    });
+    container.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (b && container.contains(b) && !["rs-save-btn", "rs-delete-btn"].includes(b.id)) this._markRoomDirty("settings", room);
+    });
+
     // Save button
     container.querySelector("#rs-save-btn").addEventListener("click", async () => {
       const mode   = container.querySelector("#rs-mode").value;
       const valves  = [...container.querySelectorAll("#rs-valve-list input")].map(i => i.value.trim()).filter(Boolean);
       const windows = [...container.querySelectorAll("#rs-window-list input")].map(i => i.value.trim()).filter(Boolean);
       const covers  = [...container.querySelectorAll("#rs-cover-list input")].map(i => i.value.trim()).filter(Boolean);
-      await this._callService("set_room_mode", { id: room.room_id, mode });
-      await this._callService("update_room", {
+      const floorActs = [...container.querySelectorAll("#rs-floor-list input")].map(i => i.value.trim()).filter(Boolean);
+      const floorMax = parseFloat(container.querySelector("#rs-floor-max")?.value);
+      const floorCycle = parseInt(container.querySelector("#rs-floor-cycle")?.value, 10);
+      if (!(await this._callService("set_room_mode", { id: room.room_id, mode }))) return;
+      const saved = await this._callService("update_room", {
         id: room.room_id,
         temp_sensor:              container.querySelector("#rs-sensor")?.value.trim() || "",
         temp_sensors:             this._collectTempSensorRows(container, "rs-temp-sensors-list"),
@@ -946,6 +1234,8 @@
         co2_threshold_bad:        parseInt(container.querySelector("#rs-co2-threshold-bad")?.value, 10) || 1200,
         radiator_kw:              parseFloat(container.querySelector("#rs-radiator-kw")?.value) || 1.0,
         hkv_sensor:               container.querySelector("#rs-hkv-sensor")?.value.trim() || "",
+        radiator_flow_sensor:     container.querySelector("#rs-rad-flow-sensor")?.value.trim() || "",
+        radiator_return_sensor:   container.querySelector("#rs-rad-return-sensor")?.value.trim() || "",
         hkv_factor:               parseFloat(container.querySelector("#rs-hkv-factor")?.value) || 0.083,
         room_presence_entities:   (container.querySelector("#rs-presence-entities")?.value || "")
                                     .split(",").map(s => s.trim()).filter(Boolean),
@@ -993,7 +1283,15 @@
         window_cascade_rooms:     [...container.querySelectorAll(".cascade-room-check:checked")].map(cb => cb.value),
         window_cascade_delay_minutes: parseInt(container.querySelector("#rs-cascade-delay")?.value, 10) || 30,
         window_cascade_offset:    parseFloat(container.querySelector("#rs-cascade-offset")?.value) || 3.0,
+        heating_type:             container.querySelector("#rs-heating-type")?.value || "radiator",
+        floor_actuators:          floorActs,
+        floor_temp_sensor:        container.querySelector("#rs-floor-sensor")?.value.trim() || "",
+        floor_max_temp:           isNaN(floorMax) ? (room.floor_max_temp ?? 29) : Math.max(0, Math.min(60, floorMax)),
+        floor_cycle_minutes:      isNaN(floorCycle) ? (room.floor_cycle_minutes ?? 20) : Math.max(10, Math.min(60, floorCycle)),
+        floor_actuator_inverted:  container.querySelector("#rs-floor-inverted")?.checked === true,
       });
+      if (!saved) return;
+      this._clearRoomDirty("settings");
       this._toast(`✓ ${room.name} gespeichert`);
     });
 
@@ -1042,15 +1340,26 @@
         ];
       }
     }
+    // v3.0.0 – snapshot of the buffer as loaded: differs from the buffer = not saved yet
+    this._schedBase = this._schedBase || {};
+    this._schedOffEdit = this._schedOffEdit || {};
+    if (this._schedBase[selId] === undefined) this._schedBase[selId] = JSON.stringify(this._editingSchedules[selId]);
     const schedules = this._editingSchedules[selId];
+    // "Außerhalb der Heizzeiten" survives a re-render of the editor (adding a period etc.)
+    const offMode = this._schedOffEdit[selId] ?? (room.ha_schedule_off_mode || "eco");
 
     const schedBlocks = schedules.map((sched, si) => {
-      const condEntity = sched.condition_entity || "";
-      const condState  = sched.condition_state  || "on";
       const schedName  = sched.name || "";
+      const condType   = this._conditionTypeOf(sched);
+      const condMet    = this._conditionMet(sched);
+      const roleBadge  = !condType ? ""
+        : `<span style="font-size:11px;padding:2px 8px;border-radius:10px;margin-left:8px;
+             background:${condMet ? "rgba(76,175,80,.18)" : "var(--secondary-background-color)"};
+             color:${condMet ? "#66bb6a" : "var(--secondary-text-color)"}">
+             ${sched.condition_replace ? "🔀 Plan-Variante" : "➕ Zusatz"} · ${condMet ? "gilt gerade" : "gilt gerade nicht"}</span>`;
       const dayChips = DAY_KEYS.map((key, i) =>
         `<span class="day-chip ${sched.days.includes(key) ? "selected" : ""}"
-              data-sched="${ihcEsc(si)}" data-day="${key}">${ihcEsc(DAYS[i])}</span>`
+              data-sched="${ihcEsc(si)}" data-day="${ihcEsc(key)}">${ihcEsc(DAYS[i])}</span>`
       ).join("");
       const PERIOD_MODES = [
         { value: "comfort", label: "☀️ Komfort" },
@@ -1066,7 +1375,7 @@
           `<option value="${ihcEsc(m.value)}" ${pMode === m.value ? "selected" : ""}>${ihcEsc(m.label)}</option>`
         ).join("");
         return `
-        <div class="period-row" style="grid-template-columns:80px 80px 1fr auto auto 30px">
+        <div class="period-row">
           <input type="time" class="form-input" value="${ihcEsc(p.start)}"
             data-sched="${ihcEsc(si)}" data-period="${ihcEsc(pi)}" data-field="start">
           <input type="time" class="form-input" value="${ihcEsc(p.end)}"
@@ -1080,7 +1389,7 @@
           </div>
           <input type="number" class="form-input" value="${ihcEsc(p.offset ?? 0)}"
             step="0.5" min="-3" max="3"
-            data-sched="${ihcEsc(si)}" data-period="${ihcEsc(pi)}" data-field="offset" placeholder="±°C" style="width:55px">
+            data-sched="${ihcEsc(si)}" data-period="${ihcEsc(pi)}" data-field="offset" placeholder="±°C" title="Offset ±°C" style="width:100%">
           <button class="btn btn-danger btn-icon"
             data-action="del-period" data-sched="${ihcEsc(si)}" data-period="${ihcEsc(pi)}">✕</button>
         </div>`;
@@ -1088,34 +1397,25 @@
       return `
         <div class="sched-block">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <strong style="font-size:14px">Gruppe ${ihcEsc(si + 1)}</strong>
+            <strong style="font-size:14px">Gruppe ${ihcEsc(si + 1)}${roleBadge}</strong>
             <button class="btn btn-danger" style="font-size:12px;padding:4px 10px"
               data-action="del-sched" data-sched="${ihcEsc(si)}">Gruppe löschen</button>
           </div>
           <div style="margin-bottom:8px">
             <div class="form-label" style="margin-bottom:4px">Name (optional)</div>
             <input type="text" class="form-input" style="width:100%"
-              placeholder="z.B. Winter, Gäste, Sommer…"
+              placeholder="z.B. Normal, Kids da, Gäste…"
               data-sched="${ihcEsc(si)}" data-sched-field="name" value="${ihcEsc(schedName)}">
           </div>
-          <div style="margin-bottom:10px;padding:8px 10px;background:var(--secondary-background-color);border-radius:6px;border:1px solid var(--divider-color)">
-            <div class="form-label" style="margin-bottom:6px">🔀 Bedingung (optional) — Gruppe nur aktiv wenn:</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-              <input type="text" class="form-input" style="flex:2;min-width:180px"
-                placeholder="input_boolean.winter_modus (leer = immer aktiv)"
-                data-sched="${ihcEsc(si)}" data-sched-field="condition_entity" value="${ihcEsc(condEntity)}"
-                data-ep-domains="input_boolean,binary_sensor,person,device_tracker,switch,sensor" autocomplete="off">
-              <span style="font-size:12px;color:var(--secondary-text-color);flex-shrink:0">Zustand =</span>
-              <input type="text" class="form-input" style="width:60px"
-                placeholder="on"
-                data-sched="${ihcEsc(si)}" data-sched-field="condition_state" value="${ihcEsc(condState)}">
-            </div>
+          <div class="sched-cond" data-sched="${ihcEsc(si)}" style="margin-bottom:10px;padding:8px 10px;background:var(--secondary-background-color);border-radius:6px;border:1px solid var(--divider-color)">
+            <div class="form-label" style="margin-bottom:6px">🔀 Wann gilt diese Gruppe?</div>
+            ${this._conditionEditorHtml(sched, "Plan-Variante: ersetzt an ihren Tagen den normalen Plan (sonst ergänzt sie ihn)")}
           </div>
           <div style="margin-bottom:12px">
             <div class="form-label" style="margin-bottom:6px">Aktive Tage:</div>
             <div class="day-chips">${dayChips}</div>
           </div>
-          <div class="period-header" style="grid-template-columns:80px 80px 1fr auto auto 30px">
+          <div class="period-header">
             <span>Von</span><span>Bis</span><span>Modus / Temp</span><span>Offset</span><span></span>
           </div>
           ${periodRows}
@@ -1154,28 +1454,59 @@
     container.innerHTML = `${_sugHtml}${_copyHtml}
       <div class="card">
         <div class="info-box">
-          Modus wählt die Zimmer-Preset-Temperatur (Komfort / Eco / Schlaf / Abwesend).<br>
-          <strong>Manuell</strong> = eigene Temperatur eingeben.<br>
-          Außerhalb des Zeitplans: <strong>Raumtemperatur-Kurve + Zimmer-Offset</strong>
+          <div>Wähle pro Zeitraum einen Modus (Komfort / Eco / Schlaf / Abwesend): Dann gilt die
+          Temperatur dieses Zimmers, und IHC passt sie ans Wetter an. ✏️ Manuell = feste
+          Gradzahl, ohne Wetteranpassung.</div>
+          <div style="margin-top:6px">Eine Gruppe mit Bedingung (z. B. „Kids da“, Gäste, Kalender-Termin) gilt nur dann – als
+          Plan-Variante ersetzt sie an ihren Tagen den normalen Plan.</div>
+        </div>
+        ${(room.ha_schedules || []).length ? `<div class="info-box" style="margin-top:8px;border-color:#e65100">
+          ⚠️ Dieses Zimmer nutzt HA-Zeitpläne (unten). Solange welche eingetragen sind, wird dieser Wochenplan nicht verwendet.
+        </div>` : ""}
+        ${schedules.some(sc => (sc.periods || []).some(p => (p.mode || "manual") === "manual")) ? `<div class="form-hint" style="margin-top:8px">
+          💡 Zeiträume mit ✏️ Manuell heizen auf eine feste Gradzahl. Mit einem Modus folgen sie der Wohlfühltemperatur und dem Wetter.
+        </div>` : ""}
+        <div class="form-group" style="margin-top:10px">
+          <label class="form-label">🌙 Außerhalb der Heizzeiten</label>
+          <select class="form-select" id="sched-off-mode" style="width:100%;max-width:100%">
+            <option value="eco"   ${offMode === "eco"   ? "selected" : ""}>🌿 Eco-Temperatur</option>
+            <option value="sleep" ${offMode === "sleep" ? "selected" : ""}>🌙 Schlaf-Temperatur</option>
+            <option value="away"  ${offMode === "away"  ? "selected" : ""}>🚶 Abwesend-Temperatur</option>
+          </select>
+          <div class="form-hint">Gilt an Tagen, für die der Plan Zeiträume hat, zwischen den Zeiträumen. Tage ganz ohne Plan heizen auf die Wohlfühltemperatur.</div>
         </div>
         <div class="form-group" style="margin-top:10px">
           <label class="form-label">⚡ Vorlage übernehmen</label>
-          <select class="form-select" id="sched-template">
+          <select class="form-select" id="sched-template" style="width:100%;max-width:100%">
             <option value="">– Vorlage wählen (ersetzt den Plan unten) –</option>
             ${SCHEDULE_TEMPLATES.map(t => `<option value="${ihcEsc(t.id)}">${ihcEsc(t.label)}</option>`).join("")}
           </select>
-          <span class="form-hint">Danach nach Belieben anpassen und speichern. Außerhalb der Zeiten heizt IHC sparsam (Eco).</span>
+          <div class="form-hint">Danach nach Belieben anpassen und speichern.</div>
         </div>
         <div id="sched-editor">${schedBlocks || '<div style="color:var(--secondary-text-color);padding:8px">Noch kein Zeitplan – oben eine Vorlage wählen oder unten auf + Gruppe klicken.</div>'}</div>
         <div class="btn-row">
           <button class="btn btn-secondary" id="add-sched-btn">+ Gruppe hinzufügen</button>
+          <span class="unsaved-chip" data-unsaved="sched" hidden>✏️ Nicht gespeichert</span>
           <button class="btn btn-primary" id="save-sched-btn">💾 Zeitpläne speichern</button>
         </div>
       </div>`;
 
+    // repaint the "not saved" chips after every edit (handlers below run first). The editor
+    // re-renders into the same container, so bind only once.
+    if (!container._ihcUnsavedBound) {
+      container._ihcUnsavedBound = true;
+      for (const ev of ["input", "change", "click"]) {
+        container.addEventListener(ev, () => requestAnimationFrame(() => this._paintRoomUnsaved()));
+      }
+    }
+    container.querySelector("#sched-off-mode")?.addEventListener("change", e => {
+      this._schedOffEdit[selId] = e.target.value;
+    });
+
     container.querySelector("#apply-schedule-suggestion")?.addEventListener("click", async () => {
-      await this._callService("apply_schedule_suggestion", { id: room.room_id });
+      if (!(await this._callService("apply_schedule_suggestion", { id: room.room_id }))) return;
       delete this._editingSchedules[room.entity_id];
+      delete this._schedBase[room.entity_id];
       this._toast("✓ Zeitplan-Vorschlag übernommen");
     });
     container.querySelector("#copy-schedule-btn")?.addEventListener("click", async () => {
@@ -1219,7 +1550,7 @@
       });
     });
 
-    // Schedule-level fields (name, condition_entity, condition_state)
+    // Schedule-level fields (name)
     container.querySelectorAll("[data-sched-field]").forEach(inp => {
       inp.addEventListener("input", () => {
         const si = parseInt(inp.dataset.sched, 10);
@@ -1227,9 +1558,10 @@
         this._editingSchedules[selId][si][field] = inp.value.trim();
       });
     });
-    // Attach entity pickers for condition_entity fields
-    container.querySelectorAll("[data-sched-field='condition_entity']").forEach(inp => {
-      this._attachEntityPickers(inp.closest(".sched-block") || container);
+    // v3.0.0 – condition / plan variant per group
+    container.querySelectorAll(".sched-cond").forEach(box => {
+      const si = parseInt(box.dataset.sched, 10);
+      this._bindConditionEditor(box, cond => this._applyCondition(this._editingSchedules[selId][si], cond));
     });
 
     container.querySelectorAll("[data-action='del-period']").forEach(btn => {
@@ -1276,12 +1608,18 @@
     container.querySelector("#save-sched-btn").addEventListener("click", async () => {
       const roomId = room.room_id;
       if (!roomId) { this._toast("Fehler: room_id fehlt"); return; }
-      await this._callService("update_room", {
+      const saved = await this._callService("update_room", {
         id: roomId,
         schedules: this._editingSchedules[selId],
+        ha_schedule_off_mode: container.querySelector("#sched-off-mode")?.value || "eco",
       });
+      // keep the edits when saving failed - they used to be thrown away here
+      if (!saved) return;
       // Clear buffer so next open re-reads from saved HA state
       delete this._editingSchedules[selId];
+      delete this._schedBase[selId];
+      delete this._schedOffEdit[selId];
+      this._paintRoomUnsaved();
       this._toast(`✓ Zeitpläne für „${room.name}" gespeichert`);
     });
 
@@ -1296,16 +1634,16 @@
       const schedState = this._hass?.states[s.entity];
       const schedOn = schedState?.state === "on";
       const condEntity = s.condition_entity || "";
-      const condExpected = s.condition_state || "on";
-      const condMet = !condEntity || (this._hass?.states[condEntity]?.state === condExpected);
+      const condRes = this._conditionMet(s);
+      const condMet = condRes !== false;
       const isWinning = schedOn && condMet && s.entity === activeSchedEntity;
       const condState = condEntity ? this._hass?.states[condEntity]?.state : null;
 
       const schedDot = schedOn
         ? `<span style="color:#66bb6a;font-weight:700">● AN</span>`
         : `<span style="color:#9e9e9e">● AUS</span>`;
-      const condBadge = condEntity
-        ? `<span style="font-size:11px;color:${condMet ? "#66bb6a" : "#ef5350"}">${condMet ? "✅" : "❌"} ${this._esc(condEntity.split(".")[1])} = ${this._esc(condExpected)} <span style="opacity:.6">(ist: ${this._esc(condState ?? "?")})</span></span>`
+      const condBadge = condRes !== null
+        ? `<span style="font-size:11px;color:${condMet ? "#66bb6a" : "#ef5350"}">${condMet ? "✅" : "❌"} <span>${this._esc(this._conditionLabel(s))}</span>${condState != null ? ` <span style="opacity:.6">(ist: ${this._esc(condState)})</span>` : ""}${s.condition_replace ? "<span> · 🔀 Plan-Variante</span>" : ""}</span>`
         : `<span style="font-size:11px;color:var(--secondary-text-color)">Immer aktiv</span>`;
       const winBadge = isWinning
         ? `<span style="background:#1b5e20;color:#a5d6a7;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:700;margin-left:6px">▶ AKTIV</span>`
@@ -1346,7 +1684,7 @@
       </p>
       ${haStatusSection}
       <div class="settings-item" style="margin-bottom:14px">
-        <label style="font-weight:600">Fallback wenn kein HA-Zeitplan aktiv</label>
+        <label style="font-weight:600">Außerhalb der Heizzeiten (kein HA-Zeitplan an)</label>
         <select class="form-select" id="rs-ha-sched-off-mode" style="margin-top:4px">
           <option value="eco"   ${(room.ha_schedule_off_mode || 'eco') === 'eco'   ? 'selected' : ''}>🌿 Eco-Temperatur</option>
           <option value="sleep" ${(room.ha_schedule_off_mode || 'eco') === 'sleep' ? 'selected' : ''}>🌙 Schlaf-Temperatur</option>
@@ -1360,11 +1698,12 @@
         </summary>
         <div style="margin-top:10px">
           <div style="font-size:11px;color:var(--secondary-text-color);margin-bottom:6px">
-            Entität (schedule.*) + Modus · Zeile 2: Bedingung + Zustand (optional)
+            Entität (schedule.*) + Modus · darunter: wann dieser Zeitplan gilt
           </div>
           <div id="rs-ha-sched-list"></div>
           <div class="btn-row" style="margin-top:10px;flex-wrap:wrap;gap:6px">
             <button class="btn btn-secondary" id="rs-add-ha-sched">+ Zeitplan hinzufügen</button>
+            <span class="unsaved-chip" data-unsaved="ha_sched" hidden>✏️ Nicht gespeichert</span>
             <button class="btn btn-primary"   id="rs-save-ha-sched">💾 HA Zeitpläne speichern</button>
           </div>
         </div>
@@ -1377,110 +1716,240 @@
 
     haSchedCard.querySelector("#rs-add-ha-sched").addEventListener("click", () =>
       haSchedList.appendChild(this._makeHaSchedRow()));
+    const markHa = () => this._markRoomDirty("ha_sched", room);
+    haSchedCard.addEventListener("input", markHa);
+    haSchedCard.addEventListener("change", markHa);
+    haSchedCard.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (b && b.id !== "rs-save-ha-sched") markHa();
+    });
 
     haSchedCard.querySelector("#rs-save-ha-sched").addEventListener("click", async () => {
       const ha_schedules = this._collectHaScheduleRows(haSchedCard);
       const ha_schedule_off_mode = haSchedCard.querySelector("#rs-ha-sched-off-mode").value;
-      await this._callService("update_room", {
+      const saved = await this._callService("update_room", {
         id: room.room_id,
         ha_schedules,
         ha_schedule_off_mode,
       });
+      if (!saved) return;
+      this._clearRoomDirty("ha_sched");
       this._toast(`✓ HA Zeitpläne für „${room.name}" gespeichert`);
     });
+    this._paintRoomUnsaved();   // e.g. back from the week view with an unsaved plan
+  }
+
+  // ── Week plan (v3.0.0) ───────────────────────────────────────────────────
+  // One computation for the room's week view and the week plan of all rooms, with the
+  // backend's rules (room_logic, stages 16–18): linked HA schedules replace the IHC plan,
+  // plan variants replace the normal plan per day, an overnight period's tail belongs to the
+  // day it started, gaps on a planned day = "Außerhalb der Heizzeiten", a day without any
+  // plan = Wohlfühltemperatur. Room/system modes and short-lived boosts are not part of it.
+
+  /** 7×24 cells (0 = Monday) of what the room's plan does each hour. sim = "Was wäre wenn"
+   *  condition switches ({key: bool}, see _conditionKey). Cell kinds: "period" (a planned
+   *  time: mode + temp), "off" (outside the heating times), "curve" (no plan that day →
+   *  Wohlfühltemperatur), "unknown" (HA schedule whose times IHC cannot read).
+   *  temp is null when the backend has not sent the room's temperatures yet. */
+  _roomPlanGrid(room, sim = null) {
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const lo = Number(room.min_temp ?? 5), hi = Number(room.max_temp ?? 30);
+    const offset = Number(room.room_offset) || 0;
+    const base = { comfort: room.comfort_temp_eff ?? room.comfort_temp, eco: room.eco_temp_eff,
+                   sleep: room.sleep_temp_eff, away: room.away_temp_eff };
+    // Same as the backend: preset (+ period offset) + room offset, within min/max of the room
+    const tempOf = (mode, p = null) => {
+      const b = mode === "manual" ? (p?.temperature ?? null) : base[mode];
+      if (b == null || isNaN(b)) return null;
+      return r1(Math.min(hi, Math.max(lo, Number(b) + (parseFloat(p?.offset) || 0) + offset)));
+    };
+    const offMode = room.ha_schedule_off_mode || "eco";
+    const offCell = { kind: "off", mode: offMode, temp: tempOf(offMode) };
+    const curveCell = { kind: "curve", mode: "comfort", temp: tempOf("comfort") };
+    const span = (p) => {
+      const [sh, sm] = String(p.start || "0:0").split(":").map(Number);
+      const [eh, em] = String(p.end || "0:0").split(":").map(Number);
+      return [sh * 60 + (sm || 0), eh * 60 + (em || 0)];
+    };
+    const allScheds = room.schedules || [];
+    const haCfg = room.ha_schedules || [];
+    const haBlocks = room.ha_schedule_blocks || {};
+    const yamlEntityIds = new Set(Object.entries(haBlocks)
+      .filter(([, b]) => Array.isArray(b) && b.some(x => x._yaml_defined)).map(([eid]) => eid));
+    const out = { cells: [], usesHa: haCfg.length > 0, ihcIgnored: false, haUnknown: false,
+                  yamlEntityIds, allScheds,
+                  haGrids: Object.keys(haBlocks).filter(eid => !yamlEntityIds.has(eid)).map(eid => ({
+                    entityId: eid, mode: (haCfg.find(h => h.entity === eid) || {}).mode || "comfort" })) };
+
+    if (out.usesHa) {
+      // Backend: pick_schedule_groups(ha_schedules, …, weekday None), first entity that is on wins
+      out.ihcIgnored = allScheds.length > 0;
+      const picked = this._pickScheduleGroups(haCfg, null, sim).filter(h => h.entity);
+      out.cells = DAY_KEYS.map(dayKey => Array.from({ length: 24 }, (_, h) => {
+        const t = h * 60;
+        for (const entry of picked) {
+          const blocks = haBlocks[entry.entity];
+          if (!Array.isArray(blocks) || !blocks.length || yamlEntityIds.has(entry.entity)) {
+            out.haUnknown = true;
+            return { kind: "unknown", src: entry.entity };
+          }
+          for (const b of blocks) {
+            if (!(b.days || []).includes(dayKey)) continue;
+            for (const p of (b.periods || [])) {
+              let [sMin, eMin] = span(p);
+              if (eMin <= sMin) eMin = 1440;            // HA schedules end at 24:00 at the latest
+              if (t >= sMin && t < eMin) {
+                const mode = entry.mode || "comfort";
+                return { kind: "period", mode, temp: tempOf(mode), src: entry.entity, start: p.start, end: p.end };
+              }
+            }
+          }
+        }
+        return offCell;
+      }));
+      return out;
+    }
+
+    if (!allScheds.length) {
+      out.cells = DAY_KEYS.map(() => Array.from({ length: 24 }, () => curveCell));
+      return out;
+    }
+    const pickedFor = DAY_KEYS.map((_, di) => this._pickScheduleGroups(allScheds, di, sim));
+    const groupName = (g) => g.name || `Gruppe ${allScheds.indexOf(g) + 1}`;
+    const periodCell = (g, p) => {
+      const mode = p.mode || "manual";
+      return { kind: "period", mode, temp: tempOf(mode, p), src: groupName(g), start: p.start, end: p.end };
+    };
+    out.cells = DAY_KEYS.map((dayKey, di) => {
+      const prevKey = DAY_KEYS[(di + 6) % 7];
+      const today = pickedFor[di], yesterday = pickedFor[(di + 6) % 7];
+      const covered = today.some(g => (g.days || []).includes(dayKey) && (g.periods || []).length);
+      return Array.from({ length: 24 }, (_, h) => {
+        const t = h * 60;
+        for (const g of today) {
+          if (!(g.days || []).includes(dayKey)) continue;
+          for (const p of (g.periods || [])) {
+            const [sMin, eMin] = span(p);
+            if (sMin <= eMin ? (t >= sMin && t < eMin) : t >= sMin) return periodCell(g, p);
+          }
+        }
+        // last night's part of an overnight period comes from yesterday's groups
+        for (const g of yesterday) {
+          if (!(g.days || []).includes(prevKey)) continue;
+          for (const p of (g.periods || [])) {
+            const [sMin, eMin] = span(p);
+            if (sMin > eMin && t < eMin) return periodCell(g, p);
+          }
+        }
+        return covered ? offCell : curveCell;
+      });
+    });
+    return out;
+  }
+
+  /** How a plan cell is drawn: {bg, opacity, label, title, cls}. */
+  _planCellLook(cell) {
+    const MODE = {
+      comfort: { label: "Komfort",  color: "rgba(255,152,0,0.35)" },
+      eco:     { label: "Eco",      color: "rgba(76,175,80,0.35)" },
+      sleep:   { label: "Schlafen", color: "rgba(33,150,243,0.35)" },
+      away:    { label: "Abwesend", color: "rgba(158,158,158,0.35)" },
+      manual:  { label: "Manuell",  color: "rgba(156,39,176,0.30)" },
+    };
+    const tempToColor = (temp) => {
+      const t = Math.max(0, Math.min(1, (temp - 14) / 10));
+      return `rgb(${Math.round(30 + t * 200)},${Math.round(100 - t * 60)},${Math.round(200 - t * 180)})`;
+    };
+    // The title is put together from pieces translated here (this._tr = no-op in German):
+    // one pattern per mode would be needed otherwise
+    const m = MODE[cell.mode] || MODE.comfort;
+    const modeTxt = this._tr(m.label);
+    if (cell.kind === "unknown") {
+      return { bg: "var(--secondary-background-color, #eee)", opacity: "1", label: "?", cls: "unknown",
+               title: this._tr("HA-Zeitplan – Zeiten nicht lesbar") };
+    }
+    const temp = cell.temp;
+    const bg = temp != null ? tempToColor(temp) : m.color;
+    const txt = temp != null ? `${temp} °C` : modeTxt;
+    if (cell.kind === "off") {
+      return { bg, opacity: "0.45", label: "", cls: "off", title: `${txt} · ${this._tr("außerhalb der Heizzeiten")} (${modeTxt})` };
+    }
+    if (cell.kind === "curve") {
+      return { bg, opacity: "0.7", label: "", cls: "curve", title: `${txt} · ${this._tr("kein Zeitplan – Wohlfühltemperatur")}` };
+    }
+    return { bg, opacity: "1", label: temp != null ? String(temp) : modeTxt[0], cls: "period", title: `${modeTxt} · ${txt}` };
+  }
+
+  /** "Was wäre wenn" switches for the conditions of these rooms' plans. */
+  _planSimChips(rooms) {
+    const conds = this._planConditions(rooms);
+    if (!conds.length) return "";
+    const sim = this._planSim || {};
+    const changed = conds.some(c => c.key in sim && !!sim[c.key] !== c.now);
+    return `<div class="wk-sim">
+      <span class="wk-sim-title">Was wäre wenn …</span>
+      ${conds.map(c => {
+        const on = c.key in sim ? !!sim[c.key] : c.now;
+        return `<button class="wk-chip${on ? " on" : ""}${c.key in sim && on !== c.now ? " changed" : ""}" data-sim="${ihcEsc(c.key)}"
+          data-now="${c.now ? "1" : "0"}" title="${ihcEsc(on ? "Gilt – antippen zum Ausschalten" : "Gilt nicht – antippen zum Einschalten")}">${on ? "✓" : "✗"} <span>${this._esc(c.label)}</span></button>`;
+      }).join("")}
+      ${changed ? `<button class="wk-chip reset" data-sim-reset>↺ Wie jetzt</button>` : ""}
+    </div>`;
+  }
+
+  /** Wires the "Was wäre wenn" chips: rerender() is called after each change. */
+  _bindPlanSimChips(container, rerender) {
+    container.querySelectorAll("[data-sim]").forEach(btn => btn.addEventListener("click", () => {
+      this._planSim = this._planSim || {};
+      const key = btn.dataset.sim, now = btn.dataset.now === "1";
+      const on = key in this._planSim ? !!this._planSim[key] : now;
+      if (!on === now) delete this._planSim[key]; else this._planSim[key] = !on;
+      rerender();
+    }));
+    container.querySelector("[data-sim-reset]")?.addEventListener("click", () => { this._planSim = {}; rerender(); });
   }
 
   _renderRoomCalendarInline(room, container) {
     const HOURS = Array.from({ length: 24 }, (_, h) => h);
-    const tempToColor = (temp) => {
-      if (temp === null) return "var(--secondary-background-color, #f5f5f5)";
-      const lo = 14, hi = 24;
-      const t = Math.max(0, Math.min(1, (temp - lo) / (hi - lo)));
-      return `rgb(${Math.round(30 + t * 200)},${Math.round(100 - t * 60)},${Math.round(200 - t * 180)})`;
-    };
-    const buildGrid = (scheds, def = null) => DAY_KEYS.map(dayKey =>
-      HOURS.map(hour => {
-        const timeMin = hour * 60;
-        for (const s of scheds) {
-          if (!s.days?.includes(dayKey)) continue;
-          for (const p of (s.periods || [])) {
-            const [sh, sm] = (p.start || "0:0").split(":").map(Number);
-            const [eh, em] = (p.end   || "0:0").split(":").map(Number);
-            const sMin = sh * 60 + sm, eMin = eh * 60 + em;
-            const in_ = sMin <= eMin ? (timeMin >= sMin && timeMin < eMin) : (timeMin >= sMin || timeMin < eMin);
-            if (in_) return p.temperature ?? def;
-          }
-        }
-        return null;
-      })
-    );
-    // Check if a schedule group's condition is currently met (client-side)
-    const isGroupActive = (sched) => {
-      const condEntity = sched.condition_entity || "";
-      if (!condEntity) return true;
-      const state = this._hass?.states[condEntity];
-      const expected = sched.condition_state || "on";
-      return state && state.state === expected;
-    };
-
-    const allScheds = room.schedules || [];
-    // Active groups (condition met or no condition) → shown with temperature color
-    const activeScheds = allScheds.filter(s => isGroupActive(s));
-    // Inactive conditional groups → shown muted
-    const inactiveScheds = allScheds.filter(s => !isGroupActive(s));
-
-    const ihcGrid        = buildGrid(activeScheds);
-    const ihcGridInactive = buildGrid(inactiveScheds);
-
-    const cols = HOURS.map((_, h) =>
-      `<div style="font-size:9px;text-align:center;color:var(--secondary-text-color);width:${100/24}%;min-width:0">${h % 3 === 0 ? ihcEsc(h) + "h" : ""}</div>`
-    ).join("");
-
-    // ── HA schedule grids must be defined BEFORE rows so they can be referenced inside the map ──
+    const sim = this._planSim || {};
+    const plan = this._roomPlanGrid(room, sim);
+    const allScheds = plan.allScheds;
+    const haBlocks = room.ha_schedule_blocks || {};
+    const haSchedsCfg = room.ha_schedules || [];
+    const yamlEntityIds = plan.yamlEntityIds;
+    const haGrids = plan.haGrids;
+    const isGroupActive = (sched) => !plan.ihcIgnored && this._conditionMet(sched, sim) !== false;
     const HA_MODE_STYLE = {
       comfort: { label: "Komfort", color: "rgba(255,152,0,0.35)" },
       eco:     { label: "Eco",     color: "rgba(76,175,80,0.35)"  },
       sleep:   { label: "Schlaf",  color: "rgba(33,150,243,0.35)" },
       away:    { label: "Abwesend",color: "rgba(158,158,158,0.35)"},
     };
-    const haBlocks    = room.ha_schedule_blocks || {};
-    const haSchedsCfg = room.ha_schedules || [];
-    const yamlEntityIds = new Set(
-      Object.entries(haBlocks)
-        .filter(([, blocks]) => Array.isArray(blocks) && blocks.some(b => b._yaml_defined))
-        .map(([eid]) => eid)
-    );
-    const haGrids = Object.entries(haBlocks)
-      .filter(([eid]) => !yamlEntityIds.has(eid))
-      .map(([eid, blocks]) => {
-        const cfg = haSchedsCfg.find(s => s.entity === eid) || {};
-        return { entityId: eid, mode: cfg.mode || "comfort", grid: buildGrid(blocks, true) };
-      });
 
+    const cols = HOURS.map((_, h) =>
+      `<div style="font-size:9px;text-align:center;color:var(--secondary-text-color);width:${100/24}%;min-width:0">${h % 3 === 0 ? ihcEsc(h) + "h" : ""}</div>`
+    ).join("");
+
+    const now = new Date();
+    const todayIdx = (now.getDay() + 6) % 7, nowH = now.getHours();
     const rows = DAY_KEYS.map((dayKey, di) => {
-      const cells = HOURS.map((_, h) => {
-        const val         = ihcGrid[di][h];
-        const valInactive = ihcGridInactive[di][h];
-        const haActive    = haGrids.find(hg => hg.grid[di][h] != null);
-        let bg, label = "", opacity = "1";
-        if (val != null) {
-          bg = tempToColor(val); label = val;
-        } else if (valInactive != null) {
-          bg = "rgba(128,128,128,0.2)"; label = ""; opacity = "0.6";
-        } else if (haActive) {
-          const s = HA_MODE_STYLE[haActive.mode] || HA_MODE_STYLE.comfort;
-          bg = s.color; label = s.label[0];
-        } else {
-          bg = "var(--secondary-background-color, #f5f5f5)";
-        }
-        const title = val != null ? `${val} °C` : valInactive != null ? `${valInactive} °C (Bedingung nicht erfüllt)` : haActive ? `HA: ${haActive.entityId} → ${haActive.mode}` : "—";
-        return `<div title="${ihcEsc(title)}" style="flex:1;height:22px;background:${ihcEsc(bg)};opacity:${ihcEsc(opacity)};border-radius:2px;margin:1px;display:flex;align-items:center;justify-content:center;font-size:8px;color:rgba(0,0,0,0.55);font-weight:600">${ihcEsc(label)}</div>`;
+      const cells = HOURS.map(h => {
+        const look = this._planCellLook(plan.cells[di][h]);
+        const isNow = di === todayIdx && h === nowH;
+        return `<div title="${ihcEsc(look.title)}" style="flex:1;height:22px;background:${ihcEsc(look.bg)};opacity:${ihcEsc(look.opacity)};border-radius:2px;margin:1px;display:flex;align-items:center;justify-content:center;font-size:8px;color:rgba(0,0,0,0.55);font-weight:600${isNow ? ";outline:2px solid var(--primary-text-color);outline-offset:-1px" : ""}">${ihcEsc(look.label)}</div>`;
       }).join("");
       return `<div style="display:flex;align-items:center;gap:0;margin-bottom:1px">
-        <div style="width:24px;font-size:10px;color:var(--secondary-text-color);flex-shrink:0">${ihcEsc(DAYS[di])}</div>
+        <div style="width:24px;font-size:10px;color:var(--secondary-text-color);flex-shrink:0;${di === todayIdx ? "font-weight:700" : ""}">${ihcEsc(DAYS[di])}</div>
         <div style="display:flex;flex:1;gap:0">${cells}</div>
       </div>`;
     }).join("");
+
+    const notes = [];
+    if (plan.ihcIgnored) notes.push("Solange HA-Zeitpläne verknüpft sind, nutzt IHC nur diese – die IHC-Zeitplan-Gruppen ruhen.");
+    if ((room.room_mode || "auto") !== "auto") {
+      notes.push(`Das Zimmer steht gerade auf „${this._tr(MODE_LABELS[room.room_mode] || room.room_mode)}“ – der Plan gilt erst wieder auf Auto.`);
+    }
+    const notesHtml = notes.map(n => `<div class="form-hint wk-note"><span aria-hidden="true">ℹ️</span> ${ihcEsc(n)}</div>`).join("");
 
     // IHC schedule group legend (shows name + condition status)
     const schedLegend = allScheds.length > 0 ? `
@@ -1489,8 +1958,10 @@
         ${allScheds.map((s, i) => {
           const active = isGroupActive(s);
           const name = s.name || `Gruppe ${ihcEsc(i + 1)}`;
-          const cond = s.condition_entity
-            ? `<span style="font-size:10px;color:${active ? "#66bb6a" : "#9e9e9e"}">${active ? "✓" : "✗"} ${ihcEsc(s.condition_entity)} = ${ihcEsc(s.condition_state || "on")}</span>`
+          const cond = plan.ihcIgnored
+            ? `<span style="font-size:10px;color:#9e9e9e">Ruht – HA-Zeitpläne haben Vorrang</span>`
+            : this._conditionTypeOf(s)
+            ? `<span style="font-size:10px;color:${active ? "#66bb6a" : "#9e9e9e"}">${active ? "✓" : "✗"} <span>${ihcEsc(this._conditionLabel(s))}</span>${s.condition_replace ? "<span> · 🔀 Plan-Variante</span>" : ""}</span>`
             : `<span style="font-size:10px;color:#66bb6a">Immer aktiv</span>`;
           return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;opacity:${active ? "1" : "0.55"}">
             <span style="font-size:11px;font-weight:600">${this._esc(name)}</span>
@@ -1508,7 +1979,7 @@
           return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
             <div style="width:14px;height:14px;border-radius:3px;background:${ihcEsc(s.color)};border:1px solid rgba(0,0,0,0.15)"></div>
             <span style="font-size:11px;font-weight:600">${ihcEsc(hg.entityId)}</span>
-            <span style="font-size:10px;color:var(--secondary-text-color)">${ihcEsc(s.label)} · ${ihcEsc(cnt)} Blöcke</span>
+            <span style="font-size:10px;color:var(--secondary-text-color)"><span>${ihcEsc(s.label)}</span> · <span>${ihcEsc(cnt)} Blöcke</span></span>
             ${cnt > 0 ? `<button class="btn btn-secondary" style="font-size:10px;padding:2px 8px"
               data-action="import-ha-sched" data-room-id="${ihcEsc(room.room_id)}"
               data-entity="${ihcEsc(hg.entityId)}" data-blocks='${ihcEsc(JSON.stringify(haBlocks[hg.entityId]))}'>📥 Als IHC-Zeitplan importieren</button>`
@@ -1543,8 +2014,10 @@
     container.innerHTML = `
       <div class="card">
         <div class="info-box" style="margin-bottom:12px">
-          IHC-Zeitpläne farbig nach Temperatur (blau=kalt → rot=warm). Grau = Bedingung nicht erfüllt. HA-Zeitpläne blass nach Modus.
+          Farbig nach Temperatur (blau = kalt → rot = warm). Blass = außerhalb der Heizzeiten, halb blass = an dem Tag kein Zeitplan (Wohlfühltemperatur).
         </div>
+        ${this._planSimChips([room])}
+        ${notesHtml}
         <div style="display:flex;margin-left:24px;margin-bottom:2px">${cols}</div>
         ${rows}
         <div style="margin-top:6px;display:flex;gap:6px;align-items:center;font-size:10px;color:var(--secondary-text-color)">
@@ -1559,21 +2032,25 @@
         ${noHint}
       </div>`;
 
+    this._bindPlanSimChips(container, () => this._renderRoomCalendarInline(room, container));
+
     container.querySelectorAll("[data-action='import-ha-sched']").forEach(btn => {
       btn.addEventListener("click", async () => {
         const roomId = btn.dataset.roomId;
         let blocks;
         try { blocks = JSON.parse(btn.dataset.blocks); } catch { return; }
         if (!blocks.length) return;
-        const tempStr = prompt(`Temperatur für importierte Blöcke (°C)?\nLeer = 21°C`, "21");
-        const temperature = parseFloat(tempStr) || 21;
+        // v3.0.0 – import with the HA schedule's own mode (comfort/eco/…), not a fixed
+        // temperature: the blocks then follow the room's Wohlfühltemperatur and the weather
+        const mode = ((room.ha_schedules || []).find(h => h.entity === btn.dataset.entity) || {}).mode || "comfort";
         const schedules = blocks.map(b => ({
           days: b.days,
-          periods: (b.periods || []).map(p => ({ start: p.start, end: p.end, temperature, offset: 0 })),
+          periods: (b.periods || []).map(p => ({ start: p.start, end: p.end, mode, temperature: 21.0, offset: 0 })),
         }));
         await this._callService("update_room", { id: roomId, schedules });
         this._toast(`✓ Importiert – prüfe Tab Zeitplan`);
         delete this._editingSchedules[room.entity_id];
+        delete (this._schedBase || {})[room.entity_id];
         setTimeout(() => {
           const tc = this.shadowRoot.querySelector("#tab-content");
           if (tc) this._renderRoomDetail(room, tc);

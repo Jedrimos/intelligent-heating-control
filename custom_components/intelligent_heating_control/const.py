@@ -202,6 +202,8 @@ SERVICE_SET_SYSTEM_MODE: Final = "set_system_mode"
 SERVICE_BOOST_ROOM: Final = "boost_room"
 SERVICE_RELOAD: Final = "reload"
 SERVICE_EXPORT_CONFIG: Final = "export_config"
+SERVICE_IMPORT_CONFIG: Final = "import_config"   # v3.0.0 – restore a backup atomically
+BACKUP_FORMAT: Final = 2                          # "ihc_backup" marker in exported files
 SERVICE_ACTIVATE_GUEST_MODE: Final = "activate_guest_mode"
 SERVICE_DEACTIVATE_GUEST_MODE: Final = "deactivate_guest_mode"
 SERVICE_RESET_STATS: Final = "reset_stats"
@@ -724,6 +726,35 @@ CONF_LOAD_SHED_LIMIT_W: Final = "load_shed_limit_w"
 DEFAULT_LOAD_SHED_LIMIT_W: Final = 0                 # 0 = off
 CONF_LOAD_SHED_OFFSET: Final = "load_shed_offset"
 DEFAULT_LOAD_SHED_OFFSET: Final = 2.0
+# v3.0.0 – vorausschauendes Heizen nach Strompreis (price_planner.py) + §14a-EnWG-Dimmung
+CONF_PRICE_PREHEAT_ENABLED: Final = "price_preheat_enabled"
+DEFAULT_PRICE_PREHEAT_ENABLED: Final = False
+CONF_PRICE_PREHEAT_MAX_K: Final = "price_preheat_max_k"
+DEFAULT_PRICE_PREHEAT_MAX_K: Final = 1.5
+# Feste Tarif-Zeitfenster (HT/NT-Tarif, §14a Modul 3) als Preisquelle ohne Stundenpreise,
+# z. B. "17:00-20:00" oder "Mo-Fr 06:00-08:00; 22:00-06:00" (price_planner.parse_windows)
+CONF_TARIFF_HIGH_WINDOWS: Final = "tariff_high_windows"
+CONF_TARIFF_LOW_WINDOWS: Final = "tariff_low_windows"
+CONF_GRID_DIMMING_ENTITY: Final = "grid_dimming_entity"     # on = Netzbetreiber dimmt (§14a)
+CONF_GRID_DIMMING_OFFSET: Final = "grid_dimming_offset"
+DEFAULT_GRID_DIMMING_OFFSET: Final = 1.0
+# v3.0.0 (Beta) – Vorlauftemperatur nach Bedarf (flow_control.py): das Zimmer, das das wärmste
+# Wasser braucht, bestimmt den Vorlauf. Ziel: number/input_number (Sollwert °C oder
+# Verschiebung der Kesselkurve in K) oder script (bekommt beides als Variablen).
+CONF_FLOW_CONTROL_ENABLED: Final = "flow_control_enabled"
+DEFAULT_FLOW_CONTROL_ENABLED: Final = False
+CONF_FLOW_CONTROL_ENTITY: Final = "flow_control_entity"
+CONF_FLOW_CONTROL_MODE: Final = "flow_control_mode"         # setpoint | offset
+DEFAULT_FLOW_CONTROL_MODE: Final = "setpoint"
+CONF_FLOW_CONTROL_MIN: Final = "flow_control_min"           # °C
+DEFAULT_FLOW_CONTROL_MIN: Final = 25.0
+CONF_FLOW_CONTROL_MAX: Final = "flow_control_max"           # °C, 0 = Auslegungs-Vorlauf
+DEFAULT_FLOW_CONTROL_MAX: Final = 0.0
+# Ziel-Art: entity (number/input_number/script) oder opentherm_gw (Dienst
+# opentherm_gw.set_control_setpoint, Gateway-ID leer = erstes geladenes Gateway)
+CONF_FLOW_CONTROL_TARGET: Final = "flow_control_target"     # entity | opentherm_gw
+DEFAULT_FLOW_CONTROL_TARGET: Final = "entity"
+CONF_FLOW_CONTROL_GATEWAY: Final = "flow_control_gateway"
 CONF_WEEKLY_REPORT_ENABLED: Final = "weekly_report_enabled"
 DEFAULT_WEEKLY_REPORT_ENABLED: Final = False
 EVENT_WEEKLY_REPORT: Final = "intelligent_heating_control_weekly_report"
@@ -741,6 +772,9 @@ CONF_MIN_FLOW_ROOM: Final = "min_flow_room"          # room id that is never clo
 MAX_CLOSES_PER_CYCLE: Final = 2                      # valve "close" moves per 60 s cycle (no boiler cycling)
 # Room-temperature curve for NEW installs: the heat source's own flow curve already compensates
 # outdoor temperature; the room target only needs ~0.5 K per 10 K for colder walls.
+# v3.0.0 – the curve is the weather correction around this outdoor temperature: a room heats
+# to its own Wohlfühltemperatur at 10 °C outside, plus curve(outdoor) - curve(10 °C).
+CURVE_REFERENCE_OUTDOOR: Final = 10.0
 DEFAULT_HEATING_CURVE_FLAT: Final = [
     {"outdoor_temp": -20.0, "target_temp": 22.0},
     {"outdoor_temp": -10.0, "target_temp": 21.5},
@@ -748,3 +782,48 @@ DEFAULT_HEATING_CURVE_FLAT: Final = [
     {"outdoor_temp":  10.0, "target_temp": 20.5},
     {"outdoor_temp":  20.0, "target_temp": 20.0},
 ]
+# v3.0.0 – update assistant: an installation updated from 2.x gets this notice once (config
+# entry migration 1.2 -> 1.3). It keeps the curve that applied before, so the panel can show
+# per room what the room heated to before and what it heats to now.
+# {"version": "3.0.0", "old_curve": [points], "dismissed": bool}
+CONF_UPGRADE_NOTICE: Final = "upgrade_notice"
+UPGRADE_NOTICE_VERSION: Final = "3.0.0"
+UPGRADE_COLD_OUTDOOR: Final = -10.0                  # second comparison column: a cold day
+SERVICE_UPGRADE_REPORT: Final = "upgrade_report"
+SERVICE_DISMISS_UPGRADE_NOTICE: Final = "dismiss_upgrade_notice"
+# v3.0.0 – push to phones (companion app): IHC's notifications additionally as push messages
+# with action buttons (push.py). Targets are notify services ("mobile_app_pixel_8").
+CONF_PUSH_TARGETS: Final = "push_targets"
+CONF_PUSH_KINDS: Final = "push_kinds"                # see push.KINDS
+CONF_PUSH_QUIET_START: Final = "push_quiet_start"    # "HH:MM", "" = no quiet hours
+DEFAULT_PUSH_QUIET_START: Final = "22:00"
+CONF_PUSH_QUIET_END: Final = "push_quiet_end"
+DEFAULT_PUSH_QUIET_END: Final = "07:00"
+CONF_PUSH_ONLY_HOME: Final = "push_only_home"        # only phones whose device tracker is home
+DEFAULT_PUSH_ONLY_HOME: Final = False
+SERVICE_PUSH_TEST: Final = "push_test"
+# v3.0.0 – heat-load and radiator check (heat_load.py): answer-only service with the data
+# and a Markdown report for the heating installer
+SERVICE_HEAT_CHECK_REPORT: Final = "heat_check_report"
+# v3.0.0 – „Frag deine Heizung“ (ask.py): answer-only service, an everyday question in →
+# a plain-language answer from IHC's own data out (panel card, voice blueprint)
+SERVICE_ASK: Final = "ask"
+# v3.0.0 – Fußbodenheizung (Beta, floor_heating.py): heating type per room. "floor" rooms
+# switch actuators (switch./valve./input_boolean.) with time-proportional control, keep
+# setbacks shallow, and can be shut by a floor/flow sensor (Estrich-Schutz). Floor
+# thermostats (climate.*) keep receiving setpoints like TRVs.
+CONF_HEATING_TYPE: Final = "heating_type"            # radiator | floor
+DEFAULT_HEATING_TYPE: Final = "radiator"
+HEATING_TYPES: Final = ["radiator", "floor"]
+CONF_FLOOR_ACTUATORS: Final = "floor_actuators"
+CONF_FLOOR_ACTUATOR_INVERTED: Final = "floor_actuator_inverted"  # normally open (stromlos offen)
+DEFAULT_FLOOR_ACTUATOR_INVERTED: Final = False
+CONF_FLOOR_TEMP_SENSOR: Final = "floor_temp_sensor"  # floor surface or floor-circuit flow sensor
+CONF_FLOOR_MAX_TEMP: Final = "floor_max_temp"
+DEFAULT_FLOOR_MAX_TEMP: Final = 29.0                 # EN 1264 living areas (bathroom 33)
+CONF_FLOOR_CYCLE_MINUTES: Final = "floor_cycle_minutes"
+DEFAULT_FLOOR_CYCLE_MINUTES: Final = 20
+# v3.0.0 – Vor-/Rücklauffühler am Heizkörper (radiator_sensors.py): clamp-on sensors on a
+# room's radiator pipes → measured spread (hydraulic balance) and real radiator output
+CONF_RADIATOR_FLOW_SENSOR: Final = "radiator_flow_sensor"
+CONF_RADIATOR_RETURN_SENSOR: Final = "radiator_return_sensor"
