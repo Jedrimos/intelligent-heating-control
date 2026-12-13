@@ -74,8 +74,8 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 3. ✅ **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells
    (umgesetzt in Teil 1: `price_planner.py`): Vorheizen vor teuren Phasen, so weit wie das Zimmer
    laut Modell durchhält, Preise von heute und morgen; §14a-Dimmsignal senkt ab und sperrt
-   Vorheizen. Offen: Preis-Prognose ohne Stundenpreise (z. B. zeitvariable Netzentgelte als feste
-   Zeitfenster), Abwägung gegen die Mehrverluste beim Vorheizen.
+   Vorheizen; ohne Stundenpreise feste Hoch-/Niedertarif-Zeitfenster (HT/NT-Tarif, zeitvariable
+   Netzentgelte nach §14a Modul 3). Offen: Abwägung gegen die Mehrverluste beim Vorheizen.
 4. ✅ **Vor-/Rücklauffühler am Heizkörper** (Anlegefühler, umgesetzt in Teil 1:
    `radiator_sensors.py`): gemessene Spreizung → hydraulischer Abgleich aus der Spreizung statt
    aus der Ventilstellung, gemessene Wärmeabgabe für Verbrauch, RC-Modell und Heizkörper-Check,

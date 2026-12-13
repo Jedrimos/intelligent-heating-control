@@ -1844,6 +1844,21 @@ update_global_settings:
           max: 3
           step: 0.5
           unit_of_measurement: "°C"
+    tariff_high_windows:
+      name: Hochtarif-Zeiten
+      description: >-
+        Feste Hochtarif-Zeitfenster ohne Stundenpreise (HT/NT-Tarif, §14a Modul 3), z. B.
+        "17:00-20:00" oder "Mo-Fr 06:00-08:00, 17:00-20:00". Gelten als teuer: Eco-Absenkung,
+        mit Vorheizen wird vorher vorgeheizt. Stundenpreise eines Preis-Sensors haben Vorrang.
+      required: false
+      selector:
+        text:
+    tariff_low_windows:
+      name: Niedertarif-Zeiten
+      description: 'Feste Niedertarif-Zeitfenster, z. B. "22:00-06:00" – gelten als günstig (Heizboost).'
+      required: false
+      selector:
+        text:
     grid_dimming_entity:
       name: §14a-Dimmsignal
       description: "Steuersignal des Netzbetreibers (Relais der Steuerbox → binary_sensor/input_boolean). An = gedimmt."

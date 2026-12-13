@@ -731,6 +731,10 @@ CONF_PRICE_PREHEAT_ENABLED: Final = "price_preheat_enabled"
 DEFAULT_PRICE_PREHEAT_ENABLED: Final = False
 CONF_PRICE_PREHEAT_MAX_K: Final = "price_preheat_max_k"
 DEFAULT_PRICE_PREHEAT_MAX_K: Final = 1.5
+# Feste Tarif-Zeitfenster (HT/NT-Tarif, §14a Modul 3) als Preisquelle ohne Stundenpreise,
+# z. B. "17:00-20:00" oder "Mo-Fr 06:00-08:00; 22:00-06:00" (price_planner.parse_windows)
+CONF_TARIFF_HIGH_WINDOWS: Final = "tariff_high_windows"
+CONF_TARIFF_LOW_WINDOWS: Final = "tariff_low_windows"
 CONF_GRID_DIMMING_ENTITY: Final = "grid_dimming_entity"     # on = Netzbetreiber dimmt (§14a)
 CONF_GRID_DIMMING_OFFSET: Final = "grid_dimming_offset"
 DEFAULT_GRID_DIMMING_OFFSET: Final = 1.0

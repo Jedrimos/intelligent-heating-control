@@ -161,3 +161,50 @@ async def test_cheap_hour_boost_suppressed_while_dimmed(hass, setup_ihc, freezer
     await cycle(hass, coord)
     rd = coord.data["rooms"]["wz"]
     assert adj(rd, "price") is None and adj(rd, "grid_dimming") == -1.0
+
+
+async def test_fixed_tariff_windows_without_hourly_prices(hass, setup_ihc, freezer):
+    """HT/NT tariff or §14a module 3: no price sensor, only fixed windows (Tue 24 Nov 2026)."""
+    at(freezer, 16, 30)
+    base(hass)
+    temp_sensor(hass, "sensor.out", 0.0)
+    coord, hw = await setup_ihc([room(temp_sensor="sensor.t_wz")], outdoor_temp_sensor="sensor.out",
+                                energy_price_eco_offset=2.0, price_preheat_enabled=True, price_preheat_max_k=1.5,
+                                tariff_high_windows="17:00-20:00", tariff_low_windows="Mo-Fr 22:00-06:00")
+    coord._thermal_models["wz"] = dict(LEAKY)
+    await cycle(hass, coord)
+    rd = coord.data["rooms"]["wz"]
+    assert adj(rd, "price_preheat") == 1.5 and rd["price_preheat"]["phase"] == "preheat"
+    attrs = next(s for s in hass.states.async_all("sensor") if "price_plan" in s.attributes).attributes
+    plan = attrs["price_plan"]
+    assert plan["source"] == "tariff" and plan["start"].startswith("2026-11-24T17:00")
+    assert plan["end"].startswith("2026-11-24T20:00") and attrs["tariff_level"] == "normal"
+    resp = await hass.services.async_call(DOMAIN, "ask", {"topic": "status", "language": "de"},
+                                          blocking=True, return_response=True)
+    assert any("Ab 17:00 gilt der Hochtarif" in ln and "Wohnzimmer" in ln for ln in resp["lines"])
+
+    # in the high-tariff window: eco reduction, the planner says "now"
+    at(freezer, 18)
+    await cycle(hass, coord)
+    rd = coord.data["rooms"]["wz"]
+    assert adj(rd, "price") == -2.0 and rd["price_preheat"] is None
+    assert coord.data["price_plan"]["now"] is True and coord.data["tariff_level"] == "high"
+    # low tariff (Tuesday night): cheap → heat boost
+    at(freezer, 23)
+    await cycle(hass, coord)
+    assert coord.data["tariff_level"] == "low" and adj(coord.data["rooms"]["wz"], "price") == 1.0
+    # Saturday night: the low-tariff window is Mo-Fr only (Friday's reaches into Saturday morning)
+    at(freezer, 23, day=28)
+    await cycle(hass, coord)
+    assert coord.data["tariff_level"] == "normal" and adj(coord.data["rooms"]["wz"], "price") is None
+
+
+async def test_hourly_prices_win_over_tariff_windows(hass, setup_ihc, freezer):
+    at(freezer, 10, 30)
+    base(hass)
+    coord, _ = await setup(hass, setup_ihc, tariff_high_windows="10:00-12:00")
+    await cycle(hass, coord)
+    rd = coord.data["rooms"]["wz"]
+    assert adj(rd, "price") is None                      # 10:30 is a normal hour in the price list
+    assert coord.data["price_plan"]["source"] == "prices"
+    assert coord.data["price_plan"]["start"].startswith("2026-11-24T17:00")

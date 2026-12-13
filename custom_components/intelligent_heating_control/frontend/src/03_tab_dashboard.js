@@ -293,7 +293,7 @@
       g.grid_dimming_active ? `<div class="system-banner warn">⚡ <strong>§14a: Netzbetreiber dimmt</strong> <span>– alle Zimmer etwas zurückgenommen, kein Vorheizen</span></div>` : "",
       g.price_plan && !g.price_plan.now && (g.price_plan.preheating || []).length ? (() => {
         const names = g.price_plan.preheating.map(id => (Object.values(rooms).find(x => x.room_id === id) || {}).name || id);
-        return `<div class="system-banner preheat">💶 <strong>Vorheizen vor teurem Strom</strong> · <span>teuer ab</span> <strong>${ihcEsc(this._clockOf(g.price_plan.start))}</strong> · ${names.map(n => this._esc(n)).join(", ")}</div>`;
+        return `<div class="system-banner preheat">💶 <strong>Vorheizen vor teurem Strom</strong> · <span>${g.price_plan.source === "tariff" ? "Hochtarif ab" : "teuer ab"}</span> <strong>${ihcEsc(this._clockOf(g.price_plan.start))}</strong> · ${names.map(n => this._esc(n)).join(", ")}</div>`;
       })() : "",
       _demA.startup_grace_active ? `<div class="system-banner warn">⏳ <strong>Startup-Gnadenfrist aktiv</strong> – Heizung gesperrt bis alle Sensoren geladen sind</div>` : "",
       // Sommermodus: mit zugeordnetem Schalter IMMER den aktuellen Status zeigen (an oder aus),

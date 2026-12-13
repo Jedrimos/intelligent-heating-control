@@ -107,3 +107,45 @@ def test_dimming_signal():
         assert pp.is_dimmed(s)
     for s in ("off", "unavailable", "", None, "0"):
         assert not pp.is_dimmed(s)
+
+
+# ── fixed tariff windows (v3.0.0) ─────────────────────────────────────────────────────
+def test_parse_windows_and_bad_parts():
+    ws = pp.parse_windows("17:00-20:00, Mo-Fr 06:00-08:00; 22:00–06:00\nSa-So 0-24")
+    assert ws == [(None, 1020, 1200), (frozenset({0, 1, 2, 3, 4}), 360, 480), (None, 1320, 360),
+                  (frozenset({5, 6}), 0, 1440)]
+    assert pp.parse_windows("Fr-Mo 7-9")[0][0] == frozenset({4, 5, 6, 0})      # day range across the weekend
+    assert pp.parse_windows("mon-fri 7:30-9")[0][1:] == (450, 540)
+    assert pp.bad_windows("17:00-20:00, abends, 25-3, Mo-Xx 1-2, 5-5, 7:61-8") == [
+        "abends", "25-3", "Mo-Xx 1-2", "5-5", "7:61-8"]
+    assert pp.parse_windows("") == [] and pp.bad_windows("") == []
+
+
+def test_in_windows_and_level():
+    night = pp.parse_windows("Fr 22:00-06:00")
+    assert pp.in_windows(night, 4, 23 * 60)            # Friday evening
+    assert pp.in_windows(night, 5, 5 * 60)             # Saturday morning belongs to Friday's window
+    assert not pp.in_windows(night, 4, 5 * 60)         # Friday morning belongs to Thursday – not listed
+    high, low = pp.parse_windows("17-20"), pp.parse_windows("0-24")
+    assert pp.tariff_level(high, low, 2, 18 * 60) == "high"     # high wins over low
+    assert pp.tariff_level(high, low, 2, 9 * 60) == "low"
+    assert pp.tariff_level(high, [], 2, 9 * 60) == "normal"
+
+
+def test_tariff_slots_feed_the_planner():
+    high, low = pp.parse_windows("17:00-20:00"), pp.parse_windows("22:00-06:00")
+    slots = pp.tariff_slots(high, low, 2, 15 * 60 + 5)
+    assert slots[0][0] < 0 and slots[0][2] == 1.0
+    assert [(round(s, 2), round(e, 2), p) for s, e, p, _ in slots][:3] == [
+        (-0.08, 1.92, 1.0), (1.92, 4.92, 1.5), (4.92, 6.92, 1.0)]
+    assert all(avg == 1.0 for *_, avg in slots)
+    blk = pp.next_expensive_block(slots)
+    assert blk["start_h"] == pytest.approx(1.92, abs=0.01) and blk["hours"] == 3.0
+    # inside the window the planner says "expensive" (the hourly logic lowers the setpoint)
+    assert pp.plan_room(pp.tariff_slots(high, low, 2, 18 * 60), None, 0.0, 21.0, 0.5, 1.5)["phase"] == "expensive"
+    # shortly before: pre-heat like before an expensive hourly stretch
+    plan = pp.plan_room(pp.tariff_slots(high, low, 2, 16 * 60), [1 / 12, 3.0, 0.5], 0.0, 21.0, 0.5, 1.5)
+    assert plan["phase"] == "preheat" and plan["boost"] > 0
+    # weekend without the weekday window: nothing expensive ahead
+    assert pp.next_expensive_block(pp.tariff_slots(pp.parse_windows("Mo-Fr 17-20"), [], 5, 15 * 60)) is None
+    assert pp.tariff_slots([], [], 2, 600) == []

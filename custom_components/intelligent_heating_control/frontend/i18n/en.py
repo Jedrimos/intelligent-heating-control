@@ -1010,7 +1010,7 @@ EXACT.update({
     '§14a: Netzbetreiber dimmt': '§14a: grid operator is dimming',
     'teuer ab': 'expensive from',
     'Vor teuren Stunden vorheizen (vorausschauend)': 'Pre-heat before expensive hours (look-ahead)',
-    'Braucht Stundenpreise. Kommt eine teure Phase, heizt IHC jedes Zimmer vorher gerade so weit vor, dass es ohne Heizen durchkommt – berechnet aus dem gelernten Zimmer-Modell. Zimmer im Eco-, Schlaf- oder Abwesend-Betrieb heizen nicht vor.': 'Needs hourly prices. Before an expensive stretch, IHC warms each room just enough to get through it without heating – calculated from the learned room model. Rooms in eco, sleep or away do not pre-heat.',
+    'Braucht Stundenpreise oder Hochtarif-Zeiten. Kommt eine teure Phase, heizt IHC jedes Zimmer vorher gerade so weit vor, dass es ohne Heizen durchkommt – berechnet aus dem gelernten Zimmer-Modell. Zimmer im Eco-, Schlaf- oder Abwesend-Betrieb heizen nicht vor.': 'Needs hourly prices or high-tariff times. Before an expensive stretch, IHC warms each room just enough to get through it without heating – calculated from the learned room model. Rooms in eco, sleep or away do not pre-heat.',
     'Vorheizen höchstens (°C)': 'Pre-heat at most (°C)',
     'Nächste teure Phase': 'Next expensive stretch',
     'gerade jetzt': 'right now',
@@ -1065,6 +1065,20 @@ EXACT.update({
     'Kein Zimmer heizt – der Thermostat behält die Kontrolle.': 'No room is heating – the thermostat keeps control.',
     'Keine Außentemperatur – der Thermostat hat wieder die Kontrolle.': 'No outdoor temperature – the thermostat is back in control.',
     'OpenTherm Gateway nicht gefunden.': 'OpenTherm Gateway not found.',
+})
+
+EXACT.update({
+    'Feste Tarifzeiten (Hoch-/Niedertarif)': 'Fixed tariff times (high/low tariff)',
+    'Hochtarif': 'High tariff',
+    'Niedertarif': 'Low tariff',
+    'Normaltarif': 'Standard tariff',
+    'Hochtarif ab': 'high tariff from',
+    'Für Tarife ohne Stundenpreise: Wärmepumpen-Tarif mit Hoch- und Niedertarif oder zeitvariable Netzentgelte (§14a Modul 3). Im Hochtarif senkt IHC um die Eco-Absenkung ab, im Niedertarif hebt es um den Heizboost an; mit „Vorheizen“ wird vor dem Hochtarif vorgeheizt. Stundenpreise eines Preis-Sensors haben Vorrang.': 'For tariffs without hourly prices: heat-pump tariff with high and low tariff, or time-variable grid fees (§14a module 3). In the high tariff IHC lowers by the eco reduction, in the low tariff it raises by the heat boost; with “pre-heat” it warms up before the high tariff. Hourly prices from a price sensor take precedence.',
+    'Hochtarif-Zeiten': 'High-tariff times',
+    'Niedertarif-Zeiten': 'Low-tariff times',
+    'Mehrere mit Komma, Wochentage davor möglich:': 'Several separated by commas, weekdays in front possible:',
+    'Leer = keine. Über Mitternacht geht:': 'Empty = none. Past midnight works:',
+    'Zeitfenster nicht verstanden': 'Time window not understood',
 })
 
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.

@@ -322,28 +322,44 @@ def _at(iso, now: datetime, de: bool) -> Optional[str]:
 
 
 def _price_lines(rooms: list, house: dict, now: datetime, de: bool) -> list:
-    """§14a dimming and the price planner (v3.0.0)."""
+    """§14a dimming, fixed tariff windows and the price planner (v3.0.0)."""
     lines = []
     if house.get("grid_dimming_active"):
         lines.append("Der Netzbetreiber dimmt gerade (§14a) – IHC nimmt die Zimmer etwas zurück." if de
                      else "The grid operator is dimming right now (§14a) – IHC turns the rooms down a little.")
     plan = house.get("price_plan")
+    level = house.get("tariff_level")
     if not isinstance(plan, dict):
+        if level == "high":
+            lines.append("Gerade gilt der Hochtarif – IHC heizt weniger." if de
+                         else "The high tariff applies right now – IHC heats less.")
+        elif level == "low":
+            lines.append("Gerade gilt der Niedertarif – IHC speichert etwas Wärme." if de
+                         else "The low tariff applies right now – IHC stores a little heat.")
         return lines
+    tariff = plan.get("source") == "tariff"
     if plan.get("now"):
         end = _at(plan.get("end"), now, de)
-        lines.append(f"Strom ist gerade teuer (bis {end}) – IHC heizt weniger." if de
-                     else f"Power is expensive right now (until {end}) – IHC heats less.")
+        if tariff:
+            lines.append(f"Gerade gilt der Hochtarif (bis {end}) – IHC heizt weniger." if de
+                         else f"The high tariff applies right now (until {end}) – IHC heats less.")
+        else:
+            lines.append(f"Strom ist gerade teuer (bis {end}) – IHC heizt weniger." if de
+                         else f"Power is expensive right now (until {end}) – IHC heats less.")
         return lines
     start = _at(plan.get("start"), now, de)
+    if tariff:
+        head = f"Ab {start} gilt der Hochtarif" if de else f"The high tariff starts at {start}"
+    else:
+        head = f"Ab {start} wird Strom teuer" if de else f"Power gets expensive from {start}"
     names = {r.get("id"): r.get("name") for r in rooms}
     pre = [str(names.get(rid, rid)) for rid in plan.get("preheating") or []]
     if pre:
-        lines.append((f"Ab {start} wird Strom teuer – IHC heizt vorher etwas vor: " if de
-                      else f"Power gets expensive from {start} – IHC pre-heats a little beforehand: ") + ", ".join(pre) + ".")
+        lines.append(head + (" – IHC heizt vorher etwas vor: " if de else " – IHC pre-heats a little beforehand: ")
+                     + ", ".join(pre) + ".")
     elif plan.get("waiting"):
-        lines.append(f"Ab {start} wird Strom teuer – IHC heizt rechtzeitig vorher etwas vor." if de
-                     else f"Power gets expensive from {start} – IHC will pre-heat a little in time.")
+        lines.append(head + (" – IHC heizt rechtzeitig vorher etwas vor." if de
+                             else " – IHC will pre-heat a little in time."))
     return lines
 
 

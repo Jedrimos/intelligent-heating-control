@@ -284,3 +284,15 @@ def test_flow_control_sentence_opentherm():
     assert "Thermostat" in ask._flow_line([], {"flow_control": fc}, True)
     fc["status"] = "unavailable"
     assert ask._flow_line([], {"flow_control": fc}, False) == "The OpenTherm Gateway is unavailable."
+
+
+def test_tariff_sentences():
+    now = datetime(2026, 11, 24, 16, 0)
+    house = {"price_plan": {"start": "2026-11-24T17:00+01:00", "end": "2026-11-24T20:00+01:00", "now": False,
+                            "preheating": ["wz"], "waiting": [], "source": "tariff"}}
+    rooms = [{"id": "wz", "name": "Wohnzimmer"}]
+    assert ask._price_lines(rooms, house, now, True) == ["Ab 17:00 gilt der Hochtarif – IHC heizt vorher etwas vor: Wohnzimmer."]
+    house["price_plan"]["now"] = True
+    assert ask._price_lines(rooms, house, now, False) == ["The high tariff applies right now (until 20:00) – IHC heats less."]
+    assert ask._price_lines([], {"tariff_level": "low"}, now, True) == ["Gerade gilt der Niedertarif – IHC speichert etwas Wärme."]
+    assert ask._price_lines([], {"tariff_level": "normal"}, now, True) == []

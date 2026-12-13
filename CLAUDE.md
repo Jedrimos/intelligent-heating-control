@@ -1518,6 +1518,12 @@ sonst 2 h vorher), max. `CONF_PRICE_PREHEAT_MAX_K`, halbe Grad. `rdata["price_pr
 `price_plan` (Haus, Sensor-Attribut), §14a: `_grid_dimmed` aus `_update_load_shedding()`
 (`price_planner.is_dimmed`). Panel: Karte Strompreis (Schalter, Höchstwert, nächste Phase),
 Lastabwurf-Karte (§14a), Dashboard-Hinweise, Zimmer-Chip; `ask._price_lines()`.
+Ohne Stundenpreise: feste Tarifzeiten `CONF_TARIFF_HIGH_WINDOWS`/`_LOW_WINDOWS` (Text,
+`parse_windows()`: `17:00-20:00`, optional Tage davor `Mo-Fr`, über Mitternacht gehört zum Starttag;
+die Prüfung im Panel-Handler muss dieselben Regeln haben). `tariff_slots()` baut daraus
+Viertelstunden-Slots mit Normaltarif als Bezug (HT 1,5 = immer teuer, NT 0,6 = immer günstig),
+`_get_price_forecast_offset_raw()`: Stundenpreise → Tarifzeiten → Schwelle. `self._price_source`
+("prices"/"tariff") landet in `price_plan.source`, `tariff_level` im Sensor-Attribut.
 **Vorlauftemperatur nach Bedarf (3.0.0, Beta):** `flow_control.py` (HA-frei, unit-getestet) – NICHT
 die in 2.0.0 entfernte Vorlauf-PID, sondern ein zusätzliches Ausgangssignal wie das Kessel-Relais.
 `energy_manager._update_flow_control()` läuft in Phase 5 direkt nach `_update_boiler_relay()`:
@@ -1612,7 +1618,8 @@ erst ausgewertet:
     übersteuert Stufe 1 komplett zu `frost_protection`
 20. **Solar-Boost** (additiv, übersprungen bei frost/away/vacation/room_off)
 21. **Energiepreis-Offset** (additiv/subtraktiv, gleiche Sperrliste wie 20) – bei §14a-Dimmung
-    nur noch subtraktiv (kein Billig-Stunden-Zuschlag)
+    nur noch subtraktiv (kein Billig-Stunden-Zuschlag); ohne Stundenpreise aus den festen
+    Tarifzeiten (Hochtarif = teuer, Niedertarif = günstig)
 21a. **Vorheizen vor teurem Strom** (seit 3.0.0, opt-in `CONF_PRICE_PREHEAT_ENABLED`,
     `price_planner.plan_room`): additiv, Bezug ist der Sollwert vor Stufe 21, ein Billig-Zuschlag
     aus 21 wird angerechnet. Nicht bei Manuell, offenem Fenster, §14a-Dimmung, in einer teuren

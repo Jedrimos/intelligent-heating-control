@@ -404,6 +404,7 @@ class IHCCoordinator(
         self._grid_dimmed: bool = False
         self._price_block: Optional[dict] = None
         self._price_block_at: Optional[datetime] = None
+        self._price_source: Optional[str] = None      # "prices" | "tariff" (fixed tariff windows)
         self._occupancy: Dict[str, dict] = {}
         self._valve_limit_last: Dict[str, int] = {}
         # v3.0.0 – Fußbodenheizung (floor_heating.py): PI controller, PWM and actuator
@@ -3863,7 +3864,8 @@ class IHCCoordinator(
         house = {k: data.get(k) for k in (
             "outdoor_temp", "system_mode", "summer_mode", "heating_period_active", "startup_grace_active",
             "guest_mode_active", "energy_today_kwh", "energy_yesterday_kwh", "heating_runtime_today",
-            "meter_today_kwh", "savings", "grid_dimming_active", "price_plan", "flow_control")}
+            "meter_today_kwh", "savings", "grid_dimming_active", "price_plan", "flow_control",
+            "tariff_level")}
         house["price"] = self._savings_price()
         room_id = None
         if room:
@@ -4400,6 +4402,7 @@ class IHCCoordinator(
             "start": (at + timedelta(hours=blk["start_h"])).isoformat(timespec="minutes"),
             "end": (at + timedelta(hours=blk["end_h"])).isoformat(timespec="minutes"),
             "hours": blk["hours"], "price": blk["price"], "now": blk["start_h"] <= 0,
+            "source": self._price_source,
             "preheating": sorted(rid for rid, rd in room_data.items()
                                  if (rd.get("price_preheat") or {}).get("phase") == "preheat"),
             "waiting": sorted(rid for rid, rd in room_data.items()
@@ -4450,6 +4453,7 @@ class IHCCoordinator(
             "load_shed_active": self._load_shed_active,
             "grid_dimming_active": self._grid_dimmed,
             "price_plan": self._price_plan_summary(room_data),
+            "tariff_level": self._tariff_level_now(),
             "flow_control": self._flow_ctrl_info,
             "outdoor_running_mean": self.get_outdoor_running_mean(),
             "energy_calibration_factor": self._energy_calibration_factor,

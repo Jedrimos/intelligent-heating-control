@@ -151,6 +151,12 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   nicht bei Eco, Schlafen, Abwesend, offenem Fenster oder von Hand gesetzten Werten. Standard aus
   (Einstellungen → Sparen & Energie → Strompreis). Dashboard-Hinweis, Anzeige im Zimmer, Erklärung
   in „Frag deine Heizung“.
+- **Feste Tarifzeiten (Hoch-/Niedertarif):** Für Tarife ohne Stundenpreise – Wärmepumpen-Tarif mit
+  HT/NT oder zeitvariable Netzentgelte (§14a Modul 3) – trägt man die Zeiten ein, z. B.
+  `17:00-20:00` oder `Mo-Fr 06:00-08:00, 17:00-20:00`, auch über Mitternacht (`22:00-06:00`). Im
+  Hochtarif gilt die Eco-Absenkung wie in einer teuren Stunde, im Niedertarif der Heizboost wie in
+  einer günstigen, und das vorausschauende Vorheizen heizt vor dem Hochtarif vor. Stundenpreise
+  eines Preis-Sensors haben Vorrang. Ungültige Zeitfenster weist das Panel beim Speichern ab.
 - **§14a-Dimmung:** Ein Dimmsignal des Netzbetreibers (Steuerbox → `binary_sensor`/`input_boolean`)
   senkt alle Zimmer um 1 °C (einstellbar) und unterbindet Vorheizen und Billig-Stunden-Zuschlag,
   solange gedimmt wird. Zusammen mit dem Lastabwurf gilt die größere Absenkung.

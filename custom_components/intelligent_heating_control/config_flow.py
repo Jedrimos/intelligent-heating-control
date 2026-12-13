@@ -47,6 +47,8 @@ from .const import (
     DEFAULT_PRICE_PREHEAT_ENABLED,
     CONF_PRICE_PREHEAT_MAX_K,
     DEFAULT_PRICE_PREHEAT_MAX_K,
+    CONF_TARIFF_HIGH_WINDOWS,
+    CONF_TARIFF_LOW_WINDOWS,
     CONF_GRID_DIMMING_ENTITY,
     CONF_GRID_DIMMING_OFFSET,
     DEFAULT_GRID_DIMMING_OFFSET,
@@ -716,6 +718,15 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_PRICE_PREHEAT_MAX_K,
                 default=float(cfg.get(CONF_PRICE_PREHEAT_MAX_K, DEFAULT_PRICE_PREHEAT_MAX_K))
             ): selector.selector({"number": {"min": 0.5, "max": 3, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}}),
+            # --- v3.0.0: feste Tarifzeiten (HT/NT, §14a Modul 3) ---
+            vol.Optional(
+                CONF_TARIFF_HIGH_WINDOWS,
+                default=str(cfg.get(CONF_TARIFF_HIGH_WINDOWS, "") or "")
+            ): selector.selector({"text": {}}),
+            vol.Optional(
+                CONF_TARIFF_LOW_WINDOWS,
+                default=str(cfg.get(CONF_TARIFF_LOW_WINDOWS, "") or "")
+            ): selector.selector({"text": {}}),
             # --- v2.7: Restwärme nutzen ---
             vol.Optional(
                 CONF_AFTERHEAT_ENABLED,

@@ -28,6 +28,8 @@ from .const import (
     CONF_ETA_PREHEAT_THRESHOLD_MINUTES,
     DEFAULT_ETA_PREHEAT_THRESHOLD_MINUTES,
     CONF_PRICE_FORECAST_ATTRIBUTE,
+    CONF_TARIFF_HIGH_WINDOWS,
+    CONF_TARIFF_LOW_WINDOWS,
     CONF_LOAD_MANAGEMENT_ENABLED,
     DEFAULT_LOAD_MANAGEMENT_ENABLED,
     CONF_BATTERY_SOC_ENTITY,
@@ -353,34 +355,64 @@ class ClimateAdjustmentsMixin:
                 return []
         return out if len(out) in (24, 23, 25, 96, 92, 100) else []
 
-    def _get_price_slots(self) -> list:
-        """v3.0.0 – the price slots ahead for the planner (price_planner.slots_ahead), [] without
-        an hourly forecast. Tomorrow's prices come from the matching attribute when published."""
+    def _hourly_prices_today(self) -> list:
+        """Today's hourly/quarter-hourly prices of the price sensor, [] if there are none."""
         cfg = self.get_config()
         price_entity = cfg.get(CONF_ENERGY_PRICE_ENTITY)
         state = self.hass.states.get(price_entity) if price_entity else None
         if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             return []
         attr = cfg.get(CONF_PRICE_FORECAST_ATTRIBUTE, DEFAULT_PRICE_FORECAST_ATTRIBUTE)
-        today = self._normalize_price_list(state.attributes.get(attr, []))
-        if not today:
-            return []
-        tomorrow = self._normalize_price_list(state.attributes.get(price_planner.tomorrow_attribute(attr), []))
+        return self._normalize_price_list(state.attributes.get(attr, []))
+
+    def _tariff_windows(self) -> tuple:
+        """v3.0.0 – fixed high/low tariff windows (price_planner.parse_windows)."""
+        cfg = self.get_config()
+        return (price_planner.parse_windows(str(cfg.get(CONF_TARIFF_HIGH_WINDOWS) or "")),
+                price_planner.parse_windows(str(cfg.get(CONF_TARIFF_LOW_WINDOWS) or "")))
+
+    def _tariff_level_now(self) -> Optional[str]:
+        """'high' | 'low' | 'normal' from the tariff windows, None without windows."""
+        high, low = self._tariff_windows()
+        if not high and not low:
+            return None
         now = dt_util.now()
-        return price_planner.slots_ahead(today, tomorrow, now.hour * 60 + now.minute)
+        return price_planner.tariff_level(high, low, now.weekday(), now.hour * 60 + now.minute)
+
+    def _get_price_slots(self) -> list:
+        """v3.0.0 – the price slots ahead for the planner (price_planner.slots_ahead): hourly
+        prices (tomorrow's from the matching attribute when published), otherwise the fixed
+        tariff windows, [] without either. self._price_source says which one."""
+        now = dt_util.now()
+        today = self._hourly_prices_today()
+        if today:
+            cfg = self.get_config()
+            attr = cfg.get(CONF_PRICE_FORECAST_ATTRIBUTE, DEFAULT_PRICE_FORECAST_ATTRIBUTE)
+            state = self.hass.states.get(cfg.get(CONF_ENERGY_PRICE_ENTITY))
+            tomorrow = self._normalize_price_list(state.attributes.get(price_planner.tomorrow_attribute(attr), []))
+            self._price_source = "prices"
+            return price_planner.slots_ahead(today, tomorrow, now.hour * 60 + now.minute)
+        high, low = self._tariff_windows()
+        slots = price_planner.tariff_slots(high, low, now.weekday(), now.hour * 60 + now.minute)
+        self._price_source = "tariff" if slots else None
+        return slots
 
     def _get_price_forecast_offset_raw(self) -> float:
-        """The price-forecast offset before the load-management battery clamp above."""
+        """The price-forecast offset before the load-management battery clamp above.
+        Order: hourly prices → fixed tariff windows (v3.0.0) → price threshold."""
         cfg = self.get_config()
-        price_entity = cfg.get(CONF_ENERGY_PRICE_ENTITY)
-        if not price_entity:
-            return 0.0
-        state = self.hass.states.get(price_entity)
-        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-            return 0.0
-
         eco_offset = float(cfg.get(CONF_ENERGY_PRICE_ECO_OFFSET, DEFAULT_ENERGY_PRICE_ECO_OFFSET))
         solar_boost = float(cfg.get(CONF_SOLAR_BOOST_TEMP, DEFAULT_SOLAR_BOOST_TEMP))
+        price_entity = cfg.get(CONF_ENERGY_PRICE_ENTITY)
+        state = self.hass.states.get(price_entity) if price_entity else None
+        if state is not None and state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            state = None
+        if state is None or not self._hourly_prices_today():
+            level = self._tariff_level_now()
+            if level is not None:
+                return -eco_offset if level == "high" else (solar_boost if level == "low" else 0.0)
+        if state is None:
+            return 0.0
 
         # Hourly forecast path (Tibber / Nordpool)
         forecast_attr = cfg.get(CONF_PRICE_FORECAST_ATTRIBUTE, DEFAULT_PRICE_FORECAST_ATTRIBUTE)

@@ -704,6 +704,7 @@
       load_shed_active:          a.load_shed_active === true,
       grid_dimming_active:       a.grid_dimming_active === true,
       price_plan:                a.price_plan || null,
+      tariff_level:              a.tariff_level || null,
       flow_control:              a.flow_control || null,
       weather_entity_effective:  a.weather_entity_effective || null,
       presence_entities:         a.presence_entities || [],

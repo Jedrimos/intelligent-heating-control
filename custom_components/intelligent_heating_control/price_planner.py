@@ -14,11 +14,18 @@ cautious fallback is used (time constant 30 h, start 2 h before).
 Prices: today's list (24 hourly or 96 quarter-hourly values, Tibber / Nordpool) and,
 when published, tomorrow's from the matching attribute ("today_prices" →
 "tomorrow_prices", "today" → "tomorrow", "raw_today" → "raw_tomorrow").
+
+Without hourly prices, fixed tariff windows (HT/NT heat-pump tariffs, §14a module 3
+time-variable grid fees) give the same picture: high-tariff windows count as expensive,
+low-tariff windows as cheap, measured against the standard tariff (tariff_slots()).
+Format: "17:00-20:00, Mo-Fr 06:00-08:00; 22:00-06:00" – an optional day range in front
+(Mo–So or Mon–Sun), a window past midnight belongs to the day it starts on.
 """
 from __future__ import annotations
 
 import math
-from typing import List, Optional
+import re
+from typing import List, Optional, Tuple
 
 EXPENSIVE = 1.3          # ≥ 30 % above the average = expensive (same as the hourly logic)
 HORIZON_H = 12.0         # look this far ahead
@@ -142,6 +149,95 @@ def plan_room(slots: list, model_theta: Optional[list], t_out: Optional[float],
     result["phase"] = "preheat"
     result["boost"] = boost
     return result
+
+
+# ── fixed tariff windows ──────────────────────────────────────────────────────────────
+TARIFF_PRICES = {"high": 1.5, "normal": 1.0, "low": 0.6}   # relative to the standard tariff
+_DAYS = {"mo": 0, "mon": 0, "di": 1, "tue": 1, "mi": 2, "wed": 2, "do": 3, "thu": 3,
+         "fr": 4, "fri": 4, "sa": 5, "sat": 5, "so": 6, "sun": 6}
+_WINDOW_RE = re.compile(
+    r"^(?:(?P<d1>[a-zA-Z]{2,3})(?:\s*[-–]\s*(?P<d2>[a-zA-Z]{2,3}))?\s+)?"
+    r"(?P<h1>\d{1,2})(?::(?P<m1>\d{2}))?\s*[-–]\s*(?P<h2>\d{1,2})(?::(?P<m2>\d{2}))?$")
+
+
+def _parse_window(part: str) -> Optional[Tuple[Optional[frozenset], int, int]]:
+    m = _WINDOW_RE.match(part.strip())
+    if not m:
+        return None
+    days = None
+    if m.group("d1"):
+        d1 = _DAYS.get(m.group("d1").lower())
+        d2 = _DAYS.get(m.group("d2").lower()) if m.group("d2") else d1
+        if d1 is None or d2 is None:
+            return None
+        days = frozenset((d1 + i) % 7 for i in range((d2 - d1) % 7 + 1))
+    h1, h2 = int(m.group("h1")), int(m.group("h2"))
+    m1, m2 = int(m.group("m1") or 0), int(m.group("m2") or 0)
+    if h1 > 23 or m1 > 59 or m2 > 59 or h2 > 24 or (h2 == 24 and m2):
+        return None
+    start, end = h1 * 60 + m1, h2 * 60 + m2
+    if start == end:
+        return None
+    return days, start, end % 1440 if end != 1440 else 1440
+
+
+def _split(text: str) -> List[str]:
+    return [p for p in re.split(r"[,;\n]+", text or "") if p.strip()]
+
+
+def parse_windows(text: str) -> list:
+    """[(days | None, start_min, end_min)] – invalid parts are left out."""
+    return [w for w in (_parse_window(p) for p in _split(text)) if w is not None]
+
+
+def bad_windows(text: str) -> List[str]:
+    """The parts of the text that are not a valid window (for the UI)."""
+    return [p.strip() for p in _split(text) if _parse_window(p) is None]
+
+
+def in_windows(windows: list, weekday: int, minute: int) -> bool:
+    for days, start, end in windows:
+        if start < end:
+            if (days is None or weekday in days) and start <= minute < end:
+                return True
+        else:   # past midnight: the start day until 24:00, the next morning until `end`
+            if (days is None or weekday in days) and minute >= start:
+                return True
+            if (days is None or (weekday - 1) % 7 in days) and minute < end:
+                return True
+    return False
+
+
+def tariff_level(high: list, low: list, weekday: int, minute: int) -> str:
+    if in_windows(high, weekday, minute):
+        return "high"
+    if in_windows(low, weekday, minute):
+        return "low"
+    return "normal"
+
+
+def tariff_slots(high: list, low: list, weekday: int, now_minutes: float,
+                 horizon_h: float = HORIZON_H) -> list:
+    """Price slots like slots_ahead() from fixed tariff windows, in quarter hours merged into
+    stretches of the same tariff. The reference ("day average") is the standard tariff, so a
+    high-tariff window is always expensive and a low-tariff one always cheap."""
+    if not high and not low:
+        return []
+    ref = TARIFF_PRICES["normal"]
+    q0 = int(now_minutes // 15) * 15
+    out: list = []
+    t = q0
+    while (t - now_minutes) / 60.0 < horizon_h:
+        day = (weekday + t // 1440) % 7
+        price = TARIFF_PRICES[tariff_level(high, low, day, t % 1440)]
+        start = round((t - now_minutes) / 60.0, 4)
+        end = round((t + 15 - now_minutes) / 60.0, 4)
+        if out and out[-1][2] == price:
+            out[-1] = (out[-1][0], end, price, ref)
+        else:
+            out.append((start, end, price, ref))
+        t += 15
+    return out
 
 
 def is_dimmed(state: Optional[str]) -> bool:

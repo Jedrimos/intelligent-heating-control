@@ -34,7 +34,7 @@
       ["manual", "✋ Thermostat von Hand verstellt", "Knopf: „Zurück auf Auto“"],
       ["reports", "📊 Wochen- und Monatsbericht", ""],
     ];
-    const hasEnergy = !!(a.solar_entity || a.energy_price_entity);
+    const hasEnergy = !!(a.solar_entity || a.energy_price_entity || a.tariff_high_windows || a.tariff_low_windows);
     const hasCovers = Object.values(this._getRoomData()).some(r => (r.cover_entities || []).length > 0);
 
     // v2.6 – plain-language status of every automatic fallback, so people with few
@@ -921,12 +921,31 @@
                 <span class="form-hint">Attributname für stündliche Preise (Tibber/Nordpool). Standard: <code>today_prices</code>.</span>
               </div>
             </div>
+            <div class="card-title" style="font-size:13px;margin:12px 0 8px">🕐 Feste Tarifzeiten (Hoch-/Niedertarif)</div>
+            ${g.tariff_level ? `<div style="font-size:13px;margin:0 0 6px"><span>Jetzt:</span> <strong>${ihcEsc({ high: "Hochtarif", low: "Niedertarif", normal: "Normaltarif" }[g.tariff_level] || "")}</strong></div>` : ""}
+            <p style="font-size:12px;color:var(--secondary-text-color);margin:0 0 10px">
+              Für Tarife ohne Stundenpreise: Wärmepumpen-Tarif mit Hoch- und Niedertarif oder zeitvariable Netzentgelte (§14a Modul 3).
+              Im Hochtarif senkt IHC um die Eco-Absenkung ab, im Niedertarif hebt es um den Heizboost an; mit „Vorheizen“ wird vor dem Hochtarif vorgeheizt.
+              Stundenpreise eines Preis-Sensors haben Vorrang.
+            </p>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Hochtarif-Zeiten</label>
+                <input type="text" class="form-input" id="tariff-high-windows" value="${ihcEsc(a.tariff_high_windows || "")}" placeholder="17:00-20:00" autocomplete="off">
+                <span class="form-hint">Mehrere mit Komma, Wochentage davor möglich: <code>Mo-Fr 06:00-08:00, 17:00-20:00</code>.</span>
+              </div>
+              <div class="settings-item">
+                <label>Niedertarif-Zeiten</label>
+                <input type="text" class="form-input" id="tariff-low-windows" value="${ihcEsc(a.tariff_low_windows || "")}" placeholder="22:00-06:00" autocomplete="off">
+                <span class="form-hint">Leer = keine. Über Mitternacht geht: <code>22:00-06:00</code>.</span>
+              </div>
+            </div>
             <div class="settings-item" style="margin-top:10px">
               <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
                 <input type="checkbox" id="price-preheat-enabled" ${a.price_preheat_enabled ? "checked" : ""}>
                 Vor teuren Stunden vorheizen (vorausschauend)
               </label>
-              <span class="form-hint">Braucht Stundenpreise. Kommt eine teure Phase, heizt IHC jedes Zimmer vorher gerade so weit vor, dass es ohne Heizen durchkommt – berechnet aus dem gelernten Zimmer-Modell. Zimmer im Eco-, Schlaf- oder Abwesend-Betrieb heizen nicht vor.</span>
+              <span class="form-hint">Braucht Stundenpreise oder Hochtarif-Zeiten. Kommt eine teure Phase, heizt IHC jedes Zimmer vorher gerade so weit vor, dass es ohne Heizen durchkommt – berechnet aus dem gelernten Zimmer-Modell. Zimmer im Eco-, Schlaf- oder Abwesend-Betrieb heizen nicht vor.</span>
             </div>
             <div class="settings-grid">
               <div class="settings-item">
@@ -935,7 +954,7 @@
               </div>
               ${g.price_plan ? `<div class="settings-item">
                 <label>Nächste teure Phase</label>
-                <div style="font-size:13px"><strong>${ihcEsc(this._clockOf(g.price_plan.start))} – ${ihcEsc(this._clockOf(g.price_plan.end))}</strong> · ${ihcEsc(Number(g.price_plan.price).toFixed(2))} €/kWh${g.price_plan.now ? ` · <span>gerade jetzt</span>` : ""}</div>
+                <div style="font-size:13px"><strong>${ihcEsc(this._clockOf(g.price_plan.start))} – ${ihcEsc(this._clockOf(g.price_plan.end))}</strong> · ${g.price_plan.source === "tariff" ? `<span>Hochtarif</span>` : `${ihcEsc(Number(g.price_plan.price).toFixed(2))} €/kWh`}${g.price_plan.now ? ` · <span>gerade jetzt</span>` : ""}</div>
               </div>` : ""}
             </div>
             <hr class="divider">
@@ -1811,7 +1830,28 @@
       const socLow = f.n("#battery-soc-low"), socFull = f.n("#battery-soc-full");
       const preheatMax = f.n("#price-preheat-max");
       if (!f.ok()) return;
+      // same rules as price_planner.parse_windows (backend skips what it cannot read)
+      const winRe = /^(?:([a-zA-Z]{2,3})(?:\s*[-–]\s*([a-zA-Z]{2,3}))?\s+)?(\d{1,2})(?::(\d{2}))?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?$/;
+      const dayNames = ["mo", "mon", "di", "tue", "mi", "wed", "do", "thu", "fr", "fri", "sa", "sat", "so", "sun"];
+      const badWindow = part => {
+        const hit = part.match(winRe);
+        if (!hit) return true;
+        if ((hit[1] && !dayNames.includes(hit[1].toLowerCase())) || (hit[2] && !dayNames.includes(hit[2].toLowerCase()))) return true;
+        const h1 = +hit[3], m1 = +(hit[4] || 0), h2 = +hit[5], m2 = +(hit[6] || 0);
+        return h1 > 23 || m1 > 59 || m2 > 59 || h2 > 24 || (h2 === 24 && m2 > 0) || h1 * 60 + m1 === h2 * 60 + m2;
+      };
+      for (const sel of ["#tariff-high-windows", "#tariff-low-windows"]) {
+        const bad = txt(sel).split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).filter(badWindow);
+        if (bad.length) {
+          q(sel)?.classList.add("invalid");
+          this._toast(`⚠️ ${this._tr("Zeitfenster nicht verstanden")}: ${bad.join(", ")}`);
+          return;
+        }
+        q(sel)?.classList.remove("invalid");
+      }
       const ok = await this._callService("update_global_settings", {
+        tariff_high_windows: txt("#tariff-high-windows"),
+        tariff_low_windows: txt("#tariff-low-windows"),
         static_energy_price: staticPrice,
         solar_entity: txt("#solar-entity"),
         solar_surplus_threshold: solarSurplus,
