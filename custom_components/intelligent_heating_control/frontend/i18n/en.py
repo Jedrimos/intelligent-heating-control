@@ -1004,6 +1004,24 @@ EXACT.update({
     '(gemessen)': '(measured)',
 })
 
+EXACT.update({
+    'Vorheizen vor teurem Strom': 'Pre-heating before expensive power',
+    'alle Zimmer etwas zurückgenommen, kein Vorheizen': 'all rooms turned down a little, no pre-heating',
+    '§14a: Netzbetreiber dimmt': '§14a: grid operator is dimming',
+    'teuer ab': 'expensive from',
+    'Vor teuren Stunden vorheizen (vorausschauend)': 'Pre-heat before expensive hours (look-ahead)',
+    'Braucht Stundenpreise. Kommt eine teure Phase, heizt IHC jedes Zimmer vorher gerade so weit vor, dass es ohne Heizen durchkommt – berechnet aus dem gelernten Zimmer-Modell. Zimmer im Eco-, Schlaf- oder Abwesend-Betrieb heizen nicht vor.': 'Needs hourly prices. Before an expensive stretch, IHC warms each room just enough to get through it without heating – calculated from the learned room model. Rooms in eco, sleep or away do not pre-heat.',
+    'Vorheizen höchstens (°C)': 'Pre-heat at most (°C)',
+    'Nächste teure Phase': 'Next expensive stretch',
+    'gerade jetzt': 'right now',
+    '§14a gedimmt': '§14a dimmed',
+    '⚡ §14a-Dimmung (Netzbetreiber)': '⚡ §14a dimming (grid operator)',
+    'Wärmepumpe oder Heizstab als steuerbare Verbrauchseinrichtung: Dimmt der Netzbetreiber (Signal der Steuerbox, z. B. Relais → binary_sensor), nimmt IHC alle Zimmer etwas zurück und heizt nicht vor. Mit Lastabwurf zusammen gilt die größere Absenkung.': 'Heat pump or heating rod as a controllable consumer: when the grid operator dims (signal from the control box, e.g. relay → binary_sensor), IHC turns all rooms down a little and does not pre-heat. Together with load shedding, the larger reduction applies.',
+    'Dimmsignal (an = gedimmt)': 'Dimming signal (on = dimmed)',
+    'Absenkung beim Dimmen (°C)': 'Reduction while dimmed (°C)',
+    'Vor einer teuren Phase etwas vorheizen': 'Pre-heat a little before an expensive stretch',
+})
+
 # Dynamic texts (numbers/names inside). Python regex syntax, converted to JS by build.py.
 PATTERNS = [
     ('^(.+) – IHC öffnet die Stellantriebe im Takt, so lange das Zimmer Wärme braucht\\.$', '$1 – IHC opens the actuators in cycles as long as the room needs heat.'),

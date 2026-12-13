@@ -312,6 +312,7 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
         "presence_sensor",
         "presence_sensor_off_delay",
         "presence_sensor_on_delay",
+        "price_preheat",
         "radiator_flow_sensor",
         "radiator_flow_temp",
         "radiator_kw",
@@ -731,6 +732,8 @@ class IHCRoomClimate(CoordinatorEntity, ClimateEntity):
             "radiator_spread": d.get("radiator_spread"),
             "spread_info": d.get("spread_info"),
             "hydraulic_basis": d.get("hydraulic_basis"),
+            # v3.0.0 – vorausschauendes Heizen vor teuren Stunden
+            "price_preheat": d.get("price_preheat"),
             # v2.7 – Restwärme nutzen
             "afterheat_overshoot": d.get("afterheat_overshoot"),
             "afterheat_minutes": d.get("afterheat_minutes"),

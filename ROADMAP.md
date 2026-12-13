@@ -41,6 +41,7 @@ auf dem Tisch liegen.
   Dienst `ask`, Sprach-Blueprint (Punkt 6 aus Teil 2).
 - Vor-/Rücklauffühler am Heizkörper: gemessene Spreizung für Abgleich, Wärmeabgabe und
   Heizkörper-Check, Hinweise zu Rücklauf (Brennwert) und Spreizung (Wärmepumpe) (Punkt 4 aus Teil 2).
+- Vorausschauendes Heizen nach Strompreis und §14a-Dimmung (Punkt 3 aus Teil 2).
 
 Ursprünglich als 3.0.0 geplant; wegen des Umfangs wird daraus der erste Teil von 3.0.0.
 Die Anlagen-Themen unten folgen als Teil 2 ebenfalls in 3.0.0.
@@ -65,7 +66,11 @@ Mietwohnung nicht an echten Kesseln/Wärmepumpen testen – **Rückmeldungen üb
 2. **Bedarfsgeführte Vorlauftemperatur** über OpenTherm Gateway, EMS-ESP, ebusd oder
    Wärmepumpen-Integrationen: das am meisten fordernde Zimmer bestimmt den Vorlauf, mit festen
    Ober-/Untergrenzen und Rückfall auf die Kesselkurve.
-3. **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells.
+3. ✅ **Vorausschauendes Heizen** nach Strompreis und §14a EnWG (Dimmung) auf Basis des RC-Modells
+   (umgesetzt in Teil 1: `price_planner.py`): Vorheizen vor teuren Phasen, so weit wie das Zimmer
+   laut Modell durchhält, Preise von heute und morgen; §14a-Dimmsignal senkt ab und sperrt
+   Vorheizen. Offen: Preis-Prognose ohne Stundenpreise (z. B. zeitvariable Netzentgelte als feste
+   Zeitfenster), Abwägung gegen die Mehrverluste beim Vorheizen.
 4. ✅ **Vor-/Rücklauffühler am Heizkörper** (Anlegefühler, umgesetzt in Teil 1:
    `radiator_sensors.py`): gemessene Spreizung → hydraulischer Abgleich aus der Spreizung statt
    aus der Ventilstellung, gemessene Wärmeabgabe für Verbrauch, RC-Modell und Heizkörper-Check,

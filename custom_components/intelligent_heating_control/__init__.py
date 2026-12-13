@@ -772,6 +772,8 @@ def _register_services(hass: HomeAssistant, coordinator: IHCCoordinator, entry: 
         # v2.8
         "weekly_report_enabled", "solar_gain_forecast_enabled", "solar_gain_offset", "solar_gain_include_partly",
         "load_shed_power_entity", "load_shed_limit_w", "load_shed_offset",
+        # v3.0.0 – vorausschauendes Heizen nach Strompreis, §14a-Dimmung
+        "price_preheat_enabled", "price_preheat_max_k", "grid_dimming_entity", "grid_dimming_offset",
         "outdoor_running_mean_enabled", "setback_limit_enabled", "min_flow_room",
         "window_auto_detect_minutes", "window_auto_detect_hold_minutes",
         # v2.6 – Sparen / virtuelle Anwesenheit

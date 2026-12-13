@@ -25,6 +25,16 @@
     return this._hass ? this._hass.states[entityId] : null;
   }
 
+  // "17:00" / "morgen 01:00" from an ISO time (v3.0.0, price planner)
+  _clockOf(iso) {
+    const t = new Date(iso);
+    if (isNaN(t)) return "";
+    const clock = `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+    const today = new Date();
+    const days = Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+    return days >= 1 ? `${this._uiLang() === "de" ? "morgen" : "tomorrow"} ${clock}` : clock;
+  }
+
   // Escapes a value for safe insertion into innerHTML (text content or quoted
   // attribute). Entity friendly_name/state come from HA state objects, which
   // can contain arbitrary characters (renamed entities, free-text states) -
@@ -359,12 +369,14 @@
       feel: "Wärmeempfinden", window_restore: "Fenster-Wiederherstellung", cascade: "Fenster-Kaskade",
       tilt: "Fenster gekippt", dewpoint: "Taupunkt-Wächter", drying: "Trocknen",
       solar_forecast: "Sonnenprognose", load_shed: "Lastabwurf", setback_limit: "Absenkung begrenzt",
+      price_preheat: "Vorheizen vor teurem Strom", grid_dimming: "§14a-Dimmung",
     } : {
       solar: "solar", price: "energy price", mold: "mould protection", cold: "cold forecast",
       co2: "CO₂ pre-heat", felt: "felt", preset_max: "maximum", saving: "saving dial",
       feel: "comfort feedback", window_restore: "window restore", cascade: "window cascade",
       tilt: "window tilted", dewpoint: "dew-point guard", drying: "drying",
       solar_forecast: "sun forecast", load_shed: "load shedding", setback_limit: "setback limited",
+      price_preheat: "pre-heating before expensive power", grid_dimming: "§14a dimming",
     };
     const parts = adj.map(x => {
       const d = Number(x.delta) || 0;
@@ -596,6 +608,7 @@
         radiator_spread:         state.attributes.radiator_spread ?? null,
         spread_info:             state.attributes.spread_info || null,
         hydraulic_basis:         state.attributes.hydraulic_basis || null,
+        price_preheat:           state.attributes.price_preheat || null,
         optimum_stop_minutes:    state.attributes.optimum_stop_minutes ?? null,
         optimum_stop_predicted:  state.attributes.optimum_stop_predicted ?? null,
         ha_schedule_entity:      state.attributes.ha_schedule_entity || "",
@@ -689,6 +702,8 @@
       savings:                   a.savings || null,
       manual_log:                a.manual_log || [],
       load_shed_active:          a.load_shed_active === true,
+      grid_dimming_active:       a.grid_dimming_active === true,
+      price_plan:                a.price_plan || null,
       weather_entity_effective:  a.weather_entity_effective || null,
       presence_entities:         a.presence_entities || [],
       heating_active:            sw  ? sw.state === "on" : (a.heating_active || false),

@@ -9,6 +9,8 @@ from typing import Optional
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.util import dt as dt_util
 
+from . import price_planner
+
 from .const import (
     CONF_NIGHT_SETBACK_ENABLED,
     CONF_SUN_ENTITY,
@@ -350,6 +352,22 @@ class ClimateAdjustmentsMixin:
             except (TypeError, ValueError):
                 return []
         return out if len(out) in (24, 23, 25, 96, 92, 100) else []
+
+    def _get_price_slots(self) -> list:
+        """v3.0.0 – the price slots ahead for the planner (price_planner.slots_ahead), [] without
+        an hourly forecast. Tomorrow's prices come from the matching attribute when published."""
+        cfg = self.get_config()
+        price_entity = cfg.get(CONF_ENERGY_PRICE_ENTITY)
+        state = self.hass.states.get(price_entity) if price_entity else None
+        if state is None or state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return []
+        attr = cfg.get(CONF_PRICE_FORECAST_ATTRIBUTE, DEFAULT_PRICE_FORECAST_ATTRIBUTE)
+        today = self._normalize_price_list(state.attributes.get(attr, []))
+        if not today:
+            return []
+        tomorrow = self._normalize_price_list(state.attributes.get(price_planner.tomorrow_attribute(attr), []))
+        now = dt_util.now()
+        return price_planner.slots_ahead(today, tomorrow, now.hour * 60 + now.minute)
 
     def _get_price_forecast_offset_raw(self) -> float:
         """The price-forecast offset before the load-management battery clamp above."""

@@ -24,7 +24,8 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
 `tests_ha/test_bugsweep.py`, `tests_ha/test_covers.py`, `tests_ha/test_backup.py`,
 `tests_ha/test_curve.py`, `tests_ha/test_push.py`, `tests_ha/test_heat_check.py`,
 `tests_ha/test_floor_heating.py`, `tests_ha/test_ask.py`, `tests_ha/test_radiator_sensors.py`, `tests/test_schedule_variants.py`,
-`tests/test_heat_load.py`, `tests/test_floor_heating.py`, `tests/test_ask.py`, `tests/test_radiator_sensors.py`).
+`tests/test_heat_load.py`, `tests/test_floor_heating.py`, `tests/test_ask.py`, `tests/test_radiator_sensors.py`, `tests/test_price_planner.py`,
+`tests_ha/test_price_preheat.py`).
 
 ### ⚠️ Bitte nach dem Update prüfen
 - **Jedes Zimmer heizt jetzt auf seine eigene Wohlfühltemperatur.** Bisher bekam jedes Zimmer
@@ -141,6 +142,18 @@ Alle Punkte haben ein Testszenario (`tests_ha/test_schedule_rules.py`,
   55 °C (Brennwertkessel kondensiert kaum) und Spreizung über 8 K bei Wärmepumpen. Live-Anzeige
   im Zimmer (♨️ Vorlauf → Rücklauf · Δ), Tabelle im Tab „Analyse“, auch in „Ist alles in
   Ordnung?“. Vertauschte oder unplausible Fühler ignoriert IHC und schätzt wie bisher.
+- **Vorausschauend heizen nach Strompreis:** Mit Stundenpreisen (Tibber, Nordpool – heute und,
+  sobald veröffentlicht, morgen) erkennt IHC die nächste teure Phase und heizt jedes Zimmer kurz
+  vorher gerade so weit vor, dass es ohne Heizen durchkommt und am Ende nicht kälter ist als die
+  Absenkung für teure Stunden. Wie weit und wann, rechnet IHC aus dem gelernten Zimmer-Modell
+  (schlecht gedämmte Zimmer früher und mehr, gut gedämmte gar nicht); ohne Modell vorsichtig
+  2 Stunden vorher. Höchstens 1,5 °C (einstellbar), nur in Zimmern, die gerade normal heizen –
+  nicht bei Eco, Schlafen, Abwesend, offenem Fenster oder von Hand gesetzten Werten. Standard aus
+  (Einstellungen → Sparen & Energie → Strompreis). Dashboard-Hinweis, Anzeige im Zimmer, Erklärung
+  in „Frag deine Heizung“.
+- **§14a-Dimmung:** Ein Dimmsignal des Netzbetreibers (Steuerbox → `binary_sensor`/`input_boolean`)
+  senkt alle Zimmer um 1 °C (einstellbar) und unterbindet Vorheizen und Billig-Stunden-Zuschlag,
+  solange gedimmt wird. Zusammen mit dem Lastabwurf gilt die größere Absenkung.
 
 ### Einstellungen neu aufgebaut
 - **Sieben Bereiche statt einer langen Liste:** Grundlagen, Heizsaison, Alltag, Komfort, Sparen &

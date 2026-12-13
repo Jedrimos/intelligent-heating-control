@@ -43,6 +43,13 @@ from .const import (
     DEFAULT_LOAD_SHED_LIMIT_W,
     CONF_LOAD_SHED_OFFSET,
     DEFAULT_LOAD_SHED_OFFSET,
+    CONF_PRICE_PREHEAT_ENABLED,
+    DEFAULT_PRICE_PREHEAT_ENABLED,
+    CONF_PRICE_PREHEAT_MAX_K,
+    DEFAULT_PRICE_PREHEAT_MAX_K,
+    CONF_GRID_DIMMING_ENTITY,
+    CONF_GRID_DIMMING_OFFSET,
+    DEFAULT_GRID_DIMMING_OFFSET,
     CONF_WEEKLY_REPORT_ENABLED,
     DEFAULT_WEEKLY_REPORT_ENABLED,
     CONF_WINDOW_TILT_MODE,
@@ -394,7 +401,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 _ENTITY_KEYS_GLOBAL = (CONF_SUMMER_MODE_ENTITY, CONF_HEATING_PERIOD_ENTITY, CONF_BATTERY_SOC_ENTITY,
-                       CONF_BOILER_SWITCH_ENTITY, CONF_LOAD_SHED_POWER_ENTITY)
+                       CONF_BOILER_SWITCH_ENTITY, CONF_LOAD_SHED_POWER_ENTITY, CONF_GRID_DIMMING_ENTITY)
 _ENTITY_KEYS_ROOM = (CONF_LUX_SENSOR, CONF_PRESENCE_SENSOR, CONF_FLOOR_TEMP_SENSOR,
                      CONF_RADIATOR_FLOW_SENSOR, CONF_RADIATOR_RETURN_SENSOR)
 
@@ -681,6 +688,21 @@ class IHCOptionsFlow(config_entries.OptionsFlow):
                 CONF_LOAD_SHED_OFFSET,
                 default=float(cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET))
             ): selector.selector({"number": {"min": 0.5, "max": 5, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}}),
+            # --- v3.0.0: §14a-Dimmung + vorausschauendes Heizen nach Strompreis ---
+            _opt_entity(CONF_GRID_DIMMING_ENTITY, cfg.get(CONF_GRID_DIMMING_ENTITY, "")): selector.selector(
+                {"entity": {"domain": ["binary_sensor", "input_boolean", "switch"]}}),
+            vol.Optional(
+                CONF_GRID_DIMMING_OFFSET,
+                default=float(cfg.get(CONF_GRID_DIMMING_OFFSET, DEFAULT_GRID_DIMMING_OFFSET))
+            ): selector.selector({"number": {"min": 0.5, "max": 5, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}}),
+            vol.Optional(
+                CONF_PRICE_PREHEAT_ENABLED,
+                default=bool(cfg.get(CONF_PRICE_PREHEAT_ENABLED, DEFAULT_PRICE_PREHEAT_ENABLED))
+            ): selector.selector({"boolean": {}}),
+            vol.Optional(
+                CONF_PRICE_PREHEAT_MAX_K,
+                default=float(cfg.get(CONF_PRICE_PREHEAT_MAX_K, DEFAULT_PRICE_PREHEAT_MAX_K))
+            ): selector.selector({"number": {"min": 0.5, "max": 3, "step": 0.5, "unit_of_measurement": "°C", "mode": "box"}}),
             # --- v2.7: Restwärme nutzen ---
             vol.Optional(
                 CONF_AFTERHEAT_ENABLED,

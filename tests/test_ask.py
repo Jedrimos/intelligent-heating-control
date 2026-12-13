@@ -239,3 +239,26 @@ def test_every_source_label_has_a_sentence():
     from custom_components.intelligent_heating_control.decision_reason import SOURCE_REASON_LABELS
     missing = [s for s in SOURCE_REASON_LABELS if s not in ask._SOURCE]
     assert not missing, missing
+
+
+def test_price_plan_and_dimming_sentences():
+    now = datetime(2026, 11, 24, 16, 30)
+    rooms = [{"id": "wz", "name": "Wohnzimmer"}, {"id": "kz", "name": "Kinderzimmer"}]
+    house = {"price_plan": {"start": "2026-11-24T17:00+01:00", "end": "2026-11-24T21:00+01:00",
+                            "now": False, "preheating": ["wz"], "waiting": []}}
+    lines = ask._price_lines(rooms, house, now, True)
+    assert lines == ["Ab 17:00 wird Strom teuer – IHC heizt vorher etwas vor: Wohnzimmer."]
+    house["price_plan"].update(preheating=[], waiting=["kz"], start="2026-11-25T01:00+01:00")
+    assert "morgen 01:00" in ask._price_lines(rooms, house, now, True)[0]
+    assert "tomorrow 01:00" in ask._price_lines(rooms, house, now, False)[0]
+    house["price_plan"]["now"] = True
+    assert ask._price_lines(rooms, house, now, True) == ["Strom ist gerade teuer (bis 21:00) – IHC heizt weniger."]
+    lines = ask._price_lines(rooms, {"grid_dimming_active": True}, now, True)
+    assert lines and "§14a" in lines[0]
+    assert ask._price_lines(rooms, {}, now, True) == []
+    # a room that pre-heats explains it in "why"
+    room = {"id": "wz", "name": "Wohnzimmer", "current_temp": 21.3, "target_temp": 22.5, "source": "heating_curve",
+            "price_preheat": {"phase": "preheat", "start": "2026-11-24T17:00+01:00", "boost": 1.5},
+            "target_base": 21.0, "target_adjustments": [{"key": "price_preheat", "delta": 1.5}]}
+    text = ask.answer("Warum ist es im Wohnzimmer so warm?", [room], {}, "de", now)["answer"]
+    assert "Vorheizen vor teurem Strom" in text and "Ab 17:00 wird Strom teuer" in text

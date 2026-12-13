@@ -921,6 +921,23 @@
                 <span class="form-hint">Attributname für stündliche Preise (Tibber/Nordpool). Standard: <code>today_prices</code>.</span>
               </div>
             </div>
+            <div class="settings-item" style="margin-top:10px">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="price-preheat-enabled" ${a.price_preheat_enabled ? "checked" : ""}>
+                Vor teuren Stunden vorheizen (vorausschauend)
+              </label>
+              <span class="form-hint">Braucht Stundenpreise. Kommt eine teure Phase, heizt IHC jedes Zimmer vorher gerade so weit vor, dass es ohne Heizen durchkommt – berechnet aus dem gelernten Zimmer-Modell. Zimmer im Eco-, Schlaf- oder Abwesend-Betrieb heizen nicht vor.</span>
+            </div>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Vorheizen höchstens (°C)</label>
+                <input type="number" class="form-input" id="price-preheat-max" min="0.5" max="3" step="0.5" value="${ihcEsc(a.price_preheat_max_k ?? 1.5)}">
+              </div>
+              ${g.price_plan ? `<div class="settings-item">
+                <label>Nächste teure Phase</label>
+                <div style="font-size:13px"><strong>${ihcEsc(this._clockOf(g.price_plan.start))} – ${ihcEsc(this._clockOf(g.price_plan.end))}</strong> · ${ihcEsc(Number(g.price_plan.price).toFixed(2))} €/kWh${g.price_plan.now ? ` · <span>gerade jetzt</span>` : ""}</div>
+              </div>` : ""}
+            </div>
             <hr class="divider">
             <div class="card-title" style="font-size:13px;margin:8px 0">🔋 Echtes Lastmanagement
               ${a.load_management_enabled && g.battery_soc != null ? activeBadge(`${g.battery_soc.toFixed(0)}% Batterie`) : ""}
@@ -1092,9 +1109,10 @@
           </div>
         </details>
 
-        <details class="ihc-card set-card expert-only" id="card-loadshed" ${a.load_shed_limit_w > 0 ? "open" : ""}>
+        <details class="ihc-card set-card expert-only" id="card-loadshed" ${a.load_shed_limit_w > 0 || a.grid_dimming_entity ? "open" : ""}>
           <summary><div class="set-sum"><span class="ihc-card-title">🔌 Lastabwurf
               ${a.load_shed_active ? activeBadge("Gerade aktiv","warn") : ""}
+              ${g.grid_dimming_active ? activeBadge("§14a gedimmt","warn") : ""}
             </span><span class="ihc-card-sub">Elektrische Heizung: kurz zurücknehmen, wenn die Hausleistung zu hoch ist.</span></div></summary>
           <div class="ihc-card-body">
             <div class="form-hint" style="margin-bottom:8px">Für elektrische Heizung (Wärmepumpe, Heizstab, Infrarot): Überschreitet die Hausleistung die Grenze, nimmt IHC alle Zimmer kurz etwas zurück – bis die Leistung wieder unter 90 % liegt.${a.load_shed_active ? " <strong>Gerade aktiv.</strong>" : ""}</div>
@@ -1110,6 +1128,19 @@
               <div class="settings-item">
                 <label>Absenkung (°C)</label>
                 <input type="number" class="form-input" id="load-shed-offset" value="${ihcEsc(a.load_shed_offset ?? 2)}" step="0.5" min="0.5" max="5">
+              </div>
+            </div>
+            <hr class="divider">
+            <div class="card-title" style="font-size:13px;margin:8px 0">⚡ §14a-Dimmung (Netzbetreiber)</div>
+            <div class="form-hint" style="margin-bottom:8px">Wärmepumpe oder Heizstab als steuerbare Verbrauchseinrichtung: Dimmt der Netzbetreiber (Signal der Steuerbox, z. B. Relais → binary_sensor), nimmt IHC alle Zimmer etwas zurück und heizt nicht vor. Mit Lastabwurf zusammen gilt die größere Absenkung.</div>
+            <div class="settings-grid">
+              <div class="settings-item">
+                <label>Dimmsignal (an = gedimmt)</label>
+                <input type="text" class="form-input" id="grid-dimming-entity" value="${ihcEsc(a.grid_dimming_entity || "")}" placeholder="binary_sensor.steuerbox_dimmung" data-ep-domains="binary_sensor,input_boolean,switch" autocomplete="off">
+              </div>
+              <div class="settings-item">
+                <label>Absenkung beim Dimmen (°C)</label>
+                <input type="number" class="form-input" id="grid-dimming-offset" value="${ihcEsc(a.grid_dimming_offset ?? 1)}" step="0.5" min="0.5" max="5">
               </div>
             </div>
             <div class="btn-row"><button class="btn btn-primary card-save" id="save-load-shed">💾 Speichern</button></div>
@@ -1682,6 +1713,7 @@
       const solarSurplus = f.n("#solar-surplus-threshold"), solarBoost = f.n("#solar-boost-temp");
       const priceThresh = f.n("#energy-price-threshold"), priceEco = f.n("#energy-price-eco-offset");
       const socLow = f.n("#battery-soc-low"), socFull = f.n("#battery-soc-full");
+      const preheatMax = f.n("#price-preheat-max");
       if (!f.ok()) return;
       const ok = await this._callService("update_global_settings", {
         static_energy_price: staticPrice,
@@ -1692,6 +1724,8 @@
         energy_price_threshold: priceThresh,
         energy_price_eco_offset: priceEco,
         price_forecast_attribute: txt("#price-forecast-attribute") || "today_prices",
+        price_preheat_enabled: chk("#price-preheat-enabled"),
+        price_preheat_max_k: preheatMax,
         load_management_enabled: chk("#load-management-enabled"),
         battery_soc_entity: txt("#battery-soc-entity"),
         battery_soc_low_threshold: socLow,
@@ -1736,11 +1770,14 @@
     on("#save-load-shed", async btn => {
       const f = form();
       const limit = f.n("#load-shed-limit", { int: true, empty: 0 }), offset = f.n("#load-shed-offset");
+      const dimOffset = f.n("#grid-dimming-offset");
       if (!f.ok()) return;
       const ok = await this._callService("update_global_settings", {
         load_shed_power_entity: txt("#load-shed-entity"),
         load_shed_limit_w: limit,
         load_shed_offset: offset,
+        grid_dimming_entity: txt("#grid-dimming-entity"),
+        grid_dimming_offset: dimOffset,
       });
       this._settingsSaved(btn, ok, "✓ Lastabwurf gespeichert");
     });

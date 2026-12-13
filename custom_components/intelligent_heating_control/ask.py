@@ -252,6 +252,8 @@ _ADJ = {
     "dewpoint": ("Taupunkt-Wächter", "dew-point guard"), "drying": ("Trocknen", "drying"),
     "solar_forecast": ("Sonnenprognose", "sun forecast"), "load_shed": ("Lastabwurf", "load shedding"),
     "setback_limit": ("Absenkung begrenzt", "setback limited"),
+    "price_preheat": ("Vorheizen vor teurem Strom", "pre-heating before expensive power"),
+    "grid_dimming": ("§14a-Dimmung", "§14a dimming"),
 }
 
 _CATEGORY = {
@@ -306,6 +308,43 @@ def _day_word(days_ahead, now: datetime, de: bool) -> str:
         return "morgen" if de else "tomorrow"
     pair = _WEEKDAYS[(now.weekday() + d) % 7]
     return ("am " + pair[0]) if de else ("on " + pair[1])
+
+
+def _at(iso, now: datetime, de: bool) -> Optional[str]:
+    """'17:00' / 'morgen 01:00' / 'tomorrow 01:00' from an ISO time."""
+    try:
+        t = datetime.fromisoformat(str(iso))
+    except (TypeError, ValueError):
+        return None
+    days = (t.date() - now.date()).days
+    clock = t.strftime("%H:%M")
+    return clock if days <= 0 else f"{_day_word(days, now, de)} {clock}"
+
+
+def _price_lines(rooms: list, house: dict, now: datetime, de: bool) -> list:
+    """§14a dimming and the price planner (v3.0.0)."""
+    lines = []
+    if house.get("grid_dimming_active"):
+        lines.append("Der Netzbetreiber dimmt gerade (§14a) – IHC nimmt die Zimmer etwas zurück." if de
+                     else "The grid operator is dimming right now (§14a) – IHC turns the rooms down a little.")
+    plan = house.get("price_plan")
+    if not isinstance(plan, dict):
+        return lines
+    if plan.get("now"):
+        end = _at(plan.get("end"), now, de)
+        lines.append(f"Strom ist gerade teuer (bis {end}) – IHC heizt weniger." if de
+                     else f"Power is expensive right now (until {end}) – IHC heats less.")
+        return lines
+    start = _at(plan.get("start"), now, de)
+    names = {r.get("id"): r.get("name") for r in rooms}
+    pre = [str(names.get(rid, rid)) for rid in plan.get("preheating") or []]
+    if pre:
+        lines.append((f"Ab {start} wird Strom teuer – IHC heizt vorher etwas vor: " if de
+                      else f"Power gets expensive from {start} – IHC pre-heats a little beforehand: ") + ", ".join(pre) + ".")
+    elif plan.get("waiting"):
+        lines.append(f"Ab {start} wird Strom teuer – IHC heizt rechtzeitig vorher etwas vor." if de
+                     else f"Power gets expensive from {start} – IHC will pre-heat a little in time.")
+    return lines
 
 
 def _next_period(room: dict, now: datetime, de: bool) -> Optional[str]:
@@ -454,6 +493,11 @@ def _why(room: dict, house: dict, now: datetime, de: bool) -> list:
     adj = _adjustments(room, de)
     if adj:
         lines.append(adj)
+    pp = room.get("price_preheat")
+    if isinstance(pp, dict) and pp.get("phase") == "preheat":
+        start = _at(pp.get("start"), now, de)
+        lines.append(f"Ab {start} wird Strom teuer – das Zimmer wird vorher etwas wärmer und kommt dann ohne Heizen durch." if de
+                     else f"Power gets expensive from {start} – the room gets a little warmer beforehand and then lasts without heating.")
     state = _heating_state(room, house, de)
     if state:
         lines.append(state)
@@ -600,7 +644,7 @@ def _savings(house: dict, de: bool) -> list:
     return lines
 
 
-def _status(rooms: list, house: dict, de: bool) -> list:
+def _status(rooms: list, house: dict, de: bool, now: Optional[datetime] = None) -> list:
     lines = []
     out = house.get("outdoor_temp")
     mode = house.get("system_mode")
@@ -616,6 +660,7 @@ def _status(rooms: list, house: dict, de: bool) -> list:
         lines.append(gate)
     if house.get("guest_mode_active"):
         lines.append("Gäste-Modus ist an." if de else "Guest mode is on.")
+    lines += _price_lines(rooms, house, now or datetime.now(), de)
     heating = [r.get("name") for r in rooms if r.get("heating")]
     if heating:
         lines.append(("Es heizen: " if de else "Heating: ") + ", ".join(heating) + ".")
@@ -712,7 +757,7 @@ def answer(question: Optional[str], rooms: list, house: dict, lang: Optional[str
     elif topic == "problems":
         lines = _problems([room] if room is not None else rooms, de, room is not None)
     elif topic == "status":
-        lines = _why(room, house, now, de) if room is not None else _status(rooms, house, de)
+        lines = _why(room, house, now, de) if room is not None else _status(rooms, house, de, now)
     else:
         lines = _help(de, room.get("name") if room else None)
         if not understood:

@@ -1507,6 +1507,17 @@ Normalbetrieb (wie die Ventilstatistik). `hints()` ab `MIN_SAMPLES` Heizminuten:
 der gemessenen Zimmer (≥ 2), sonst Auslegungsspreizung des Erzeugers; das Ergebnis ersetzt
 `hydraulic_hint` dieses Zimmers (`hydraulic_basis = "measured"`), dazu `return_hot`
 (Gas/Öl, ≥ 55 °C) und `hp_spread` (Wärmepumpe, > 8 K).
+**Vorausschauendes Heizen nach Strompreis (3.0.0):** `price_planner.py` (HA-frei, unit-getestet).
+`climate_adjustments._get_price_slots()` liest Stundenpreise heute + morgen (Attribut aus
+`tomorrow_attribute()`: today_prices → tomorrow_prices, today → tomorrow, raw_today → raw_tomorrow);
+jeder Slot trägt den Durchschnitt seines eigenen Tages, damit „teuer“ (≥ 1,3 × Ø) exakt die Stunden
+sind, die die Stundenlogik später absenkt. `plan_room()`: nächste teure Phase ≥ 1 h → nötiger
+Vorsprung, damit das Zimmer ohne Heizen nicht unter Soll − Eco-Absenkung fällt
+(1R1C-Abkühlung, `a` aus dem RC-Modell, sonst τ = 30 h), Start = Aufheizzeit aus `a`/`b` (+15 min,
+sonst 2 h vorher), max. `CONF_PRICE_PREHEAT_MAX_K`, halbe Grad. `rdata["price_preheat"]` (Zimmer),
+`price_plan` (Haus, Sensor-Attribut), §14a: `_grid_dimmed` aus `_update_load_shedding()`
+(`price_planner.is_dimmed`). Panel: Karte Strompreis (Schalter, Höchstwert, nächste Phase),
+Lastabwurf-Karte (§14a), Dashboard-Hinweise, Zimmer-Chip; `ask._price_lines()`.
 **Manuell-Ursache (2.7.1):** `manual_cause.py` (HA-frei). Jeder Thermostat-Befehl von IHC läuft
 mit `context=self._ihc_context()` (trv_controller) – **neue climate-Aufrufe immer mit diesem
 Context**, sonst hält IHC das Echo für eine Bedienung von Hand. `_setup_trv_listeners()` zählt
@@ -1583,7 +1594,12 @@ erst ausgewertet:
 19. **Notfrost bei System Aus** (`system_off` + Außentemp <0°C + Raum <10°C + Fenster zu) –
     übersteuert Stufe 1 komplett zu `frost_protection`
 20. **Solar-Boost** (additiv, übersprungen bei frost/away/vacation/room_off)
-21. **Energiepreis-Offset** (additiv/subtraktiv, gleiche Sperrliste wie 20)
+21. **Energiepreis-Offset** (additiv/subtraktiv, gleiche Sperrliste wie 20) – bei §14a-Dimmung
+    nur noch subtraktiv (kein Billig-Stunden-Zuschlag)
+21a. **Vorheizen vor teurem Strom** (seit 3.0.0, opt-in `CONF_PRICE_PREHEAT_ENABLED`,
+    `price_planner.plan_room`): additiv, Bezug ist der Sollwert vor Stufe 21, ein Billig-Zuschlag
+    aus 21 wird angerechnet. Nicht bei Manuell, offenem Fenster, §14a-Dimmung, in einer teuren
+    Stunde und für Quellen aus `_PRICE_PREHEAT_SKIP` (Fix-Ziele und alle Eco/Schlaf/Abwesend-Quellen)
 22. **Schimmelschutz-Boost** (additiv, übersprungen bei frost/away/vacation)
 23. **Kälteprognose-Boost** (additiv, gleiche Sperrliste wie 20)
 24. **CO₂-Vorheiz-Boost** (+1°C, gleiche Sperrliste wie 20)
@@ -1610,7 +1626,9 @@ erst ausgewertet:
     beim Trocknen), nicht bei Manuell/Frost/Aus/Boost, aber bewusst auch bei Abwesend/Urlaub.
     Liegt nach dem Preset-Maximum (darf es überschreiten – Sicherheit), außer während der
     Schlafenszeit (`dewpoint_guard_skip_sleep`). Ist er aktiv, entfällt Stufe 22 (Schimmel +1 °C)
-26c. **Sonnenprognose** (seit 2.8.0, `solar_forecast.py`, global opt-in) und **Lastabwurf**
+26c. **Sonnenprognose** (seit 2.8.0, `solar_forecast.py`, global opt-in) und **Lastabwurf** bzw.
+    **§14a-Dimmung** (seit 3.0.0, `CONF_GRID_DIMMING_ENTITY`; mit Lastabwurf zusammen gilt die
+    größere Absenkung, Notiz `load_shed` oder `grid_dimming`)
     (`load_shedding.py`, Zustand pro Zyklus in Phase 2 `_update_load_shedding`) – beide
     subtraktiv, nicht bei Manuell/Frost/Aus/Boost/Schwelle/Abwesend/Urlaub; liegen vor 26b
 26d. **Absenkung begrenzen** (seit 2.8.0, opt-in, `setback.py`) – hebt Eco/Schlafen auf

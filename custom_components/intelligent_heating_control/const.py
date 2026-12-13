@@ -726,6 +726,14 @@ CONF_LOAD_SHED_LIMIT_W: Final = "load_shed_limit_w"
 DEFAULT_LOAD_SHED_LIMIT_W: Final = 0                 # 0 = off
 CONF_LOAD_SHED_OFFSET: Final = "load_shed_offset"
 DEFAULT_LOAD_SHED_OFFSET: Final = 2.0
+# v3.0.0 – vorausschauendes Heizen nach Strompreis (price_planner.py) + §14a-EnWG-Dimmung
+CONF_PRICE_PREHEAT_ENABLED: Final = "price_preheat_enabled"
+DEFAULT_PRICE_PREHEAT_ENABLED: Final = False
+CONF_PRICE_PREHEAT_MAX_K: Final = "price_preheat_max_k"
+DEFAULT_PRICE_PREHEAT_MAX_K: Final = 1.5
+CONF_GRID_DIMMING_ENTITY: Final = "grid_dimming_entity"     # on = Netzbetreiber dimmt (§14a)
+CONF_GRID_DIMMING_OFFSET: Final = "grid_dimming_offset"
+DEFAULT_GRID_DIMMING_OFFSET: Final = 1.0
 CONF_WEEKLY_REPORT_ENABLED: Final = "weekly_report_enabled"
 DEFAULT_WEEKLY_REPORT_ENABLED: Final = False
 EVENT_WEEKLY_REPORT: Final = "intelligent_heating_control_weekly_report"

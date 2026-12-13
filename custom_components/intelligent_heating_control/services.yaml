@@ -1829,6 +1829,40 @@ update_global_settings:
           max: 5
           step: 0.5
           unit_of_measurement: "°C"
+    price_preheat_enabled:
+      name: Vor teuren Stunden vorheizen
+      description: "Braucht Stundenpreise (Tibber/Nordpool). Heizt jedes Zimmer vor einer teuren Phase so weit vor, dass es ohne Heizen durchkommt."
+      required: false
+      selector:
+        boolean:
+    price_preheat_max_k:
+      name: Vorheizen – höchstens
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 3
+          step: 0.5
+          unit_of_measurement: "°C"
+    grid_dimming_entity:
+      name: §14a-Dimmsignal
+      description: "Steuersignal des Netzbetreibers (Relais der Steuerbox → binary_sensor/input_boolean). An = gedimmt."
+      required: false
+      selector:
+        entity:
+          domain:
+            - binary_sensor
+            - input_boolean
+            - switch
+    grid_dimming_offset:
+      name: §14a – Absenkung
+      required: false
+      selector:
+        number:
+          min: 0.5
+          max: 5
+          step: 0.5
+          unit_of_measurement: "°C"
     monthly_report_enabled:
       name: Monatsbericht
       description: >-

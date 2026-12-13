@@ -38,6 +38,16 @@ from . import valve_control as valve_control_mod
 from . import push as push_mod
 from . import ask as ask_mod
 from . import radiator_sensors as radiator_sensors_mod
+from . import price_planner as price_planner_mod
+
+# v3.0.0 – rooms that never pre-heat for an expensive stretch: fixed targets, set-back
+# rooms (storing heat there defeats the set-back) and hand-set values
+_PRICE_PREHEAT_SKIP = (
+    "frost_protection", "system_off", "system_away", "system_vacation", "room_off", "room_away",
+    "boost", "temp_threshold_override", "eco", "sleep", "ha_schedule_eco", "ha_schedule_sleep",
+    "ha_schedule_away", "schedule_eco", "schedule_sleep", "schedule_away", "room_presence_away",
+    "pir_absence",
+)
 from .weekly_report import text as weekly_report_text
 from .dewpoint_guard import (
     DRYING_MINUTES, DRYING_RAISE_K, SHOWER_WINDOW_MIN, detect_shower,
@@ -88,6 +98,13 @@ from .const import (
     DEFAULT_LOAD_SHED_LIMIT_W,
     CONF_LOAD_SHED_OFFSET,
     DEFAULT_LOAD_SHED_OFFSET,
+    CONF_PRICE_PREHEAT_ENABLED,
+    DEFAULT_PRICE_PREHEAT_ENABLED,
+    CONF_PRICE_PREHEAT_MAX_K,
+    DEFAULT_PRICE_PREHEAT_MAX_K,
+    CONF_GRID_DIMMING_ENTITY,
+    CONF_GRID_DIMMING_OFFSET,
+    DEFAULT_GRID_DIMMING_OFFSET,
     CONF_WEEKLY_REPORT_ENABLED,
     DEFAULT_WEEKLY_REPORT_ENABLED,
     EVENT_WEEKLY_REPORT,
@@ -172,6 +189,8 @@ from .const import (
     DEFAULT_FELT_TEMP_ADJUSTMENT_MAX,
     # Roadmap 1.3 – Energy
     CONF_ENERGY_PRICE_ENTITY,
+    CONF_ENERGY_PRICE_ECO_OFFSET,
+    DEFAULT_ENERGY_PRICE_ECO_OFFSET,
     # Roadmap 1.4
     CONF_ROOM_PRESENCE_ENTITIES,
     # Roadmap 1.1
@@ -380,6 +399,10 @@ class IHCCoordinator(
         # v2.8 – load shedding, occupancy learning, direct valve control, weekly report
         self._load_shed_active: bool = False
         self._load_shed_below_since: Optional[float] = None
+        # v3.0.0 – §14a dimming signal and the price planner's next expensive stretch
+        self._grid_dimmed: bool = False
+        self._price_block: Optional[dict] = None
+        self._price_block_at: Optional[datetime] = None
         self._occupancy: Dict[str, dict] = {}
         self._valve_limit_last: Dict[str, int] = {}
         # v3.0.0 – Fußbodenheizung (floor_heating.py): PI controller, PWM and actuator
@@ -2512,6 +2535,14 @@ class IHCCoordinator(
         solar_boost = self._get_solar_boost()
         # Use enhanced price-forecast offset (Tibber / Nordpool hourly aware)
         price_eco_offset = self._get_price_forecast_offset()
+        if self._grid_dimmed:
+            # §14a: no extra heat (cheap-hour boost) while the grid operator limits the power
+            price_eco_offset = min(price_eco_offset, 0.0)
+        # v3.0.0 – look ahead: pre-heat before expensive stretches (opt-in, price_planner.py)
+        price_slots = (self._get_price_slots()
+                       if cfg.get(CONF_PRICE_PREHEAT_ENABLED, DEFAULT_PRICE_PREHEAT_ENABLED) else [])
+        self._price_block = price_planner_mod.next_expensive_block(price_slots) if price_slots else None
+        self._price_block_at = dt_util.now()
         cold_boost = self._get_weather_cold_boost()
         # v1.4 – ETA pre-heat: minutes until someone arrives home
         eta_minutes = self._get_eta_preheat_minutes()
@@ -2534,6 +2565,7 @@ class IHCCoordinator(
             "holiday_schedule_mode": holiday_schedule_mode,
             "solar_boost": solar_boost,
             "price_eco_offset": price_eco_offset,
+            "price_slots": price_slots,
             "cold_boost": cold_boost,
             "eta_minutes": eta_minutes,
         })
@@ -2764,6 +2796,7 @@ class IHCCoordinator(
         # price_eco_offset > 0 → cheap hour: raise setpoint to store heat
         # price_eco_offset < 0 → expensive hour: lower setpoint to save energy
         _t0 = target_temp
+        _target_before_price = target_temp
         if price_eco_offset != 0 and not _manual_target and meta.get("source") not in ("frost_protection", "system_away", "system_vacation", "room_off"):
             target_temp = min(
                 float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)),
@@ -2771,6 +2804,31 @@ class IHCCoordinator(
             )
             meta["price_eco_offset"] = price_eco_offset
         _note("price", _t0, target_temp)
+
+        # v3.0.0 – vorausschauend: before an expensive stretch, warm the room just enough that
+        # it lasts through it without heating (price_planner.py, Kapitel 15 Stufe 21a)
+        meta["price_preheat"] = None
+        if (ctx["price_slots"] and not self._grid_dimmed and not _manual_target and price_eco_offset >= 0
+                and not window_open and meta.get("source") not in _PRICE_PREHEAT_SKIP):
+            _model = self._thermal_models.get(room_id)
+            _plan = price_planner_mod.plan_room(
+                ctx["price_slots"], _model["theta"] if thermal_model_mod.ready(_model) else None,
+                outdoor_temp, _target_before_price,
+                float(cfg.get(CONF_ENERGY_PRICE_ECO_OFFSET, DEFAULT_ENERGY_PRICE_ECO_OFFSET)),
+                float(cfg.get(CONF_PRICE_PREHEAT_MAX_K, DEFAULT_PRICE_PREHEAT_MAX_K) or 0))
+            if _plan["phase"] in ("waiting", "preheat"):
+                _blk = _plan["block"]
+                meta["price_preheat"] = {
+                    "phase": _plan["phase"], "boost": _plan["boost"], "learned": _plan["learned"],
+                    "lead_minutes": round(_plan["lead_h"] * 60),
+                    "start": (dt_util.now() + timedelta(hours=_blk["start_h"])).isoformat(timespec="minutes"),
+                    "hours": _blk["hours"], "price": _blk["price"],
+                }
+            _extra = _plan["boost"] - max(0.0, price_eco_offset)   # a cheap-hour boost already counts
+            if _extra > 0:
+                _t0 = target_temp
+                target_temp = min(float(room.get(CONF_MAX_TEMP, DEFAULT_MAX_TEMP)), target_temp + _extra)
+                _note("price_preheat", _t0, target_temp)
 
         # Mold protection boost (Roadmap 2.0) – raise target to reduce humidity risk
         mold_boost = self._get_mold_temp_boost(room, current_temp)
@@ -2950,11 +3008,13 @@ class IHCCoordinator(
             target_temp = max(self._get_frost_protection_temp(),
                               target_temp - float(cfg.get(CONF_SOLAR_GAIN_OFFSET, DEFAULT_SOLAR_GAIN_OFFSET)))
             _note("solar_forecast", _t0, target_temp)
-        if not _skip_sub and self._load_shed_active:
+        if not _skip_sub and (self._load_shed_active or self._grid_dimmed):
+            # load shedding and §14a dimming: the larger of the two, never both added up
+            _shed = float(cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET)) if self._load_shed_active else 0.0
+            _dim = float(cfg.get(CONF_GRID_DIMMING_OFFSET, DEFAULT_GRID_DIMMING_OFFSET) or 0) if self._grid_dimmed else 0.0
             _t0 = target_temp
-            target_temp = max(self._get_frost_protection_temp(),
-                              target_temp - float(cfg.get(CONF_LOAD_SHED_OFFSET, DEFAULT_LOAD_SHED_OFFSET)))
-            _note("load_shed", _t0, target_temp)
+            target_temp = max(self._get_frost_protection_temp(), target_temp - max(_shed, _dim))
+            _note("grid_dimming" if _dim > _shed else "load_shed", _t0, target_temp)
         self._update_occupancy(room, room_id, room_presence_active)
 
         rad_flow, rad_ret = self._room_radiator_temps(room)
@@ -3584,6 +3644,13 @@ class IHCCoordinator(
         if self._load_shed_active != was:
             _LOGGER.info("IHC: Lastabwurf %s (Leistung %s W, Grenze %.0f W)",
                          "aktiv" if self._load_shed_active else "beendet", power, limit)
+        # v3.0.0 – §14a EnWG: the grid operator dims the heat pump / heating rod
+        dim_entity = cfg.get(CONF_GRID_DIMMING_ENTITY) or ""
+        dim_state = self.hass.states.get(dim_entity) if dim_entity else None
+        was_dimmed = self._grid_dimmed
+        self._grid_dimmed = price_planner_mod.is_dimmed(dim_state.state if dim_state is not None else None)
+        if self._grid_dimmed != was_dimmed:
+            _LOGGER.info("IHC: §14a-Dimmung %s (%s)", "aktiv" if self._grid_dimmed else "beendet", dim_entity)
 
     def _solar_gain_now(self, room: dict) -> bool:
         cfg = self.get_config()
@@ -3774,7 +3841,7 @@ class IHCCoordinator(
         house = {k: data.get(k) for k in (
             "outdoor_temp", "system_mode", "summer_mode", "heating_period_active", "startup_grace_active",
             "guest_mode_active", "energy_today_kwh", "energy_yesterday_kwh", "heating_runtime_today",
-            "meter_today_kwh", "savings")}
+            "meter_today_kwh", "savings", "grid_dimming_active", "price_plan")}
         house["price"] = self._savings_price()
         room_id = None
         if room:
@@ -4300,6 +4367,23 @@ class IHCCoordinator(
             "outdoor_humidity_out": outdoor_humidity_out,
         })
 
+    def _price_plan_summary(self, room_data: Dict[str, dict]) -> Optional[dict]:
+        """v3.0.0 – the next expensive stretch and which rooms pre-heat for it (None = off or no
+        hourly prices / nothing expensive ahead)."""
+        blk = self._price_block
+        if not blk or self._price_block_at is None:
+            return None
+        at = self._price_block_at
+        return {
+            "start": (at + timedelta(hours=blk["start_h"])).isoformat(timespec="minutes"),
+            "end": (at + timedelta(hours=blk["end_h"])).isoformat(timespec="minutes"),
+            "hours": blk["hours"], "price": blk["price"], "now": blk["start_h"] <= 0,
+            "preheating": sorted(rid for rid, rd in room_data.items()
+                                 if (rd.get("price_preheat") or {}).get("phase") == "preheat"),
+            "waiting": sorted(rid for rid, rd in room_data.items()
+                              if (rd.get("price_preheat") or {}).get("phase") == "waiting"),
+        }
+
     def _build_update_result(self, room_data: Dict[str, dict], ctx: Dict[str, Any]) -> dict:
         """Phase 8: assemble the final coordinator.data dict that every entity
         reads from, including guest-mode countdown and the hourly energy-price
@@ -4342,6 +4426,8 @@ class IHCCoordinator(
             "savings": self._savings_summary(),
             "manual_log": list(reversed(self._manual_log[-10:])),
             "load_shed_active": self._load_shed_active,
+            "grid_dimming_active": self._grid_dimmed,
+            "price_plan": self._price_plan_summary(room_data),
             "outdoor_running_mean": self.get_outdoor_running_mean(),
             "energy_calibration_factor": self._energy_calibration_factor,
             "meter_today_kwh": self._meter_today_kwh(),
